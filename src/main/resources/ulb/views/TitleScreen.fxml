@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+
+<?import javafx.scene.layout.TilePane?>
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1" stylesheets="/ulb/stylesheets/app.css"
+            fx:controller="ulb.controllers.TitleScreen">
+    <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
+              AnchorPane.topAnchor="0.0">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints hgrow="SOMETIMES"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints vgrow="ALWAYS"/>
+        </rowConstraints>
+
+        <VBox alignment="CENTER" GridPane.columnIndex="1">
+            <GridPane>
+                <rowConstraints>
+                    <RowConstraints vgrow="SOMETIMES" percentHeight="40"/>
+                    <RowConstraints vgrow="ALWAYS" percentHeight="60"/>
+                </rowConstraints>
+            </GridPane>
+
+            <Label alignment="CENTER" text="Bugémon" styleClass="title"/>
+            <TilePane alignment="CENTER" vgap="6" orientation="VERTICAL">
+                <Button maxWidth="Infinity" alignment="CENTER" text="Test" onMouseClicked="#testAction" />
+                <Button maxWidth="Infinity" alignment="CENTER" text="Placeholder" />
+                <Button maxWidth="Infinity" alignment="CENTER" text="Lorem ipsum dolor sit amet" />
+            </TilePane>
+        </VBox>
+    </GridPane>
+</AnchorPane>
