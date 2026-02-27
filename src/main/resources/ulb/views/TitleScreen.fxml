@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.image.ImageView?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
             xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
@@ -23,6 +24,14 @@
         <rowConstraints>
             <RowConstraints vgrow="ALWAYS"/>
         </rowConstraints>
+
+        <VBox alignment="CENTER" spacing="80.0" GridPane.columnIndex="0">
+            <ImageView fx:id="randomBugemonImage1" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+
+            <ImageView fx:id="randomBugemonImage2" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </VBox>
 
         <VBox alignment="CENTER" GridPane.columnIndex="1">
             <GridPane>
@@ -46,5 +55,11 @@
                 <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#quit" text="Quitter"/>
             </VBox>
         </VBox>
+
+        <VBox alignment="CENTER" GridPane.columnIndex="2">
+            <ImageView fx:id="randomBugemonImage3" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </VBox>
+
     </GridPane>
 </AnchorPane>

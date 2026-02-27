@@ -5,13 +5,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import ulb.config.Config;
 
 import java.util.Objects;
 
-/**
- * Hello world!
- *
- */
 public class Main extends Application {
     public static void main(String[] args) {
         launch(args);
@@ -21,7 +18,7 @@ public class Main extends Application {
     public void start(Stage stage) throws Exception {
         stage.setTitle("Bugémon");
 
-        AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("views/TitleScreen.fxml")));
+        AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
         Scene scene = new Scene(root);
         stage.setScene(scene);
 
