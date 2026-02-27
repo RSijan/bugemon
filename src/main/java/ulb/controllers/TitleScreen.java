@@ -1,5 +1,6 @@
 package ulb.controllers;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
@@ -16,5 +17,11 @@ public class TitleScreen implements Initializable {
     @FXML
     void testAction() {
         System.out.println("Hello, world!");
+    }
+
+    @FXML
+    void quit() {
+        Platform.exit();
+        System.exit(0);
     }
 }

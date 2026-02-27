@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
 
-<?import javafx.scene.layout.TilePane?>
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25"
-            xmlns:fx="http://javafx.com/fxml/1" stylesheets="/ulb/stylesheets/app.css"
+<AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
+            xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="ulb.controllers.TitleScreen">
     <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
               AnchorPane.topAnchor="0.0">
@@ -27,17 +27,24 @@
         <VBox alignment="CENTER" GridPane.columnIndex="1">
             <GridPane>
                 <rowConstraints>
-                    <RowConstraints vgrow="SOMETIMES" percentHeight="40"/>
-                    <RowConstraints vgrow="ALWAYS" percentHeight="60"/>
+                    <RowConstraints percentHeight="40" vgrow="SOMETIMES"/>
+                    <RowConstraints percentHeight="60" vgrow="ALWAYS"/>
                 </rowConstraints>
             </GridPane>
 
-            <Label alignment="CENTER" text="Bugémon" styleClass="title"/>
-            <TilePane alignment="CENTER" vgap="6" orientation="VERTICAL">
-                <Button maxWidth="Infinity" alignment="CENTER" text="Test" onMouseClicked="#testAction" />
-                <Button maxWidth="Infinity" alignment="CENTER" text="Placeholder" />
-                <Button maxWidth="Infinity" alignment="CENTER" text="Lorem ipsum dolor sit amet" />
-            </TilePane>
+            <Label alignment="CENTER" styleClass="title" text="Bugémon">
+                <VBox.margin>
+                    <Insets bottom="25.0"/>
+                </VBox.margin>
+            </Label>
+            <VBox alignment="CENTER" spacing="6">
+                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#testAction" text="Nouvelle Partie"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
+                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#quit" text="Quitter"/>
+            </VBox>
         </VBox>
     </GridPane>
 </AnchorPane>

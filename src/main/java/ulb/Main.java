@@ -26,5 +26,9 @@ public class Main extends Application {
         stage.setScene(scene);
 
         stage.show();
+
+        // can't be done before showing the scene
+        stage.setMinWidth(stage.getWidth());
+        stage.setMinHeight(stage.getHeight());
     }
 }
