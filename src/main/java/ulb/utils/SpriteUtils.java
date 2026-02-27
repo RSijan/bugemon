@@ -2,8 +2,9 @@ package ulb.utils;
 
 import ulb.models.Bugemon;
 
-import java.io.File;
+import java.net.URI;
 import java.net.URL;
+import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,17 +16,32 @@ public class SpriteUtils {
             throw new Exception("Resource path not found");
         }
 
-        File folder = new File(resourcePath.toURI());
-        File[] files = folder.listFiles();
+        // needed in order to work when packaged as a jar file
+        // https://stackoverflow.com/a/37730853/28911258
+        URI resourcePathURI = resourcePath.toURI();
+        List<Bugemon> bugemons = new ArrayList<>();
+        Path spritesDirectory;
 
-        if (files == null) {
-            throw new Exception("No files found in directory");
+
+        if (resourcePathURI.getScheme().equals("jar")) {
+            FileSystem fileSystem;
+            try {
+                fileSystem = FileSystems.getFileSystem(resourcePathURI);
+            } catch (FileSystemNotFoundException e) {
+                fileSystem = FileSystems.newFileSystem(resourcePathURI, Collections.emptyMap());
+            }
+            String[] uriSegments = resourcePathURI.toString().split("!");
+            spritesDirectory = fileSystem.getPath(uriSegments[1]);
+        } else {
+            spritesDirectory = Paths.get(resourcePathURI);
         }
 
-        List<Bugemon> bugemons = new ArrayList<>();
-        for (File file : files) {
-            if (file.getName().toLowerCase().endsWith(".png")) {
-                bugemons.add(new Bugemon(file.toURI().toString()));
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(spritesDirectory)) {
+            for (Path path : stream) {
+                String fileName = path.toString().toLowerCase();
+                if (fileName.endsWith(".png")) {
+                    bugemons.add(new Bugemon(path.toUri().toString()));
+                }
             }
         }
 
