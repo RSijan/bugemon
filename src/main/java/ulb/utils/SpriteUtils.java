@@ -43,7 +43,7 @@ public class SpriteUtils {
             for (Path path : stream) {
                 String fileName = path.toString().toLowerCase();
                 if (fileName.endsWith(".png")) {
-                    bugemons.add(new Bugemon(path.toUri().toString()));
+                    bugemons.add(new Bugemon(path.toUri().toString(),"Flora",0,0,0));
                 }
             }
         }
