@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.image.ImageView?>
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
+            xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ulb.controllers.TitleScreen">
+    <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
+              AnchorPane.topAnchor="0.0">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints hgrow="SOMETIMES"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints vgrow="ALWAYS"/>
+        </rowConstraints>
+
+        <VBox alignment="CENTER" spacing="80.0" GridPane.columnIndex="0">
+            <ImageView fx:id="randomBugemonImage1" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+
+            <ImageView fx:id="randomBugemonImage2" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </VBox>
+
+        <VBox alignment="CENTER" GridPane.columnIndex="1">
+            <GridPane>
+                <rowConstraints>
+                    <RowConstraints percentHeight="40" vgrow="SOMETIMES"/>
+                    <RowConstraints percentHeight="60" vgrow="ALWAYS"/>
+                </rowConstraints>
+            </GridPane>
+
+            <Label alignment="CENTER" styleClass="title" text="Bugémon">
+                <VBox.margin>
+                    <Insets bottom="25.0"/>
+                </VBox.margin>
+            </Label>
+            <VBox alignment="CENTER" spacing="6">
+                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#testAction" text="Nouvelle Partie"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
+                <Button alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
+                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#quit" text="Quitter"/>
+            </VBox>
+        </VBox>
+
+        <VBox alignment="CENTER" GridPane.columnIndex="2">
+            <ImageView fx:id="randomBugemonImage3" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
+                       preserveRatio="true"/>
+        </VBox>
+
+    </GridPane>
+</AnchorPane>
