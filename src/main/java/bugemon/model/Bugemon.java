@@ -1,0 +1,69 @@
+package bugemon.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Bugemon {
+    private String name;
+    private int maxHP;
+    private int currentHP;
+    private int attack;
+    private int defense;
+    private int speed;
+    private BugemonType type;
+    private List<Attack> moveSet;
+
+    public Bugemon(String name, int maxHP, int attack, int defense, int speed, BugemonType type){
+        this.name = name;
+        this.maxHP = maxHP;
+        this.currentHP = maxHP; // Start at full health
+        this.attack = attack;
+        this.defense = defense;
+        this.speed = speed;
+        this.type = type;
+        this.moveSet = new ArrayList<>();
+    }
+
+    boolean isAlive() {
+        return this.currentHP != 0 ;
+    }
+
+    void takeDamage(int damage) {
+        if (damage < 0){
+            throw new IllegalArgumentException("Damage cannot be negative");
+        }
+        this.currentHP -= damage;
+        if (this.currentHP < 0){
+            this.currentHP = 0;
+        }
+    }
+
+    void heal(int amount) {
+        if (amount < 0){
+            throw new IllegalArgumentException("Heal amount cannot be negative");
+        }
+        this.currentHP += amount;
+        if (this.currentHP > this.maxHP){
+            this.currentHP = this.maxHP;
+        }
+    }
+
+    void learnAttack(Attack newAttack) throws MoveSetFullException{
+        //3 is the maximum number of attacks the bugemon can have
+        if (!this.moveSet.contains(newAttack) && this.moveSet.size() < 3) {
+            moveSet.add(newAttack);
+        } else if (this.moveSet.size() >= 3) {
+            throw new MoveSetFullException(this.name + " has reached the limit of moves");
+        }
+    }
+
+    String getName() { return this.name; }
+    int getCurrentHP() { return this.currentHP; }
+    int getMaxHP() { return this.maxHP; }
+    int getAttack() { return this.attack; }
+    int getDefense() { return this.defense; }
+    int getSpeed() { return this.speed; }
+    BugemonType getType() { return this.type; }
+    List<Attack> getMoveSet() {return this.moveSet;}
+
+}
