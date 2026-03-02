@@ -24,8 +24,8 @@ public class Bugemon {
         this.moveSet = new ArrayList<>();
     }
 
-    boolean isAlive() {
-        return this.currentHP != 0 ;
+    public boolean isAlive() {
+        return this.currentHP > 0 ;
     }
 
     void takeDamage(int damage) {
