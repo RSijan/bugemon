@@ -1,4 +1,4 @@
-package bugemon.model;
+package ulb.models.bugemon;
 
 public enum TargetType {
     SELF,

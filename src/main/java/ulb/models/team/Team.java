@@ -1,6 +1,6 @@
-package team.model;
+package ulb.models.team;
 
-import bugemon.model.Bugemon;
+import ulb.models.bugemon.Bugemon;
 
 import java.util.ArrayList;
 import java.util.List;

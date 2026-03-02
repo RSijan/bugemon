@@ -1,11 +1,11 @@
-package team.model;
+package ulb.models.team;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import bugemon.model.Bugemon;
-import bugemon.model.BugemonType;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonType;
 import org.junit.Test;
 
 import java.util.Random;

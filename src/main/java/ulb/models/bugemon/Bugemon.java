@@ -1,4 +1,4 @@
-package bugemon.model;
+package ulb.models.bugemon;
 
 import java.util.ArrayList;
 import java.util.List;
