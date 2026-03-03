@@ -20,7 +20,7 @@ public class Damages {
     public float DamageCalculation() {
         float multiplicator = getMultiplicator();
         float criticalHit = criticalHitCalculation();
-        return attackA.getPuissance() * attackFactor * reductionFactor * multiplicator * criticalHit;
+        return attackA.getPower() * attackFactor * reductionFactor * multiplicator * criticalHit;
     }
 
     public float criticalHitCalculation() {
