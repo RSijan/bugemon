@@ -9,9 +9,11 @@ import java.util.List;
 import java.util.Random;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
 
 public class BugemonSelection {
-    private static final String ressourcesPath = "../../../../ressources/ulb/assets/";
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
 
@@ -20,24 +22,39 @@ public class BugemonSelection {
         availableBugemons = extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
     }
 
-    List<Bugemon> extractBugedex() {
-        // Extracts all Bugemons in bugemons.json to add them in an array
-        JSONArray jsonArray = new JSONArray(ressourcesPath + "json/bugemons.json"); // Ton contenu JSON en String
+    public List<Bugemon> extractBugedex() {
         List<Bugemon> bugedex = new ArrayList<>();
 
-        for (int i = 0; i < jsonArray.length(); i++) {
-            JSONObject obj = jsonArray.getJSONObject(i);
-            JSONObject stats = obj.getJSONObject("stats");
+        try {
+            InputStream is = getClass().getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
 
-            Bugemon b = new Bugemon(
-                    obj.getString("nom"),
-                    stats.getInt("pv"),
-                    stats.getInt("attaque"),
-                    stats.getInt("defense"),
-                    stats.getInt("initiative"),
-                    BugemonType.valueOf(obj.getString("type").toUpperCase())
-            );
-            bugedex.add(b);
+            if (is == null) { throw new Exception("File not found in resources"); }
+
+            String content;
+            try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
+                content = scanner.useDelimiter("\\A").next();
+            }
+
+            JSONObject root = new JSONObject(content);
+            JSONArray jsonArray = root.getJSONArray("bugemons");
+
+            for (int i = 0; i < jsonArray.length(); i++) {
+                JSONObject obj = jsonArray.getJSONObject(i);
+                JSONObject stats = obj.getJSONObject("stats");
+
+                Bugemon b = new Bugemon(
+                        obj.getString("nom"),
+                        stats.getInt("pv"),
+                        stats.getInt("attaque"),
+                        stats.getInt("defense"),
+                        stats.getInt("initiative"),
+                        BugemonType.valueOf(obj.getString("type").toUpperCase())
+                );
+                bugedex.add(b);
+            }
+        } catch (Exception e) {
+            System.err.println("Error while reading file : " + e.getMessage());
+            e.printStackTrace();
         }
 
         return bugedex;
