@@ -1,5 +1,9 @@
 package ulb.utils;
 
+import javafx.scene.image.Image;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import ulb.config.Config;
 import ulb.models.Bugemon;
 
@@ -16,6 +20,7 @@ public class SpriteUtils {
     public static List<Bugemon> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
+
     public static List<Bugemon> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
 
@@ -54,6 +59,7 @@ public class SpriteUtils {
     public static List<Bugemon> getRandomBugemons(int count) throws Exception {
         return getRandomBugemons(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
+
     public static List<Bugemon> getRandomBugemons(URL resourcePath, int count) throws Exception {
         List<Bugemon> allBugemons = loadBugemonsSprites(resourcePath);
 
@@ -63,5 +69,14 @@ public class SpriteUtils {
 
         Collections.shuffle(allBugemons);
         return allBugemons.subList(0, count);
+    }
+
+    public static Image generatePlaceholderSprite() {
+        WritableImage writableImage = new WritableImage(1, 1);
+        PixelWriter pixelWriter = writableImage.getPixelWriter();
+
+        Color color = Color.color(254, 0, 220, 100);
+        pixelWriter.setColor(0, 0, color);
+        return writableImage;
     }
 }
