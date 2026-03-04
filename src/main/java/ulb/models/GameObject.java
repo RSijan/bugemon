@@ -17,5 +17,18 @@ public class GameObject {
         this.sprite = sprite;
     }
 
+    public String getID() {
+        return this.id;
+    }
+
+    @Override
+    public String toString() {
+        return "GameObject{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", category='" + category + '\'' +
+                ", sprite='" + sprite + '\'' +
+                '}';
+    }
 
 }
