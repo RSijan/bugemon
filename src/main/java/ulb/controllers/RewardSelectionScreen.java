@@ -72,7 +72,7 @@ public class RewardSelectionScreen implements Initializable {
             reward3Desc.setText(rewards.get(2).getDesc());
 
         } catch (Exception e) {
-            System.out.println("Reward count is not 3");
+            e.printStackTrace();
         }
     }
 

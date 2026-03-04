@@ -8,14 +8,13 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import ulb.config.Config;
 import ulb.controllers.RewardSelectionScreen;
-import ulb.models.Bugemon;
-import ulb.models.Reward;
-import ulb.models.SampleReward;
+import ulb.models.*;
 import ulb.utils.SpriteUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 public class App extends Application {
     public static void main(String[] args) {
@@ -34,10 +33,16 @@ public class App extends Application {
         List<Reward> rewards = new ArrayList<Reward>();
         List<String> bugemons = SpriteUtils.loadBugemonsSprites();
 
+        Random random = new Random();
+
         for (int i = 0; i < 3; i++) {
-            SampleReward reward = new SampleReward("David", "Augmente l'attaque du Bugémon actif de 10 jusqu'à la fin du combat.", new Image(bugemons.getFirst()));
-            rewards.add(reward);
+            if (random.nextInt() % 2 == 0) {
+                rewards.add(StatReward.getRandom());
+            } else {
+                rewards.add(GameObjectReward.getRandom());
+            }
         }
+        System.out.println(rewards);
         rewardSelectionScreenController.setRewards(rewards);
         stage.setScene(scene);
         stage.show();

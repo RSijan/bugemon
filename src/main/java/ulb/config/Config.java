@@ -4,4 +4,6 @@ public class Config {
     public static final String BUGEMON_SPRITES_PATH = "/ulb/assets/png/";
     public static final String TITLE_SCREEN_FXML_PATH = "/ulb/views/TitleScreen.fxml";
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/RewardSelectionScreen.fxml";
+    public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
+    public static final int MAX_STAT_UPGRADE = 20;
 }

@@ -8,19 +8,20 @@ import ulb.models.Inventory;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 public class GameObjectParser {
-    public static Map<String, GameObject> parse(String filePath) {
+    public static Map<String, GameObject> parse(URL filePath) {
 
         Map<String, GameObject> objects = new HashMap<>();
         ObjectMapper mapper = new ObjectMapper();
 
         try {
-            JsonNode root = mapper.readTree(new File(filePath));
+            JsonNode root = mapper.readTree(filePath.openStream());
             JsonNode objetsNode = root.get("objets");
 
             for (JsonNode node : objetsNode) {
