@@ -1,7 +1,7 @@
 package ulb.utils;
 
 import ulb.config.Config;
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 
 import java.net.URI;
 import java.net.URL;

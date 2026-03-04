@@ -1,5 +1,6 @@
 package ulb.models.team;
 
+import ulb.config.Config;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonType;
 
@@ -42,13 +43,17 @@ public class BugemonSelection {
                 JSONObject obj = jsonArray.getJSONObject(i);
                 JSONObject stats = obj.getJSONObject("stats");
 
+                String spriteName = obj.getString("sprite");
+                String fullPath = Config.BUGEMON_SPRITES_PATH + spriteName;
+
                 Bugemon b = new Bugemon(
                         obj.getString("nom"),
                         stats.getInt("pv"),
                         stats.getInt("attaque"),
                         stats.getInt("defense"),
                         stats.getInt("initiative"),
-                        BugemonType.valueOf(obj.getString("type").toUpperCase())
+                        BugemonType.valueOf(obj.getString("type").toUpperCase()),
+                        fullPath
                 );
                 bugedex.add(b);
             }

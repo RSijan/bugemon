@@ -2,10 +2,10 @@ package ulb.utils;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.Bugemon;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import ulb.models.bugemon.Bugemon;
 
 public class SpriteUtilsTest {
     @Test

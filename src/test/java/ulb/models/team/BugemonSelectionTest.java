@@ -21,7 +21,7 @@ public class BugemonSelectionTest {
     public void testSelectUnavailableBugemon() {
         List<Bugemon> empty_bugedex = new ArrayList<>();
         BugemonSelection selector = new BugemonSelection(empty_bugedex);
-        Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, testType);
+        Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, testType, "test_path.png");
 
         selector.selectBugemon(testBugemon);
 

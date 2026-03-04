@@ -12,8 +12,9 @@ public class Bugemon {
     private int speed;
     private BugemonType type;
     private List<Attack> moveSet;
+    private final String imagePath;
 
-    public Bugemon(String name, int maxHP, int attack, int defense, int speed, BugemonType type){
+    public Bugemon(String name, int maxHP, int attack, int defense, int speed, BugemonType type, String imagePath){
         this.name = name;
         this.maxHP = maxHP;
         this.currentHP = maxHP; // Start at full health
@@ -22,6 +23,23 @@ public class Bugemon {
         this.speed = speed;
         this.type = type;
         this.moveSet = new ArrayList<>();
+        this.imagePath = imagePath;
+    }
+
+    public Bugemon(String imagePath) {
+        this.imagePath = imagePath;
+        this.name = "Inconnu"; // Valeur par défaut pour le menu
+        this.maxHP = 100;
+        this.currentHP = 100;
+        this.attack = 10;
+        this.defense = 10;
+        this.speed = 10;
+        this.type = null;
+        this.moveSet = new ArrayList<>();
+    }
+
+    public String getImagePath() {
+        return imagePath;
     }
 
     public boolean isAlive() {
