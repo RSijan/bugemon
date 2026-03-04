@@ -4,10 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ulb.models.GameObject;
 import ulb.models.GameObjectEffect;
+import ulb.models.Inventory;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -62,4 +64,46 @@ public class GameObjectParser {
 
         return objects;
     }
+
+    public static Map<GameObject, Integer> parseStartingInventory(
+            String filePath,
+            Map<String, GameObject> allObjects) {
+
+        Map<GameObject, Integer> inventory = new HashMap<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            JsonNode root = mapper.readTree(new File(filePath));
+            JsonNode inventoryNode = root.get("inventaire_depart");
+
+            if (inventoryNode != null && inventoryNode.isObject()) {
+
+                Iterator<Map.Entry<String, JsonNode>> fields = inventoryNode.fields();
+
+                while (fields.hasNext()) {
+
+                    Map.Entry<String, JsonNode> entry = fields.next();
+
+                    String gameObjectId = entry.getKey();
+                    int quantity = entry.getValue().asInt();
+
+                    if (allObjects.containsKey(gameObjectId)) {
+
+                        GameObject gameObject = allObjects.get(gameObjectId);
+                        inventory.put(gameObject, quantity);
+
+                    } else {
+                        System.out.println("Objet inconnu dans inventaire_depart : " + gameObjectId);
+                    }
+                }
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return inventory;
+    }
 }
+
+
