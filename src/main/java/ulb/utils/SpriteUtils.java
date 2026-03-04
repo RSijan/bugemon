@@ -1,5 +1,9 @@
 package ulb.utils;
 
+import javafx.scene.image.Image;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import ulb.config.Config;
 import ulb.models.Bugemon;
 
@@ -63,5 +67,14 @@ public class SpriteUtils {
 
         Collections.shuffle(allBugemons);
         return allBugemons.subList(0, count);
+    }
+
+    public static Image generatePlaceholderSprite() {
+        WritableImage writableImage = new WritableImage(1, 1);
+        PixelWriter pixelWriter = writableImage.getPixelWriter();
+
+        Color color = Color.color(254, 0, 220, 100);
+        pixelWriter.setColor(0, 0, color);
+        return writableImage;
     }
 }
