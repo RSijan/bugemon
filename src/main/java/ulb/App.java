@@ -32,10 +32,10 @@ public class App extends Application {
         Scene scene = new Scene(root);
 
         List<Reward> rewards = new ArrayList<Reward>();
-        List<Bugemon> bugemons = SpriteUtils.loadBugemonsSprites();
+        List<String> bugemons = SpriteUtils.loadBugemonsSprites();
 
         for (int i = 0; i < 3; i++) {
-            SampleReward reward = new SampleReward("David", "Augmente l'attaque du Bugémon actif de 10 jusqu'à la fin du combat.", new Image(bugemons.getFirst().getImagePath()));
+            SampleReward reward = new SampleReward("David", "Augmente l'attaque du Bugémon actif de 10 jusqu'à la fin du combat.", new Image(bugemons.getFirst()));
             rewards.add(reward);
         }
         rewardSelectionScreenController.setRewards(rewards);

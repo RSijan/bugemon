@@ -4,23 +4,24 @@ import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.Bugemon;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class SpriteUtilsTest {
     @Test
     public void bugemonsAreLoaded() throws Exception {
-        List<Bugemon> bugemons = SpriteUtils.loadBugemonsSprites();
+        List<String> bugemons = SpriteUtils.loadBugemonsSprites();
         Assert.assertEquals(24, bugemons.size());
     }
 
     @Test
     public void bugemonsAreLoadedFromRightResource() throws Exception {
-        List<Bugemon> defaultBugemons = SpriteUtils.loadBugemonsSprites();
-        List<Bugemon> bugemons = SpriteUtils.loadBugemonsSprites(getClass().getResource("/ulb/assets/png"));
+        List<String> defaultBugemons = SpriteUtils.loadBugemonsSprites();
+        List<String> bugemons = SpriteUtils.loadBugemonsSprites(getClass().getResource("/ulb/assets/png"));
         Assert.assertEquals(defaultBugemons.size(), bugemons.size());
-        Assert.assertEquals(defaultBugemons.stream().map(Bugemon::getImagePath).collect(Collectors.toSet()),
-                bugemons.stream().map(Bugemon::getImagePath).collect(Collectors.toSet()));
+        Assert.assertEquals(new HashSet<>(defaultBugemons), new HashSet<>(bugemons));
     }
 
     @Test
@@ -37,9 +38,8 @@ public class SpriteUtilsTest {
 
     @Test
     public void randomBugemonsAreDistinct() throws Exception {
-        List<Bugemon> randomBugemon = SpriteUtils.getRandomBugemons(3);
-        Assert.assertEquals(randomBugemon.stream().map(Bugemon::getImagePath).collect(Collectors.toList()),
-                randomBugemon.stream().map(Bugemon::getImagePath).distinct().collect(Collectors.toList()));
+        List<String> randomBugemon = SpriteUtils.getRandomBugemons(3);
+        Assert.assertEquals(new ArrayList<>(randomBugemon), randomBugemon.stream().distinct().collect(Collectors.toList()));
     }
 
     @Test
