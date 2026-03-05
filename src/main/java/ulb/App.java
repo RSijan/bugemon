@@ -18,7 +18,9 @@ public class App extends Application {
     public void start(Stage stage) throws Exception {
         stage.setTitle("Bugémon");
 
-        AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
+        //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
+        AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TEAM_MANAGEMENT_FXML_PATH)));
+
         Scene scene = new Scene(root);
         stage.setScene(scene);
 
