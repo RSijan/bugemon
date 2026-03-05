@@ -1,19 +1,29 @@
-package ulb.controllers;
+package ulb.views;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.control.Button;
 import ulb.config.Config;
+import ulb.controllers.TitleScreenController;
 import ulb.models.Bugemon;
 import ulb.utils.SpriteUtils;
 
+import java.awt.*;
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class TitleScreen implements Initializable {
+
+
+import static ulb.config.Config.TITLE_SCREEN_FXML_PATH;
+
+public class TitleScreenView extends View implements Initializable {
+
+    private TitleScreenController controller;
 
     @FXML
     private ImageView randomBugemonImage1;
@@ -23,6 +33,26 @@ public class TitleScreen implements Initializable {
 
     @FXML
     private ImageView randomBugemonImage3;
+
+    @FXML
+    private Button newGameButton;
+
+    @FXML
+    private Button quitButton;
+
+
+    public TitleScreenView() throws IOException {
+        super(TITLE_SCREEN_FXML_PATH);
+        this.controller = null;
+        this.newGameButton.setOnAction((e -> this.controller.startGame()));
+        this.quitButton.setOnAction((e -> this.controller.quitGame()));
+    }
+
+
+
+    public void setController(TitleScreenController controller) {
+        this.controller = controller;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -57,9 +87,17 @@ public class TitleScreen implements Initializable {
         System.out.println("Hello, world!");
     }
 
-    @FXML
-    void quit() {
-        Platform.exit();
-        System.exit(0);
+    private void onNewGameClicked(){
+
+    }
+
+    private void onQuitClicked(){
+
+    }
+
+
+    @Override
+    protected String getTitle() {
+        return "";
     }
 }

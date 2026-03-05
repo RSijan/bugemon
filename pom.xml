@@ -12,8 +12,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>24</maven.compiler.source>
-        <maven.compiler.target>24</maven.compiler.target>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
     </properties>
 
     <dependencies>
@@ -51,7 +51,8 @@
                     <options>
                         <!-- necessary to remove warnings in newer java versions-->
                         <option>--enable-native-access=javafx.graphics</option>
-                        <option>--sun-misc-unsafe-memory-access=allow</option>
+                        <option>--enable-native-access=ALL-UNNAMED</option>
+                        <option>--add-modules=javafx.controls,javafx.fxml</option>
                     </options>
                 </configuration>
             </plugin>
