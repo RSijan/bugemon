@@ -3,4 +3,6 @@ package ulb.config;
 public class Config {
     public static final String BUGEMON_SPRITES_PATH = "/ulb/assets/png/";
     public static final String TITLE_SCREEN_FXML_PATH = "/ulb/views/TitleScreen.fxml";
+
+    public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/FloorTextScreen.fxml";
 }
