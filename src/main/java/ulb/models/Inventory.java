@@ -5,10 +5,16 @@ import ulb.models.parsers.GameObjectParser;
 import java.util.Map;
 
 public class Inventory {
-    private final Map<GameObject, Integer> inventory;
+    private Map<GameObject, Integer> inventory;
+
     public Inventory(Map<GameObject, Integer> inventory){
         this.inventory = inventory;
     }
+
+//    private void getDepartureInventory(){
+//        Map<String, GameObject> gameObjects = GameObjectParser.parse("src/main/resources/ulb/assets/json/objets.json");
+//        inventory = GameObjectParser.parseStartingInventory("src/main/resources/ulb/assets/json/objets.json", gameObjects);
+//    }
 
     public void addGameObject(GameObject gameObject) {
 

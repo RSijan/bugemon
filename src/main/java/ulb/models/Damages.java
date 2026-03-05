@@ -9,52 +9,38 @@ public class Damages {
     private final float attackFactor;
     private final float reductionFactor;
 
+    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
+    private static final float MALUS_FACTOR_DAMAGE = 0.75f;
+    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
+    private static final Random RANDOM = new Random();
+
     public Damages(Bugemon bugA, Bugemon bugB, Attack attackA) {
         this.bugA = bugA;
         this.bugB = bugB;
         this.attackA = attackA;
-        this.attackFactor = (bugA.getAttack() + 100) / 100;
-        this.reductionFactor = 100 / (100 + bugB.getDefence());
+        this.attackFactor = (bugA.getAttack() + 100f) / 100f;
+        this.reductionFactor = 100f / (100f + bugB.getDefence());
     }
 
-    public float DamageCalculation() {
+
+    public float damageCalculation() {
         float multiplicator = getMultiplicator();
         float criticalHit = criticalHitCalculation();
         return attackA.getPower() * attackFactor * reductionFactor * multiplicator * criticalHit;
     }
 
     public float criticalHitCalculation() {
-        Random random = new Random();
-        int criticalChance = random.nextInt(10);
+        int criticalChance = RANDOM.nextInt(10);
         if (criticalChance == 0) {
-            return 1.5F;
+            return BONUS_FACTOR_DAMAGE;
         }
-        return 1;
+        return DEFAULT_FACTOR_DAMAGE;
     }
 
     public float getMultiplicator() {
-        float multiplicator = 1;
-        String attackType = attackA.getType();
-        String bugType = bugB.getType();
-        switch (attackType) {
-            case "Flora":
-                if (bugType.equals("Aqua")) multiplicator = 1.5F;
-                else if (bugType.equals("Litho")) multiplicator = 0.75F;
-                break;
-            case "Aqua":
-                if (bugType.equals("Pyro")) multiplicator = 1.5F;
-                else if (bugType.equals("Flora")) multiplicator = 0.75F;
-                break;
-            case "Pyro":
-                if (bugType.equals("Litho")) multiplicator = 1.5F;
-                else if (bugType.equals("Aqua")) multiplicator = 0.75F;
-                break;
-            case "Litho":
-                if (bugType.equals("Flora")) multiplicator = 1.5F;
-                else if (bugType.equals("Pyro")) multiplicator = 0.75F;
-                break;
-        }
-        return multiplicator;
+        Type attackType = attackA.getType();
+        Type bugType = bugB.getType();
+        return attackType.effectivenessAgainst(bugType);
     }
 
     public Bugemon getFirstToHit() {

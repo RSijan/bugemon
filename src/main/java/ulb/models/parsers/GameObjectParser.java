@@ -2,9 +2,7 @@ package ulb.models.parsers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ulb.models.GameObject;
-import ulb.models.GameObjectEffect;
-import ulb.models.Inventory;
+import ulb.models.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,17 +33,27 @@ public class GameObjectParser {
                 JsonNode effetNode = node.get("effet");
 
                 String type = effetNode.get("type").asText();
-                String target = effetNode.get("cible").asText();
+
+                String targetString = effetNode.get("cible").asText();
+                TargetType target;
+                if (targetString == "Lanceur") target = TargetType.SELF;
+                else target = TargetType.ENEMY;
 
                 int value = 0;
-                String stat = "";
+                Stat stat = null;
                 int modifier = 0;
                 String duration = "";
                 if (effetNode.has("valeur"))
                     value = effetNode.get("valeur").asInt();
 
-                if (effetNode.has("stat"))
-                    stat = effetNode.get("stat").asText();
+                if (effetNode.has("stat")) {
+                    String statString = effetNode.get("stat").asText();
+                    if (statString == "attaque") stat = Stat.ATTACK;
+                    if (statString == "defense") stat = Stat.DEFENSE;
+                    if (statString == "initiative") stat = Stat.INITIATIVE;
+                }
+
+
 
                 if (effetNode.has("modificateur"))
                     modifier = effetNode.get("modificateur").asInt();
