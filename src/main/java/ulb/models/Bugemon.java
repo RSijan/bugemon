@@ -6,12 +6,12 @@ public class Bugemon {
     private final int maxHP;
     private final int defaultAttack;
     private final int defaultDefence;
+    private final int defaultInitiative;
 
     private int currentHP;
     private int attack;
     private int defence;
     private  int initiative;
-
 
     public Bugemon(String imagePath, Type type, int attack, int defence, int initiative, int maxHP) {
         this.imagePath = imagePath;
@@ -23,6 +23,7 @@ public class Bugemon {
         this.currentHP = maxHP;
         this.defaultAttack = attack;
         this.defaultDefence = defence;
+        this.defaultInitiative = initiative;
     }
 
     public String getImagePath() {
@@ -43,6 +44,18 @@ public class Bugemon {
 
     public int getInitiative() {
         return initiative;
+    }
+
+    public int getCurrentHP() {
+        return currentHP;
+    }
+
+    public int getMaxHP() {
+        return maxHP;
+    }
+
+    public int setCurrentHP(int value) {
+        return currentHP = value;
     }
 
     public void heal(int value) {
@@ -67,5 +80,6 @@ public class Bugemon {
     public void resetMalus() {
         attack = defaultAttack;
         defence = defaultDefence;
+        initiative = defaultInitiative;
     }
 }

@@ -16,6 +16,19 @@ public class GameObjectEffect {
         this.modifier = modifier;
         this.duration = duration;
     }
+
+    public EffectType getType() {
+        return this.type;
+    }
+
+    public Stat getStat() {
+        return this.stat;
+    }
+
+    public int getModifier() {
+        return this.modifier;
+    }
+
     public void useGameObject(Bugemon ally, Bugemon ennemy){
         if (target == TargetType.SELF) applyGameObjectEffect(ally);
         if (target == TargetType.ENEMY) applyGameObjectEffect(ennemy);

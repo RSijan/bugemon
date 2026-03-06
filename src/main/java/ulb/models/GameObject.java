@@ -21,6 +21,18 @@ public class GameObject {
         return this.id;
     }
 
+    public String getName() {
+        return this.name;
+    }
+
+    public GameObjectEffect getEffect() {
+        return this.effect;
+    }
+
+    public String getCategory() {
+        return this.category;
+    }
+
     @Override
     public String toString() {
         return "GameObject{" +

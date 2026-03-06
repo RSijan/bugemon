@@ -15,6 +15,13 @@ public class GameObjectParser {
 
     public static Map<String, GameObject> parseGameObjects(String filePath) {
 
+        /**
+         * Parses a JSON file containing the game objects.
+         * The function builds the corresponding GameObject and GameObjectEffect instances.
+         * @param filePath path to the JSON file containing the game objects
+         * @return a Map associating each object's id (String) with the corresponding GameObject
+         */
+
         Map<String, GameObject> objects = new HashMap<>();
 
         try {
@@ -46,8 +53,8 @@ public class GameObjectParser {
 
                 String targetString = effetNode.get("cible").asText();
                 TargetType target = switch (targetString) {
-                    case "Lanceur" -> TargetType.SELF;
-                    case "Ennemi" -> TargetType.ENEMY;
+                    case "lanceur" -> TargetType.SELF;
+                    case "adversaire" -> TargetType.ENEMY;
                     default -> throw new IllegalArgumentException("Cible inconnue: " + targetString);
                 };
 
@@ -90,6 +97,13 @@ public class GameObjectParser {
     public static Map<GameObject, Integer> parseStartingInventory(
             String filePath,
             Map<String, GameObject> allObjects) {
+
+        /**
+         * Parses a JSON file containing the player's starting inventory (object id and quantity).
+         * @param filePath path to the JSON file containing the starting inventory
+         * @param allObjects Map containing all game objects indexed by their id
+         * @return a Map associating each GameObject present in the inventory with its quantity
+         */
 
         Map<GameObject, Integer> inventory = new HashMap<>();
 
