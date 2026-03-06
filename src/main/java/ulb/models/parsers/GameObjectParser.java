@@ -8,14 +8,14 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 
 public class GameObjectParser {
-    public static Map<String, GameObject> parse(String filePath) {
+    private static final ObjectMapper mapper = new ObjectMapper();
+
+    public static Map<String, GameObject> parseGameObjects(String filePath) {
 
         Map<String, GameObject> objects = new HashMap<>();
-        ObjectMapper mapper = new ObjectMapper();
 
         try {
             JsonNode root = mapper.readTree(new File(filePath));
@@ -31,28 +31,42 @@ public class GameObjectParser {
 
                 // Effet
                 JsonNode effetNode = node.get("effet");
+                if (effetNode == null) {
+                    throw new IllegalArgumentException("Objet sans effet: " + id);
+                }
 
-                String type = effetNode.get("type").asText();
+                String typeString = effetNode.get("type").asText();
+
+                EffectType type = switch (typeString) {
+                    case "soin" -> EffectType.HEAL;
+                    case "stat_modifier" -> EffectType.STAT_MODIFIER;
+                    case "reset_malus" -> EffectType.RESET_MALUS;
+                    default -> throw new IllegalArgumentException("Type inconnu: " + typeString);
+                };
 
                 String targetString = effetNode.get("cible").asText();
-                TargetType target;
-                if (targetString == "Lanceur") target = TargetType.SELF;
-                else target = TargetType.ENEMY;
+                TargetType target = switch (targetString) {
+                    case "Lanceur" -> TargetType.SELF;
+                    case "Ennemi" -> TargetType.ENEMY;
+                    default -> throw new IllegalArgumentException("Cible inconnue: " + targetString);
+                };
 
                 int value = 0;
                 Stat stat = null;
                 int modifier = 0;
-                String duration = "";
+                String duration = null;
                 if (effetNode.has("valeur"))
                     value = effetNode.get("valeur").asInt();
 
                 if (effetNode.has("stat")) {
                     String statString = effetNode.get("stat").asText();
-                    if (statString == "attaque") stat = Stat.ATTACK;
-                    if (statString == "defense") stat = Stat.DEFENSE;
-                    if (statString == "initiative") stat = Stat.INITIATIVE;
+                    stat = switch (statString) {
+                        case "attaque" -> Stat.ATTACK;
+                        case "defense" -> Stat.DEFENSE;
+                        case "initiative" -> Stat.INITIATIVE;
+                        default -> throw new IllegalArgumentException("Stat inconnue: " + statString);
+                    };
                 }
-
 
 
                 if (effetNode.has("modificateur"))
@@ -61,9 +75,9 @@ public class GameObjectParser {
                 if (effetNode.has("duree"))
                     duration = effetNode.get("duree").asText();
 
-                GameObjectEffect effect = new GameObjectEffect(type, target, value,stat,modifier,duration);
-                GameObject gameObject = new GameObject(id,name,description, category,effect,sprite);
-                objects.put(id,gameObject);
+                GameObjectEffect effect = new GameObjectEffect(type, target, value, stat, modifier, duration);
+                GameObject gameObject = new GameObject(id, name, description, category, effect, sprite);
+                objects.put(id, gameObject);
             }
 
         } catch (IOException e) {
@@ -78,7 +92,6 @@ public class GameObjectParser {
             Map<String, GameObject> allObjects) {
 
         Map<GameObject, Integer> inventory = new HashMap<>();
-        ObjectMapper mapper = new ObjectMapper();
 
         try {
             JsonNode root = mapper.readTree(new File(filePath));
@@ -95,11 +108,9 @@ public class GameObjectParser {
                     String gameObjectId = entry.getKey();
                     int quantity = entry.getValue().asInt();
 
-                    if (allObjects.containsKey(gameObjectId)) {
-
-                        GameObject gameObject = allObjects.get(gameObjectId);
+                    GameObject gameObject = allObjects.get(gameObjectId);
+                    if (gameObject != null) {
                         inventory.put(gameObject, quantity);
-
                     } else {
                         System.out.println("Objet inconnu dans inventaire_depart : " + gameObjectId);
                     }
