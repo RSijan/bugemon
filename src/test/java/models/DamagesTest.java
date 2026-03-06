@@ -2,11 +2,19 @@ package models;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.junit.experimental.runners.Enclosed;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+
 import ulb.models.Attack;
 import ulb.models.Bugemon;
 import ulb.models.Damages;
 import ulb.models.Type;
 
+import java.util.Arrays;
+import java.util.Collection;
+
+@RunWith(Enclosed.class)
 public class DamagesTest {
 
     @Test
@@ -55,5 +63,52 @@ public class DamagesTest {
 
         float critical = dmg.criticalHitCalculation();
         Assert.assertTrue(critical == 1f || critical == 1.5f);
+    }
+
+    @RunWith(Parameterized.class)
+    public static class MultiplicatorParameterizedTest {
+
+        private final Type attackType;
+        private final Type defenderType;
+        private final float expected;
+
+        public MultiplicatorParameterizedTest(Type attackType, Type defenderType, float expected) {
+            this.attackType = attackType;
+            this.defenderType = defenderType;
+            this.expected = expected;
+        }
+
+        @Parameterized.Parameters
+        public static Collection<Object[]> data() {
+            return Arrays.asList(new Object[][]{
+                    {Type.FLORA, Type.AQUA, 1.5f},
+                    {Type.FLORA, Type.LITHO, 0.75f},
+                    {Type.AQUA, Type.PYRO, 1.5f},
+                    {Type.AQUA, Type.FLORA, 0.75f},
+                    {Type.PYRO, Type.LITHO, 1.5f},
+                    {Type.PYRO, Type.AQUA, 0.75f},
+                    {Type.LITHO, Type.FLORA, 1.5f},
+                    {Type.LITHO, Type.PYRO, 0.75f},
+
+                    // neutral interactions
+                    {Type.FLORA, Type.PYRO, 1f},
+                    {Type.AQUA, Type.LITHO, 1f},
+                    {Type.PYRO, Type.FLORA, 1f},
+                    {Type.LITHO, Type.AQUA, 1f}
+            });
+        }
+
+        @Test
+        public void multiplicatorMatchesTypeChart() {
+
+            Bugemon attacker = new Bugemon("attacker.png", attackType, 50, 30, 10, 100);
+            Bugemon defender = new Bugemon("defender.png", defenderType, 40, 20, 8, 100);
+
+            Attack attack = new Attack("TestAttack", 30, attackType);
+
+            Damages dmg = new Damages(attacker, defender, attack);
+
+            Assert.assertEquals(expected, dmg.getMultiplicator(), 0.0001);
+        }
     }
 }

@@ -13,14 +13,13 @@ import java.util.Map;
 public class GameObjectParser {
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    /**
+     * Parses a JSON file containing the game objects.
+     * The function builds the corresponding GameObject and GameObjectEffect instances.
+     * @param filePath path to the JSON file containing the game objects
+     * @return a Map associating each object's id (String) with the corresponding GameObject
+     */
     public static Map<String, GameObject> parseGameObjects(String filePath) {
-
-        /**
-         * Parses a JSON file containing the game objects.
-         * The function builds the corresponding GameObject and GameObjectEffect instances.
-         * @param filePath path to the JSON file containing the game objects
-         * @return a Map associating each object's id (String) with the corresponding GameObject
-         */
 
         Map<String, GameObject> objects = new HashMap<>();
 
@@ -94,16 +93,16 @@ public class GameObjectParser {
         return objects;
     }
 
+    /**
+     * Parses a JSON file containing the player's starting inventory (object id and quantity).
+     *
+     * @param filePath   path to the JSON file containing the starting inventory
+     * @param allObjects Map containing all game objects indexed by their id
+     * @return a Map associating each GameObject present in the inventory with its quantity
+     */
     public static Map<GameObject, Integer> parseStartingInventory(
             String filePath,
             Map<String, GameObject> allObjects) {
-
-        /**
-         * Parses a JSON file containing the player's starting inventory (object id and quantity).
-         * @param filePath path to the JSON file containing the starting inventory
-         * @param allObjects Map containing all game objects indexed by their id
-         * @return a Map associating each GameObject present in the inventory with its quantity
-         */
 
         Map<GameObject, Integer> inventory = new HashMap<>();
 

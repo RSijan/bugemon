@@ -10,7 +10,6 @@ public class Damages {
     private final float reductionFactor;
 
     private static final float BONUS_FACTOR_DAMAGE = 1.5f;
-    private static final float MALUS_FACTOR_DAMAGE = 0.75f;
     private static final float DEFAULT_FACTOR_DAMAGE = 1f;
     private static final Random RANDOM = new Random();
 
