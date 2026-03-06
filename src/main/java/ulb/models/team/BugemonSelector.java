@@ -54,9 +54,8 @@ public class BugemonSelector {
                 int initiative = stats.getInt("initiative");
                 BugemonType type = BugemonType.valueOf(obj.getString("type").toUpperCase());
                 Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
-                //Bugemon b2 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
                 bugedex.add(b1);
-                //bugedex.add(b2);
+
                 // TEST
 
                 /*Bugemon b = new Bugemon(
