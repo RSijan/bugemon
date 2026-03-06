@@ -18,7 +18,7 @@ public class Team {
         this.activeBugemon = null;
     }
 
-    boolean addBugemon(Bugemon b) {
+    public boolean addBugemon(Bugemon b) {
         /**
          * @param A bugemon
          * Adds a bugemon to the team
@@ -41,7 +41,7 @@ public class Team {
         return true;
     }
 
-    boolean removeBugemon(Bugemon b) {
+    public boolean removeBugemon(Bugemon b) {
         /**
          * @param A bugemon
          * Removes a bugemon from the team
@@ -90,8 +90,9 @@ public class Team {
         return this.activeBugemon;
     }
 
-    public String  getName()               { return this.name; }
-    public int     getCurrentSize()        { return this.members.size(); }
-    public Bugemon getActiveBugemon()      { return this.activeBugemon; }
-    public boolean teamContains(Bugemon b) { return this.members.contains(b); }
+    public String        getName()               { return this.name; }
+    public int           getCurrentSize()        { return this.members.size(); }
+    public List<Bugemon> getMembers()            { return this.members; }
+    public Bugemon       getActiveBugemon()      { return this.activeBugemon; }
+    public boolean       teamContains(Bugemon b) { return this.members.contains(b); }
 }

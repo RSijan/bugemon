@@ -2,6 +2,7 @@ package ulb.models.bugemon;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Bugemon {
     private String name;
@@ -75,7 +76,21 @@ public class Bugemon {
         }
     }
 
-    String getName() { return this.name; }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Bugemon bugemon = (Bugemon) o;
+        return Objects.equals(this.name, bugemon.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
+    }
+
+    public String getName() { return this.name; }
     int getCurrentHP() { return this.currentHP; }
     int getMaxHP() { return this.maxHP; }
     int getAttack() { return this.attack; }
@@ -83,5 +98,4 @@ public class Bugemon {
     int getSpeed() { return this.speed; }
     BugemonType getType() { return this.type; }
     List<Attack> getMoveSet() {return this.moveSet;}
-
 }

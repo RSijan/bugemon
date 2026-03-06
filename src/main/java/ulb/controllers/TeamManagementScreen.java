@@ -5,11 +5,11 @@ import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.team.BugemonSelection;
+import ulb.models.team.BugemonSelector;
 
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -20,61 +20,128 @@ public class TeamManagementScreen implements Initializable {
     private GridPane teamGrid;
     @FXML
     private GridPane availableGrid;
-    private BugemonSelection all_bugemon;
+    private BugemonSelector bugemonSelector;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        //Récupérer tous les Bugémons
-        this.all_bugemon = new BugemonSelection(new ArrayList<>());
+        this.bugemonSelector = new BugemonSelector();
 
-        // Affichage
         fillGridTeam();
         displayCatalog();
     }
 
     private void fillGridTeam() {
+        teamGrid.getChildren().clear();
+        List<Bugemon> teamMembers = this.bugemonSelector.getCurrentTeam().getMembers();
 
-        List<Bugemon>team = this.all_bugemon.getAvailableBugemons();
         int col = 0;
         int row = 0;
 
-        // A modifier
-        for (int i = 0; i < Math.min(team.size(), 6); i++) {
-            Bugemon b = team.get(i);
+        for (int i = 0; i < 6; i++) {
+            javafx.scene.layout.StackPane slot = new javafx.scene.layout.StackPane();
+            slot.setPrefSize(100, 100);
+            slot.setStyle("-fx-border-color: #444444; -fx-border-width: 2; -fx-background-color: rgba(0,0,0,0.05); -fx-border-radius: 5;");
 
-            ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
-            sprite.setFitWidth(80);
-            sprite.setFitHeight(80);
+            if (i < teamMembers.size()) {
+                Bugemon b = teamMembers.get(i);
 
-            // Ajouter à la grille
-            teamGrid.add(sprite, col, row);
+                javafx.scene.layout.VBox container = new javafx.scene.layout.VBox(5);
+                container.setAlignment(javafx.geometry.Pos.CENTER);
 
-            col++;
-            if (col >= 3) {
-                col = 0;
-                row++;
+                ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
+                sprite.setFitWidth(60);
+                sprite.setFitHeight(60);
+
+                javafx.scene.control.Label nameLabel = new javafx.scene.control.Label(b.getName());
+                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 10px;");
+
+                container.getChildren().addAll(sprite, nameLabel);
+                slot.getChildren().add(container);
             }
+
+            teamGrid.add(slot, col, row);
+            col++;
+            if (col >= 3) { col = 0; row++; }
         }
     }
 
     private void displayCatalog() {
         availableGrid.getChildren().clear();
-        List<Bugemon> catalogue = all_bugemon.getAvailableBugemons();
+        List<Bugemon> bugedex = this.bugemonSelector.getAvailableBugemons();
 
         int col = 0;
         int row = 0;
 
-        for (Bugemon b : catalogue) {
-            // Créer le cadre (ImageView)
+        for (Bugemon b : bugedex) {
+            javafx.scene.layout.VBox vbox = new javafx.scene.layout.VBox(3);
+            vbox.setAlignment(javafx.geometry.Pos.CENTER);
+
             ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
-            sprite.setFitWidth(60);
-            sprite.setFitHeight(60);
-            sprite.setStyle("-fx-cursor: hand;");
+            sprite.setFitWidth(50);
+            sprite.setFitHeight(50);
 
+            javafx.scene.control.Label nameLabel = new javafx.scene.control.Label(b.getName());
+            nameLabel.setStyle("-fx-font-size: 9px;");
 
+            vbox.getChildren().addAll(sprite, nameLabel);
 
-            availableGrid.add(sprite, col++, row);
-            if (col > 9) { col = 0; row++; } // 8 bugémons par ligne
+            javafx.scene.layout.StackPane cell = new javafx.scene.layout.StackPane();
+            cell.getChildren().add(vbox);
+            cell.setPadding(new javafx.geometry.Insets(5));
+
+            if (this.bugemonSelector.getCurrentTeam().teamContains(b)) {
+                cell.setStyle("-fx-background-color: rgba(255, 0, 0, 0.2); -fx-border-color: red; -fx-border-width: 2; -fx-cursor: hand;");
+            } else {
+                cell.setStyle("-fx-cursor: hand;");
+            }
+
+            cell.setOnMouseClicked(event -> {
+                boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
+                boolean isSpeciesAlreadyInTeam = this.bugemonSelector.getCurrentTeam().teamContains(b);
+
+                if (isCurrentCellSelected) {
+                    // If this specific bugemon is selected, remove it
+                    if (this.bugemonSelector.getCurrentTeam().removeBugemon(b)) {
+                        fillGridTeam();
+                        cell.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-cursor: hand;");
+                    }
+                } else if (isSpeciesAlreadyInTeam) {
+                    // If the same bugemon is already selected, visual feedback
+                    triggerDuplicateWarning(cell);
+                } else {
+                    // Bugemon not in team, add it
+                    if (this.bugemonSelector.getCurrentTeam().addBugemon(b)) {
+                        fillGridTeam();
+                        cell.setStyle("-fx-background-color: rgba(255, 0, 0, 0.2); -fx-border-color: red; -fx-border-width: 2; -fx-cursor: hand;");
+                    } else {
+                        triggerMaxSizeWarning(cell);
+                    }
+                }
+            });
+
+            availableGrid.add(cell, col++, row);
+            if (col > 9) { col = 0; row++; }
         }
+    }
+
+    private void triggerDuplicateWarning(StackPane cell) {
+        cell.setStyle("-fx-background-color: rgba(255, 165, 0, 0.4); -fx-border-color: orange; -fx-border-width: 2; -fx-cursor: wait;");
+
+        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        pause.setOnFinished(e -> cell.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-cursor: hand;"));
+        pause.play();
+    }
+
+    private void triggerMaxSizeWarning(StackPane cell) {
+        cell.setStyle("-fx-background-color: rgba(0,166,255,0.4); -fx-border-color: #0099ff; -fx-border-width: 2; -fx-cursor: wait;");
+
+        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        pause.setOnFinished(e -> cell.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-cursor: hand;"));
+        pause.play();
+    }
+
+    private boolean isThisSpecificInstanceInTeam(Bugemon b) {
+        // Checks if memory address of bugemon is in members list
+        return this.bugemonSelector.getCurrentTeam().getMembers().stream().anyMatch(member -> member == b);
     }
 }

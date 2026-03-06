@@ -12,15 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class BugemonSelectionTest {
+public class BugemonSelectorTest {
 
     String team_name_test = "team_name";
     BugemonType testType = BugemonType.LITHO;
 
     @Test
     public void testSelectUnavailableBugemon() {
-        List<Bugemon> empty_bugedex = new ArrayList<>();
-        BugemonSelection selector = new BugemonSelection(empty_bugedex);
+        BugemonSelector selector = new BugemonSelector();
         Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, testType, "test_path.png");
 
         selector.selectBugemon(testBugemon);

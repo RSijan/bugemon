@@ -14,16 +14,16 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
-public class BugemonSelection {
+public class BugemonSelector {
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
 
-    public BugemonSelection(List<Bugemon> bugedex) {
+    public BugemonSelector() {
         currentTeam = new Team("");
         availableBugemons = extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
     }
 
-    public List<Bugemon> extractBugedex() {
+    private List<Bugemon> extractBugedex() {
         List<Bugemon> bugedex = new ArrayList<>();
 
         try {
@@ -46,7 +46,20 @@ public class BugemonSelection {
                 String spriteName = obj.getString("sprite");
                 String fullPath = Config.BUGEMON_SPRITES_PATH + spriteName;
 
-                Bugemon b = new Bugemon(
+                // TEST
+                String nom = obj.getString("nom");
+                int pv = stats.getInt("pv");
+                int attaque = stats.getInt("attaque");
+                int defense = stats.getInt("defense");
+                int initiative = stats.getInt("initiative");
+                BugemonType type = BugemonType.valueOf(obj.getString("type").toUpperCase());
+                Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
+                Bugemon b2 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
+                bugedex.add(b1);
+                bugedex.add(b2);
+                // TEST
+
+                /*Bugemon b = new Bugemon(
                         obj.getString("nom"),
                         stats.getInt("pv"),
                         stats.getInt("attaque"),
@@ -55,7 +68,7 @@ public class BugemonSelection {
                         BugemonType.valueOf(obj.getString("type").toUpperCase()),
                         fullPath
                 );
-                bugedex.add(b);
+                bugedex.add(b);*/
             }
         } catch (Exception e) {
             System.err.println("Error while reading file : " + e.getMessage());
@@ -65,35 +78,17 @@ public class BugemonSelection {
         return bugedex;
     }
 
-    void selectBugemon(Bugemon b) {
+    public boolean selectBugemon(Bugemon b) {
         if (!availableBugemons.contains(b)) {
             System.out.println("The selected bugemon is not available");
-            return;
+            return false;
         }
 
-        if (currentTeam.addBugemon(b)) { // If the bugemon is available and has been successfully added
-
-            // Color the corresponding cell
-
-        }
-
-        else { System.out.println("The selected bugemon was not added to the team"); }
-
+        return currentTeam.addBugemon(b);
     }
 
-    void unselectBugemon(Bugemon b) {
-        if (!availableBugemons.contains(b)) {
-            System.out.println("The selected bugemon is not available");
-            return;
-        }
-
-        if (currentTeam.removeBugemon(b)) { // If the bugemon has been successfully removed
-
-            // Uncolor the corresponding cell
-
-        }
-
-        else { System.out.println("The selected bugemon is not in the team"); }
+    public boolean unselectBugemon(Bugemon b) {
+        return currentTeam.removeBugemon(b);
     }
 
     void selectRandomBugemon() {
@@ -108,4 +103,5 @@ public class BugemonSelection {
 
     public List<Bugemon> getAvailableBugemons() { return availableBugemons; }
     public Team          getCurrentTeam()       { return currentTeam; }
+    public boolean       isSelected(Bugemon b)  { return currentTeam.teamContains(b); }
 }
