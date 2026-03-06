@@ -58,6 +58,10 @@ public class Bugemon {
         return currentHP = value;
     }
 
+    /**
+     * Heals the entity by a given amount without exceeding the maximum HP.
+     * @param value the amount of HP to restore (must be non-negative)
+     */
     public void heal(int value) {
         if (value < 0) {
             throw new IllegalArgumentException("Heal amount cannot be negative");
@@ -69,6 +73,11 @@ public class Bugemon {
         currentHP = currentHP + value;
     }
 
+    /**
+     * Updates the value of the specified stat by adding the given value.
+     * @param stat the stat to update (ATTACK, DEFENSE, or INITIATIVE)
+     * @param value the value to add to the selected stat
+     */
     public void updateStat(Stat stat, int value) {
         switch (stat) {
             case ATTACK -> attack += value;
@@ -77,6 +86,9 @@ public class Bugemon {
         }
     }
 
+    /**
+     * Resets all stats to their default values.
+     */
     public void resetMalus() {
         attack = defaultAttack;
         defence = defaultDefence;

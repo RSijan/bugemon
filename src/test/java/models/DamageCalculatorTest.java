@@ -8,14 +8,14 @@ import org.junit.runners.Parameterized;
 
 import ulb.models.Attack;
 import ulb.models.Bugemon;
-import ulb.models.Damages;
+import ulb.models.DamageCalculator;
 import ulb.models.Type;
 
 import java.util.Arrays;
 import java.util.Collection;
 
 @RunWith(Enclosed.class)
-public class DamagesTest {
+public class DamageCalculatorTest {
 
     @Test
     public void multiplicatorReflectsTypeEffectiveness() {
@@ -23,10 +23,10 @@ public class DamagesTest {
         Bugemon defender = new Bugemon("defender.png", Type.AQUA, 40, 20, 8, 100);
         Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
 
-        Damages dmg = new Damages(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
         // FLORA vs AQUA = bonus 1.5
-        Assert.assertEquals(1.5f, dmg.getMultiplicator(), 0.0001);
+        Assert.assertEquals(1.5f, dmg.getMultiplier(), 0.0001);
     }
 
     @Test
@@ -35,20 +35,20 @@ public class DamagesTest {
         Bugemon secondBug = new Bugemon("second.png", Type.AQUA, 40, 25, 10, 100);
         Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
 
-        Damages dmg = new Damages(firstBug, secondBug, attack);
+        DamageCalculator dmg = new DamageCalculator(firstBug, secondBug, attack);
 
         Assert.assertEquals(firstBug, dmg.getFirstToHit());
     }
 
     @Test
-    public void damageCalculationIsPositive() {
+    public void calculateDamageIsPositive() {
         Bugemon attacker = new Bugemon("attacker.png", Type.PYRO, 50, 30, 10, 100);
         Bugemon defender = new Bugemon("defender.png", Type.LITHO, 40, 20, 8, 100);
         Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
 
-        Damages dmg = new Damages(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
-        float damage = dmg.damageCalculation();
+        float damage = dmg.calculateDamage();
 
         Assert.assertTrue(damage > 0);
     }
@@ -59,7 +59,7 @@ public class DamagesTest {
         Bugemon defender = new Bugemon("defender.png", Type.PYRO, 40, 20, 8, 100);
         Attack attack = new Attack("Leaf Blade" ,40, Type.FLORA);
 
-        Damages dmg = new Damages(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
         float critical = dmg.criticalHitCalculation();
         Assert.assertTrue(critical == 1f || critical == 1.5f);
@@ -106,9 +106,9 @@ public class DamagesTest {
 
             Attack attack = new Attack("TestAttack", 30, attackType);
 
-            Damages dmg = new Damages(attacker, defender, attack);
+            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
-            Assert.assertEquals(expected, dmg.getMultiplicator(), 0.0001);
+            Assert.assertEquals(expected, dmg.getMultiplier(), 0.0001);
         }
     }
 }
