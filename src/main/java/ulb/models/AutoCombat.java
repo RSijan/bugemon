@@ -109,13 +109,9 @@ public class AutoCombat {
 
         Attack attack = pickRandomAttack(attacker);
 
-        // When story 6 is implemented
-        // int damage = calculateDamage(attacker, defender, attack)
-        // attacker and defender are Bugemons
-
-        // Current way to calculate damage
-        int damage = attack.getPower();
-        defender.takeDamage(damage);
+        DamageCalculator damageCalculator = new DamageCalculator(attacker, defender,attack);
+        float damage = damageCalculator.calculateDamage();
+        defender.takeDamage((int) damage);
 
         pendingCombatSteps.addLast(new CombatStep(
                 StepType.ATTACK,
