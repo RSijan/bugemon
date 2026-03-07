@@ -40,10 +40,10 @@ public class GameObjectReward implements Reward {
         // this is what java wants me to do
         // FIXME: Consider caching the parsed full item list Somewhere at least
         List<GameObject> itemList = new java.util.ArrayList<>(
-                GameObjectParser.parse(
-                        Objects.requireNonNull(
-                                GameObjectReward.class
-                                        .getResource(Config.OBJECT_LIST_PATH)))
+                GameObjectParser.parseGameObjects(
+                                String.valueOf(Objects.requireNonNull(
+                                        GameObjectReward.class
+                                                .getResource(Config.OBJECT_LIST_PATH))))
                         .values()
                         .stream()
                         .toList()

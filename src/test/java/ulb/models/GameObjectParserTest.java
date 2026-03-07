@@ -44,7 +44,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parse(file.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
 
         assertEquals(1, objects.size());
         assertTrue(objects.containsKey("baie_revigorante"));
@@ -77,7 +77,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parse(file.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
 
         GameObject obj = objects.get("serum_offensif");
 
@@ -117,7 +117,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parse(file.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
 
         assertEquals(2, objects.size());
     }
@@ -145,7 +145,7 @@ public class GameObjectParserTest {
                 "}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parse(objectsFile.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
@@ -184,7 +184,7 @@ public class GameObjectParserTest {
                 "}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parse(objectsFile.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
@@ -204,7 +204,7 @@ public class GameObjectParserTest {
         String jsonObjects = "{\n  \"objets\": []\n}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parse(objectsFile.toURL());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
