@@ -21,7 +21,7 @@ public class App extends Application {
         stage.setTitle("Bugémon");
 
         MetaController metaController = new MetaController(stage);
-        metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
+        metaController.switchScene(MetaController.Scenes.BUGEMON_REWARD_SCREEN);
         //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
     }
 }

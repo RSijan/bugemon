@@ -32,9 +32,7 @@ public class GameObjectReward implements Reward {
     }
 
     @Override
-    public void applyReward() {
-        System.out.println("TODO: Actually add the item to the inventory");
-    }
+    public void applyReward() {}
 
     public static Reward getRandom() {
         // this is what java wants me to do

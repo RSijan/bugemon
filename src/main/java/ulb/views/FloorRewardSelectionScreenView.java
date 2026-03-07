@@ -1,53 +1,66 @@
-package ulb.controllers;
+package ulb.views;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
+import ulb.controllers.FloorRewardScreenController;
 import ulb.models.Reward;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import static ulb.config.Config.REWARD_SELECTION_SCREEN_FXML_PATH;
+
 // Set les labels selon les rewards
 // Set les images qui vont avec
-public class RewardSelectionScreen implements Initializable {
+public class FloorRewardSelectionScreenView extends View implements Initializable {
+    private FloorRewardScreenController controller;
     @FXML
     private ImageView rewardImage1;
-
     @FXML
     private ImageView rewardImage2;
-
     @FXML
     private ImageView rewardImage3;
-
     @FXML
     private Label reward1Name;
-
     @FXML
     private Label reward1Desc;
-
     @FXML
     private Label reward2Name;
-
     @FXML
     private Label reward2Desc;
-
     @FXML
     private Label reward3Name;
-
     @FXML
     private Label reward3Desc;
-
     private List<Reward> rewards;
+
+    public FloorRewardSelectionScreenView() throws IOException {
+        super(REWARD_SELECTION_SCREEN_FXML_PATH);
+        this.controller = null;
+    }
+
+    public FloorRewardSelectionScreenView(String fxmlPath) throws IOException {
+        super(fxmlPath);
+    }
+
+    @Override
+    protected String getTitle() {
+        return "Choisissez une récompense.";
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
+    }
+
+    public void setController(FloorRewardScreenController controller) {
+        this.controller = controller;
     }
 
     public void setRewards(List<Reward> rewards) {
