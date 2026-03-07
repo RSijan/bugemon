@@ -21,7 +21,6 @@ public class App extends Application {
 
         MetaController metaController = new MetaController(stage);
         metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
-
         //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
     }
 }
