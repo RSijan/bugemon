@@ -41,7 +41,7 @@ public class AutoCombatController {
     }
 
     public void setupCombat() throws Exception{
-        List<Bugemon> randomBugemons = SpriteUtils.getRandomBugemons(3);
+        List<String> randomBugemons = SpriteUtils.getRandomBugemonsSprites(3);
         Bugemon playerBugemon = randomBugemons.get(0);
         Bugemon enemyBugemon = randomBugemons.get(1);
         Bugemon enemyBugemon2 = randomBugemons.get(2);

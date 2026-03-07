@@ -2,7 +2,6 @@ package ulb.utils;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.Bugemon;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,18 +31,18 @@ public class SpriteUtilsTest {
     @Test
     public void randomBugemonsAreRightAmount() throws Exception {
         for (int i = 0; i < 10; i++) {
-            Assert.assertEquals(i, SpriteUtils.getRandomBugemons(i).size());
+            Assert.assertEquals(i, SpriteUtils.getRandomBugemonsSprites(i).size());
         }
     }
 
     @Test
     public void randomBugemonsAreDistinct() throws Exception {
-        List<String> randomBugemon = SpriteUtils.getRandomBugemons(3);
+        List<String> randomBugemon = SpriteUtils.getRandomBugemonsSprites(3);
         Assert.assertEquals(new ArrayList<>(randomBugemon), randomBugemon.stream().distinct().collect(Collectors.toList()));
     }
 
     @Test
     public void tooManyRandomBugemonsThrow() {
-        Assert.assertThrows(Exception.class, () -> SpriteUtils.getRandomBugemons(25));
+        Assert.assertThrows(Exception.class, () -> SpriteUtils.getRandomBugemonsSprites(25));
     }
 }

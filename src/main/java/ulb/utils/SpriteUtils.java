@@ -5,7 +5,6 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import ulb.config.Config;
-import ulb.models.Bugemon;
 
 import java.net.URI;
 import java.net.URL;
@@ -55,10 +54,10 @@ public class SpriteUtils {
         return bugemons;
     }
 
-    public static List<String> getRandomBugemons(int count) throws Exception {
-        return getRandomBugemons(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
+    public static List<String> getRandomBugemonsSprites(int count) throws Exception {
+        return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
-    public static List<String> getRandomBugemons(URL resourcePath, int count) throws Exception {
+    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
 
         if (allBugemons.size() < count) {
