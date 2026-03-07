@@ -12,14 +12,17 @@ import ulb.controllers.AutoCombatController;
 import ulb.models.Bugemon;
 import ulb.models.CombatStep;
 import ulb.models.StepType;
+import ulb.models.Type;
 
 public class AutoCombatView {
     @FXML private ImageView playerSprite;
+    @FXML private ImageView typeBugemonPlayer;
     @FXML private Label playerNameLabel;
     @FXML private ProgressBar playerHpBar;
     @FXML private Label playerHpLabel;
 
     @FXML private ImageView enemySprite;
+    @FXML private ImageView typeBugemonEnemy;
     @FXML private Label enemyNameLabel;
     @FXML private ProgressBar enemyHpBar;
     @FXML private Label enemyHpLabel;
@@ -56,6 +59,7 @@ public class AutoCombatView {
             } else {
                 playerSprite.setImage(null);
             }
+            typeBugemonPlayer.setImage(new Image(getTypeImagePath(activeBugemon.getType())));
         } else {
             playerNameLabel.setText("No active Bugémon");
             playerHpBar.setProgress(0.0);
@@ -74,6 +78,7 @@ public class AutoCombatView {
             } else {
                 enemySprite.setImage(null);
             }
+            typeBugemonEnemy.setImage(new Image(getTypeImagePath(activeEnemyBugemon.getType())));
         } else {
             enemyNameLabel.setText("No active Bugémon");
             enemyHpBar.setProgress(0.0);
@@ -81,6 +86,28 @@ public class AutoCombatView {
             enemySprite.setImage(null);
         }
 
+    }
+
+    /**
+     * Returns the path of the image corresponding to the Bugémon's type.
+     * @param type The Bugémon's type (e.g., "Fire", "Water", "Plant")
+     * @return The path to the image as a String
+     */
+    private String getTypeImagePath(Type type) {
+        if (type == null) return null;
+
+        switch (type) {
+            case PYRO:
+                return "src/main/resources/ulb/assets/png/typeImages/Pyro.png";
+            case FLORA:
+                return "src/main/resources/ulb/assets/png/typeImages/Flora.png";
+            case AQUA:
+                return "src/main/resources/ulb/assets/png/typeImages/Aqua.png";
+            case LITHO:
+                return "src/main/resources/ulb/assets/png/typeImages/Litho.png";
+            default:
+                return "/images/types/unknown.png"; // TODO: à enlever
+        }
     }
 
     @FXML
