@@ -5,7 +5,9 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ChoiceBox;
+import ulb.PlayerState;
 import ulb.controllers.BugemonRewardScreenController;
+import ulb.models.Bugemon;
 
 import java.io.IOException;
 import java.net.URL;
@@ -14,11 +16,9 @@ import java.util.ResourceBundle;
 import static ulb.config.Config.BUGEMON_REWARD_SCREEN_FXML_PATH;
 
 public class BugemonRewardScreenView extends View implements Initializable {
-
-    ObservableList list = FXCollections.observableArrayList();
     private BugemonRewardScreenController controller;
     @FXML
-    private ChoiceBox<String> choiceBox;
+    private ChoiceBox<Bugemon> choiceBox;
 
     public BugemonRewardScreenView() throws IOException {
         super(BUGEMON_REWARD_SCREEN_FXML_PATH);
@@ -38,8 +38,9 @@ public class BugemonRewardScreenView extends View implements Initializable {
         loadData();
     }
 
-    private void loadData() {
-       //todo
+    public void loadData() {
+        choiceBox.getItems().clear();
+        PlayerState.getInstance().getTeam().stream().forEach(x -> choiceBox.getItems().add(x));
     }
 
 

@@ -9,11 +9,20 @@ import ulb.controllers.tower.FloorController;
 import java.io.IOException;
 
 public class MetaController {
-
     private final Stage stage;
     private final FloorController floorController;
     private final TitleScreenController titleScreenController;
+
+    public BugemonRewardScreenController getBugemonRewardScreenController() {
+        return bugemonRewardScreenController;
+    }
+
     private final BugemonRewardScreenController bugemonRewardScreenController;
+
+    public FloorRewardScreenController getFloorRewardScreenController() {
+        return floorRewardScreenController;
+    }
+
     private final FloorRewardScreenController floorRewardScreenController;
     public MetaController(Stage stage) throws IOException {
         this.stage = stage;
@@ -21,7 +30,6 @@ public class MetaController {
         this.floorController = new FloorController(this);
         this.bugemonRewardScreenController = new BugemonRewardScreenController(this);
         this.floorRewardScreenController = new FloorRewardScreenController(this);
-
     }
 
     public final void switchScene(Scenes scene) {

@@ -184,4 +184,9 @@ public class Bugemon {
         defence = defaultDefence;
         initiative = defaultInitiative;
     }
+
+    @Override
+    public String toString() {
+        return getName();
+    }
 }

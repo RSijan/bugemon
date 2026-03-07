@@ -1,6 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import ulb.PlayerState;
 
 import java.io.IOException;
 import java.util.Objects;
