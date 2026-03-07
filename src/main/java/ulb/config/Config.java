@@ -7,4 +7,6 @@ public class Config {
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final int MAX_STAT_UPGRADE = 20;
     public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/FloorTextScreen.fxml";
+    public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
+    //test auth
 }

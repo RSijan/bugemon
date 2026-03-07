@@ -7,6 +7,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import ulb.config.Config;
 import ulb.utils.SpriteUtils;
+import ulb.models.bugemon.Bugemon;
 
 import java.net.URL;
 import java.util.List;
