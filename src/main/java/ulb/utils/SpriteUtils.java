@@ -1,7 +1,10 @@
 package ulb.utils;
 
+import javafx.scene.image.Image;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import ulb.config.Config;
-import ulb.models.Bugemon;
 
 import java.net.URI;
 import java.net.URL;
@@ -13,16 +16,16 @@ import java.util.Objects;
 
 public class SpriteUtils {
 
-    public static List<Bugemon> loadBugemonsSprites() throws Exception {
+    public static List<String> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
-    public static List<Bugemon> loadBugemonsSprites(URL resourcePath) throws Exception {
+    public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
 
         // needed in order to work when packaged as a jar file
         // https://stackoverflow.com/a/37730853/28911258
         URI resourcePathURI = resourcePath.toURI();
-        List<Bugemon> bugemons = new ArrayList<>();
+        List<String> bugemons = new ArrayList<>();
         Path spritesDirectory;
 
         if (resourcePathURI.getScheme().equals("jar")) {
@@ -43,7 +46,7 @@ public class SpriteUtils {
             for (Path path : stream) {
                 String fileName = path.toString().toLowerCase();
                 if (fileName.endsWith(".png")) {
-                    bugemons.add(new Bugemon(path.toUri().toString()));
+                    bugemons.add(path.toUri().toString());
                 }
             }
         }
@@ -51,11 +54,11 @@ public class SpriteUtils {
         return bugemons;
     }
 
-    public static List<Bugemon> getRandomBugemons(int count) throws Exception {
-        return getRandomBugemons(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
+    public static List<String> getRandomBugemonsSprites(int count) throws Exception {
+        return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
-    public static List<Bugemon> getRandomBugemons(URL resourcePath, int count) throws Exception {
-        List<Bugemon> allBugemons = loadBugemonsSprites(resourcePath);
+    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
+        List<String> allBugemons = loadBugemonsSprites(resourcePath);
 
         if (allBugemons.size() < count) {
             throw new Exception("Not enough sprites found. Required: " + count + ", Found: " + allBugemons.size());
@@ -63,5 +66,14 @@ public class SpriteUtils {
 
         Collections.shuffle(allBugemons);
         return allBugemons.subList(0, count);
+    }
+
+    public static Image generatePlaceholderSprite() {
+        WritableImage writableImage = new WritableImage(1, 1);
+        PixelWriter pixelWriter = writableImage.getPixelWriter();
+
+        Color color = Color.color(254, 0, 220, 100);
+        pixelWriter.setColor(0, 0, color);
+        return writableImage;
     }
 }

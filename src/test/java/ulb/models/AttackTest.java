@@ -1,17 +1,13 @@
-package ulb.model.Bugemon;
+package ulb.models;
 
 import static org.junit.Assert.assertEquals;
 
 
 import org.junit.Test;
 
-import ulb.models.Attack;
-import ulb.models.AttackEffect;
-import ulb.models.BugemonType;
-
 public class AttackTest {
 
-    Attack testAttack = new Attack("Test Attack", 50, BugemonType.PYRO, new AttackEffect());
+    Attack testAttack = new Attack("Test Attack", 50, Type.PYRO, new AttackEffect());
 
     @Test
     public void testGetName() {
@@ -25,7 +21,7 @@ public class AttackTest {
 
     @Test
     public void testGetType() {
-        assertEquals("Attack getType should return the correct attack type!", BugemonType.PYRO, testAttack.getType());
+        assertEquals("Attack getType should return the correct attack type!", Type.PYRO, testAttack.getType());
     }
 
     @Test

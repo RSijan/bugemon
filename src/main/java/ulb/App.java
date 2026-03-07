@@ -3,6 +3,7 @@ package ulb;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import ulb.config.Config;
@@ -21,7 +22,6 @@ public class App extends Application {
 
         MetaController metaController = new MetaController(stage);
         metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
-
         //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
     }
 }

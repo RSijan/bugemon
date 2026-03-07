@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ulb.controllers.RewardSelectionScreen">
+
+
+    <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
+              AnchorPane.topAnchor="0.0">
+
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints vgrow="ALWAYS"/>
+            <RowConstraints vgrow="ALWAYS"/>
+        </rowConstraints>
+        <VBox alignment="CENTER" GridPane.rowIndex="0">
+
+            <Label alignment="CENTER" styleClass="title" text="Choisissez une récompense">
+                <VBox.margin>
+                    <Insets top="15.0" bottom="25.0"/>
+                </VBox.margin>
+            </Label>
+        </VBox>
+
+
+        <GridPane prefHeight="357.0" prefWidth="559.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0"
+                  AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" GridPane.rowIndex="1">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33"/>
+
+            </columnConstraints>
+
+            <VBox alignment="CENTER" GridPane.columnIndex="0" spacing="8">
+                <ImageView fx:id="rewardImage1" fitHeight="120" fitWidth="120" pickOnBounds="true"
+                           preserveRatio="true"/>
+                <Label fx:id="reward1Name" styleClass="centeredLabel" wrapText="true"/>
+                <Label fx:id="reward1Desc" styleClass="centeredLabel" wrapText="true"/>
+                <Button text="Choisir" onMouseClicked="#reward1Choosen"/>
+                <padding>
+                    <Insets left="8" right="8" bottom="8"/>
+                </padding>
+            </VBox>
+
+
+            <VBox alignment="CENTER" GridPane.columnIndex="1" spacing="8">
+                <ImageView fx:id="rewardImage2" fitHeight="120" fitWidth="120" pickOnBounds="true"
+                           preserveRatio="true"/>
+                <Label fx:id="reward2Name" styleClass="centeredLabel" wrapText="true"/>
+                <Label fx:id="reward2Desc" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
+                <Button text="Choisir" onMouseClicked="#reward2Choosen"/>
+                <padding>
+                    <Insets left="8" right="8" bottom="8"/>
+                </padding>
+            </VBox>
+
+            <VBox alignment="CENTER" GridPane.columnIndex="2" spacing="8">
+                <ImageView fx:id="rewardImage3" fitHeight="120" fitWidth="120" pickOnBounds="true"
+                           preserveRatio="true"/>
+                <Label fx:id="reward3Name" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
+                <Label fx:id="reward3Desc" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
+                <Button text="Choisir" onMouseClicked="#reward3Choosen"/>
+                <padding>
+                    <Insets left="8" right="8" bottom="8"/>
+                </padding>
+            </VBox>
+            <rowConstraints>
+                <RowConstraints/>
+            </rowConstraints>
+        </GridPane>
+    </GridPane>
+
+
+</AnchorPane>

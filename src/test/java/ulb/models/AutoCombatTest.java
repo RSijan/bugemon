@@ -1,4 +1,4 @@
-package ulb.model.Bugemon;
+package ulb.models;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -7,17 +7,6 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
-
-import ulb.models.Attack;
-import ulb.models.AttackEffect;
-import ulb.models.AutoCombat;
-import ulb.models.Bugemon;
-import ulb.models.BugemonType;
-import ulb.models.CombatResult;
-import ulb.models.CombatStep;
-import ulb.models.MoveSetFullException;
-import ulb.models.StepType;
-import ulb.models.Team;
 
 public class AutoCombatTest {
     AutoCombat testAutoCombat = new AutoCombat();
@@ -89,7 +78,7 @@ public class AutoCombatTest {
 
     @Test
     public void testPickRandomAttackNoMovesThrows() {
-        Bugemon attacker = new Bugemon("NoMovesMon", 100, 20, 20, 20, BugemonType.PYRO);
+        Bugemon attacker = new Bugemon("NoMovesMon", Type.PYRO, 100, 20, 20, 20,"NoMovesMon.png");
 
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(attacker);
@@ -99,21 +88,21 @@ public class AutoCombatTest {
 
     @Test
     public void testLearnAttackThrowsWhenMoveSetFull() throws MoveSetFullException {
-        Bugemon attacker = new Bugemon("FullMovesMon", 100, 20, 20, 20, BugemonType.LITHO);
-        attacker.learnAttack(new Attack("Attack1", 10, BugemonType.LITHO, new AttackEffect()));
-        attacker.learnAttack(new Attack("Attack2", 20, BugemonType.LITHO, new AttackEffect()));
-        attacker.learnAttack(new Attack("Attack3", 30, BugemonType.LITHO, new AttackEffect()));
+        Bugemon attacker = new Bugemon("FullMovesMon", Type.LITHO, 100, 20, 20, 20, "NoFullMon.png");
+        attacker.learnAttack(new Attack("Attack1", 10, Type.LITHO, new AttackEffect()));
+        attacker.learnAttack(new Attack("Attack2", 20, Type.LITHO, new AttackEffect()));
+        attacker.learnAttack(new Attack("Attack3", 30, Type.LITHO, new AttackEffect()));
 
         MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> {
-            attacker.learnAttack(new Attack("Attack4", 40, BugemonType.LITHO, new AttackEffect()));
+            attacker.learnAttack(new Attack("Attack4", 40, Type.LITHO, new AttackEffect()));
         });
         assertTrue(e.getMessage().contains("has reached the limit of moves"));
     }
 
     @Test
     public void testPickRandomAttackSingleMoveReturnsThatMove() throws MoveSetFullException {
-        Bugemon attacker = new Bugemon("Bugikarp", 100, 20, 20, 20, BugemonType.AQUA);
-        Attack onlyAttack = new Attack("Splash", 1, BugemonType.AQUA, new AttackEffect());
+        Bugemon attacker = new Bugemon("Bugikarp", Type.AQUA, 100, 20, 20, 20, "BugiKarp.png");
+        Attack onlyAttack = new Attack("Splash", 1, Type.AQUA, new AttackEffect());
         attacker.learnAttack(onlyAttack);
 
         Attack picked = testAutoCombat.pickRandomAttack(attacker);

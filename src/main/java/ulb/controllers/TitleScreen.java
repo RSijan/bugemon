@@ -6,8 +6,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import ulb.config.Config;
-import ulb.models.Bugemon;
 import ulb.utils.SpriteUtils;
+import ulb.models.Bugemon;
 
 import java.net.URL;
 import java.util.List;
@@ -33,7 +33,7 @@ public class TitleScreen implements Initializable {
         try {
             URL resourcePath = getClass().getResource(Config.BUGEMON_SPRITES_PATH);
 
-            List<Bugemon> bugemons = SpriteUtils.getRandomBugemons(resourcePath, 3);
+            List<String> bugemons = SpriteUtils.getRandomBugemonsSprites(resourcePath, 3);
 
             setImageFromBugemon(randomBugemonImage1, bugemons.get(0));
             setImageFromBugemon(randomBugemonImage2, bugemons.get(1));
@@ -43,12 +43,12 @@ public class TitleScreen implements Initializable {
         }
     }
 
-    private void setImageFromBugemon(ImageView imageView, Bugemon bugemon) {
+    private void setImageFromBugemon(ImageView imageView, String bugemon) {
         try {
-            Image image = new Image(bugemon.getImagePath());
+            Image image = new Image(bugemon);
             imageView.setImage(image);
         } catch (Exception e) {
-            System.out.println("Error setting image for " + bugemon.getImagePath() + ": " + e.getMessage());
+            System.out.println("Error setting image for " + bugemon + ": " + e.getMessage());
         }
     }
 
