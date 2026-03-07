@@ -1,6 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import ulb.PlayerState;
 import ulb.config.Config;
 import ulb.models.parsers.GameObjectParser;
 
@@ -8,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public class GameObjectReward implements Reward {
+public class GameObjectReward extends Reward {
     GameObject object;
 
     public GameObjectReward(GameObject object) {
@@ -32,16 +33,17 @@ public class GameObjectReward implements Reward {
     }
 
     @Override
-    public void applyReward() {}
+    public void applyReward(PlayerState state) {
+        state.getInventory().addGameObject(object);
+    }
 
     public static Reward getRandom() {
         // this is what java wants me to do
         // FIXME: Consider caching the parsed full item list Somewhere at least
         List<GameObject> itemList = new java.util.ArrayList<>(
                 GameObjectParser.parseGameObjects(
-                                String.valueOf(Objects.requireNonNull(
-                                        GameObjectReward.class
-                                                .getResource(Config.OBJECT_LIST_PATH))))
+                                Objects.requireNonNull(
+                                        GameObjectReward.class.getResource(Config.OBJECT_LIST_PATH)))
                         .values()
                         .stream()
                         .toList()

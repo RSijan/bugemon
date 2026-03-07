@@ -38,7 +38,6 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     private Label reward3Name;
     @FXML
     private Label reward3Desc;
-    private List<Reward> rewards;
 
     public FloorRewardSelectionScreenView() throws IOException {
         super(REWARD_SELECTION_SCREEN_FXML_PATH);
@@ -64,9 +63,6 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     }
 
     public void setRewards(List<Reward> rewards) {
-        // TODO REMOVE
-        this.rewards = rewards;
-
         try {
             if (rewards.size() != 3) {
                 throw new Exception("Reward count is not 3.");
@@ -90,16 +86,10 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     }
 
     public void reward1Choosen(MouseEvent mouseEvent) {
-        rewards.getFirst().applyReward();
+        controller.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) {
-        rewards.get(1).applyReward();
+    public void reward2Choosen(MouseEvent mouseEvent) { controller.chooseReward(1); }
 
-    }
-
-    public void reward3Choosen(MouseEvent mouseEvent) {
-        rewards.get(2).applyReward();
-
-    }
+    public void reward3Choosen(MouseEvent mouseEvent) { controller.chooseReward(2); }
 }

@@ -2,6 +2,7 @@ package ulb.models;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class Team {
     private String name;
@@ -58,5 +59,9 @@ public class Team {
         if (!bugemons.isEmpty()) {
             bugemons.remove(0);
         }
+    }
+
+    public Stream<Bugemon> stream() {
+        return bugemons.stream();
     }
 }
