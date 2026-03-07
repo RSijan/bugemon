@@ -6,7 +6,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
-import ulb.models.bugemon.Bugemon;
+import ulb.models.Bugemon;
 import ulb.models.team.BugemonSelector;
 
 import java.net.URL;

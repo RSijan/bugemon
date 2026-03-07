@@ -1,8 +1,8 @@
 package ulb.models.team;
 
 import ulb.config.Config;
-import ulb.models.bugemon.Bugemon;
-import ulb.models.bugemon.BugemonType;
+import ulb.models.Bugemon;
+import ulb.models.Type;
 
 
 import java.util.ArrayList;
@@ -20,14 +20,14 @@ public class BugemonSelector {
 
     public BugemonSelector() {
         currentTeam = new Team("");
-        availableBugemons = extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        availableBugemons = extractAllBugemons(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
     }
 
-    private List<Bugemon> extractBugedex() {
+    public static List<Bugemon> extractAllBugemons() {
         List<Bugemon> bugedex = new ArrayList<>();
 
         try {
-            InputStream is = getClass().getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
+            InputStream is = BugemonSelector.class.getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
 
             if (is == null) { throw new Exception("File not found in resources"); }
 
@@ -52,8 +52,8 @@ public class BugemonSelector {
                 int attaque = stats.getInt("attaque");
                 int defense = stats.getInt("defense");
                 int initiative = stats.getInt("initiative");
-                BugemonType type = BugemonType.valueOf(obj.getString("type").toUpperCase());
-                Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
+                Type type = Type.valueOf(obj.getString("type").toUpperCase());
+                Bugemon b1 = new Bugemon(nom, type, pv, attaque, defense, initiative, fullPath);
                 bugedex.add(b1);
 
                 // TEST
@@ -64,7 +64,7 @@ public class BugemonSelector {
                         stats.getInt("attaque"),
                         stats.getInt("defense"),
                         stats.getInt("initiative"),
-                        BugemonType.valueOf(obj.getString("type").toUpperCase()),
+                        Type.valueOf(obj.getString("type").toUpperCase()),
                         fullPath
                 );
                 bugedex.add(b);*/
@@ -76,6 +76,7 @@ public class BugemonSelector {
 
         return bugedex;
     }
+
 
     public boolean selectBugemon(Bugemon b) {
         if (!availableBugemons.contains(b)) {

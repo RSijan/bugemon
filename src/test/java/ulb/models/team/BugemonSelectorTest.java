@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import ulb.models.bugemon.Bugemon;
-import ulb.models.bugemon.BugemonType;
+import ulb.models.Bugemon;
+import ulb.models.Type;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -15,12 +15,12 @@ import java.util.List;
 public class BugemonSelectorTest {
 
     String team_name_test = "team_name";
-    BugemonType testType = BugemonType.LITHO;
+    Type testType = Type.LITHO;
 
     @Test
     public void testSelectUnavailableBugemon() {
         BugemonSelector selector = new BugemonSelector();
-        Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, testType, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon", Type.FLORA, 100, 50, 30, 20, "test_path.png");
 
         selector.selectBugemon(testBugemon);
 

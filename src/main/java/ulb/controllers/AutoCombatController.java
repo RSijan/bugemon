@@ -1,6 +1,7 @@
 package ulb.controllers;
 
 import ulb.models.*;
+import ulb.models.team.BugemonSelector;
 import ulb.utils.SpriteUtils;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public class AutoCombatController {
     }
 
     public void setupCombat() throws Exception{
-        List<String> randomBugemons = SpriteUtils.getRandomBugemonsSprites(3);
+        List<Bugemon> randomBugemons = BugemonSelector.extractAllBugemons();
         Bugemon playerBugemon = randomBugemons.get(0);
         Bugemon enemyBugemon = randomBugemons.get(1);
         Bugemon enemyBugemon2 = randomBugemons.get(2);

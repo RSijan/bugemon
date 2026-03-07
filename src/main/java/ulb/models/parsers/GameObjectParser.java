@@ -2,9 +2,7 @@ package ulb.models.parsers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ulb.models.GameObject;
-import ulb.models.GameObjectEffect;
-import ulb.models.Inventory;
+import ulb.models.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -54,7 +52,8 @@ public class GameObjectParser {
                 if (effetNode.has("duree"))
                     duration = effetNode.get("duree").asText();
 
-                GameObjectEffect effect = new GameObjectEffect(type, target, value,stat,modifier,duration);
+//              GameObjectEffect effect = new GameObjectEffect(type, target, value,stat,modifier,duration);
+                GameObjectEffect effect = new GameObjectEffect(EffectType.HEAL, TargetType.AREA, value,Stat.ATTACK,modifier,duration); //todo
                 GameObject gameObject = new GameObject(id,name,description, category,effect,sprite);
                 objects.put(id,gameObject);
             }
