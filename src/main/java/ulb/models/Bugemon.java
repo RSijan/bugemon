@@ -7,35 +7,34 @@ import java.util.List;
  * Represents a Bugemon. Each Bugemon has a name, HP, attack, defense, speed, type, and a set of attacks it can use in battle.
  */
 public class Bugemon {
-    private final String imagePath;
     private final String name;
-    private int maxHP;
+    private final Type type;
+    private final int maxHP;
+    private final int defaultAttack;
+    private final int defaultDefence;
+    private final int defaultInitiative;
+    private List<Attack> moveSet;
+    private final String imagePath;
+
     private int currentHP;
     private int attack;
-    private int defense;
-    private int speed;
-    private final BugemonType type;
-    private List<Attack> moveSet;
+    private int defence;
+    private  int initiative;
 
-    /**
-     * Creates a new Bugemon with the specified name, stats, and type.
-     * @param name
-     * @param maxHP
-     * @param attack
-     * @param defense
-     * @param speed
-     * @param type
-     */
-    public Bugemon(String name, int maxHP, int attack, int defense, int speed, BugemonType type){
+    public Bugemon(String name, Type type, int maxHP, int attack, int defence, int initiative, String imagePath) {
         this.name = name;
-        this.maxHP = maxHP;
-        this.currentHP = maxHP; // Start at full health
-        this.attack = attack;
-        this.defense = defense;
-        this.speed = speed;
         this.type = type;
+        this.maxHP = maxHP;
+        this.attack = attack;
+        this.defence = defence;
+        this.initiative = initiative;
         this.moveSet = new ArrayList<>();
-        this.imagePath = "";
+        this.imagePath = imagePath;
+
+        this.currentHP = maxHP;
+        this.defaultAttack = attack;
+        this.defaultDefence = defence;
+        this.defaultInitiative = initiative;
     }
 
     /**
@@ -44,28 +43,55 @@ public class Bugemon {
      */
     public Bugemon(BugemonType type){
         this.name = "Default Bugemon";
-        this.maxHP = 100;
-        this.currentHP = 100;
-        this.attack = 50;
-        this.defense = 30;
-        this.speed = 20;
         this.type = type;
+        this.maxHP = 100;
+        this.attack = 50;
+        this.defence = 30;
+        this.initiative = 20;
         this.moveSet = new ArrayList<>();
-        this.imagePath = ""; 
-    }
+        this.imagePath = "";
+        this.currentHP = 100;
 
-    
+    }
     public Bugemon(String imagePath) {
-        this.imagePath = imagePath;
         this.name = "BugémonUnknown";
+        this.type = null;
         this.maxHP = 100;
         this.currentHP = 100;
-        this.type = null;
         this.moveSet = new ArrayList<>();
-    }
+        this.imagePath = imagePath;
 
+    }
     public String getImagePath() {
         return imagePath;
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    public int getAttack() {
+        return attack;
+    }
+
+    public int getDefence() {
+        return defence;
+    }
+
+    public int getInitiative() {
+        return initiative;
+    }
+
+    public int getCurrentHP() {
+        return currentHP;
+    }
+
+    public int getMaxHP() {
+        return maxHP;
+    }
+
+    public int setCurrentHP(int value) {
+        return currentHP = value;
     }
 
     /**
@@ -78,7 +104,7 @@ public class Bugemon {
 
     /**
      * Reduces currentHP by damage. Clamps to 0.
-     * 
+     *
      * @param damage must be non-negative
      * @throws IllegalArgumentException if damage is negative
      */
@@ -93,24 +119,22 @@ public class Bugemon {
     }
 
     /**
-     * Increases currentHP by amount. Clamps to maxHP.
-     * 
-     * @param amount must be non-negative
-     * @throws IllegalArgumentException if amount is negative
+     * Heals the entity by a given amount without exceeding the maximum HP.
+     * @param value the amount of HP to restore (must be non-negative)
      */
-    public void heal(int amount) {
-        if (amount < 0){
+    public void heal(int value) {
+        if (value < 0) {
             throw new IllegalArgumentException("Heal amount cannot be negative");
         }
-        this.currentHP += amount;
-        if (this.currentHP > this.maxHP){
-            this.currentHP = this.maxHP;
+        if (currentHP + value >= maxHP) {
+            currentHP = maxHP;
+            return;
         }
+        currentHP = currentHP + value;
     }
-
     /**
      * Adds an attack to the moveset if not already present and space available.
-     * 
+     *
      * @param newAttack must not be null
      * @throws MoveSetFullException if moveset already contains 3 attacks
      */
@@ -123,58 +147,25 @@ public class Bugemon {
         }
     }
 
-    public double getEffectivenessAgainst(BugemonType otherType) {
-
-        double effectiveness = 1;
-        switch (this.type) {
-            case AQUA:
-                if (otherType == BugemonType.FLORA) {
-                    effectiveness = 0.75;
-                } else if (otherType == BugemonType.PYRO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case PYRO:
-                if (otherType == BugemonType.AQUA) {
-                    effectiveness = 0.75;
-                } else if (otherType == BugemonType.LITHO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case LITHO:
-                if (otherType == BugemonType.PYRO) {
-                    effectiveness = 0.75;
-                } else if (otherType == BugemonType.FLORA) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case FLORA:
-                if (otherType == BugemonType.LITHO) {
-                    effectiveness = 0.75;
-                } else if (otherType == BugemonType.AQUA) {
-                    effectiveness = 1.5;
-                }
-                break;
+    /**
+     * Updates the value of the specified stat by adding the given value.
+     * @param stat the stat to update (ATTACK, DEFENSE, or INITIATIVE)
+     * @param value the value to add to the selected stat
+     */
+    public void updateStat(Stat stat, int value) {
+        switch (stat) {
+            case ATTACK -> attack += value;
+            case DEFENSE -> defence += value;
+            case INITIATIVE -> initiative += value;
         }
-        return effectiveness;
     }
 
-    // Getters
-
-    public String getName() { return this.name; }
-
-    public int getCurrentHP() { return this.currentHP; }
-
-    public int getMaxHP() { return this.maxHP; }
-
-    public int getAttack() { return this.attack; }
-
-    public int getDefense() { return this.defense; }
-
-    public int getSpeed() { return this.speed; }
-
-    public BugemonType getType() { return this.type; }
-
-    public List<Attack> getMoveSet() {return this.moveSet;}
-
+    /**
+     * Resets all stats to their default values.
+     */
+    public void resetMalus() {
+        attack = defaultAttack;
+        defence = defaultDefence;
+        initiative = defaultInitiative;
+    }
 }

@@ -2,6 +2,7 @@ package ulb.utils;
 
 import ulb.config.Config;
 import ulb.models.Bugemon;
+import ulb.models.Type;
 
 import java.net.URI;
 import java.net.URL;
@@ -43,7 +44,8 @@ public class SpriteUtils {
             for (Path path : stream) {
                 String fileName = path.toString().toLowerCase();
                 if (fileName.endsWith(".png")) {
-                    bugemons.add(new Bugemon(path.toUri().toString()));
+                    bugemons.add(new Bugemon(path.toUri().toString(), Type.FLORA, 0, 0, 0, 10)); {
+                    };
                 }
             }
         }
