@@ -11,8 +11,7 @@
 <?import javafx.scene.image.ImageView?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
-            xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="ulb.controllers.TitleScreen">
+            xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1">
     <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
               AnchorPane.topAnchor="0.0">
         <columnConstraints>
@@ -47,12 +46,12 @@
                 </VBox.margin>
             </Label>
             <VBox alignment="CENTER" spacing="6">
-                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#testAction" text="Nouvelle Partie"/>
+                <Button fx:id="newGameButton" alignment="CENTER" maxWidth="Infinity" text="Nouvelle Partie"/>
                 <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>
                 <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
                 <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
                 <Button alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
-                <Button alignment="CENTER" maxWidth="Infinity" onMouseClicked="#quit" text="Quitter"/>
+                <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>
 

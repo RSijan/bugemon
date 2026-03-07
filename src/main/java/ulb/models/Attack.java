@@ -1,17 +1,76 @@
 package ulb.models;
 
+/**
+ * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.
+ */
 public class Attack {
     private final String name;
     private final int power;
-    private final String type;
+    private final Type type;
+    private final AttackEffect effect;
 
-    public Attack(String nom, int puissance, String type){
-        this.name = nom;
-        this.power = puissance;
+    /**
+     * Creates a new Attack with the specified name, power, type, and effect.
+     * @param name
+     * @param power
+     * @param type
+     * @param effect
+     */
+    public Attack(String name, int power, Type type, AttackEffect effect){
+        this.name = name;
+        this.power = power;
         this.type = type;
+        this.effect = effect;
     }
 
-    public String getName() {return name;}
-    public int getPower() {return power;}
-    public String getType() {return type;}
+    /**
+     * Checks if this attack is equal to another object. Two attacks are considered equal if they have the same name, power, type, and effect.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Attack))
+            return false;
+        Attack other = (Attack) obj;
+        return this.name.equals(other.name) &&
+                this.power == other.power &&
+                this.type == other.type &&
+                this.effect.equals(other.effect);
+    }
+
+
+    // Getters
+
+    /**
+     * Returns the name of the attack.
+     * @return the attack name
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Returns the power of the attack.
+     * @return the attack power
+     */
+    public int getPower() {
+        return power;
+    }
+
+    /**
+     * Returns the type of the attack.
+     * @return the attack type
+     */
+    public Type getType() {
+        return type;
+    }
+
+    /**
+     * Returns the effect of the attack.
+     * @return the attack effect
+     */
+    public AttackEffect getEffect() {
+        return effect;
+    }
+
 }
+

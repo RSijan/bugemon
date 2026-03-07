@@ -6,4 +6,5 @@ public class Config {
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/RewardSelectionScreen.fxml";
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final int MAX_STAT_UPGRADE = 20;
+    public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/FloorTextScreen.fxml";
 }

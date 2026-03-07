@@ -10,6 +10,15 @@ public class GameObject {
     private final GameObjectEffect effect;
     private final String sprite;
 
+    /**
+     * Creates a game object with its properties and associated effect.
+     * @param id the unique identifier of the object
+     * @param name the name of the object
+     * @param description the description of the object
+     * @param category the category of the object
+     * @param effect the effect applied when the object is used
+     * @param sprite the sprite representing the object
+     */
     public GameObject(String id, String name, String description, String category, GameObjectEffect effect , String sprite){
         this.id = id;
         this.name = name;
@@ -19,12 +28,11 @@ public class GameObject {
         this.sprite = sprite;
     }
 
+    /**
+     * @return the object id
+     */
     public String getID() {
         return this.id;
-    }
-
-    public String getName() {
-        return this.name;
     }
 
     public String getDescription() {
@@ -36,6 +44,30 @@ public class GameObject {
         return Objects.requireNonNull(getClass().getResource("/ulb/assets/png/crasheon.png")).toString();
     }
 
+    /**
+     * @return the object name
+     */
+    public String getName() {
+        return this.name;
+    }
+
+    /**
+     * @return the GameObjectEffect of the object
+     */
+    public GameObjectEffect getEffect() {
+        return this.effect;
+    }
+
+    /**
+     * @return the object category
+     */
+    public String getCategory() {
+        return this.category;
+    }
+
+    /**
+     * @return a formatted string describing the object
+     */
     @Override
     public String toString() {
         return "GameObject{" +
