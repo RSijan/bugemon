@@ -1,4 +1,4 @@
-package models;
+package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -93,15 +93,14 @@ public class InventoryTest {
 
         Inventory inventory = new Inventory(map);
 
-        Bugemon ally = new Bugemon("ally.png", Type.FLORA, 50, 20, 10, 100);
-        Bugemon enemy = new Bugemon("enemy.png", Type.PYRO, 50, 20, 10, 100);
+        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
 
-        ally.setCurrentHP(ally.getCurrentHP()-30); //todo mettre takedamage
+        ally.takeDamage(30);
 
         inventory.useGameObject(potion, ally, enemy);
 
         Assert.assertFalse(inventory.hasGameObject(potion));
-        Assert.assertTrue(ally.getCurrentHP() > 70); // healed
+        Assert.assertTrue(ally.getCurrentHP() > 70);
     }
-
 }

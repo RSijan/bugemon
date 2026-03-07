@@ -1,4 +1,4 @@
-package models;
+package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -8,10 +8,10 @@ public class GameObjectEffectTest {
 
     @Test
     public void healEffectRestoresHP() {
-        Bugemon ally = new Bugemon("ally.png", Type.FLORA, 50, 20, 10, 100);
-        Bugemon enemy = new Bugemon("enemy.png", Type.PYRO, 40, 20, 10, 100);
+        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
 
-        ally.setCurrentHP(ally.getMaxHP()-30); //TODO REMPLACER PAR TAKE DAMAGE
+        ally.takeDamage(30);
 
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.HEAL,
@@ -24,13 +24,13 @@ public class GameObjectEffectTest {
 
         effect.useGameObject(ally, enemy);
 
-        Assert.assertTrue(ally.getCurrentHP() > 70);
+        Assert.assertEquals(90, ally.getCurrentHP());
     }
 
     @Test
     public void statModifierEffectIncreasesAttack() {
-        Bugemon ally = new Bugemon("ally.png", Type.FLORA, 50, 20, 10, 100);
-        Bugemon enemy = new Bugemon("enemy.png", Type.PYRO, 40, 20, 10, 100);
+        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
 
         int initialAttack = ally.getAttack();
 
@@ -50,8 +50,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void statModifierEffectCanTargetEnemy() {
-        Bugemon ally = new Bugemon("ally.png", Type.FLORA, 50, 20, 10, 100);
-        Bugemon enemy = new Bugemon("enemy.png", Type.PYRO, 40, 20, 10, 100);
+        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
 
         int initialDefense = enemy.getDefence();
 
@@ -71,8 +71,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void resetMalusRestoresDefaultStats() {
-        Bugemon ally = new Bugemon("ally.png", Type.FLORA, 50, 20, 10, 100);
-        Bugemon enemy = new Bugemon("enemy.png", Type.PYRO, 40, 20, 10, 100);
+        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
 
         ally.updateStat(Stat.ATTACK, -10);
 

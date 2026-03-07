@@ -1,17 +1,21 @@
-package models;
+package ulb.models;
 
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.Bugemon;
-import ulb.models.Stat;
-import ulb.models.Type;
+import ulb.models.*;
+
+import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 public class BugemonTest {
 
+    private Bugemon createBugemon() {
+        return new Bugemon("Testbug", Type.PYRO, 100, 10, 8, 5, "sprite.png");
+    }
     @Test
     public void bugemonIsCreatedWithCorrectStats() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.PYRO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         Assert.assertEquals("sprite.png", bugemon.getImagePath());
         Assert.assertEquals(Type.PYRO, bugemon.getType());
@@ -23,7 +27,7 @@ public class BugemonTest {
 
     @Test
     public void healIncreasesHPWithoutExceedingMax() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.PYRO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         // simulate damage
         bugemon.updateStat(Stat.ATTACK, -5); // juste pour varier les stats
@@ -41,11 +45,11 @@ public class BugemonTest {
 
     @Test
     public void healAfterDamageIncreasesCurrentHP() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.PYRO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         // simulate damage
         bugemon.updateStat(Stat.ATTACK, -5);
-        bugemon.setCurrentHP(80);
+        bugemon.takeDamage(20);
         Assert.assertEquals(100, bugemon.getMaxHP()); //maxHP stays at 100
         // better: simulate damage manually by changing currentHP directly
         bugemon.updateStat(Stat.ATTACK, -5); // dummy, for stats
@@ -58,14 +62,43 @@ public class BugemonTest {
 
     @Test
     public void healWithNegativeValueThrowsException() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.PYRO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         Assert.assertThrows(IllegalArgumentException.class, () -> bugemon.heal(-10));
     }
 
     @Test
+    public void testIsDead(){
+        Bugemon bugemon = createBugemon();
+
+        bugemon.takeDamage(100);
+        assertFalse("The Bugemon should be dead",bugemon.isAlive());
+    }
+
+    @Test
+    public void testIsAlive(){
+        Bugemon bugemon = createBugemon();
+
+        bugemon.takeDamage(50);
+        assertTrue("The Bugemon should be alive",bugemon.isAlive());
+    }
+
+    @Test
+    public void testLearnAttack() throws MoveSetFullException {
+        Bugemon bugemon = createBugemon();
+        AttackEffect testAttackEffect = new AttackEffect();
+        Attack testAttack = new Attack("testAttack", 10, Type.PYRO, testAttackEffect);
+
+        bugemon.learnAttack(testAttack);
+        assertEquals("The learned attack's name should be testAttack", "testAttack", testAttack.getName());
+        assertEquals("The learned attack's power should be 10", 10, testAttack.getPower());
+        assertEquals("The learned attack's bugemontype should be PYRO", Type.PYRO, testAttack.getType());
+
+    }
+
+    @Test
     public void updateStatChangesAttack() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.LITHO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         bugemon.updateStat(Stat.ATTACK, 5);
 
@@ -74,7 +107,7 @@ public class BugemonTest {
 
     @Test
     public void updateInitiative() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.FLORA, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         bugemon.updateStat(Stat.INITIATIVE, 10);
         bugemon.updateStat(Stat.INITIATIVE, -3);
@@ -84,7 +117,7 @@ public class BugemonTest {
 
     @Test
     public void resetMalusRestoresDefaultStats() {
-        Bugemon bugemon = new Bugemon("sprite.png", Type.PYRO, 10, 8, 5, 100);
+        Bugemon bugemon = createBugemon();
 
         bugemon.updateStat(Stat.ATTACK, -5);
         bugemon.updateStat(Stat.DEFENSE, -3);

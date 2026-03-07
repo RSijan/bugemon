@@ -1,4 +1,4 @@
-package models;
+package ulb.models;
 
 import org.junit.jupiter.api.Test;
 import ulb.models.*;

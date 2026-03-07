@@ -49,9 +49,9 @@ public class AutoCombatController {
         Team playerTeam = new Team("playerTeam");
         Team enemyTeam = new Team("enemyTeam");
 
-        playerBugemon.learnAttack(new Attack("tackle", 10, BugemonType.LITHO, null));
-        enemyBugemon.learnAttack(new Attack("tackle", 10, BugemonType.LITHO, null));
-        enemyBugemon2.learnAttack(new Attack("tackle", 10, BugemonType.LITHO, null));
+        playerBugemon.learnAttack(new Attack("tackle", 10, Type.LITHO, null));
+        enemyBugemon.learnAttack(new Attack("tackle", 10, Type.LITHO, null));
+        enemyBugemon2.learnAttack(new Attack("tackle", 10, Type.LITHO, null));
 
         
         playerTeam.addBugemon(playerBugemon);

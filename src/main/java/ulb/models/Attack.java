@@ -60,7 +60,7 @@ public class Attack {
      * Returns the type of the attack.
      * @return the attack type
      */
-    public BugemonType getType() {
+    public Type getType() {
         return type;
     }
 

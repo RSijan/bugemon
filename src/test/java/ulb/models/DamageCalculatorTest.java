@@ -1,4 +1,4 @@
-package models;
+package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -7,6 +7,7 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
 import ulb.models.Attack;
+import ulb.models.AttackEffect;
 import ulb.models.Bugemon;
 import ulb.models.DamageCalculator;
 import ulb.models.Type;
@@ -19,9 +20,9 @@ public class DamageCalculatorTest {
 
     @Test
     public void multiplicatorReflectsTypeEffectiveness() {
-        Bugemon attacker = new Bugemon("attacker.png", Type.FLORA, 50, 30, 10, 100);
-        Bugemon defender = new Bugemon("defender.png", Type.AQUA, 40, 20, 8, 100);
-        Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
+        Bugemon attacker = new Bugemon("Attacker", Type.FLORA, 50, 30, 10, 20, "attacker.png");
+        Bugemon defender = new Bugemon("Defender", Type.AQUA, 40, 20, 8, 10, "defender.png");
+        Attack attack = new Attack("Leaf Blade", 30, Type.FLORA, null);
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
@@ -31,9 +32,9 @@ public class DamageCalculatorTest {
 
     @Test
     public void firstToHitIsBugWithHigherInitiative() {
-        Bugemon firstBug = new Bugemon("first.png", Type.PYRO, 50, 20, 15, 100);
-        Bugemon secondBug = new Bugemon("second.png", Type.AQUA, 40, 25, 10, 100);
-        Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
+        Bugemon firstBug = new Bugemon("FirstBug", Type.PYRO, 50, 20, 15, 30, "first.png");
+        Bugemon secondBug = new Bugemon("SecondBug", Type.AQUA, 40, 25, 10, 10, "second.png");
+        Attack attack = new Attack("Leaf Blade", 30, Type.FLORA, null);
 
         DamageCalculator dmg = new DamageCalculator(firstBug, secondBug, attack);
 
@@ -42,9 +43,9 @@ public class DamageCalculatorTest {
 
     @Test
     public void calculateDamageIsPositive() {
-        Bugemon attacker = new Bugemon("attacker.png", Type.PYRO, 50, 30, 10, 100);
-        Bugemon defender = new Bugemon("defender.png", Type.LITHO, 40, 20, 8, 100);
-        Attack attack = new Attack("Leaf Blade" ,30, Type.FLORA);
+        Bugemon attacker = new Bugemon("Attacker", Type.PYRO, 50, 30, 10, 20, "attacker.png");
+        Bugemon defender = new Bugemon("Defender", Type.LITHO, 40, 20, 8, 10, "defender.png");
+        Attack attack = new Attack("Leaf Blade", 30, Type.FLORA, null);
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
@@ -55,9 +56,9 @@ public class DamageCalculatorTest {
 
     @Test
     public void criticalHitReturnsEitherDefaultOrBonus() {
-        Bugemon attacker = new Bugemon("attacker.png", Type.AQUA, 50, 30, 10, 100);
-        Bugemon defender = new Bugemon("defender.png", Type.PYRO, 40, 20, 8, 100);
-        Attack attack = new Attack("Leaf Blade" ,40, Type.FLORA);
+        Bugemon attacker = new Bugemon("Attacker", Type.AQUA, 50, 30, 10, 20, "attacker.png");
+        Bugemon defender = new Bugemon("Defender", Type.PYRO, 40, 20, 8, 10, "defender.png");
+        Attack attack = new Attack("Leaf Blade", 40, Type.FLORA, null);
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
@@ -101,10 +102,10 @@ public class DamageCalculatorTest {
         @Test
         public void multiplicatorMatchesTypeChart() {
 
-            Bugemon attacker = new Bugemon("attacker.png", attackType, 50, 30, 10, 100);
-            Bugemon defender = new Bugemon("defender.png", defenderType, 40, 20, 8, 100);
+            Bugemon attacker = new Bugemon("Attacker", attackType, 50, 30, 10, 20, "attacker.png");
+            Bugemon defender = new Bugemon("Defender", defenderType, 40, 20, 8, 10, "defender.png");
 
-            Attack attack = new Attack("TestAttack", 30, attackType);
+            Attack attack = new Attack("TestAttack", 30, attackType, null);
 
             DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 

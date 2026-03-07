@@ -41,7 +41,7 @@ public class Bugemon {
      * Creates a new Bugemon with default stats and the specified type.
      * @param type The type of the Bugemon
      */
-    public Bugemon(BugemonType type){
+    public Bugemon(Type type){
         this.name = "Default Bugemon";
         this.type = type;
         this.maxHP = 100;
@@ -51,17 +51,26 @@ public class Bugemon {
         this.moveSet = new ArrayList<>();
         this.imagePath = "";
         this.currentHP = 100;
+        this.defaultAttack = 50;
+        this.defaultDefence = 30;
+        this.defaultInitiative = 20;
 
     }
     public Bugemon(String imagePath) {
         this.name = "BugémonUnknown";
         this.type = null;
         this.maxHP = 100;
-        this.currentHP = 100;
         this.moveSet = new ArrayList<>();
         this.imagePath = imagePath;
+        this.currentHP = 100;
+        this.defaultAttack = 50;
+        this.defaultDefence = 30;
+        this.defaultInitiative = 20;
 
     }
+
+    public String getName() {return name;}
+
     public String getImagePath() {
         return imagePath;
     }
@@ -90,9 +99,8 @@ public class Bugemon {
         return maxHP;
     }
 
-    public int setCurrentHP(int value) {
-        return currentHP = value;
-    }
+    public List<Attack> getMoveSet() {return this.moveSet;}
+
 
     /**
      * Checks if the Bugemon is still alive (current HP greater than 0).
