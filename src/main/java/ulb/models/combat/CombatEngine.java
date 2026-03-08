@@ -105,6 +105,35 @@ public class CombatEngine {
         }
     }
 
+    private void processTurn(Attack playerAttack) {
+
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+
+        Attack enemyAttack = pickRandomAttack(enemyBugemon);
+
+        // Determine who attacks first using initiative
+        DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);
+        Bugemon first = calculator.getFirstToHit();
+
+        if (first == playerBugemon) {
+
+            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+
+            if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+            }
+
+        } else {
+
+            executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+
+            if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+            }
+        }
+    }
+
 
     public void queuePlayerAttack(Attack attack) {
 
@@ -115,14 +144,7 @@ public class CombatEngine {
         Bugemon playerBugemon = playerTeam.getActiveBugemon();
         Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
 
-        //playerBugemon attacks
-        executeAttackLogic(playerBugemon, enemyBugemon, attack, false);
-
-        // enemyBugemon responds
-        if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
-            queueEnemyTurn();
-        }
-
+        processTurn(attack);
         // reset state
         if (currentState == CombatState.PROCESSING) {
             currentState = CombatState.WAITING_FOR_INPUT;

@@ -17,6 +17,7 @@ import javafx.scene.control.ScrollPane;
 import ulb.models.GameObject;
 import java.util.Map;
 import ulb.controllers.combat.ControlledCombatController;
+import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatStep;
@@ -29,11 +30,14 @@ import java.util.List;
 public class ControlledCombatFXMLController extends View {
     @FXML private ImageView playerSprite;
     @FXML private Label playerNameLabel;
+    @FXML private ImageView playerTypeIcon;
+
     @FXML private ProgressBar playerHpBar;
     @FXML private Label playerHpLabel;
 
     @FXML private ImageView enemySprite;
     @FXML private Label enemyNameLabel;
+    @FXML private ImageView enemyTypeIcon;
     @FXML private ProgressBar enemyHpBar;
     @FXML private Label enemyHpLabel;
 
@@ -99,11 +103,11 @@ public class ControlledCombatFXMLController extends View {
     }
 
     public void updateUI() {
-        updateSide(controller.getActivePlayerBugemon(), playerNameLabel, playerHpBar, playerHpLabel, playerSprite);
-        updateSide(controller.getActiveEnemyBugemon(), enemyNameLabel, enemyHpBar, enemyHpLabel, enemySprite);
+        updateSide(controller.getActivePlayerBugemon(), playerNameLabel, playerHpBar, playerHpLabel, playerSprite, playerTypeIcon);
+        updateSide(controller.getActiveEnemyBugemon(), enemyNameLabel, enemyHpBar, enemyHpLabel, enemySprite, enemyTypeIcon);
     }
 
-    private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite) {
+    private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite, ImageView typeIcon) {
         if (b != null){
             name.setText(b.getName());
             hpBar.setProgress((double) b.getCurrentHP() / b.getMaxHP());
@@ -113,13 +117,63 @@ public class ControlledCombatFXMLController extends View {
             } else {
                 sprite.setImage(null);
             }
+            String typePath = getTypeImagePath(b.getType());
+            if (typePath != null) {
+                typeIcon.setImage(new Image(getClass().getResource(typePath).toExternalForm()));
+            } else {
+                typeIcon.setImage(null);
+            }
+
         } else {
             name.setText("No active Bugémon");
             hpBar.setProgress(0.0);
             hpLabel.setText("HP: 0/0");
             sprite.setImage(null);
+            typeIcon.setImage(null);
         }
     }
+
+    /**
+     * Returns the path of the image corresponding to the Bugémon's type.
+     */
+    private String getTypeImagePath(Type type) {
+        if (type == null) return null;
+
+        switch (type) {
+            case PYRO:
+                return "/ulb/assets/png/typeImages/Pyro.png";
+            case FLORA:
+                return "/ulb/assets/png/typeImages/Flora.png";
+            case AQUA:
+                return "/ulb/assets/png/typeImages/Aqua.png";
+            case LITHO:
+                return "/ulb/assets/png/typeImages/Litho.png";
+            default:
+                return "/ulb/assets/png/typeImages/unknown.png";
+        }
+    }
+
+    private void setAttackButton(Button button, Attack attack) {
+        if (attack == null) {
+            button.setVisible(false);
+            return;
+        }
+
+        button.setText(attack.getName());
+
+        String typePath = getTypeImagePath(attack.getType());
+        if (typePath != null) {
+            Image img = new Image(getClass().getResource(typePath).toExternalForm());
+            ImageView icon = new ImageView(img);
+            icon.setFitWidth(16);
+            icon.setFitHeight(16);
+
+            button.setGraphic(icon);
+        }
+
+        button.setVisible(true);
+    }
+
 
     private void processTurnSteps() throws Exception {
         CombatStep step;
@@ -150,24 +204,21 @@ public class ControlledCombatFXMLController extends View {
 
         // Button 1
         if (moveSet.size() > 0) {
-            btnAtk1.setText(moveSet.get(0).getName());
-            btnAtk1.setVisible(true);
+            setAttackButton(btnAtk1, moveSet.get(0));
         } else {
             btnAtk1.setVisible(false);
         }
 
         // Button 2
         if (moveSet.size() > 1) {
-            btnAtk2.setText(moveSet.get(1).getName());
-            btnAtk2.setVisible(true);
+            setAttackButton(btnAtk2, moveSet.get(1));
         } else {
             btnAtk2.setVisible(false);
         }
 
         // Button 3
         if (moveSet.size() > 2) {
-            btnAtk3.setText(moveSet.get(2).getName());
-            btnAtk3.setVisible(true);
+            setAttackButton(btnAtk3, moveSet.get(2));
         } else {
             btnAtk3.setVisible(false);
         }
