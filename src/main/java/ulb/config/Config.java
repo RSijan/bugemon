@@ -8,7 +8,7 @@ public class Config {
     public static final String CONTROLLED_COMBAT_FXML_PATH = "/ulb/views/ControlledCombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
 
-    public static final boolean COMBAT_IS_AUTO = true;
+    public static final boolean COMBAT_IS_AUTO = false;
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final int MAX_STAT_UPGRADE = 20;
