@@ -1,6 +1,7 @@
 package ulb.views.combat;
 
 import java.io.IOException;
+import java.net.URL;
 
 import javafx.fxml.FXML;
 
@@ -69,6 +70,7 @@ public class AutoCombatFXMLController extends View {
                 playerSprite.setImage(null);
             }
             typeBugemonPlayer.setImage(new Image(getTypeImagePath(activeBugemon.getType())));
+
         } else {
             playerNameLabel.setText("No active Bugémon");
             playerHpBar.setProgress(0.0);
@@ -107,13 +109,13 @@ public class AutoCombatFXMLController extends View {
 
         switch (type) {
             case PYRO:
-                return "src/main/resources/ulb/assets/png/typeImages/Pyro.png";
+                return "/ulb/assets/png/typeImages/Pyro.png";
             case FLORA:
-                return "src/main/resources/ulb/assets/png/typeImages/Flora.png";
+                return "/ulb/assets/png/typeImages/Flora.png";
             case AQUA:
-                return "src/main/resources/ulb/assets/png/typeImages/Aqua.png";
+                return "/ulb/assets/png/typeImages/Aqua.png";
             case LITHO:
-                return "src/main/resources/ulb/assets/png/typeImages/Litho.png";
+                return "/ulb/assets/png/typeImages/Litho.png";
             default:
                 return "/images/types/unknown.png"; // TODO: à enlever
         }
