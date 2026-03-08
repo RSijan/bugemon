@@ -10,4 +10,6 @@ public class Config {
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
     //test auth
     public static final String BUGEMON_REWARD_SCREEN_FXML_PATH =  "/ulb/views/BugemonRewardScreen.fxml";
+    public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
+    public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
 }

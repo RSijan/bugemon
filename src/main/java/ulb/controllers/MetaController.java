@@ -12,24 +12,29 @@ public class MetaController {
     private final Stage stage;
     private final FloorController floorController;
     private final TitleScreenController titleScreenController;
-
-    public BugemonRewardScreenController getBugemonRewardScreenController() {
-        return bugemonRewardScreenController;
-    }
-
     private final BugemonRewardScreenController bugemonRewardScreenController;
-
-    public FloorRewardScreenController getFloorRewardScreenController() {
-        return floorRewardScreenController;
-    }
-
+    private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
+
     public MetaController(Stage stage) throws IOException {
         this.stage = stage;
         this.titleScreenController = new TitleScreenController(this);
         this.floorController = new FloorController(this);
         this.bugemonRewardScreenController = new BugemonRewardScreenController(this);
         this.floorRewardScreenController = new FloorRewardScreenController(this);
+        this.replaceAttackScreenController = new ReplaceAttackScreenController(this);
+    }
+
+    public ReplaceAttackScreenController getReplaceAttackScreenController() {
+        return replaceAttackScreenController;
+    }
+
+    public BugemonRewardScreenController getBugemonRewardScreenController() {
+        return bugemonRewardScreenController;
+    }
+
+    public FloorRewardScreenController getFloorRewardScreenController() {
+        return floorRewardScreenController;
     }
 
     public final void switchScene(Scenes scene) {
@@ -38,6 +43,7 @@ public class MetaController {
             case Scenes.FLOOR_TEXT_SCREEN -> this.floorController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN -> this.bugemonRewardScreenController.show(this.stage);
             case Scenes.FLOOR_REWARD_SCREEN -> this.floorRewardScreenController.show(this.stage);
+            case Scenes.REPLACE_ATTACK_SCREEN -> this.replaceAttackScreenController.show(this.stage);
             default -> throw new IllegalArgumentException("Invalid scene");
         }
     }
@@ -55,7 +61,8 @@ public class MetaController {
         TITLE_SCREEN,
         FLOOR_TEXT_SCREEN,
         FLOOR_REWARD_SCREEN,
-        BUGEMON_REWARD_SCREEN
+        BUGEMON_REWARD_SCREEN,
+        REPLACE_ATTACK_SCREEN
     }
 
 }

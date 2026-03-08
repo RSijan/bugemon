@@ -1,15 +1,17 @@
 package ulb.controllers;
 
-import ulb.models.TargetedReward;
+import ulb.App;
+import ulb.models.*;
 import ulb.views.BugemonRewardScreenView;
 
 import java.io.IOException;
+import java.util.List;
 
 public class BugemonRewardScreenController extends Controller<BugemonRewardScreenView> {
 
     TargetedReward reward;
 
-    public BugemonRewardScreenController(MetaController metaController) throws IOException{
+    public BugemonRewardScreenController(MetaController metaController) throws IOException {
         super(metaController, new BugemonRewardScreenView());
         this.view.setController(this);
     }
@@ -20,6 +22,17 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
 
     public void setReward(TargetedReward reward) {
         this.reward = reward;
+    }
+
+    public void onBugemonSelected(Bugemon bugemon) {
+        if (reward instanceof AttackReward) {
+            metaController.getReplaceAttackScreenController().setReward(reward);
+            metaController.getReplaceAttackScreenController().setTargetedBugemon(bugemon);
+            metaController.switchScene(MetaController.Scenes.REPLACE_ATTACK_SCREEN);
+        } else {
+            reward.apply(bugemon);
+            metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+        }
     }
 
     @Override

@@ -1,10 +1,9 @@
 package ulb.controllers;
 
 import ulb.PlayerState;
-import ulb.models.Bugemon;
-import ulb.models.GameObjectReward;
-import ulb.models.Reward;
-import ulb.models.StatReward;
+import ulb.config.Config;
+import ulb.models.*;
+import ulb.models.parsers.AttackParser;
 import ulb.models.team.BugemonSelector;
 import ulb.utils.SpriteUtils;
 import ulb.views.TitleScreenView;
@@ -12,9 +11,10 @@ import ulb.views.TitleScreenView;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
-public class TitleScreenController extends Controller<TitleScreenView>{
+public class TitleScreenController extends Controller<TitleScreenView> {
 
 
     public TitleScreenController(MetaController metaController) throws IOException {
@@ -36,18 +36,29 @@ public class TitleScreenController extends Controller<TitleScreenView>{
 
         List<Reward> rewards = new ArrayList<>();
         List<Bugemon> bugemons = BugemonSelector.extractAllBugemons();
+        List<Attack> allAttacks = AttackParser.parseAttacks(Objects.requireNonNull(AttackReward.class.getResource(Config.ATTACKS_JSON_PATH)));
+
+        Random randomAttackGenerator = new Random();
+        for (int i = 0; i < 6 && i < bugemons.size(); i++) {
+            Bugemon bugemon = bugemons.get(i);
+            try {
+                for (int j = 0; j < 3; j++) {
+                    Attack randomAttack = allAttacks.get(randomAttackGenerator.nextInt(allAttacks.size()));
+                    while (bugemon.getMoveSet().contains(randomAttack)) {
+                        randomAttack = allAttacks.get(randomAttackGenerator.nextInt(allAttacks.size()));
+                    }
+                    bugemon.learnAttack(randomAttack);
+                }
+            } catch (MoveSetFullException e) {
+                e.printStackTrace();
+            }
+        }
 
         bugemons.stream().limit(6).forEach(x -> PlayerState.getInstance().getTeam().addBugemon(x));
 
-        Random random = new Random();
-
-        for (int i = 0; i < 3; i++) {
-            if (random.nextInt() % 2 == 0) {
-                rewards.add(StatReward.getRandom());
-            } else {
-                rewards.add(GameObjectReward.getRandom());
-            }
-        }
+        rewards.add(StatReward.getRandom());
+        rewards.add(GameObjectReward.getRandom());
+        rewards.add(AttackReward.getRandom());
 
         this.metaController.getFloorRewardScreenController().setRewards(rewards);
         this.metaController.switchScene(MetaController.Scenes.FLOOR_REWARD_SCREEN);

@@ -13,7 +13,7 @@ import java.util.List;
 public class Bugemon {
     private final String name;
     private final Type type;
-    private final int maxHP;
+    private int maxHP;
     private final int defaultAttack;
     private final int defaultDefence;
     private final int defaultInitiative;
@@ -174,6 +174,11 @@ public class Bugemon {
             case DEFENSE -> defence += value;
             case INITIATIVE -> initiative += value;
         }
+    }
+
+    public void increaseMaxHP(int value) {
+        this.maxHP += value;
+        this.currentHP += value;
     }
 
     /**
