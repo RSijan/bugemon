@@ -44,7 +44,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.toURI().toURL());
 
         assertEquals(1, objects.size());
         assertTrue(objects.containsKey("baie_revigorante"));
@@ -77,7 +77,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.toURI().toURL());
 
         GameObject obj = objects.get("serum_offensif");
 
@@ -117,7 +117,7 @@ public class GameObjectParserTest {
                 "}";
 
         File file = createTempJson(json);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(file.toURI().toURL());
 
         assertEquals(2, objects.size());
     }
@@ -145,7 +145,7 @@ public class GameObjectParserTest {
                 "}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.toURI().toURL());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
@@ -155,7 +155,7 @@ public class GameObjectParserTest {
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =
-                GameObjectParser.parseStartingInventory(inventoryFile.getAbsolutePath(), objects);
+                GameObjectParser.parseStartingInventory(inventoryFile.toURI().toURL(), objects);
 
         assertEquals(1, inventory.size());
 
@@ -184,7 +184,7 @@ public class GameObjectParserTest {
                 "}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.toURI().toURL());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
@@ -194,7 +194,7 @@ public class GameObjectParserTest {
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =
-                GameObjectParser.parseStartingInventory(inventoryFile.getAbsolutePath(), objects);
+                GameObjectParser.parseStartingInventory(inventoryFile.toURI().toURL(), objects);
 
         assertEquals(5, inventory.values().iterator().next().intValue());
     }
@@ -204,7 +204,7 @@ public class GameObjectParserTest {
         String jsonObjects = "{\n  \"objets\": []\n}";
 
         File objectsFile = createTempJson(jsonObjects);
-        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.getAbsolutePath());
+        Map<String, GameObject> objects = GameObjectParser.parseGameObjects(objectsFile.toURI().toURL());
 
         String jsonInventory = "{\n" +
                 "  \"inventaire_depart\": {\n" +
@@ -214,7 +214,7 @@ public class GameObjectParserTest {
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =
-                GameObjectParser.parseStartingInventory(inventoryFile.getAbsolutePath(), objects);
+                GameObjectParser.parseStartingInventory(inventoryFile.toURI().toURL(), objects);
 
         assertEquals(0, inventory.size());
     }
