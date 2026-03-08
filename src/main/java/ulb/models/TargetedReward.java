@@ -5,7 +5,7 @@ import ulb.PlayerState;
 import ulb.controllers.MetaController;
 
 public abstract class TargetedReward extends Reward {
-    protected abstract void apply(Bugemon bugemon);
+    public abstract void apply(Bugemon bugemon);
 
     @Override
     public void applyReward(PlayerState state) {
