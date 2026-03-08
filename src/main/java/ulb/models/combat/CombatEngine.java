@@ -258,6 +258,7 @@ public class CombatEngine {
 
     public void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam){
         DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
+        float multiplier = damageCalculator.getMultiplier();
         int damage = (int)damageCalculator.calculateDamage();
         defender.takeDamage(damage);
 
@@ -266,7 +267,19 @@ public class CombatEngine {
                 attacker.getName() + " uses " + attack.getName() + "! "
                         + defender.getName() + " loses " + damage + " HP.",
                 attacker, defender, attack));
-        
+
+        if (multiplier == 1.5f) {
+            pendingCombatSteps.addLast(new CombatStep(
+                    StepType.ATTACK,
+                    "super effective!",
+                    attacker, defender, attack));
+        } else if (multiplier == 0.75f) {
+            pendingCombatSteps.addLast(new CombatStep(
+                    StepType.ATTACK,
+                    "not very effective...",
+                    attacker, defender, attack));
+        }
+
         // Check for K.O.
         if (!defender.isAlive()) {
             pendingCombatSteps.addLast(new CombatStep(
