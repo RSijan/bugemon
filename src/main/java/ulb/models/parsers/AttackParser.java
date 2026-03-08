@@ -2,12 +2,16 @@ package ulb.models.parsers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import ulb.models.*;
+import ulb.models.attack.*;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 public class AttackParser {
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -81,4 +85,69 @@ public class AttackParser {
 
         return attacks;
     }
+    public static Map<String, Attack> extractAttacks() {
+        Map<String, Attack> attacksMap = new HashMap<>();
+
+        try {
+            InputStream is = AttackParser.class.getClassLoader().getResourceAsStream("ulb/assets/json/attaques.json");
+            if (is == null) { throw new Exception("attaques.json not found in resources"); }
+
+            String content;
+            try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
+                content = scanner.useDelimiter("\\A").next();
+            }
+
+            JSONObject root = new JSONObject(content);
+            JSONArray jsonArray = root.getJSONArray("attaques");
+
+            for (int i = 0; i < jsonArray.length(); i++) {
+                JSONObject obj = jsonArray.getJSONObject(i);
+                String id = obj.getString("id");
+                String nom = obj.getString("nom");
+                int puissance = obj.getInt("puissance");
+                Type type = Type.valueOf(obj.getString("type").toUpperCase());
+
+                AttackEffect attackEffect = null;
+                JSONArray effetsArray = obj.getJSONArray("effets");
+
+                if (effetsArray.length() > 0) {
+                    JSONObject effetObj = effetsArray.getJSONObject(0);
+                    String typeEffetStr = effetObj.getString("type");
+
+                    EffectType effectType = EffectType.DAMAGE; // Valeur par défaut
+                    Stat affectedStat = Stat.HEALTH;
+                    TargetType targetType = TargetType.ENEMY;
+                    int duration = 0; // 0 = permanent
+
+                    if (typeEffetStr.equals("stat_modifier")) {
+                        effectType = EffectType.STAT_MODIFIER;
+                        targetType = effetObj.getString("cible").equals("lanceur") ? TargetType.SELF : TargetType.ENEMY;
+
+                        String statStr = effetObj.getString("stat");
+                        if (statStr.equals("defense")) affectedStat = Stat.DEFENSE;
+                        else if (statStr.equals("initiative")) affectedStat = Stat.INITIATIVE;
+                        else if (statStr.equals("attaque")) affectedStat = Stat.ATTACK;
+
+                        String dureeStr = effetObj.optString("duree", "permanent");
+                        duration = dureeStr.equals("permanent") ? 0 : 1;
+
+                    } else if (typeEffetStr.equals("soin")) {
+                        effectType = EffectType.HEAL;
+                        targetType = effetObj.getString("cible").equals("lanceur") ? TargetType.SELF : TargetType.AREA;
+                    }
+
+                    attackEffect = new AttackEffect(targetType, effectType, affectedStat, duration);
+                }
+
+                Attack attack = new Attack(nom, puissance, type, attackEffect);
+                attacksMap.put(id, attack);
+            }
+        } catch (Exception e) {
+            System.err.println("Error while reading attaques.json : " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return attacksMap;
+    }
 }
+

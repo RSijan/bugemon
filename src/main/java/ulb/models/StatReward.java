@@ -2,6 +2,8 @@ package ulb.models;
 
 import javafx.scene.image.Image;
 import ulb.config.Config;
+import ulb.models.attack.Stat;
+import ulb.models.bugemon.Bugemon;
 
 import java.io.IOException;
 import java.util.Objects;

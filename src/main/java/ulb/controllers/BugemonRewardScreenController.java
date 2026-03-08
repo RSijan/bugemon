@@ -2,6 +2,7 @@ package ulb.controllers;
 
 import ulb.App;
 import ulb.models.*;
+import ulb.models.bugemon.Bugemon;
 import ulb.views.BugemonRewardScreenView;
 
 import java.io.IOException;

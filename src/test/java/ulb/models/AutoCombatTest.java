@@ -8,18 +8,25 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import ulb.models.attack.Attack;
+import ulb.models.attack.AttackEffect;
+import ulb.models.attack.MoveSetFullException;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.Type;
+import ulb.models.combat.CombatEngine;
+import ulb.models.combat.CombatResult;
+import ulb.models.combat.CombatStep;
+import ulb.models.combat.StepType;
+import ulb.models.team.Team;
+
 public class AutoCombatTest {
-    AutoCombat testAutoCombat = new AutoCombat();
+    CombatEngine testAutoCombat = new CombatEngine();
 
     @Test
     public void testIsCombatFinishedInitially(){
         assertFalse("The combat should not be finished at start", testAutoCombat.isCombatFinished());
     }
 
-    @Test
-    public void testIsPlayersTurnInitially() {
-        assertTrue("It should be the player's turn at start", testAutoCombat.isPlayersTurn());
-    }
 
     @Test
     public void testGetCombatResult(){
@@ -46,29 +53,6 @@ public class AutoCombatTest {
     }
 
     @Test
-    public void testNextStepNoBugemonOnBothTeamsEndsCombat() {
-        CombatStep step = testAutoCombat.nextStep();
-
-        assertEquals("When no bugemon are available, next step should be END", StepType.END, step.getStepType());
-        assertEquals("No bugemon available to fight", step.getMessage());
-        assertTrue("Combat should be finished", testAutoCombat.isCombatFinished());
-    }
-
-    @Test
-    public void testNextStepAfterFinishedReturnsCombatIsOver() {
-        Team winner = new Team("Winners");
-        Team loser = new Team("Losers");
-        testAutoCombat.finishCombat(winner, loser);
-
-        CombatStep firstEnd = testAutoCombat.nextStep(); // queued END from finishCombat
-        assertEquals(StepType.END, firstEnd.getStepType());
-
-        CombatStep secondEnd = testAutoCombat.nextStep(); // combat already over
-        assertEquals(StepType.END, secondEnd.getStepType());
-        assertEquals("Combat is over", secondEnd.getMessage());
-    }
-
-    @Test
     public void testPickRandomAttackNullAttackerThrows() {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(null);
@@ -78,7 +62,7 @@ public class AutoCombatTest {
 
     @Test
     public void testPickRandomAttackNoMovesThrows() {
-        Bugemon attacker = new Bugemon("NoMovesMon", Type.PYRO, 100, 20, 20, 20,"NoMovesMon.png");
+        Bugemon attacker = new Bugemon("NoMovesMon", 100, 20, 20, 20, Type.PYRO, "test_path.png");
 
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(attacker);
@@ -88,7 +72,7 @@ public class AutoCombatTest {
 
     @Test
     public void testLearnAttackThrowsWhenMoveSetFull() throws MoveSetFullException {
-        Bugemon attacker = new Bugemon("FullMovesMon", Type.LITHO, 100, 20, 20, 20, "NoFullMon.png");
+        Bugemon attacker = new Bugemon("FullMovesMon", 100, 20, 20, 20, Type.LITHO, "test_path.png");
         attacker.learnAttack(new Attack("Attack1", 10, Type.LITHO, new AttackEffect()));
         attacker.learnAttack(new Attack("Attack2", 20, Type.LITHO, new AttackEffect()));
         attacker.learnAttack(new Attack("Attack3", 30, Type.LITHO, new AttackEffect()));
@@ -101,7 +85,7 @@ public class AutoCombatTest {
 
     @Test
     public void testPickRandomAttackSingleMoveReturnsThatMove() throws MoveSetFullException {
-        Bugemon attacker = new Bugemon("Bugikarp", Type.AQUA, 100, 20, 20, 20, "BugiKarp.png");
+        Bugemon attacker = new Bugemon("Bugikarp",  100, 20, 20, 20, Type.AQUA, "BugiKarp.png");
         Attack onlyAttack = new Attack("Splash", 1, Type.AQUA, new AttackEffect());
         attacker.learnAttack(onlyAttack);
 

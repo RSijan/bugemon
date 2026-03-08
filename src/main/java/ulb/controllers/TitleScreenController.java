@@ -3,9 +3,14 @@ package ulb.controllers;
 import ulb.PlayerState;
 import ulb.config.Config;
 import ulb.models.*;
+import ulb.models.attack.Attack;
+import ulb.models.attack.MoveSetFullException;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.AttackParser;
+import ulb.models.AttackReward;
+import ulb.models.Reward;
+import ulb.models.StatReward;
 import ulb.models.team.BugemonSelector;
-import ulb.utils.SpriteUtils;
 import ulb.views.TitleScreenView;
 
 import java.io.IOException;
@@ -23,10 +28,10 @@ public class TitleScreenController extends Controller<TitleScreenView> {
 
     }
 
-    public void startGame() {
-        this.metaController.startNewGame();
+    public void selectTeam() {
+        this.metaController.selectTeam();
     }
-
+    public void startGame() {this.metaController.startNewGame();}
     public void quitGame() {
         this.metaController.quit();
     }

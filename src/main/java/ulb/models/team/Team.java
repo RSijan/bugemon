@@ -1,10 +1,11 @@
 package ulb.models.team;
 
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Stream;
 
 public class Team {
     private static final int CAPACITY = 6;
@@ -12,10 +13,18 @@ public class Team {
     private List<Bugemon> members;
     private Bugemon activeBugemon;
 
-    Team(String name) {
+    public Team(String name) {
         this.name = name;
         this.members = new ArrayList<>();
         this.activeBugemon = null;
+    }
+
+    public Team(String name, List<Bugemon> bugemons) {
+        this(name);
+
+        if (bugemons != null) {
+            for (Bugemon b : bugemons) { this.addBugemon(b); }
+        }
     }
 
     public boolean addBugemon(Bugemon b) {
@@ -58,7 +67,7 @@ public class Team {
         if (b.equals(activeBugemon)) {
             this.activeBugemon = null;
             Random random = new Random();
-            switchToRandomAlive(random);
+            switchToRandomAlive();
         }
 
         return true;
@@ -71,7 +80,7 @@ public class Team {
         return false;
     }
 
-    public Bugemon switchToRandomAlive(Random random) {
+    public Bugemon switchToRandomAlive() {
         /**
          * @param A random seed
          * Switch to a random bugemon alive upon the death of the active bugemon
@@ -85,14 +94,24 @@ public class Team {
             if (b.isAlive() && b != this.activeBugemon) { aliveMembers.add(b); }
         }
 
+        Random random = new Random();
         this.activeBugemon = aliveMembers.get(random.nextInt(aliveMembers.size()));
 
         return this.activeBugemon;
     }
 
-    public String        getName()               { return this.name; }
-    public int           getCurrentSize()        { return this.members.size(); }
-    public List<Bugemon> getMembers()            { return this.members; }
-    public Bugemon       getActiveBugemon()      { return this.activeBugemon; }
-    public boolean       teamContains(Bugemon b) { return this.members.contains(b); }
+    public void setActiveBugemon(Bugemon bugemon) {
+        if (bugemon != null && bugemon.isAlive() && members.contains(bugemon)) {
+            activeBugemon = bugemon;
+        }
+    }
+
+    public String          getName()               { return this.name; }
+    public int             getCurrentSize()        { return this.members.size(); }
+    public List<Bugemon>   getMembers()            { return this.members; }
+    public Bugemon         getActiveBugemon()      { return this.activeBugemon; }
+    public boolean         teamContains(Bugemon b) { return this.members.contains(b); }
+    public Stream<Bugemon> stream()                { return members.stream(); }
+    public boolean         isEmpty()               { return members.isEmpty(); }
+
 }

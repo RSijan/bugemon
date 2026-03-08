@@ -3,6 +3,9 @@ package ulb.models.parsers;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ulb.models.*;
+import ulb.models.attack.EffectType;
+import ulb.models.attack.Stat;
+import ulb.models.attack.TargetType;
 
 import java.io.File;
 import java.io.IOException;

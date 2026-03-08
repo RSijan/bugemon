@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
 import org.junit.Test;
 
@@ -26,7 +26,7 @@ public class TeamCompositionTest {
     public void testAddBugemon() {
         Team team = new Team(team_name_test);
 
-        Bugemon testBugemon = new Bugemon("Testmon", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         team.addBugemon(testBugemon);
 
         assertTrue("Bugemon should be correctly added to the team", team.teamContains(testBugemon));
@@ -37,7 +37,7 @@ public class TeamCompositionTest {
     public void testRemoveBugemon() {
         Team team = new Team(team_name_test);
 
-        Bugemon testBugemon = new Bugemon("Testmon", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         team.addBugemon(testBugemon);
         team.removeBugemon(testBugemon);
 
@@ -48,7 +48,7 @@ public class TeamCompositionTest {
     public void testAddBugemonTwice() {
         Team team = new Team(team_name_test);
 
-        Bugemon testBugemon = new Bugemon("Testmon", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
 
         team.addBugemon(testBugemon);
         team.addBugemon(testBugemon);
@@ -61,27 +61,26 @@ public class TeamCompositionTest {
         Team team = new Team(team_name_test);
 
         for (int i = 0; i < 6; i++) {
-            Bugemon testBugemon = new Bugemon("Testmon" + i,Type.FLORA,  100, 50, 30, 20, "test_path.png");
+            Bugemon testBugemon = new Bugemon("Testmon" + i, 100, 50, 30, 20, Type.FLORA, "test_path.png");
             team.addBugemon(testBugemon);
         }
 
-        Bugemon testBugemon = new Bugemon("Testmon6", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         team.addBugemon(testBugemon);
 
-        assertEquals("A team should not have more than 6 Bugemons", team.getCurrentSize(), 6);
+        assertEquals("A team should not have more than 6 Bugemons", 6, team.getCurrentSize());
     }
 
     @Test
     public void testSwitchToRandomAlive() {
         Team team = new Team(team_name_test);
-        Bugemon b1 = new Bugemon("Testmon1", Type.FLORA, 100, 50, 30, 20, "test_path.png");
-        Bugemon b2 = new Bugemon("Testmon2", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon b1 = new Bugemon("Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
+        Bugemon b2 = new Bugemon("Testmon2", 100, 50, 30, 20,  Type.FLORA,"test_path.png");
 
         team.addBugemon(b1);
         team.addBugemon(b2);
 
-        Random random = new Random();
-        Bugemon newActive = team.switchToRandomAlive(random);
+        Bugemon newActive = team.switchToRandomAlive();
 
         assertEquals("Should switch to the other alive Bugemon", b2, newActive);
         assertEquals("The active Bugemon reference in Team should be updated", b2, team.getActiveBugemon());

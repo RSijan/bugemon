@@ -1,4 +1,7 @@
-package ulb.models;
+package ulb.models.attack;
+
+
+import ulb.models.Type;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.

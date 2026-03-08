@@ -7,7 +7,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import ulb.PlayerState;
 import ulb.controllers.BugemonRewardScreenController;
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 
 import java.io.IOException;
 import java.net.URL;
