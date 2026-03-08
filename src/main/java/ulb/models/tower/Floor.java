@@ -6,13 +6,13 @@ public class Floor {
     private static final int MAX_FLOOR = 10;
     private static final int MIN_FLOOR = 2;
     private static final int LAST_ROOM_INDEX = 6;
-    private static final int LAST_ROOM_INDEX_MAX_FLOOR = 2;
+    private static final int LAST_ROOM_INDEX_MAX_FLOOR = 1;
     private static final int FIRST_ROOM_INDEX = 0;
 
     int floorNumber;
     boolean isCompleted;
     boolean isTowerCompleted;
-    int currentRoomIndex;
+    public int currentRoomIndex;
 
     ArrayList<Room> rooms = new ArrayList<>();
 
@@ -105,12 +105,15 @@ public class Floor {
     }
 
     public void goToNextRoom() {
-        if (this.currentRoomIndex == LAST_ROOM_INDEX ||(this.floorNumber == MAX_FLOOR && this.currentRoomIndex == LAST_ROOM_INDEX_MAX_FLOOR))  {
-            completeFloor();
-            if (this.floorNumber == MAX_FLOOR && this.currentRoomIndex == LAST_ROOM_INDEX_MAX_FLOOR){this.isTowerCompleted = true;}
-        }
-        else {
+        int lastRoomIndex = (this.floorNumber == MAX_FLOOR) ? LAST_ROOM_INDEX_MAX_FLOOR : LAST_ROOM_INDEX;
+
+        if (this.currentRoomIndex < lastRoomIndex) {
             this.currentRoomIndex++;
+        } else {
+            completeFloor();
+            if (this.floorNumber == MAX_FLOOR) {
+                this.isTowerCompleted = true;
+            }
         }
     }
 }

@@ -1,6 +1,8 @@
 package ulb.models;
 
 import org.junit.Test;
+import ulb.models.attack.EffectType;
+import ulb.models.attack.Stat;
 import ulb.models.parsers.GameObjectParser;
 
 import java.io.File;

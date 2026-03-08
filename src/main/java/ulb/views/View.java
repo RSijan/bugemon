@@ -2,9 +2,8 @@ package ulb.views;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import ulb.config.Config;
 
@@ -14,7 +13,7 @@ import java.util.Objects;
 
 public abstract class View {
 
-    protected final AnchorPane root;
+    protected final Parent root;
     protected final Scene scene;
 
     public View(String fxmlPath) throws IOException {
@@ -26,16 +25,13 @@ public abstract class View {
         // Casting `this` to get rid of the warning "Leaking `this` in constructor"
         loader.setController((Object) this);
         this.root = loader.load();
-        this.scene = new Scene(root);
+        this.scene = new Scene(root, Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);
     }
 
     public void show(Stage stage) {
         stage.setScene(this.scene);
         stage.setTitle(this.getTitle());
         stage.show();
-
-        stage.setMinWidth(stage.getWidth());
-        stage.setMinHeight(stage.getHeight());
     }
 
     protected abstract String getTitle();

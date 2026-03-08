@@ -1,6 +1,6 @@
 package ulb.registries;
 
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 
 import java.net.URL;
 import java.util.List;

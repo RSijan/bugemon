@@ -1,26 +1,29 @@
 package ulb.models.team;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import ulb.config.Config;
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
+import ulb.models.parsers.BugemonParser;
 
-
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+
 
 public class BugemonSelector {
     private List<Bugemon> availableBugemons;
-    private Team currentTeam;
+    public Team currentTeam;
 
     public BugemonSelector() {
-        currentTeam = new Team("");
+        currentTeam = new Team(""); //TODO
         availableBugemons = extractAllBugemons(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this.currentTeam = new Team("");
+        this.availableBugemons = BugemonParser.extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
     }
 
     public static List<Bugemon> extractAllBugemons() {
@@ -29,7 +32,9 @@ public class BugemonSelector {
         try {
             InputStream is = BugemonSelector.class.getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
 
-            if (is == null) { throw new Exception("File not found in resources"); }
+            if (is == null) {
+                throw new Exception("File not found in resources");
+            }
 
             String content;
             try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
@@ -53,37 +58,22 @@ public class BugemonSelector {
                 int defense = stats.getInt("defense");
                 int initiative = stats.getInt("initiative");
                 Type type = Type.valueOf(obj.getString("type").toUpperCase());
-                Bugemon b1 = new Bugemon(nom, type, pv, attaque, defense, initiative, fullPath);
+                Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
                 bugedex.add(b1);
-
-                // TEST
-
-                /*Bugemon b = new Bugemon(
-                        obj.getString("nom"),
-                        stats.getInt("pv"),
-                        stats.getInt("attaque"),
-                        stats.getInt("defense"),
-                        stats.getInt("initiative"),
-                        Type.valueOf(obj.getString("type").toUpperCase()),
-                        fullPath
-                );
-                bugedex.add(b);*/
             }
         } catch (Exception e) {
             System.err.println("Error while reading file : " + e.getMessage());
             e.printStackTrace();
         }
-
         return bugedex;
     }
-
 
     public boolean selectBugemon(Bugemon b) {
         if (!availableBugemons.contains(b)) {
             System.out.println("The selected bugemon is not available");
             return false;
         }
-
+        System.out.println("size: " + availableBugemons.size());
         return currentTeam.addBugemon(b);
     }
 
@@ -99,6 +89,11 @@ public class BugemonSelector {
         Bugemon randomBugemon = availableBugemons.get(randomBugemonIndex);
 
         selectBugemon(randomBugemon);
+    }
+
+    public void resetBugemonSelector(){
+        System.out.println("sized: " + this.currentTeam.getCurrentSize());
+        this.availableBugemons = BugemonParser.extractBugedex();
     }
 
     public List<Bugemon> getAvailableBugemons() { return availableBugemons; }

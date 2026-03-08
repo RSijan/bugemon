@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
 import org.junit.Test;
 
@@ -20,7 +20,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectUnavailableBugemon() {
         BugemonSelector selector = new BugemonSelector();
-        Bugemon testBugemon = new Bugemon("Testmon", Type.FLORA, 100, 50, 30, 20, "test_path.png");
+        Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, Type.FLORA, "test_path.png");
 
         selector.selectBugemon(testBugemon);
 

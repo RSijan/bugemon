@@ -1,64 +1,96 @@
 package ulb.controllers.tower;
 
-import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
+
+import ulb.config.Config;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
+import ulb.PlayerState;
 import ulb.models.tower.Floor;
 import ulb.views.tower.FloorTextScreenView;
-
-import java.io.IOException;
+import ulb.models.tower.Room;
+import ulb.models.tower.StartRoom;
+import ulb.utils.SpriteUtils;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.tower.CombatRoom;
 
 
 public class FloorController extends Controller<FloorTextScreenView> {
 
     private Floor floor;
+    private final PlayerState playerState;
 
-    public FloorController(MetaController metaController) throws IOException {
+    public FloorController(MetaController metaController, PlayerState gameState) throws Exception {
         super(metaController, new FloorTextScreenView());
         this.view.setController(this);
         this.floor = new Floor();
         this.view.setNextFloorText();
+        this.playerState = gameState;
+    }
+
+    public void skipFloorScreen() throws Exception {
+        this.metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+        processNextRoom();
+    }
+
+    private void processNextRoom() throws Exception {
+        this.floor.goToNextRoom();
+
+        if (this.floor.isCompleted()) {
+            onFloorCompleted();
+            return;
+        }
+
+        Room currentRoom = this.floor.getRoom();
+
+        if (currentRoom instanceof CombatRoom) {
+            ((CombatRoom) currentRoom).setBugemonNumber(playerState.getPlayerTeam().getCurrentSize());
+            currentRoom.doRoomActivity();
+            metaController.startCombat(playerState.getPlayerTeam(), ((CombatRoom) currentRoom).getEnnemyTeam());
+            System.out.println("Entering combat room with index " + this.floor.getCurrentRoomIndex());
+            if (Config.COMBAT_IS_AUTO) {
+                this.metaController.switchScene(MetaController.Scenes.AUTO_COMBAT_SCREEN);
+            } else {
+                this.metaController.switchScene(MetaController.Scenes.CONTROLLED_COMBAT_SCREEN);
+            }
+        } else {
+            processNextRoom();
+        }
+    }
+
+    public void onCombatFinished() throws Exception {
+        boolean playerWon = this.metaController.playerWonLastCombat();
+        metaController.resetCombatEngine();
+
+        if (!playerWon) {
+            resetFloor();
+            return;
+        }
+        processNextRoom();
+    }
+
+    private void resetFloor() {
+        this.floor = new Floor();
+        this.view.setNextFloorText();
+        this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
     }
 
 
+    private void onFloorCompleted() {
+        System.out.println("Floor completed " + this.floor.getFloorNumber());
 
-    public void skipFloorScreen(){
-
-        this.metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
-
-        while( !this.floor.isCompleted()){
-            this.floor.goToNextRoom();
-        }
-
-
-        System.out.println("Floor completed" + this.floor.getFloorNumber());
-
-
-        if (this.floor.isTowerCompleted()){
-            System.out.println("Tower completed" + this.floor.getFloorNumber());
-            this.floor = new Floor();
-            this.view.setNextFloorText();
-            this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
+        if (this.floor.isTowerCompleted()) {
+            System.out.println("Tower completed " + this.floor.getFloorNumber());
+            resetFloor();
         } else {
             this.floor.goToNextFloor();
             this.view.setNextFloorText();
             this.metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
         }
-
     }
 
 
     public String getFloorName(){
         return this.floor.getFloorName();
     }
-
-
-
-
-
 
 }

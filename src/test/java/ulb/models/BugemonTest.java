@@ -4,6 +4,11 @@ package ulb.models;
 import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.*;
+import ulb.models.attack.Attack;
+import ulb.models.attack.AttackEffect;
+import ulb.models.attack.MoveSetFullException;
+import ulb.models.attack.Stat;
+import ulb.models.bugemon.Bugemon;
 
 import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
@@ -11,7 +16,7 @@ import static org.junit.Assert.assertEquals;
 public class BugemonTest {
 
     private Bugemon createBugemon() {
-        return new Bugemon("Testbug", Type.PYRO, 100, 10, 8, 5, "sprite.png");
+        return new Bugemon("Testbug", 100, 10, 8, 5,  Type.PYRO,"sprite.png");
     }
     @Test
     public void bugemonIsCreatedWithCorrectStats() {
@@ -20,7 +25,7 @@ public class BugemonTest {
         Assert.assertEquals("sprite.png", bugemon.getImagePath());
         Assert.assertEquals(Type.PYRO, bugemon.getType());
         Assert.assertEquals(10, bugemon.getAttack());
-        Assert.assertEquals(8, bugemon.getDefence());
+        Assert.assertEquals(8, bugemon.getDefense());
         Assert.assertEquals(5, bugemon.getInitiative());
         Assert.assertEquals(100, bugemon.getCurrentHP()); // vérifie que currentHP = maxHP
     }
@@ -38,7 +43,7 @@ public class BugemonTest {
 
         // simulate actual damage
         bugemon.updateStat(Stat.DEFENSE, -2);
-        Assert.assertEquals(6, bugemon.getDefence());
+        Assert.assertEquals(6, bugemon.getDefense());
         bugemon.heal(50); // currentHP = maxHP toujours
         Assert.assertEquals(100, bugemon.getCurrentHP());
     }
@@ -127,7 +132,7 @@ public class BugemonTest {
         bugemon.resetMalus();
 
         Assert.assertEquals(10, bugemon.getAttack());
-        Assert.assertEquals(8, bugemon.getDefence());
+        Assert.assertEquals(8, bugemon.getDefense());
         Assert.assertEquals(5, bugemon.getInitiative());
 
     }

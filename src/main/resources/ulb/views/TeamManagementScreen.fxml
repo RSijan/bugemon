@@ -5,9 +5,7 @@
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="ulb.controllers.TeamManagementScreen"
             prefHeight="600.0" prefWidth="800.0">
-
     <Label text="Ton équipe"
            style="-fx-font-size: 20px; -fx-font-weight: bold;"
            AnchorPane.topAnchor="20.0"
@@ -49,5 +47,12 @@
         <GridPane fx:id="availableGrid" hgap="10" vgap="10" style="-fx-padding: 10;">
         </GridPane>
     </ScrollPane>
+
+    <Button fx:id="continueButton"
+            text="Continuer"
+            prefWidth="120.0"
+            style="-fx-font-size: 14px; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+            AnchorPane.bottomAnchor="20.0"
+            AnchorPane.rightAnchor="20.0" />
 
 </AnchorPane>

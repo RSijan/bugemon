@@ -1,5 +1,6 @@
 package ulb.models;
 
+import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Map;

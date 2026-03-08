@@ -6,7 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import ulb.controllers.ReplaceAttackScreenController;
-import ulb.models.Attack;
+import ulb.models.attack.Attack;
 
 import java.io.IOException;
 import java.net.URL;

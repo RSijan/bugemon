@@ -1,4 +1,6 @@
-package ulb.view;
+package ulb.views.combat;
+
+import java.io.IOException;
 
 import javafx.fxml.FXML;
 
@@ -8,13 +10,16 @@ import javafx.scene.image.ImageView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import ulb.controllers.AutoCombatController;
-import ulb.models.Bugemon;
-import ulb.models.CombatStep;
-import ulb.models.StepType;
+import ulb.controllers.combat.AutoCombatController;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.combat.CombatStep;
+import ulb.models.combat.StepType;
+import ulb.views.View;
 import ulb.models.Type;
 
-public class AutoCombatView {
+import ulb.config.Config;
+
+public class AutoCombatFXMLController extends View {
     @FXML private ImageView playerSprite;
     @FXML private ImageView typeBugemonPlayer;
     @FXML private Label playerNameLabel;
@@ -32,20 +37,24 @@ public class AutoCombatView {
 
     private AutoCombatController controller;
 
-    @FXML
-    public void initialize() throws Exception{
-        controller = new AutoCombatController();
-        try {
-            controller.setupCombat();
-            combatLogArea.appendText("Combat started!\n");
-        } catch (Exception e) {
-            combatLogArea.appendText("Error loading bugemons: " + e.getMessage() + "\n");
-
-        }
-        updateUI();
+    public AutoCombatFXMLController() throws IOException {
+        super(Config.AUTO_COMBAT_FXML_PATH);
+        this.controller = null;
     }
 
+    public void setController(AutoCombatController controller) {
+        this.controller = controller;
+    }
 
+    @Override
+    protected String getTitle() {
+        return "Auto Combat";
+    }
+
+    public void initializeUI(){
+        reset();
+        updateUI();
+    }
 
     public void updateUI(){
         //update player side
@@ -111,15 +120,31 @@ public class AutoCombatView {
     }
 
     @FXML
-    public void onNextClicked(){
+    public void onNextClicked() throws Exception {
         CombatStep step = controller.onNextStepRequested();
         if (step != null) {
             combatLogArea.appendText(step.getMessage() + "\n");
             updateUI();
             if (step.getStepType() == StepType.END) {
                 nextButton.setDisable(true);
+                controller.endCombat();
             }
         }
     }
 
+    private void reset() {
+        playerNameLabel.setText("");
+        playerHpBar.setProgress(0.0);
+        playerHpLabel.setText("");
+        playerSprite.setImage(null);
+
+        enemyNameLabel.setText("");
+        enemyHpBar.setProgress(0.0);
+        enemyHpLabel.setText("");
+        enemySprite.setImage(null);
+
+        combatLogArea.clear();
+
+        nextButton.setDisable(false);
+    }
 }
