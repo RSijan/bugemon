@@ -2,6 +2,8 @@ package ulb.models;
 
 import javafx.scene.image.Image;
 import ulb.config.Config;
+import ulb.models.attack.Stat;
+import ulb.models.bugemon.Bugemon;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -24,8 +26,13 @@ public class StatReward extends TargetedReward {
     }
 
     @Override
-    protected void apply(Bugemon bugemon) {
-        // TODO: Apply statistic
+    public void apply(Bugemon bugemon) {
+        switch (stat) {
+            case HP -> bugemon.increaseMaxHP(modifier);
+            case ATTACK -> bugemon.updateStat(Stat.ATTACK, modifier);
+            case DEFENSE -> bugemon.updateStat(Stat.DEFENSE, modifier);
+            case INITIATIVE -> bugemon.updateStat(Stat.INITIATIVE, modifier);
+        }
     }
 
     @Override

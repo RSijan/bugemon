@@ -1,4 +1,7 @@
-package ulb.models;
+package ulb.models.combat;
+
+import ulb.models.attack.Attack;
+import ulb.models.bugemon.Bugemon;
 
 public class CombatStep {
     private final StepType stepType;

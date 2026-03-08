@@ -3,13 +3,17 @@ package ulb.models;
 import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.*;
+import ulb.models.attack.EffectType;
+import ulb.models.attack.Stat;
+import ulb.models.attack.TargetType;
+import ulb.models.bugemon.Bugemon;
 
 public class GameObjectEffectTest {
 
     @Test
     public void healEffectRestoresHP() {
-        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.takeDamage(30);
 
@@ -29,8 +33,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void statModifierEffectIncreasesAttack() {
-        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         int initialAttack = ally.getAttack();
 
@@ -50,10 +54,10 @@ public class GameObjectEffectTest {
 
     @Test
     public void statModifierEffectCanTargetEnemy() {
-        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
-        int initialDefense = enemy.getDefence();
+        int initialDefense = enemy.getDefense();
 
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.STAT_MODIFIER,
@@ -66,13 +70,13 @@ public class GameObjectEffectTest {
 
         effect.useGameObject(ally, enemy);
 
-        Assert.assertEquals(initialDefense - 5, enemy.getDefence());
+        Assert.assertEquals(initialDefense - 5, enemy.getDefense());
     }
 
     @Test
     public void resetMalusRestoresDefaultStats() {
-        Bugemon ally = new Bugemon("Ally", Type.FLORA, 100, 50, 20, 10, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", Type.PYRO, 100, 40, 20, 10, "enemy.png");
+        Bugemon ally = new Bugemon("Ally",  100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.updateStat(Stat.ATTACK, -10);
 

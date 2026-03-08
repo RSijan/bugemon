@@ -1,8 +1,9 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import ulb.PlayerState;
 
-public class SampleReward implements Reward {
+public class SampleReward extends Reward {
 
     private final String name;
     private final String desc;
@@ -30,7 +31,7 @@ public class SampleReward implements Reward {
     }
 
     @Override
-    public void applyReward() {
+    public void applyReward(PlayerState state) {
         System.out.println("Reward Obtained.");
     }
 }

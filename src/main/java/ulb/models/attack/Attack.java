@@ -1,4 +1,7 @@
-package ulb.models;
+package ulb.models.attack;
+
+
+import ulb.models.Type;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.
@@ -11,12 +14,13 @@ public class Attack {
 
     /**
      * Creates a new Attack with the specified name, power, type, and effect.
+     *
      * @param name
      * @param power
      * @param type
      * @param effect
      */
-    public Attack(String name, int power, Type type, AttackEffect effect){
+    public Attack(String name, int power, Type type, AttackEffect effect) {
         this.name = name;
         this.power = power;
         this.type = type;
@@ -42,6 +46,7 @@ public class Attack {
 
     /**
      * Returns the name of the attack.
+     *
      * @return the attack name
      */
     public String getName() {
@@ -50,6 +55,7 @@ public class Attack {
 
     /**
      * Returns the power of the attack.
+     *
      * @return the attack power
      */
     public int getPower() {
@@ -58,14 +64,21 @@ public class Attack {
 
     /**
      * Returns the type of the attack.
+     *
      * @return the attack type
      */
     public Type getType() {
         return type;
     }
 
+    @Override
+    public String toString() {
+        return name + " (" + type + ", " + power + " de puissance)";
+    }
+
     /**
      * Returns the effect of the attack.
+     *
      * @return the attack effect
      */
     public AttackEffect getEffect() {
@@ -73,4 +86,3 @@ public class Attack {
     }
 
 }
-

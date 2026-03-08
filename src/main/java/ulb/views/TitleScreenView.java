@@ -1,5 +1,6 @@
 package ulb.views;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
@@ -7,6 +8,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.control.Button;
 import ulb.config.Config;
 import ulb.controllers.TitleScreenController;
+import ulb.models.bugemon.Bugemon;
 import ulb.utils.SpriteUtils;
 
 import java.io.IOException;
@@ -36,12 +38,15 @@ public class TitleScreenView extends View implements Initializable {
 
     @FXML
     private Button quitButton;
+    @FXML
+    private Button rewardTestButton;
 
 
     public TitleScreenView() throws IOException {
         super(TITLE_SCREEN_FXML_PATH);
         this.controller = null;
-        this.newGameButton.setOnAction((e -> this.controller.startGame()));
+        this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
+        this.newGameButton.setOnAction((e -> this.controller.selectTeam()));
         this.quitButton.setOnAction((e -> this.controller.quitGame()));
     }
 
@@ -77,19 +82,6 @@ public class TitleScreenView extends View implements Initializable {
         } catch (Exception e) {
             System.out.println("Error setting image for " + imagePath + ": " + e.getMessage());
         }
-    }
-
-    @FXML
-    void testAction() {
-        System.out.println("Hello, world!");
-    }
-
-    private void onNewGameClicked(){
-
-    }
-
-    private void onQuitClicked(){
-
     }
 
 
