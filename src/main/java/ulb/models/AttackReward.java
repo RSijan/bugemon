@@ -1,17 +1,42 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import ulb.PlayerState;
+import ulb.models.parsers.AttackParser;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
+import java.util.Random;
+
+import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 public class AttackReward extends TargetedReward {
     Attack attack;
+    private int indexToReplace = -1;
+
+    public AttackReward(Attack attack) {
+        this.attack = attack;
+    }
+
+    public static Reward getRandom() {
+        List<Attack> allAttacks = AttackParser.parseAttacks(Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH)));
+        Random random = new Random();
+        Attack randomAttack = allAttacks.get(random.nextInt(allAttacks.size()));
+        return new AttackReward(randomAttack);
+    }
+
+    public void setIndexToReplace(int index) {
+        this.indexToReplace = index;
+    }
 
     @Override
-    protected void apply(Bugemon bugemon) {
-        // TODO: Select an attack to replace
-        bugemon.replaceAttack(0, attack);
+    public void apply(Bugemon bugemon) {
+        if (indexToReplace != -1) {
+            bugemon.replaceAttack(indexToReplace, attack);
+        } else {
+            System.out.println("Index to replace not set in AttackReward");
+        }
     }
 
     @Override
@@ -32,5 +57,9 @@ public class AttackReward extends TargetedReward {
             e.printStackTrace();
             return null; // swagever
         }
+    }
+
+    public Attack getAttack() {
+        return attack;
     }
 }

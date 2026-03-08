@@ -24,8 +24,13 @@ public class StatReward extends TargetedReward {
     }
 
     @Override
-    protected void apply(Bugemon bugemon) {
-        // TODO: Apply statistic
+    public void apply(Bugemon bugemon) {
+        switch (stat) {
+            case HP -> bugemon.increaseMaxHP(modifier);
+            case ATTACK -> bugemon.updateStat(Stat.ATTACK, modifier);
+            case DEFENSE -> bugemon.updateStat(Stat.DEFENSE, modifier);
+            case INITIATIVE -> bugemon.updateStat(Stat.INITIATIVE, modifier);
+        }
     }
 
     @Override

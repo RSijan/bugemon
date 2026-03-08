@@ -36,12 +36,15 @@ public class TitleScreenView extends View implements Initializable {
 
     @FXML
     private Button quitButton;
+    @FXML
+    private Button rewardTestButton;
 
 
     public TitleScreenView() throws IOException {
         super(TITLE_SCREEN_FXML_PATH);
         this.controller = null;
         this.newGameButton.setOnAction((e -> this.controller.startGame()));
+        this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
         this.quitButton.setOnAction((e -> this.controller.quitGame()));
     }
 
@@ -77,19 +80,6 @@ public class TitleScreenView extends View implements Initializable {
         } catch (Exception e) {
             System.out.println("Error setting image for " + imagePath + ": " + e.getMessage());
         }
-    }
-
-    @FXML
-    void testAction() {
-        System.out.println("Hello, world!");
-    }
-
-    private void onNewGameClicked(){
-
-    }
-
-    private void onQuitClicked(){
-
     }
 
 

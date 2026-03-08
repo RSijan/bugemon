@@ -6,6 +6,7 @@ import ulb.models.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -19,12 +20,12 @@ public class GameObjectParser {
      * @param filePath path to the JSON file containing the game objects
      * @return a Map associating each object's id (String) with the corresponding GameObject
      */
-    public static Map<String, GameObject> parseGameObjects(String filePath) {
+    public static Map<String, GameObject> parseGameObjects(URL filePath) {
 
         Map<String, GameObject> objects = new HashMap<>();
 
         try {
-            JsonNode root = mapper.readTree(new File(filePath));
+            JsonNode root = mapper.readTree(filePath.openStream());
             JsonNode objetsNode = root.get("objets");
 
             for (JsonNode node : objetsNode) {
@@ -101,13 +102,13 @@ public class GameObjectParser {
      * @return a Map associating each GameObject present in the inventory with its quantity
      */
     public static Map<GameObject, Integer> parseStartingInventory(
-            String filePath,
+            URL filePath,
             Map<String, GameObject> allObjects) {
 
         Map<GameObject, Integer> inventory = new HashMap<>();
 
         try {
-            JsonNode root = mapper.readTree(new File(filePath));
+            JsonNode root = mapper.readTree(filePath.openStream());
             JsonNode inventoryNode = root.get("inventaire_depart");
 
             if (inventoryNode != null && inventoryNode.isObject()) {
@@ -135,6 +136,16 @@ public class GameObjectParser {
         }
 
         return inventory;
+    }
+
+    /**
+     * Parses a JSON file containing all items and the player's starting inventory
+     *
+     * @param filePath path to the JSON file including all items
+     * @return the player's starting inventory according to the JSON
+     */
+    public static Map<GameObject, Integer> parseStartingInventory(URL filePath) {
+        return parseStartingInventory(filePath, parseGameObjects(filePath));
     }
 }
 

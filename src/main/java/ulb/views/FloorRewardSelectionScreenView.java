@@ -1,59 +1,68 @@
-package ulb.controllers;
+package ulb.views;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
+import ulb.controllers.FloorRewardScreenController;
 import ulb.models.Reward;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import static ulb.config.Config.REWARD_SELECTION_SCREEN_FXML_PATH;
+
 // Set les labels selon les rewards
 // Set les images qui vont avec
-public class RewardSelectionScreen implements Initializable {
+public class FloorRewardSelectionScreenView extends View implements Initializable {
+    private FloorRewardScreenController controller;
     @FXML
     private ImageView rewardImage1;
-
     @FXML
     private ImageView rewardImage2;
-
     @FXML
     private ImageView rewardImage3;
-
     @FXML
     private Label reward1Name;
-
     @FXML
     private Label reward1Desc;
-
     @FXML
     private Label reward2Name;
-
     @FXML
     private Label reward2Desc;
-
     @FXML
     private Label reward3Name;
-
     @FXML
     private Label reward3Desc;
 
-    private List<Reward> rewards;
+    public FloorRewardSelectionScreenView() throws IOException {
+        super(REWARD_SELECTION_SCREEN_FXML_PATH);
+        this.controller = null;
+    }
+
+    public FloorRewardSelectionScreenView(String fxmlPath) throws IOException {
+        super(fxmlPath);
+    }
+
+    @Override
+    protected String getTitle() {
+        return "Choisissez une récompense.";
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
     }
 
-    public void setRewards(List<Reward> rewards) {
-        // TODO REMOVE
-        this.rewards = rewards;
+    public void setController(FloorRewardScreenController controller) {
+        this.controller = controller;
+    }
 
+    public void setRewards(List<Reward> rewards) {
         try {
             if (rewards.size() != 3) {
                 throw new Exception("Reward count is not 3.");
@@ -77,16 +86,10 @@ public class RewardSelectionScreen implements Initializable {
     }
 
     public void reward1Choosen(MouseEvent mouseEvent) {
-        rewards.getFirst().applyReward();
+        controller.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) {
-        rewards.get(1).applyReward();
+    public void reward2Choosen(MouseEvent mouseEvent) { controller.chooseReward(1); }
 
-    }
-
-    public void reward3Choosen(MouseEvent mouseEvent) {
-        rewards.get(2).applyReward();
-
-    }
+    public void reward3Choosen(MouseEvent mouseEvent) { controller.chooseReward(2); }
 }
