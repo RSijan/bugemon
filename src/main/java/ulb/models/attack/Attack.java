@@ -37,8 +37,7 @@ public class Attack {
         Attack other = (Attack) obj;
         return this.name.equals(other.name) &&
                 this.power == other.power &&
-                this.type == other.type &&
-                this.effect.equals(other.effect);
+                this.type == other.type;
     }
 
 

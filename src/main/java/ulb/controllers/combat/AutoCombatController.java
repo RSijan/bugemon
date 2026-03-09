@@ -63,15 +63,13 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
 
 
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
-
         autoCombatEngine.setPlayerTeam(playerTeam);
         autoCombatEngine.setEnemyTeam(enemyTeam);
-
+        autoCombatEngine.initializeInventory(playerState.getInventory());
         this.view.initializeUI();
     }
 
     public void resetCombatEngine() {
-        this.playerState.resetStartingInventory();
         this.autoCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 

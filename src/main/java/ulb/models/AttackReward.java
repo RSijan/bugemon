@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Random;
 
 import static ulb.config.Config.ATTACKS_JSON_PATH;
+import static ulb.config.Config.BOULDAX_SPRITE_PATH;
 
 public class AttackReward extends TargetedReward {
     Attack attack;
@@ -54,7 +55,7 @@ public class AttackReward extends TargetedReward {
     @Override
     public Image getImage() {
         try {
-            return new Image(Objects.requireNonNull(getClass().getResource("/ulb/assets/png/bouldax.png")).openStream()); // Placeholder given we do not have actual images for moves
+            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
         } catch (IOException e) {
             e.printStackTrace();
             return null; // swagever

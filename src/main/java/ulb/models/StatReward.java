@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.Random;
 
+import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
+
 public class StatReward extends TargetedReward {
     public enum Statistic {
         HP,
@@ -48,7 +50,7 @@ public class StatReward extends TargetedReward {
     @Override
     public Image getImage() {
         try {
-            return new Image(Objects.requireNonNull(getClass().getResource("/ulb/assets/png/bugzilla.png")).openStream()); // Placeholder given we do not have actual images for moves
+            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
         } catch (IOException e) {
             e.printStackTrace();
             return null; // swagever

@@ -18,7 +18,7 @@
                     <Font size="60.0"/>
                 </font>
             </Label>
-            <Button fx:id="skipButton" mnemonicParsing="false" text="skip"/>
+            <Button fx:id="skipButton" mnemonicParsing="false" text="Suivant"/>
         </VBox>
     </children>
 </AnchorPane>

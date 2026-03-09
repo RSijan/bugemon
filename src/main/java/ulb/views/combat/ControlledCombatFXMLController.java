@@ -1,8 +1,11 @@
 package ulb.views.combat;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import java .io.IOException;
+
+import java.io.IOException;
 
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
@@ -14,9 +17,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.control.ScrollPane;
+import javafx.util.Duration;
 import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
+
 import java.util.Map;
+
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
@@ -29,45 +35,73 @@ import ulb.config.Config;
 import java.util.List;
 
 public class ControlledCombatFXMLController extends View {
-    @FXML private ImageView playerSprite;
-    @FXML private Label playerNameLabel;
-    @FXML private ImageView playerTypeIcon;
+    @FXML
+    private ImageView playerSprite;
+    @FXML
+    private Label playerNameLabel;
+    @FXML
+    private ImageView playerTypeIcon;
 
-    @FXML private ProgressBar playerHpBar;
-    @FXML private Label playerHpLabel;
+    @FXML
+    private ProgressBar playerHpBar;
+    @FXML
+    private Label playerHpLabel;
 
-    @FXML private ImageView enemySprite;
-    @FXML private Label enemyNameLabel;
-    @FXML private ImageView enemyTypeIcon;
-    @FXML private ProgressBar enemyHpBar;
-    @FXML private Label enemyHpLabel;
+    @FXML
+    private ImageView enemySprite;
+    @FXML
+    private Label enemyNameLabel;
+    @FXML
+    private ImageView enemyTypeIcon;
+    @FXML
+    private ProgressBar enemyHpBar;
+    @FXML
+    private Label enemyHpLabel;
 
-    @FXML private TextArea combatLogArea;
-    @FXML private GridPane mainMenu;
+    @FXML
+    private TextArea combatLogArea;
+    @FXML
+    private GridPane mainMenu;
 
-    @FXML private GridPane attackMenu;
-    @FXML private Button btnAtk1;
-    @FXML private Button btnAtk2;
-    @FXML private Button btnAtk3;
-    @FXML private Label effectivenessLabel;
+    @FXML
+    private GridPane attackMenu;
+    @FXML
+    private Button btnAtk1;
+    @FXML
+    private Button btnAtk2;
+    @FXML
+    private Button btnAtk3;
+    @FXML
+    private Label effectivenessLabel;
 
-    @FXML private GridPane switchMenu;
-    @FXML private Button btnSwitch1;
-    @FXML private Button btnSwitch2;
-    @FXML private Button btnSwitch3;
-    @FXML private Button btnSwitch4;
-    @FXML private Button btnSwitch5;
-    @FXML private Button btnSwitch6;
+    @FXML
+    private GridPane switchMenu;
+    @FXML
+    private Button btnSwitch1;
+    @FXML
+    private Button btnSwitch2;
+    @FXML
+    private Button btnSwitch3;
+    @FXML
+    private Button btnSwitch4;
+    @FXML
+    private Button btnSwitch5;
+    @FXML
+    private Button btnSwitch6;
 
-    @FXML private VBox itemMenu;
-    @FXML private VBox itemContainer;
-    @FXML private Button useItemButton;
+    @FXML
+    private VBox itemMenu;
+    @FXML
+    private VBox itemContainer;
+    @FXML
+    private Button useItemButton;
     private GameObject selectedItem = null;
     private javafx.scene.layout.HBox selectedRow = null;
 
     private ControlledCombatController controller;
+    private boolean isProcessingSteps = false;
 
-    public ControlledCombatFXMLController() throws IOException{
+    public ControlledCombatFXMLController() throws IOException {
         super(Config.CONTROLLED_COMBAT_FXML_PATH);
         this.controller = null;
     }
@@ -78,12 +112,13 @@ public class ControlledCombatFXMLController extends View {
 
     @Override
     protected String getTitle() {
-        return "Controlled Combat";
+        return "Combat Contrôlé";
     }
 
     public void initializeUI() {
         reset();
         updateUI();
+        processNextStepWithDelay();
     }
 
     private void reset() {
@@ -102,6 +137,7 @@ public class ControlledCombatFXMLController extends View {
         attackMenu.setVisible(false);
         switchMenu.setVisible(false);
         itemMenu.setVisible(false);
+        isProcessingSteps = false;
     }
 
     public void updateUI() {
@@ -110,7 +146,7 @@ public class ControlledCombatFXMLController extends View {
     }
 
     private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite, ImageView typeIcon) {
-        if (b != null){
+        if (b != null) {
             name.setText(b.getName());
             hpBar.setProgress((double) b.getCurrentHP() / b.getMaxHP());
             hpLabel.setText("HP: " + Integer.toString(b.getCurrentHP()) + "/" + Integer.toString(b.getMaxHP()));
@@ -127,7 +163,7 @@ public class ControlledCombatFXMLController extends View {
             }
 
         } else {
-            name.setText("No active Bugémon");
+            name.setText("Aucun Bugémon actif");
             hpBar.setProgress(0.0);
             hpLabel.setText("HP: 0/0");
             sprite.setImage(null);
@@ -143,15 +179,15 @@ public class ControlledCombatFXMLController extends View {
 
         switch (type) {
             case PYRO:
-                return "/ulb/assets/png/typeImages/Pyro.png";
+                return Config.TYPE_PYRO_PATH;
             case FLORA:
-                return "/ulb/assets/png/typeImages/Flora.png";
+                return Config.TYPE_FLORA_PATH;
             case AQUA:
-                return "/ulb/assets/png/typeImages/Aqua.png";
+                return Config.TYPE_AQUA_PATH;
             case LITHO:
-                return "/ulb/assets/png/typeImages/Litho.png";
+                return Config.TYPE_LITHO_PATH;
             default:
-                return "/ulb/assets/png/typeImages/unknown.png";
+                return null;
         }
     }
 
@@ -169,7 +205,6 @@ public class ControlledCombatFXMLController extends View {
             ImageView icon = new ImageView(img);
             icon.setFitWidth(16);
             icon.setFitHeight(16);
-
             button.setGraphic(icon);
         }
 
@@ -177,25 +212,42 @@ public class ControlledCombatFXMLController extends View {
     }
 
 
-    private void processTurnSteps() throws Exception {
-        CombatStep step;
-        while ((step = controller.getNextStep()) != null) {
-            combatLogArea.appendText(step.getMessage() + "\n");
-            updateUI();
+    private void processNextStepWithDelay() {
+        if (isProcessingSteps) return;
+        isProcessingSteps = true;
+        hideAllMenus();
 
-            if (step.getStepType() == StepType.END) {
-                hideAllMenus();
-                combatLogArea.appendText("Combat finished! " + step.getMessage() + "\n");
-                controller.endCombat();
-                return;
+        Timeline timeline = new Timeline();
+        timeline.setCycleCount(Timeline.INDEFINITE);
+
+        KeyFrame keyFrame = new KeyFrame(Duration.seconds(0.5), event -> {
+            CombatStep step = controller.getNextStep();
+            if (step != null) {
+                combatLogArea.appendText(step.getMessage() + "\n");
+                updateUI();
+
+                if (step.getStepType() == StepType.END) {
+                    timeline.stop();
+                    combatLogArea.appendText("Combat terminé ! " + step.getMessage() + "\n");
+                    try {
+                        controller.endCombat();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            } else {
+                timeline.stop();
+                isProcessingSteps = false;
+                if (controller.isForcedSwitch()) {
+                    onSwitchBugemonClicked();
+                } else if (!controller.isCombatFinished()) {
+                    onBackClicked();
+                }
             }
-        }
+        });
 
-        if (controller.isForcedSwitch()) {
-            onSwitchBugemonClicked();
-        } else if (!controller.isCombatFinished()) {
-            onBackClicked();
-        }
+        timeline.getKeyFrames().add(keyFrame);
+        timeline.play();
     }
 
     private void showEffectiveness(Attack attack) {
@@ -214,10 +266,10 @@ public class ControlledCombatFXMLController extends View {
         float multiplier = calc.getMultiplier();
 
         if (multiplier == 1.5f) {
-            effectivenessLabel.setText("This Attack is Super effective !");
+            effectivenessLabel.setText("Cette attaque est super efficace !");
             effectivenessLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold; -fx-font-size: 16px;");
         } else if (multiplier == 0.75f) {
-            effectivenessLabel.setText("It's NOT very effective...");
+            effectivenessLabel.setText("Ce n'est pas très efficace...");
             effectivenessLabel.setStyle("-fx-text-fill: red; -fx-font-weight: bold; -fx-font-size: 16px;");
         } else {
             effectivenessLabel.setText("...");
@@ -252,6 +304,7 @@ public class ControlledCombatFXMLController extends View {
 
     @FXML
     public void onAttackClicked() {
+        if (isProcessingSteps) return;
         mainMenu.setVisible(false);
         Bugemon activeBugemon = controller.getActivePlayerBugemon();
         List<Attack> moveSet = activeBugemon.getMoveSet();
@@ -284,6 +337,7 @@ public class ControlledCombatFXMLController extends View {
 
     @FXML
     public void onItemClicked() {
+        if (isProcessingSteps) return;
         mainMenu.setVisible(false);
         itemContainer.getChildren().clear();
         useItemButton.setVisible(false);
@@ -323,13 +377,13 @@ public class ControlledCombatFXMLController extends View {
 
                     selectedItem = item;
                     useItemButton.setVisible(true);
-                    useItemButton.setText("Use " + item.getName());
+                    useItemButton.setText("Utiliser " + item.getName());
                 });
 
                 itemContainer.getChildren().add(row);
             }
         } else {
-            itemContainer.getChildren().add(new Label("Your inventory is empty"));
+            itemContainer.getChildren().add(new Label("Votre inventaire est vide"));
         }
 
         itemMenu.setVisible(true);
@@ -342,13 +396,14 @@ public class ControlledCombatFXMLController extends View {
 
             if (controller != null) {
                 controller.useItem(selectedItem, this.controller.getActivePlayerBugemon());
-                processTurnSteps();
+                processNextStepWithDelay();
             }
         }
     }
 
     @FXML
     public void onSwitchBugemonClicked() {
+        if (isProcessingSteps && !controller.isForcedSwitch()) return;
         mainMenu.setVisible(false);
         List<Bugemon> bugemons = controller.getPlayerTeamBugemon();
         if (bugemons.size() > 0) {
@@ -399,6 +454,7 @@ public class ControlledCombatFXMLController extends View {
 
     @FXML
     public void onFleeClicked() throws Exception {
+        if (isProcessingSteps) return;
         controller.endCombat();
     }
 
@@ -421,7 +477,7 @@ public class ControlledCombatFXMLController extends View {
         if (selectedAttack != null) {
             onBackClicked();
             controller.executeAttack(selectedAttack);
-            processTurnSteps();
+            processNextStepWithDelay();
         }
     }
 
@@ -437,6 +493,7 @@ public class ControlledCombatFXMLController extends View {
         attackMenu.setVisible(false);
         mainMenu.setVisible(false);
         itemMenu.setVisible(false);
+        switchMenu.setVisible(false);
     }
 
     public void onSwitchButtonClicked(ActionEvent actionEvent) throws Exception {
@@ -449,8 +506,7 @@ public class ControlledCombatFXMLController extends View {
             selectedBugemon = bugemons.get(1);
         } else if (clickedButton == btnSwitch3) {
             selectedBugemon = bugemons.get(2);
-        }
-        else if (clickedButton == btnSwitch4) {
+        } else if (clickedButton == btnSwitch4) {
             selectedBugemon = bugemons.get(3);
         } else if (clickedButton == btnSwitch5) {
             selectedBugemon = bugemons.get(4);
@@ -458,10 +514,10 @@ public class ControlledCombatFXMLController extends View {
             selectedBugemon = bugemons.get(5);
         }
 
-        if (selectedBugemon != null && selectedBugemon.isAlive()){
+        if (selectedBugemon != null && selectedBugemon.isAlive()) {
             onBackClicked();
             controller.executeSwitch(selectedBugemon);
-            processTurnSteps();
+            processNextStepWithDelay();
         }
     }
 }
