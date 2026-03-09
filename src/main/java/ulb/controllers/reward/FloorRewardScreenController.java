@@ -22,7 +22,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setController(this);
     }
 
-    public void chooseReward(int reward) {
+    public void chooseReward(int reward) throws Exception {
         rewards.get(reward).applyReward();
     }
 }

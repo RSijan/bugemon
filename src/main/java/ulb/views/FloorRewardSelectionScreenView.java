@@ -85,11 +85,11 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         }
     }
 
-    public void reward1Choosen(MouseEvent mouseEvent) {
+    public void reward1Choosen(MouseEvent mouseEvent) throws Exception {
         controller.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) { controller.chooseReward(1); }
+    public void reward2Choosen(MouseEvent mouseEvent) throws Exception { controller.chooseReward(1); }
 
-    public void reward3Choosen(MouseEvent mouseEvent) { controller.chooseReward(2); }
+    public void reward3Choosen(MouseEvent mouseEvent) throws Exception { controller.chooseReward(2); }
 }

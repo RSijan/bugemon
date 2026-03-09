@@ -55,6 +55,10 @@ public class FloorController extends Controller<FloorTextScreenView> {
         }
     }
 
+    public void compensationTaked() throws Exception {
+        processNextRoom();
+    }
+
     public void onCombatFinished() throws Exception {
         boolean playerWon = this.metaController.playerWonLastCombat();
         metaController.resetCombatEngine();

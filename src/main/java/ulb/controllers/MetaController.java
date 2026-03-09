@@ -107,6 +107,10 @@ public class MetaController {
         System.exit(0);
     }
 
+    public void nextStep() throws Exception {
+        floorController.compensationTaked();
+    }
+
     public void onCombatFinished() throws Exception {
         floorController.onCombatFinished();
     }
