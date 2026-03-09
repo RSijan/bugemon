@@ -1,0 +1,8 @@
+.title {
+    -fx-font-size: 32pt;
+}
+
+.centeredLabel {
+    -fx-text-alignment: center;
+
+}
