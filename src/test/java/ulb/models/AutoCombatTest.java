@@ -83,7 +83,7 @@ public class AutoCombatTest {
         MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> {
             attacker.learnAttack(new Attack("Attack4", 40, Type.LITHO, new AttackEffect()));
         });
-        assertTrue(e.getMessage().contains("a atteint la limite de capacités"));
+        assertTrue(e.getMessage().contains("has reached the limit of moves."));
     }
 
     @Test
