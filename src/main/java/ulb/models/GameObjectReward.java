@@ -1,8 +1,10 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import ulb.App;
 import ulb.PlayerState;
 import ulb.config.Config;
+import ulb.controllers.MetaController;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Collections;
@@ -35,6 +37,7 @@ public class GameObjectReward extends Reward {
     @Override
     public void applyReward(PlayerState state) {
         state.getInventory().addGameObject(object);
+        App.getMetaController().switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
     }
 
     public static Reward getRandom() {

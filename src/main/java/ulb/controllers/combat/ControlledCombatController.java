@@ -35,12 +35,10 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         super(metaController, new ControlledCombatFXMLController());
         this.view.setController(this);
         this.playerState = playerState;
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO);
+        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
-
-
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());
@@ -95,7 +93,8 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void resetCombatEngine() {
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO);
+        this.playerState.resetStartingInventory();
+        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
     public boolean playerWon() {

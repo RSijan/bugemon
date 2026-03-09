@@ -341,7 +341,7 @@ public class ControlledCombatFXMLController extends View {
             onBackClicked();
 
             if (controller != null) {
-                controller.useItem(selectedItem, this.controller.getActivePlayerBugemon());
+                controller.useItem(selectedItem, this.controller.getActivePlayerBugemon(), this.controller.getActiveEnemyBugemon());
                 processTurnSteps();
             }
         }

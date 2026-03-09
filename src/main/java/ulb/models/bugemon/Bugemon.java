@@ -177,12 +177,14 @@ public class Bugemon {
         initiative = defaultInitiative;
     }
 
+    public void restoreFullHP() {
+        this.currentHP = this.maxHP;
+    }
+
     @Override
     public String toString() {
         return getName();
     }
-
-
 
 
     @Override

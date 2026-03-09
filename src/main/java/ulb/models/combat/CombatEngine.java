@@ -2,6 +2,7 @@ package ulb.models.combat;
 
 import java.util.*;
 
+import ulb.PlayerState;
 import ulb.models.DamageCalculator;
 import ulb.models.Inventory;
 import ulb.models.attack.Attack;
@@ -24,6 +25,7 @@ public class CombatEngine {
         FINISHED // Combat over
     }
 
+    private final PlayerState playerState;
     private final boolean isAutoCombat;
     private boolean autoPlayerTurn = true;
     private final Random random;
@@ -34,21 +36,22 @@ public class CombatEngine {
     private CombatResult combatResult;
     private CombatState currentState;
 
-    public CombatEngine() {
-        this(false);
+    public CombatEngine(PlayerState playerState) {
+        this(false, playerState);
     }
 
-    public CombatEngine(boolean isAutoCombat) {
-        this(new Random(), isAutoCombat);
+    public CombatEngine(boolean isAutoCombat, PlayerState playerState) {
+        this(new Random(), isAutoCombat, playerState);
     }
 
-    public CombatEngine(Random random, boolean isAutoCombat) {
+    public CombatEngine(Random random, boolean isAutoCombat, PlayerState playerState) {
         this.random = random;
         this.isAutoCombat = isAutoCombat;
         this.playerTeam = new Team("playerTeam");
         this.enemyTeam = new Team("enemyTeam");
         this.pendingCombatSteps = new ArrayDeque<>();
         this.combatResult = new CombatResult(null, null);
+        this.playerState = playerState;
 
         this.playerInventory = new Inventory();
         // If Auto, we start processing immediately. If Controlled, we wait.
@@ -58,8 +61,8 @@ public class CombatEngine {
     /**
      * Constructor with teams as parameters
      */
-    public CombatEngine(Team playerTeam, Team enemyTeam, boolean isAutoCombat) {
-        this(new Random(), isAutoCombat);
+    public CombatEngine(Team playerTeam, Team enemyTeam, boolean isAutoCombat, PlayerState playerState) {
+        this(new Random(), isAutoCombat, playerState);
         this.playerTeam = playerTeam;
         this.enemyTeam = enemyTeam;
     }
@@ -311,7 +314,6 @@ public class CombatEngine {
         }
 
     }
-
 
     // Getters
     public boolean isCombatFinished() {
