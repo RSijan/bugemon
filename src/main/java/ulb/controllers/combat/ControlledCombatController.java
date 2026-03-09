@@ -93,7 +93,6 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void resetCombatEngine() {
-        this.playerState.resetStartingInventory();
         this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 

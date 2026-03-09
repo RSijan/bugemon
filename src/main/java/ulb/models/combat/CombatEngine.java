@@ -315,6 +315,7 @@ public class CombatEngine {
 
     }
 
+
     // Getters
     public boolean isCombatFinished() {
         return currentState == CombatState.FINISHED;
@@ -356,7 +357,7 @@ public class CombatEngine {
     }
 
     public void initializeInventory(Inventory inventory) {
-        playerInventory = inventory;
+        this.playerInventory = inventory;
     }
 
 
