@@ -56,8 +56,8 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         controlledCombatEngine.queuePlayerFlee();
     }
 
-    public void useItem(GameObject object, Bugemon target) {
-        controlledCombatEngine.useItem(object, target);
+    public void useItem(GameObject item, Bugemon attacker, Bugemon target) {
+        controlledCombatEngine.useItem(item, attacker, target);
     }
 
     public CombatStep getNextStep() {
