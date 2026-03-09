@@ -71,6 +71,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
     }
 
     private void resetFloor() {
+        this.playerState.resetStartingInventory();
         this.floor = new Floor();
         this.view.setNextFloorText();
         this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);

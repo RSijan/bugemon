@@ -55,6 +55,11 @@ public class AutoCombatFXMLController extends View {
     public void initializeUI(){
         reset();
         updateUI();
+        try {
+            onNextClicked();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void updateUI(){
@@ -69,13 +74,20 @@ public class AutoCombatFXMLController extends View {
             } else {
                 playerSprite.setImage(null);
             }
-            typeBugemonPlayer.setImage(new Image(getTypeImagePath(activeBugemon.getType())));
+            
+            String typePath = getTypeImagePath(activeBugemon.getType());
+            if (typePath != null) {
+                typeBugemonPlayer.setImage(new Image(getClass().getResource(typePath).toExternalForm()));
+            } else {
+                typeBugemonPlayer.setImage(null);
+            }
 
         } else {
-            playerNameLabel.setText("No active Bugémon");
+            playerNameLabel.setText("Aucun Bugémon actif");
             playerHpBar.setProgress(0.0);
             playerHpLabel.setText("HP: 0/0");
             playerSprite.setImage(null);
+            typeBugemonPlayer.setImage(null);
         }
 
         //update enemy side
@@ -89,12 +101,19 @@ public class AutoCombatFXMLController extends View {
             } else {
                 enemySprite.setImage(null);
             }
-            typeBugemonEnemy.setImage(new Image(getTypeImagePath(activeEnemyBugemon.getType())));
+            
+            String typePath = getTypeImagePath(activeEnemyBugemon.getType());
+            if (typePath != null) {
+                typeBugemonEnemy.setImage(new Image(getClass().getResource(typePath).toExternalForm()));
+            } else {
+                typeBugemonEnemy.setImage(null);
+            }
         } else {
-            enemyNameLabel.setText("No active Bugémon");
+            enemyNameLabel.setText("Aucun Bugémon actif");
             enemyHpBar.setProgress(0.0);
             enemyHpLabel.setText("HP: 0/0");
             enemySprite.setImage(null);
+            typeBugemonEnemy.setImage(null);
         }
 
     }
@@ -117,7 +136,7 @@ public class AutoCombatFXMLController extends View {
             case LITHO:
                 return "/ulb/assets/png/typeImages/Litho.png";
             default:
-                return "/images/types/unknown.png"; // TODO: à enlever
+                return null;
         }
     }
 
