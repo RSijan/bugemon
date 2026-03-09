@@ -18,9 +18,24 @@ public class GameObjectReward extends Reward {
         this.object = object;
     }
 
+    public static Reward getRandom() {
+        // this is what java wants me to do
+        // FIXME: Consider caching the parsed full item list Somewhere at least
+        List<GameObject> itemList = new java.util.ArrayList<>(
+                GameObjectParser.parseGameObjects(
+                                Objects.requireNonNull(
+                                        GameObjectReward.class.getResource(Config.OBJECT_LIST_PATH)))
+                        .values()
+                        .stream()
+                        .toList()
+        );
+        Collections.shuffle(itemList);
+        return new GameObjectReward(itemList.getFirst());
+    }
+
     @Override
     public String getName() {
-        return object.getName();
+        return "Objet : " + object.getName();
     }
 
     @Override
@@ -38,20 +53,5 @@ public class GameObjectReward extends Reward {
     public void applyReward(PlayerState state) {
         state.getInventory().addGameObject(object);
         App.getMetaController().switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
-    }
-
-    public static Reward getRandom() {
-        // this is what java wants me to do
-        // FIXME: Consider caching the parsed full item list Somewhere at least
-        List<GameObject> itemList = new java.util.ArrayList<>(
-                GameObjectParser.parseGameObjects(
-                                Objects.requireNonNull(
-                                        GameObjectReward.class.getResource(Config.OBJECT_LIST_PATH)))
-                        .values()
-                        .stream()
-                        .toList()
-        );
-        Collections.shuffle(itemList);
-        return new GameObjectReward(itemList.getFirst());
     }
 }
