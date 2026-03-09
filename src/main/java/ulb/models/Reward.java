@@ -7,8 +7,8 @@ public abstract class Reward {
     public abstract String getName();
     public abstract String getDesc();
     public abstract Image getImage();
-    public abstract void applyReward(PlayerState state);
-    public void applyReward() {
+    public abstract void applyReward(PlayerState state) throws Exception;
+    public void applyReward() throws Exception {
         applyReward(PlayerState.getInstance());
     }
 }

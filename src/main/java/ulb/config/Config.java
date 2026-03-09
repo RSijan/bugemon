@@ -11,7 +11,7 @@ public class Config {
     public static final String CONTROLLED_COMBAT_FXML_PATH = "/ulb/views/ControlledCombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
-    public static final String BUGEMON_REWARD_SCREEN_FXML_PATH =  "/ulb/views/BugemonRewardScreen.fxml";
+    public static final String BUGEMON_REWARD_SCREEN_FXML_PATH = "/ulb/views/BugemonRewardScreen.fxml";
     public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
     public static final String VICTORY_SCREEN_FXML_PATH = "/ulb/views/VictoryScreen.fxml";
     public static final String DEFEAT_SCREEN_FXML_PATH = "/ulb/views/DefeatScreen.fxml";
@@ -22,4 +22,3 @@ public class Config {
     public static final boolean COMBAT_IS_AUTO = false;
     public static final int MAX_STAT_UPGRADE = 20;
 }
-

@@ -33,7 +33,11 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         replaceButton.setOnAction(e -> {
             Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
             if (selectedAttack != null && controller != null) {
-                controller.onReplace(selectedAttack);
+                try {
+                    controller.onReplace(selectedAttack);
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
+                }
             }
         });
     }

@@ -42,13 +42,13 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
         this.view.loadData();
     }
 
-    public void onReplace(Attack attackToReplace) {
+    public void onReplace(Attack attackToReplace) throws Exception {
         if (reward instanceof AttackReward && targetedBugemon != null) {
             int index = targetedBugemon.getMoveSet().indexOf(attackToReplace);
             if (index != -1) {
                 ((AttackReward) reward).setIndexToReplace(index);
                 reward.apply(targetedBugemon);
-                metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+                metaController.nextStep();
             }
         }
     }

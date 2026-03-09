@@ -25,14 +25,14 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
         this.reward = reward;
     }
 
-    public void onBugemonSelected(Bugemon bugemon) {
+    public void onBugemonSelected(Bugemon bugemon) throws Exception {
         if (reward instanceof AttackReward) {
             metaController.getReplaceAttackScreenController().setReward(reward);
             metaController.getReplaceAttackScreenController().setTargetedBugemon(bugemon);
             metaController.switchScene(MetaController.Scenes.REPLACE_ATTACK_SCREEN);
         } else {
             reward.apply(bugemon);
-            metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+            metaController.nextStep();
         }
     }
 
