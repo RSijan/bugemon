@@ -28,7 +28,6 @@ public class MetaController {
         }
 
     private final Stage stage;
-    private final PlayerState playerState = new PlayerState();
 
     private final FloorController floorController;
     private final TitleScreenController titleScreenController;
@@ -42,6 +41,8 @@ public class MetaController {
 
     public MetaController(Stage stage) throws Exception {
         this.stage = stage;
+        PlayerState playerState = PlayerState.getInstance();
+
         this.titleScreenController = new TitleScreenController(this);
         this.floorController = new FloorController(this, playerState);
         this.bugemonRewardScreenController = new BugemonRewardScreenController(this);

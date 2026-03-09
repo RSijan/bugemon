@@ -5,13 +5,8 @@ import ulb.config.Config;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
-import ulb.models.tower.Floor;
+import ulb.models.tower.*;
 import ulb.views.tower.FloorTextScreenView;
-import ulb.models.tower.Room;
-import ulb.models.tower.StartRoom;
-import ulb.utils.SpriteUtils;
-import ulb.models.bugemon.Bugemon;
-import ulb.models.tower.CombatRoom;
 
 
 public class FloorController extends Controller<FloorTextScreenView> {
@@ -52,6 +47,9 @@ public class FloorController extends Controller<FloorTextScreenView> {
             } else {
                 this.metaController.switchScene(MetaController.Scenes.CONTROLLED_COMBAT_SCREEN);
             }
+        } else if (currentRoom instanceof CompensationRoom) {
+            currentRoom.doRoomActivity();
+            metaController.switchScene(MetaController.Scenes.FLOOR_REWARD_SCREEN);
         } else {
             processNextRoom();
         }

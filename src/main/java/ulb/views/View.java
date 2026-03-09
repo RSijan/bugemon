@@ -32,6 +32,9 @@ public abstract class View {
         stage.setScene(this.scene);
         stage.setTitle(this.getTitle());
         stage.show();
+
+        stage.setMinWidth(stage.getWidth());
+        stage.setMinHeight(stage.getHeight());
     }
 
     protected abstract String getTitle();
