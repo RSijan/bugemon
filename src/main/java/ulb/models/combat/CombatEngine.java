@@ -2,6 +2,7 @@ package ulb.models.combat;
 
 import java.util.*;
 
+import ulb.PlayerState;
 import ulb.models.DamageCalculator;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -23,33 +24,33 @@ public class CombatEngine {
         FINISHED // Combat over
     }
 
+    private final PlayerState playerState;
     private final boolean isAutoCombat;
     private boolean autoPlayerTurn = true;
     private final Random random;
     private Team playerTeam;
     private Team enemyTeam;
-    private Map<GameObject, Integer> playerInventory;
     private Deque<CombatStep> pendingCombatSteps;
     private CombatResult combatResult;
     private CombatState currentState;
 
-    public CombatEngine() {
-        this(false);
+    public CombatEngine(PlayerState playerState) {
+        this(false, playerState);
     }
 
-    public CombatEngine(boolean isAutoCombat) {
-        this(new Random(), isAutoCombat);
+    public CombatEngine(boolean isAutoCombat, PlayerState playerState) {
+        this(new Random(), isAutoCombat, playerState);
     }
 
-    public CombatEngine(Random random, boolean isAutoCombat) {
+    public CombatEngine(Random random, boolean isAutoCombat, PlayerState playerState) {
         this.random = random;
         this.isAutoCombat = isAutoCombat;
         this.playerTeam = new Team("playerTeam");
         this.enemyTeam = new Team("enemyTeam");
         this.pendingCombatSteps = new ArrayDeque<>();
         this.combatResult = new CombatResult(null, null);
+        this.playerState = playerState;
 
-        this.playerInventory = Collections.emptyMap();
         // If Auto, we start processing immediately. If Controlled, we wait.
         this.currentState = isAutoCombat ? CombatState.PROCESSING : CombatState.WAITING_FOR_INPUT;
     }
@@ -57,8 +58,8 @@ public class CombatEngine {
     /**
      * Constructor with teams as parameters
      */
-    public CombatEngine(Team playerTeam, Team enemyTeam, boolean isAutoCombat) {
-        this(new Random(), isAutoCombat);
+    public CombatEngine(Team playerTeam, Team enemyTeam, boolean isAutoCombat, PlayerState playerState) {
+        this(new Random(), isAutoCombat, playerState);
         this.playerTeam = playerTeam;
         this.enemyTeam = enemyTeam;
     }
@@ -260,11 +261,11 @@ public class CombatEngine {
     }
 
     public void useItem(GameObject object, Bugemon target) {
+        this.playerState.useItem(object);
         pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + object.getName() + " on " + target.getName()
                 , null, target, null));
 
     }
-
 
     // Getters
     public boolean isCombatFinished() {
@@ -291,7 +292,7 @@ public class CombatEngine {
         return enemyTeam;
     }
 
-    public Map<GameObject, Integer> getPlayerInventory() { return playerInventory; }
+    public Map<GameObject, Integer> getPlayerInventory() { return playerState.getInventory().getInventory(); }
 
     // Setters
     public void setPlayerTeam(Team playerTeam) {
@@ -305,10 +306,4 @@ public class CombatEngine {
     public boolean playerHasWon() {
         return combatResult.playerWon(playerTeam);
     }
-
-    public void initializeInventory(Map<GameObject, Integer> inventory) {
-        playerInventory = inventory;
-    }
-
-
 }
