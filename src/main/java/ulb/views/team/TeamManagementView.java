@@ -12,7 +12,6 @@ import javafx.scene.layout.VBox;
 import ulb.controllers.team.TeamManagementController;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.BugemonParser;
-import ulb.models.team.BugemonSelector;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -25,8 +24,7 @@ import static ulb.config.Config.TEAM_MANAGEMENT_FXML_PATH;
 
 public class TeamManagementView extends View implements Initializable {
 
-    private TeamManagementController controller;
-    public BugemonSelector bugemonSelector;
+    private TeamManagementController teamManagementController;
 
     @FXML private GridPane teamGrid;
     @FXML private GridPane availableGrid;
@@ -34,33 +32,26 @@ public class TeamManagementView extends View implements Initializable {
 
     public TeamManagementView() throws IOException {
         super(TEAM_MANAGEMENT_FXML_PATH);
-        // Le clic sur le bouton appelle la méthode du contrôleur
         this.continueButton.setOnAction(e -> {
-            if (controller != null) controller.confirmTeam();
+            if (teamManagementController != null) teamManagementController.confirmTeam();
         });
     }
 
-    public void setController(TeamManagementController controller) {
-        this.controller = controller;
+    public void setTeamManagementController(TeamManagementController teamManagementController) {
+        this.teamManagementController = teamManagementController;
     }
 
     public void reset() {
-        this.bugemonSelector = new BugemonSelector();
         fillGridTeam();
         displayCatalog();
     }
-
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        this.bugemonSelector = new BugemonSelector();
-        fillGridTeam();
-        displayCatalog();
-    }
+    public void initialize(URL url, ResourceBundle resourceBundle) {}
 
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
-        List<Bugemon> teamMembers = this.bugemonSelector.getCurrentTeam().getMembers();
+        List<Bugemon> teamMembers = this.teamManagementController.getCurrentTeam();
 
         int col = 0, row = 0;
         for (int i = 0; i < 6; i++) {
@@ -90,55 +81,83 @@ public class TeamManagementView extends View implements Initializable {
 
     private void displayCatalog() {
         availableGrid.getChildren().clear();
-        List<Bugemon> bugedex = BugemonParser.extractBugedex();
+        List<Bugemon> bugedex = this.teamManagementController.getBugedex();
 
         int col = 0, row = 0;
         for (Bugemon b : bugedex) {
-            VBox vbox = new VBox(3);
+            javafx.scene.layout.VBox vbox = new javafx.scene.layout.VBox(3);
             vbox.setAlignment(javafx.geometry.Pos.CENTER);
 
             ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
             sprite.setFitWidth(50);
             sprite.setFitHeight(50);
 
-            Label nameLabel = new Label(b.getName());
+            javafx.scene.control.Label nameLabel = new javafx.scene.control.Label(b.getName());
             nameLabel.setStyle("-fx-font-size: 9px;");
             vbox.getChildren().addAll(sprite, nameLabel);
 
-            StackPane cell = new StackPane(vbox);
+            javafx.scene.layout.StackPane cell = new javafx.scene.layout.StackPane(vbox);
             cell.setPadding(new javafx.geometry.Insets(5));
             updateCellStyle(cell, b);
 
-            cell.setOnMouseClicked(event -> {
-                handleSelection(b, cell);
-            });
+            cell.setOnMouseClicked(event -> handleSelection(b, cell));
 
             availableGrid.add(cell, col++, row);
             if (col > 9) { col = 0; row++; }
         }
     }
 
-    private void handleSelection(Bugemon b, StackPane cell) {
-        boolean isInTeam = this.bugemonSelector.getCurrentTeam().getMembers().contains(b);
+    private void handleSelection(Bugemon b, javafx.scene.layout.StackPane cell) {
+        boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
+        boolean isSpeciesAlreadyInTeam = this.teamManagementController.isSelected(b);
 
-        if (isInTeam) {
-            this.bugemonSelector.getCurrentTeam().removeBugemon(b);
+        if (isCurrentCellSelected) {
+            // This specific bugemon is selected, we remove it
+            if (this.teamManagementController.removeBugemon(b)) {
+                fillGridTeam();
+                updateCellStyle(cell, b);
+            }
+        } else if (isSpeciesAlreadyInTeam) {
+            // A bugemon of the same species is already selected, we trigger a visual feedback
+            triggerDuplicateWarning(cell, b);
         } else {
-            if (!this.bugemonSelector.getCurrentTeam().addBugemon(b)) {
-                // Animation si équipe pleine ou doublon (logique simplifiée)
-                return;
+            // None of the cases above, we try to add the bugemon
+            if (this.teamManagementController.addBugemon(b)) {
+                fillGridTeam();
+                updateCellStyle(cell, b);
+            } else {
+                // If the add has failed
+                triggerMaxSizeWarning(cell, b);
             }
         }
-        fillGridTeam();
-        updateCellStyle(cell, b);
     }
 
-    private void updateCellStyle(StackPane cell, Bugemon b) {
-        if (this.bugemonSelector.getCurrentTeam().teamContains(b)) {
+    private void updateCellStyle(javafx.scene.layout.StackPane cell, Bugemon b) {
+        if (isThisSpecificInstanceInTeam(b)) {
             cell.setStyle("-fx-background-color: rgba(255, 0, 0, 0.2); -fx-border-color: red; -fx-border-width: 2; -fx-cursor: hand;");
         } else {
             cell.setStyle("-fx-cursor: hand; -fx-background-color: transparent; -fx-border-color: transparent;");
         }
+    }
+
+    private void triggerDuplicateWarning(javafx.scene.layout.StackPane cell, Bugemon b) {
+        cell.setStyle("-fx-background-color: rgba(255, 165, 0, 0.4); -fx-border-color: orange; -fx-border-width: 2; -fx-cursor: wait;");
+
+        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        pause.setOnFinished(e -> updateCellStyle(cell, b));
+        pause.play();
+    }
+
+    private void triggerMaxSizeWarning(javafx.scene.layout.StackPane cell, Bugemon b) {
+        cell.setStyle("-fx-background-color: rgba(0,166,255,0.4); -fx-border-color: #0099ff; -fx-border-width: 2; -fx-cursor: wait;");
+
+        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        pause.setOnFinished(e -> updateCellStyle(cell, b));
+        pause.play();
+    }
+
+    private boolean isThisSpecificInstanceInTeam(Bugemon b) {
+        return this.teamManagementController.getCurrentTeam().stream().anyMatch(member -> member == b);
     }
 
     @Override

@@ -26,7 +26,7 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
         super(metaController, new AutoCombatFXMLController());
         this.playerState = gameState;
         this.view.setController(this);
-        this.autoCombatEngine = new CombatEngine( Config.COMBAT_IS_AUTO);
+        this.autoCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
     public CombatStep onNextStepRequested() {
@@ -66,7 +66,8 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
     }
 
     public void resetCombatEngine() {
-        this.autoCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO);
+        this.playerState.resetStartingInventory();
+        this.autoCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
     public boolean playerWon() {

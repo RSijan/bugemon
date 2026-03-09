@@ -63,6 +63,37 @@ public class BugemonParser {
                 }
 
                 bugedex.add(b);
+
+                // NÉCESSAIRE POUR DÉMO HISTOIRE 1 AU CLIENT
+                if (Objects.equals(b.getName(), "Florachu")) {
+                    Bugemon bDuplicate = new Bugemon(
+                            obj.getString("nom"),
+                            stats.getInt("pv"),
+                            stats.getInt("attaque"),
+                            stats.getInt("defense"),
+                            stats.getInt("initiative"),
+                            Type.valueOf(obj.getString("type").toUpperCase()),
+                            fullPath
+                    );
+
+                    for (int j = 0; j < attaquesJson.length(); j++) {
+                        String attackId = attaquesJson.getString(j);
+                        Attack attack = allAttacks.get(attackId);
+
+                        if (attack != null) {
+                            try {
+                                bDuplicate.learnAttack(attack);
+                            } catch (Exception e) {
+                                System.err.println("Impossible d'apprendre l'attaque : " + e.getMessage());
+                            }
+                        } else {
+                            System.err.println("Attaque inconnue dans le JSON : " + attackId);
+                        }
+                    }
+
+                    bugedex.add(bDuplicate);
+                }
+                // NÉCESSAIRE POUR DÉMO HISTOIRE 1 AU CLIENT
             }
         } catch (Exception e) {
             System.err.println("Error while reading bugemons.json : " + e.getMessage());

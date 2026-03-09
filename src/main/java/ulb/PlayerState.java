@@ -1,6 +1,7 @@
 package ulb;
 
 import ulb.config.Config;
+import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;
@@ -24,8 +25,8 @@ public class PlayerState {
         playerTeam = new Team("");
     }
 
-    public void setPlayerTeam(Team team) {
-        this.playerTeam = team;
+    public void resetStartingInventory() {
+        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
     public Team getPlayerTeam() {
@@ -39,4 +40,10 @@ public class PlayerState {
     public Team getTeam() {
         return playerTeam;
     }
+
+    public void setPlayerTeam(Team team) {
+        this.playerTeam = team;
+    }
+
+    public void useItem(GameObject item) { this.inventory.useGameObject(item); }
 }

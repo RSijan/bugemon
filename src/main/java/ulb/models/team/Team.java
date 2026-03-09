@@ -66,7 +66,6 @@ public class Team {
 
         if (b.equals(activeBugemon)) {
             this.activeBugemon = null;
-            Random random = new Random();
             switchToRandomAlive();
         }
 
@@ -103,6 +102,12 @@ public class Team {
     public void setActiveBugemon(Bugemon bugemon) {
         if (bugemon != null && bugemon.isAlive() && members.contains(bugemon)) {
             activeBugemon = bugemon;
+        }
+    }
+
+    public void restoreFullHP() {
+        for (Bugemon b : this.members) {
+            b.restoreFullHP();
         }
     }
 
