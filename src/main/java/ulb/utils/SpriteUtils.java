@@ -37,7 +37,6 @@ public class SpriteUtils {
             }
             String[] uriSegments = resourcePathURI.toString().split("!");
             spritesDirectory = fileSystem.getPath(uriSegments[1]);
-            fileSystem.close();
         } else {
             spritesDirectory = Paths.get(resourcePathURI);
         }
