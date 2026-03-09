@@ -37,7 +37,7 @@ public class MetaController {
     private final FloorRewardScreenController floorRewardScreenController;
     private final AutoCombatController autoCombatController;
     private final ControlledCombatController controlledCombatController;
-    private final TeamManagementController teammanagementcontroller;
+    private final TeamManagementController teamManagementController;
 
 
     public MetaController(Stage stage) throws Exception {
@@ -49,7 +49,7 @@ public class MetaController {
         this.replaceAttackScreenController = new ReplaceAttackScreenController(this);
         this.autoCombatController = new AutoCombatController(this, playerState);
         this.controlledCombatController = new ControlledCombatController(this, playerState);
-        this.teammanagementcontroller = new TeamManagementController(this, playerState);
+        this.teamManagementController = new TeamManagementController(this, playerState);
     }
 
     public final void switchScene(Scenes scene) {
@@ -57,7 +57,7 @@ public class MetaController {
             case Scenes.TITLE_SCREEN ->
                 this.titleScreenController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
-                    this.teammanagementcontroller.show(this.stage);
+                    this.teamManagementController.show(this.stage);
             case Scenes.FLOOR_TEXT_SCREEN ->
                 this.floorController.show(this.stage);
             case Scenes.AUTO_COMBAT_SCREEN ->
@@ -77,7 +77,7 @@ public class MetaController {
 
 
     public void selectTeam(){
-        this.teammanagementcontroller.resetView();
+        this.teamManagementController.reset();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
 

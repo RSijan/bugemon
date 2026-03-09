@@ -17,7 +17,7 @@ import java.util.Scanner;
 
 public class BugemonSelector {
     private List<Bugemon> availableBugemons;
-    public Team currentTeam;
+    private Team currentTeam;
 
     public BugemonSelector() {
         currentTeam = new Team(""); //TODO
@@ -73,7 +73,7 @@ public class BugemonSelector {
             System.out.println("The selected bugemon is not available");
             return false;
         }
-        System.out.println("size: " + availableBugemons.size());
+
         return currentTeam.addBugemon(b);
     }
 
@@ -91,9 +91,8 @@ public class BugemonSelector {
         selectBugemon(randomBugemon);
     }
 
-    public void resetBugemonSelector(){
-        System.out.println("sized: " + this.currentTeam.getCurrentSize());
-        this.availableBugemons = BugemonParser.extractBugedex();
+    public void reset() {
+        this.currentTeam.restoreFullHP();
     }
 
     public List<Bugemon> getAvailableBugemons() { return availableBugemons; }
