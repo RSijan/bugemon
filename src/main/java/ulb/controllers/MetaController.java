@@ -3,6 +3,8 @@ package ulb.controllers;
 
 import javafx.application.Platform;
 import javafx.stage.Stage;
+import ulb.controllers.combat.DefeatController;
+import ulb.controllers.combat.VictoryController;
 import ulb.models.team.Team;
 import ulb.config.Config;
 import ulb.controllers.reward.BugemonRewardScreenController;
@@ -25,6 +27,8 @@ public class MetaController {
         FLOOR_REWARD_SCREEN,
         BUGEMON_REWARD_SCREEN,
         REPLACE_ATTACK_SCREEN,
+        DEFEAT_SCREEN,
+        VICTORY_SCREEN
         }
 
     private final Stage stage;
@@ -37,6 +41,8 @@ public class MetaController {
     private final AutoCombatController autoCombatController;
     private final ControlledCombatController controlledCombatController;
     private final TeamManagementController teamManagementController;
+    private final VictoryController victoryController;
+    private final DefeatController defeatController;
 
 
     public MetaController(Stage stage) throws Exception {
@@ -51,6 +57,8 @@ public class MetaController {
         this.autoCombatController = new AutoCombatController(this, playerState);
         this.controlledCombatController = new ControlledCombatController(this, playerState);
         this.teamManagementController = new TeamManagementController(this, playerState);
+        this.victoryController = new VictoryController(this);
+        this.defeatController = new DefeatController(this);
     }
 
     public final void switchScene(Scenes scene) {
@@ -71,6 +79,10 @@ public class MetaController {
                     this.floorRewardScreenController.show(this.stage);
             case Scenes.REPLACE_ATTACK_SCREEN ->
                     this.replaceAttackScreenController.show(this.stage);
+            case Scenes.VICTORY_SCREEN ->
+                    this.victoryController.show(this.stage);
+            case Scenes.DEFEAT_SCREEN ->
+                    this.defeatController.show(this.stage);
             default ->
                 throw new IllegalArgumentException("Invalid scene");
         }
@@ -120,6 +132,13 @@ public class MetaController {
             return this.autoCombatController.playerWon();
         }
         return this.controlledCombatController.playerWon();
+    }
+
+    public void playerWonGame(){
+        this.switchScene(Scenes.VICTORY_SCREEN);
+    }
+    public void playerLoseGame(){
+        this.switchScene(Scenes.DEFEAT_SCREEN);
     }
 
     public ReplaceAttackScreenController getReplaceAttackScreenController() {

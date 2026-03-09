@@ -69,4 +69,6 @@ public class DamageCalculator {
     public Bugemon getFirstToHit() {
         return (attacker.getInitiative() >= defender.getInitiative()) ? attacker : defender;
     }
+
+
 }

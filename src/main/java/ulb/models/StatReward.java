@@ -37,7 +37,7 @@ public class StatReward extends TargetedReward {
 
     @Override
     public String getName() {
-        return "+" + modifier + " " + stat.toString();
+        return "Bonus de stat : +" + modifier + " " + stat.toString();
     }
 
     @Override

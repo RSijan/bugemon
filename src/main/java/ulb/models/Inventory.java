@@ -3,6 +3,7 @@ package ulb.models;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.GameObjectParser;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class Inventory {
@@ -15,6 +16,9 @@ public class Inventory {
     public Inventory(Map<GameObject, Integer> inventory){
         this.inventory = inventory;
     }
+    public Inventory() {
+        this.inventory = new HashMap<>();
+    }
 
     /**
      * @return a map containing game objects and their quantities
@@ -23,6 +27,12 @@ public class Inventory {
         return inventory;
     }
 
+    /**
+     * @return the quantity of an object on the inventory
+     */
+    public int getQuantity(GameObject object) {
+        return inventory.getOrDefault(object, 0);
+    }
     /**
      * Checks whether the inventory contains at least one instance of the given object.
      * @param gameObject the object to check
@@ -61,7 +71,9 @@ public class Inventory {
      * @param gameObject the object to remove
      */
     public void removeGameObject(GameObject gameObject) {
+
         if (!inventory.containsKey(gameObject)) return;
+
         int current = inventory.get(gameObject);
 
         if (current <= 1) {
@@ -71,11 +83,17 @@ public class Inventory {
         }
     }
 
-    public void useGameObject(GameObject object) {
+    /**
+     * Uses a game object from the inventory on a target Bugemon.
+     * @param object the game object to use
+     * @param ally the allied Bugemon that may receive the effect
+     * @param enemy the enemy Bugemon that may receive the effect
+     */
+    public void useGameObject(GameObject object, Bugemon ally, Bugemon enemy) {
 
         if (!inventory.containsKey(object)) return;
 
-        //object.getEffect().useGameObject(ally, enemy);
+        object.getEffect().useGameObject(ally, enemy);
 
         removeGameObject(object);
     }
