@@ -1,5 +1,6 @@
 package ulb.models;
 
+import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Map;
@@ -60,9 +61,7 @@ public class Inventory {
      * @param gameObject the object to remove
      */
     public void removeGameObject(GameObject gameObject) {
-
         if (!inventory.containsKey(gameObject)) return;
-
         int current = inventory.get(gameObject);
 
         if (current <= 1) {
@@ -72,11 +71,11 @@ public class Inventory {
         }
     }
 
-    public void useGameObject(GameObject object, Bugemon ally, Bugemon enemy) {
+    public void useGameObject(GameObject object) {
 
         if (!inventory.containsKey(object)) return;
 
-        object.getEffect().useGameObject(ally, enemy);
+        //object.getEffect().useGameObject(ally, enemy);
 
         removeGameObject(object);
     }

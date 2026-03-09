@@ -1,8 +1,8 @@
 package ulb.controllers;
 
-import ulb.models.Attack;
+import ulb.models.attack.Attack;
 import ulb.models.AttackReward;
-import ulb.models.Bugemon;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.TargetedReward;
 import ulb.views.ReplaceAttackScreenView;
 

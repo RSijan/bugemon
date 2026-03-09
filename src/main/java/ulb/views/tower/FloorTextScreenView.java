@@ -22,13 +22,17 @@ public class FloorTextScreenView extends View {
     @FXML
     private Button skipButton;
 
-    public FloorTextScreenView() throws IOException {
+    public FloorTextScreenView() throws Exception {
         super(TOWER_FLOOR_FXML_PATH);
         this.controller = null;
-        this.skipButton.setOnAction((e -> this.controller.skipFloorScreen()));
+        this.skipButton.setOnAction((e -> {
+            try {
+                this.controller.skipFloorScreen();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }));
         //this.floorLabel.setText(this.controller.getFloorName());
-
-
     }
 
     public void setController(FloorController controller) {

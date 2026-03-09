@@ -21,13 +21,14 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         stage.setTitle("Bugémon");
+        stage.setResizable(false);
 
         metaController = new MetaController(stage);
         metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
-        //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
     }
 
     public static MetaController getMetaController() {
         return metaController;
     }
+
 }

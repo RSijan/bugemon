@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.attack;
 
 public enum EffectType {
     STAT_MODIFIER,

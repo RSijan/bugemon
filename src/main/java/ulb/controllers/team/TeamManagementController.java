@@ -1,0 +1,49 @@
+package ulb.controllers.team;
+
+import ulb.controllers.Controller;
+import ulb.controllers.MetaController;
+import ulb.PlayerState;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.team.BugemonSelector;
+import ulb.models.team.Team;
+import ulb.views.team.TeamManagementView;
+import java.io.IOException;
+import java.util.List;
+
+public class TeamManagementController extends Controller<TeamManagementView> {
+
+    private final PlayerState playerState;
+    private final BugemonSelector bugemonSelector;
+
+    public TeamManagementController(MetaController metaController, PlayerState playerState) throws IOException {
+        super(metaController, new TeamManagementView());
+        this.playerState = playerState;
+        this.bugemonSelector = new BugemonSelector();
+        this.view.setTeamManagementController(this);
+        this.view.reset();
+    }
+
+    public void confirmTeam() {
+        Team playerTeam = this.bugemonSelector.getCurrentTeam();
+        if (playerTeam != null && !playerTeam.isEmpty()) {
+            playerState.setPlayerTeam(this.bugemonSelector.getCurrentTeam());
+            this.metaController.startNewGame();
+        }
+    }
+
+    public List<Bugemon> getCurrentTeam() {
+        return bugemonSelector.getCurrentTeam().getMembers();
+    }
+
+    public List<Bugemon> getBugedex()     { return bugemonSelector.getAvailableBugemons(); }
+
+    public boolean isSelected(Bugemon b)    { return this.bugemonSelector.isSelected(b); }
+
+    public boolean addBugemon(Bugemon b)    { return this.bugemonSelector.selectBugemon(b); }
+    public boolean removeBugemon(Bugemon b) { return this.bugemonSelector.unselectBugemon(b); }
+
+    public void reset() {
+        this.bugemonSelector.reset();
+        this.view.reset();
+    }
+}

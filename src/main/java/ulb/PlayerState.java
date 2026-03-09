@@ -3,15 +3,15 @@ package ulb;
 import ulb.config.Config;
 import ulb.models.GameObject;
 import ulb.models.Inventory;
-import ulb.models.TargetedReward;
-import ulb.models.Team;
+import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;
 
 public class PlayerState {
     static PlayerState instance;
 
     Inventory inventory;
-    Team team;
+    private Team playerTeam;
+
 
     public static PlayerState getInstance() {
         if (instance == null) {
@@ -22,7 +22,15 @@ public class PlayerState {
 
     public PlayerState() {
         inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
-        team = new Team();
+        playerTeam = new Team("");
+    }
+
+    public void resetStartingInventory() {
+        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+    }
+
+    public Team getPlayerTeam() {
+        return playerTeam;
     }
 
     public Inventory getInventory() {
@@ -30,6 +38,12 @@ public class PlayerState {
     }
 
     public Team getTeam() {
-        return team;
+        return playerTeam;
     }
+
+    public void setPlayerTeam(Team team) {
+        this.playerTeam = team;
+    }
+
+    public void useItem(GameObject item) { this.inventory.useGameObject(item); }
 }

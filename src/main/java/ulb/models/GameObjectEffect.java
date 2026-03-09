@@ -1,5 +1,10 @@
 package ulb.models;
 
+import ulb.models.attack.EffectType;
+import ulb.models.attack.Stat;
+import ulb.models.attack.TargetType;
+import ulb.models.bugemon.Bugemon;
+
 public class GameObjectEffect {
     private final EffectType type;
     private final TargetType target;

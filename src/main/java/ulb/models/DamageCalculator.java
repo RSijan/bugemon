@@ -1,6 +1,8 @@
 package ulb.models;
 
 import java.util.Random;
+import ulb.models.attack.Attack;
+import ulb.models.bugemon.Bugemon;
 
 public class DamageCalculator {
     private final Bugemon attacker;
@@ -24,7 +26,7 @@ public class DamageCalculator {
         this.defender = defender;
         this.attack = attack;
         this.attackFactor = (attacker.getAttack() + 100f) / 100f;
-        this.reductionFactor = 100f / (100f + defender.getDefence());
+        this.reductionFactor = 100f / (100f + defender.getDefense());
     }
 
 

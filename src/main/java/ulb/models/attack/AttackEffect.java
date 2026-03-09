@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.attack;
 
 /**
  * Represents the effect of an attack, which can target either the user, the enemy, or an area. The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long (in turns).
