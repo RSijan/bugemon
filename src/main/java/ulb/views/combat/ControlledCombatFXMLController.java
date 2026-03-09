@@ -14,6 +14,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.control.ScrollPane;
+import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
 import java.util.Map;
 import ulb.controllers.combat.ControlledCombatController;
@@ -48,6 +49,7 @@ public class ControlledCombatFXMLController extends View {
     @FXML private Button btnAtk1;
     @FXML private Button btnAtk2;
     @FXML private Button btnAtk3;
+    @FXML private Label effectivenessLabel;
 
     @FXML private GridPane switchMenu;
     @FXML private Button btnSwitch1;
@@ -196,6 +198,58 @@ public class ControlledCombatFXMLController extends View {
         }
     }
 
+    private void showEffectiveness(Attack attack) {
+        if (attack == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+
+        Bugemon enemy = controller.getActiveEnemyBugemon();
+        if (enemy == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+
+        DamageCalculator calc = new DamageCalculator(controller.getActivePlayerBugemon(), enemy, attack);
+        float multiplier = calc.getMultiplier();
+
+        if (multiplier == 1.5f) {
+            effectivenessLabel.setText("This Attack is Super effective !");
+            effectivenessLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold; -fx-font-size: 16px;");
+        } else if (multiplier == 0.75f) {
+            effectivenessLabel.setText("It's NOT very effective...");
+            effectivenessLabel.setStyle("-fx-text-fill: red; -fx-font-weight: bold; -fx-font-size: 16px;");
+        } else {
+            effectivenessLabel.setText("...");
+            effectivenessLabel.setStyle("-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 16px;");
+        }
+
+    }
+
+    private void setupAttackHover() {
+        Button[] buttons = {btnAtk1, btnAtk2, btnAtk3};
+
+        for (Button btn : buttons) {
+            btn.setOnMouseEntered(e -> {
+                Attack atk = getAttackForButton(btn);
+                showEffectiveness(atk);
+            });
+
+            btn.setOnMouseExited(e -> effectivenessLabel.setText(""));
+        }
+    }
+
+    // Fonction utilitaire pour retrouver l’attaque correspondant à un bouton
+    private Attack getAttackForButton(Button btn) {
+        Bugemon active = controller.getActivePlayerBugemon();
+        if (active == null) return null;
+        List<Attack> moves = active.getMoveSet();
+        if (btn == btnAtk1 && moves.size() > 0) return moves.get(0);
+        if (btn == btnAtk2 && moves.size() > 1) return moves.get(1);
+        if (btn == btnAtk3 && moves.size() > 2) return moves.get(2);
+        return null;
+    }
+
     @FXML
     public void onAttackClicked() {
         mainMenu.setVisible(false);
@@ -224,6 +278,8 @@ public class ControlledCombatFXMLController extends View {
         }
 
         attackMenu.setVisible(true);
+
+        setupAttackHover();
     }
 
     @FXML

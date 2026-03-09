@@ -83,7 +83,13 @@
                 <Button fx:id="btnAtk2" maxWidth="Infinity" onAction="#onAttackButtonClicked" style="-fx-background-color: #333; -fx-text-fill: white; -fx-font-size: 16px;" GridPane.columnIndex="1" />
                 <Button fx:id="btnAtk3" maxWidth="Infinity" onAction="#onAttackButtonClicked" style="-fx-background-color: #333; -fx-text-fill: white; -fx-font-size: 16px;" GridPane.rowIndex="1" />
                 <Button maxWidth="Infinity" onAction="#onBackClicked" style="-fx-background-color: #666; -fx-text-fill: white; -fx-font-size: 16px;" text="Retour" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" />
+                <Label fx:id="effectivenessLabel"
+                       text=""
+                       GridPane.columnIndex="0"
+                       GridPane.rowIndex="2"
+                       GridPane.columnSpan="2"
+                       style="-fx-font-size:16px; -fx-font-weight:bold;" />
+                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" />
             </children>
          <rowConstraints>
             <RowConstraints />
