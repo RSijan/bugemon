@@ -13,11 +13,13 @@ public class Config {
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
     public static final String BUGEMON_REWARD_SCREEN_FXML_PATH =  "/ulb/views/BugemonRewardScreen.fxml";
     public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
+    public static final String VICTORY_SCREEN_FXML_PATH = "/ulb/views/VictoryScreen.fxml";
+    public static final String DEFEAT_SCREEN_FXML_PATH = "/ulb/views/DefeatScreen.fxml";
 
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
 
-    public static final boolean COMBAT_IS_AUTO = true;
+    public static final boolean COMBAT_IS_AUTO = false;
     public static final int MAX_STAT_UPGRADE = 20;
 }
 
