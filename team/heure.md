@@ -9,4 +9,4 @@
 | Safouane Abbit   | 0   | 0     | 0   | 3h    | 2h   | 0     | 1h    | 2h    | 1h    | 3h    | 1h    | 1h    | 14h   |
 | Farrukh Akhmedov | 2h30| 0     | 0   | 3h    | 0   | 2h    | 1h30  | 1h30  | 1h    | 3h30  | 4h    | 0     | 19h   |
 | Ayman Saou       | 0   | 0     | 0   | 3h    | 1h  | 2h    | 1h    | 2h    | 1h    | 3h    | 2h    | 1h    | 16h   |
-| Salah El Haouari | 0   | 2h    | 3h  | 2h    | 0   | 0     | 2h    | 0     | 0     | 4h    | 2h    | 2h    | 16h   |
+| Salah El Haouari | 0   | 2h    | 3h  | 2h    | 0   | 0     | 2h    | 0     | 0     | 4h    | 2h    | 3h    | 17h   |
