@@ -3,6 +3,7 @@ package ulb.models.combat;
 import java.util.*;
 
 import ulb.models.DamageCalculator;
+import ulb.models.Inventory;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
@@ -28,7 +29,7 @@ public class CombatEngine {
     private final Random random;
     private Team playerTeam;
     private Team enemyTeam;
-    private Map<GameObject, Integer> playerInventory;
+    private Inventory playerInventory;
     private Deque<CombatStep> pendingCombatSteps;
     private CombatResult combatResult;
     private CombatState currentState;
@@ -49,7 +50,7 @@ public class CombatEngine {
         this.pendingCombatSteps = new ArrayDeque<>();
         this.combatResult = new CombatResult(null, null);
 
-        this.playerInventory = Collections.emptyMap();
+        this.playerInventory = new Inventory();
         // If Auto, we start processing immediately. If Controlled, we wait.
         this.currentState = isAutoCombat ? CombatState.PROCESSING : CombatState.WAITING_FOR_INPUT;
     }
@@ -295,8 +296,17 @@ public class CombatEngine {
     }
 
     public void useItem(GameObject object, Bugemon target) {
+        if (isAutoCombat || currentState != CombatState.WAITING_FOR_INPUT)
+            return;
+
+        currentState = CombatState.PROCESSING;
+        playerInventory.useGameObject(object,target, null);
         pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + object.getName() + " on " + target.getName()
                 , null, target, null));
+        queueEnemyTurn();
+        if (currentState == CombatState.PROCESSING) {
+            currentState = CombatState.WAITING_FOR_INPUT;
+        }
 
     }
 
@@ -326,7 +336,7 @@ public class CombatEngine {
         return enemyTeam;
     }
 
-    public Map<GameObject, Integer> getPlayerInventory() { return playerInventory; }
+    public Inventory getPlayerInventory() { return playerInventory; }
 
     // Setters
     public void setPlayerTeam(Team playerTeam) {
@@ -341,7 +351,7 @@ public class CombatEngine {
         return combatResult.playerWon(playerTeam);
     }
 
-    public void initializeInventory(Map<GameObject, Integer> inventory) {
+    public void initializeInventory(Inventory inventory) {
         playerInventory = inventory;
     }
 

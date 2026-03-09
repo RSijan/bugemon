@@ -234,7 +234,7 @@ public class ControlledCombatFXMLController extends View {
         selectedItem = null;
         selectedRow = null;
 
-        Map<GameObject, Integer> inventoryMap = controller.getPlayerInventory();
+        Map<GameObject, Integer> inventoryMap = controller.getPlayerInventory().getInventory();
 
         String defaultStyle = "-fx-border-color: #ccc; -fx-border-width: 0 0 1 0; -fx-padding: 5; -fx-cursor: hand; -fx-background-color: transparent;";
         String selectedStyle = "-fx-border-color: #4a86b8; -fx-border-width: 2; -fx-padding: 4; -fx-cursor: hand; -fx-background-color: #e6f2ff;";

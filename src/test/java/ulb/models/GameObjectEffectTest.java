@@ -65,7 +65,7 @@ public class GameObjectEffectTest {
                 0,
                 Stat.DEFENSE,
                 -5,
-                "instant"
+                EffectDuration.PERMANENT
         );
 
         effect.useGameObject(ally, enemy);
@@ -86,7 +86,7 @@ public class GameObjectEffectTest {
                 0,
                 null,
                 0,
-                "instant"
+                EffectDuration.PERMANENT
         );
 
         effect.useGameObject(ally, enemy);

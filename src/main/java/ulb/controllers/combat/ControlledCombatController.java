@@ -3,6 +3,7 @@ package ulb.controllers.combat;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
+import ulb.models.Inventory;
 import ulb.views.combat.AutoCombatFXMLController;
 import ulb.models.GameObject;
 import ulb.models.parsers.GameObjectParser;
@@ -42,7 +43,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
 
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
-
+        controlledCombatEngine.initializeInventory(playerState.getInventory());
 
         this.view.initializeUI();
     }
@@ -81,7 +82,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         return playerTeam.getMembers();
     }
 
-    public Map<GameObject, Integer> getPlayerInventory() {
+    public Inventory getPlayerInventory() {
         return controlledCombatEngine.getPlayerInventory();
     }
 
