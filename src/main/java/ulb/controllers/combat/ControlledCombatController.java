@@ -101,7 +101,12 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void endCombat() throws Exception {
-        metaController.onCombatFinished();
+        if (controlledCombatEngine.playerHasWon()){
+            metaController.playerWonGame();
+        }
+        else {
+            metaController.playerLoseGame();
+        }
     }
 
 }
