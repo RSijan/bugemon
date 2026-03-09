@@ -64,7 +64,7 @@ public class GameObjectParser {
                 int value = 0;
                 Stat stat = null;
                 int modifier = 0;
-                String duration = null;
+                EffectDuration duration = null;
                 if (effetNode.has("valeur"))
                     value = effetNode.get("valeur").asInt();
 
@@ -82,8 +82,13 @@ public class GameObjectParser {
                 if (effetNode.has("modificateur"))
                     modifier = effetNode.get("modificateur").asInt();
 
-                if (effetNode.has("duree"))
-                    duration = effetNode.get("duree").asText();
+                if (effetNode.has("duree")) {
+                    String durationString = effetNode.get("duree").asText();
+                    duration = switch (durationString){
+                        case "permanent" -> EffectDuration.PERMANENT;
+                        default -> throw new IllegalArgumentException("durée inconnue: " + durationString);
+                    };
+                }
 
                 GameObjectEffect effect = new GameObjectEffect(type, target, value, stat, modifier, duration);
                 GameObject gameObject = new GameObject(id, name, description, category, effect, sprite);

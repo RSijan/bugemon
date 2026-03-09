@@ -3,6 +3,7 @@ package ulb.controllers.combat;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
+import ulb.models.Inventory;
 import ulb.views.combat.AutoCombatFXMLController;
 import ulb.models.GameObject;
 import ulb.models.parsers.GameObjectParser;
@@ -40,6 +41,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
+        controlledCombatEngine.initializeInventory(playerState.getInventory());
 
         this.view.initializeUI();
     }
@@ -56,10 +58,9 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         controlledCombatEngine.queuePlayerFlee();
     }
 
-    public void useItem(GameObject item, Bugemon attacker, Bugemon target) {
-        controlledCombatEngine.useItem(item, attacker, target);
+    public void useItem(GameObject object, Bugemon target) {
+        controlledCombatEngine.useItem(object, target);
     }
-
     public CombatStep getNextStep() {
         return controlledCombatEngine.nextStep();
     }
@@ -79,7 +80,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         return playerTeam.getMembers();
     }
 
-    public Map<GameObject, Integer> getPlayerInventory() {
+    public Inventory getPlayerInventory() {
         return controlledCombatEngine.getPlayerInventory();
     }
 
@@ -92,7 +93,6 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void resetCombatEngine() {
-        this.playerState.resetStartingInventory();
         this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 

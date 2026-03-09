@@ -4,6 +4,7 @@ import java.util.*;
 
 import ulb.PlayerState;
 import ulb.models.DamageCalculator;
+import ulb.models.Inventory;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
@@ -30,6 +31,7 @@ public class CombatEngine {
     private final Random random;
     private Team playerTeam;
     private Team enemyTeam;
+    private Inventory playerInventory;
     private Deque<CombatStep> pendingCombatSteps;
     private CombatResult combatResult;
     private CombatState currentState;
@@ -51,6 +53,7 @@ public class CombatEngine {
         this.combatResult = new CombatResult(null, null);
         this.playerState = playerState;
 
+        this.playerInventory = new Inventory();
         // If Auto, we start processing immediately. If Controlled, we wait.
         this.currentState = isAutoCombat ? CombatState.PROCESSING : CombatState.WAITING_FOR_INPUT;
     }
@@ -106,6 +109,35 @@ public class CombatEngine {
         }
     }
 
+    private void processTurn(Attack playerAttack) {
+
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+
+        Attack enemyAttack = pickRandomAttack(enemyBugemon);
+
+        // Determine who attacks first using initiative
+        DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);
+        Bugemon first = calculator.getFirstToHit();
+
+        if (first == playerBugemon) {
+
+            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+
+            if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+            }
+
+        } else {
+
+            executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+
+            if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+            }
+        }
+    }
+
 
     public void queuePlayerAttack(Attack attack) {
 
@@ -116,14 +148,7 @@ public class CombatEngine {
         Bugemon playerBugemon = playerTeam.getActiveBugemon();
         Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
 
-        //playerBugemon attacks
-        executeAttackLogic(playerBugemon, enemyBugemon, attack, false);
-
-        // enemyBugemon responds
-        if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
-            queueEnemyTurn();
-        }
-
+        processTurn(attack);
         // reset state
         if (currentState == CombatState.PROCESSING) {
             currentState = CombatState.WAITING_FOR_INPUT;
@@ -237,6 +262,7 @@ public class CombatEngine {
 
     public void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam){
         DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
+        float multiplier = damageCalculator.getMultiplier();
         int damage = (int)damageCalculator.calculateDamage();
         defender.takeDamage(damage);
 
@@ -245,7 +271,19 @@ public class CombatEngine {
                 attacker.getName() + " uses " + attack.getName() + "! "
                         + defender.getName() + " loses " + damage + " HP.",
                 attacker, defender, attack));
-        
+
+        if (multiplier == 1.5f) {
+            pendingCombatSteps.addLast(new CombatStep(
+                    StepType.ATTACK,
+                    "super effective!",
+                    attacker, defender, attack));
+        } else if (multiplier == 0.75f) {
+            pendingCombatSteps.addLast(new CombatStep(
+                    StepType.ATTACK,
+                    "not very effective...",
+                    attacker, defender, attack));
+        }
+
         // Check for K.O.
         if (!defender.isAlive()) {
             pendingCombatSteps.addLast(new CombatStep(
@@ -260,13 +298,23 @@ public class CombatEngine {
         }
     }
 
-    public void useItem(GameObject item, Bugemon ally, Bugemon enemy) {
-        this.playerState.useItem(item);
-        item.getEffect().useGameObject(ally, enemy);
-        pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + item.getName() + " on " + ally.getName()
-                , ally, enemy, null));
+    public void useItem(GameObject object, Bugemon target) {
+        if (isAutoCombat || currentState != CombatState.WAITING_FOR_INPUT)
+            return;
+
+        currentState = CombatState.PROCESSING;
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        playerInventory.useGameObject(object, playerBugemon, enemyBugemon);
+        pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + object.getName() + " on " + target.getName()
+                , null, target, null));
+        queueEnemyTurn();
+        if (currentState == CombatState.PROCESSING) {
+            currentState = CombatState.WAITING_FOR_INPUT;
+        }
 
     }
+
 
     // Getters
     public boolean isCombatFinished() {
@@ -293,7 +341,7 @@ public class CombatEngine {
         return enemyTeam;
     }
 
-    public Map<GameObject, Integer> getPlayerInventory() { return playerState.getInventory().getInventory(); }
+    public Inventory getPlayerInventory() { return playerInventory; }
 
     // Setters
     public void setPlayerTeam(Team playerTeam) {
@@ -307,4 +355,10 @@ public class CombatEngine {
     public boolean playerHasWon() {
         return combatResult.playerWon(playerTeam);
     }
+
+    public void initializeInventory(Inventory inventory) {
+        this.playerInventory = inventory;
+    }
+
+
 }

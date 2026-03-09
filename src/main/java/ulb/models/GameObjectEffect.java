@@ -11,7 +11,7 @@ public class GameObjectEffect {
     private final int value;
     private final Stat stat;
     private final int modifier;
-    private final String duration;
+    private final EffectDuration duration;
 
     /**
      * Creates a new game object effect with its characteristics.
@@ -23,7 +23,7 @@ public class GameObjectEffect {
      * @param duration the duration of the effect
      * @return none
      */
-    public GameObjectEffect(EffectType type, TargetType target, int value, Stat stat, int modifier, String duration){
+    public GameObjectEffect(EffectType type, TargetType target, int value, Stat stat, int modifier, EffectDuration duration){
         this.type = type;
         this.target = target;
         this.value = value;
@@ -54,20 +54,31 @@ public class GameObjectEffect {
     }
 
     /**
+     * @return the duration of the effect
+     */
+    public EffectDuration getDuration() {
+        return duration;
+    }
+
+    /**
      * Applies the game object effect to the correct target.
      * @param ally the allied Bugemon
      * @param enemy the enemy Bugemon
      */
     public void useGameObject(Bugemon ally, Bugemon enemy){
-        if (target == TargetType.SELF) applyEffect(ally);
-        if (target == TargetType.ENEMY) applyEffect(enemy);
+        switch(target) {
+            case SELF -> applyEffect(ally);
+            case ENEMY -> applyEffect(enemy);
+        }
     }
 
     /**
      * Applies the effect logic to the selected Bugemon.
      * @param target the Bugemon receiving the effect
      */
-    public void applyEffect(Bugemon target) { //TODO : gérer temps des effets
+    public void applyEffect(Bugemon target) {
+        if (target == null) return;
+
         switch(type) {
             case HEAL -> target.heal(value);
             case STAT_MODIFIER -> target.updateStat(stat, modifier);

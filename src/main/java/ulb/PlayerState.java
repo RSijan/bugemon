@@ -44,6 +44,4 @@ public class PlayerState {
     public void setPlayerTeam(Team team) {
         this.playerTeam = team;
     }
-
-    public void useItem(GameObject item) { this.inventory.useGameObject(item); }
 }

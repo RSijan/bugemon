@@ -14,9 +14,11 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.control.ScrollPane;
+import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
 import java.util.Map;
 import ulb.controllers.combat.ControlledCombatController;
+import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatStep;
@@ -29,11 +31,14 @@ import java.util.List;
 public class ControlledCombatFXMLController extends View {
     @FXML private ImageView playerSprite;
     @FXML private Label playerNameLabel;
+    @FXML private ImageView playerTypeIcon;
+
     @FXML private ProgressBar playerHpBar;
     @FXML private Label playerHpLabel;
 
     @FXML private ImageView enemySprite;
     @FXML private Label enemyNameLabel;
+    @FXML private ImageView enemyTypeIcon;
     @FXML private ProgressBar enemyHpBar;
     @FXML private Label enemyHpLabel;
 
@@ -44,6 +49,7 @@ public class ControlledCombatFXMLController extends View {
     @FXML private Button btnAtk1;
     @FXML private Button btnAtk2;
     @FXML private Button btnAtk3;
+    @FXML private Label effectivenessLabel;
 
     @FXML private GridPane switchMenu;
     @FXML private Button btnSwitch1;
@@ -99,11 +105,11 @@ public class ControlledCombatFXMLController extends View {
     }
 
     public void updateUI() {
-        updateSide(controller.getActivePlayerBugemon(), playerNameLabel, playerHpBar, playerHpLabel, playerSprite);
-        updateSide(controller.getActiveEnemyBugemon(), enemyNameLabel, enemyHpBar, enemyHpLabel, enemySprite);
+        updateSide(controller.getActivePlayerBugemon(), playerNameLabel, playerHpBar, playerHpLabel, playerSprite, playerTypeIcon);
+        updateSide(controller.getActiveEnemyBugemon(), enemyNameLabel, enemyHpBar, enemyHpLabel, enemySprite, enemyTypeIcon);
     }
 
-    private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite) {
+    private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite, ImageView typeIcon) {
         if (b != null){
             name.setText(b.getName());
             hpBar.setProgress((double) b.getCurrentHP() / b.getMaxHP());
@@ -113,13 +119,63 @@ public class ControlledCombatFXMLController extends View {
             } else {
                 sprite.setImage(null);
             }
+            String typePath = getTypeImagePath(b.getType());
+            if (typePath != null) {
+                typeIcon.setImage(new Image(getClass().getResource(typePath).toExternalForm()));
+            } else {
+                typeIcon.setImage(null);
+            }
+
         } else {
             name.setText("No active Bugémon");
             hpBar.setProgress(0.0);
             hpLabel.setText("HP: 0/0");
             sprite.setImage(null);
+            typeIcon.setImage(null);
         }
     }
+
+    /**
+     * Returns the path of the image corresponding to the Bugémon's type.
+     */
+    private String getTypeImagePath(Type type) {
+        if (type == null) return null;
+
+        switch (type) {
+            case PYRO:
+                return "/ulb/assets/png/typeImages/Pyro.png";
+            case FLORA:
+                return "/ulb/assets/png/typeImages/Flora.png";
+            case AQUA:
+                return "/ulb/assets/png/typeImages/Aqua.png";
+            case LITHO:
+                return "/ulb/assets/png/typeImages/Litho.png";
+            default:
+                return "/ulb/assets/png/typeImages/unknown.png";
+        }
+    }
+
+    private void setAttackButton(Button button, Attack attack) {
+        if (attack == null) {
+            button.setVisible(false);
+            return;
+        }
+
+        button.setText(attack.getName());
+
+        String typePath = getTypeImagePath(attack.getType());
+        if (typePath != null) {
+            Image img = new Image(getClass().getResource(typePath).toExternalForm());
+            ImageView icon = new ImageView(img);
+            icon.setFitWidth(16);
+            icon.setFitHeight(16);
+
+            button.setGraphic(icon);
+        }
+
+        button.setVisible(true);
+    }
+
 
     private void processTurnSteps() throws Exception {
         CombatStep step;
@@ -142,6 +198,58 @@ public class ControlledCombatFXMLController extends View {
         }
     }
 
+    private void showEffectiveness(Attack attack) {
+        if (attack == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+
+        Bugemon enemy = controller.getActiveEnemyBugemon();
+        if (enemy == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+
+        DamageCalculator calc = new DamageCalculator(controller.getActivePlayerBugemon(), enemy, attack);
+        float multiplier = calc.getMultiplier();
+
+        if (multiplier == 1.5f) {
+            effectivenessLabel.setText("This Attack is Super effective !");
+            effectivenessLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold; -fx-font-size: 16px;");
+        } else if (multiplier == 0.75f) {
+            effectivenessLabel.setText("It's NOT very effective...");
+            effectivenessLabel.setStyle("-fx-text-fill: red; -fx-font-weight: bold; -fx-font-size: 16px;");
+        } else {
+            effectivenessLabel.setText("...");
+            effectivenessLabel.setStyle("-fx-text-fill: grey; -fx-font-weight: bold; -fx-font-size: 16px;");
+        }
+
+    }
+
+    private void setupAttackHover() {
+        Button[] buttons = {btnAtk1, btnAtk2, btnAtk3};
+
+        for (Button btn : buttons) {
+            btn.setOnMouseEntered(e -> {
+                Attack atk = getAttackForButton(btn);
+                showEffectiveness(atk);
+            });
+
+            btn.setOnMouseExited(e -> effectivenessLabel.setText(""));
+        }
+    }
+
+    // Fonction utilitaire pour retrouver l’attaque correspondant à un bouton
+    private Attack getAttackForButton(Button btn) {
+        Bugemon active = controller.getActivePlayerBugemon();
+        if (active == null) return null;
+        List<Attack> moves = active.getMoveSet();
+        if (btn == btnAtk1 && moves.size() > 0) return moves.get(0);
+        if (btn == btnAtk2 && moves.size() > 1) return moves.get(1);
+        if (btn == btnAtk3 && moves.size() > 2) return moves.get(2);
+        return null;
+    }
+
     @FXML
     public void onAttackClicked() {
         mainMenu.setVisible(false);
@@ -150,29 +258,28 @@ public class ControlledCombatFXMLController extends View {
 
         // Button 1
         if (moveSet.size() > 0) {
-            btnAtk1.setText(moveSet.get(0).getName());
-            btnAtk1.setVisible(true);
+            setAttackButton(btnAtk1, moveSet.get(0));
         } else {
             btnAtk1.setVisible(false);
         }
 
         // Button 2
         if (moveSet.size() > 1) {
-            btnAtk2.setText(moveSet.get(1).getName());
-            btnAtk2.setVisible(true);
+            setAttackButton(btnAtk2, moveSet.get(1));
         } else {
             btnAtk2.setVisible(false);
         }
 
         // Button 3
         if (moveSet.size() > 2) {
-            btnAtk3.setText(moveSet.get(2).getName());
-            btnAtk3.setVisible(true);
+            setAttackButton(btnAtk3, moveSet.get(2));
         } else {
             btnAtk3.setVisible(false);
         }
 
         attackMenu.setVisible(true);
+
+        setupAttackHover();
     }
 
     @FXML
@@ -183,7 +290,7 @@ public class ControlledCombatFXMLController extends View {
         selectedItem = null;
         selectedRow = null;
 
-        Map<GameObject, Integer> inventoryMap = controller.getPlayerInventory();
+        Map<GameObject, Integer> inventoryMap = controller.getPlayerInventory().getInventory();
 
         String defaultStyle = "-fx-border-color: #ccc; -fx-border-width: 0 0 1 0; -fx-padding: 5; -fx-cursor: hand; -fx-background-color: transparent;";
         String selectedStyle = "-fx-border-color: #4a86b8; -fx-border-width: 2; -fx-padding: 4; -fx-cursor: hand; -fx-background-color: #e6f2ff;";
@@ -234,7 +341,7 @@ public class ControlledCombatFXMLController extends View {
             onBackClicked();
 
             if (controller != null) {
-                controller.useItem(selectedItem, this.controller.getActivePlayerBugemon(), this.controller.getActiveEnemyBugemon());
+                controller.useItem(selectedItem, this.controller.getActivePlayerBugemon());
                 processTurnSteps();
             }
         }
