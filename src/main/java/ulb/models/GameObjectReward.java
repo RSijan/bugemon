@@ -50,8 +50,8 @@ public class GameObjectReward extends Reward {
     }
 
     @Override
-    public void applyReward(PlayerState state) {
+    public void applyReward(PlayerState state) throws Exception {
         state.getInventory().addGameObject(object);
-        App.getMetaController().switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+        App.getMetaController().nextStep();
     }
 }
