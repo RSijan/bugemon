@@ -252,7 +252,7 @@ public class CombatEngine {
      */
     public Attack pickRandomAttack(Bugemon attacker) {
         if (attacker == null) {
-            throw new IllegalStateException("Impossible de choisir une attaque : l'attaquant est nul");
+            throw new IllegalStateException("Impossible de choisir une attaque : l'attaquant est null");
         }
 
         List<Attack> moveSet = attacker.getMoveSet();

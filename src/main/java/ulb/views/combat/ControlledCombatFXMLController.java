@@ -179,13 +179,13 @@ public class ControlledCombatFXMLController extends View {
 
         switch (type) {
             case PYRO:
-                return "/ulb/assets/png/typeImages/Pyro.png";
+                return Config.TYPE_PYRO_PATH;
             case FLORA:
-                return "/ulb/assets/png/typeImages/Flora.png";
+                return Config.TYPE_FLORA_PATH;
             case AQUA:
-                return "/ulb/assets/png/typeImages/Aqua.png";
+                return Config.TYPE_AQUA_PATH;
             case LITHO:
-                return "/ulb/assets/png/typeImages/Litho.png";
+                return Config.TYPE_LITHO_PATH;
             default:
                 return null;
         }

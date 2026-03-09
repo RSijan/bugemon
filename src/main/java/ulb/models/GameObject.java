@@ -1,5 +1,7 @@
 package ulb.models;
 
+import ulb.config.Config;
+
 import java.util.Objects;
 
 public class GameObject {
@@ -41,7 +43,7 @@ public class GameObject {
 
     public String getSpritePath() {
         // The assets folder we were actually given DOES NOT INCLUDE THE SPRITES FOR ITEMS!!
-        return Objects.requireNonNull(getClass().getResource("/ulb/assets/png/crasheon.png")).toString();
+        return Objects.requireNonNull(getClass().getResource(Config.CRASHEON_SPRITE_PATH)).toString();
     }
 
     /**

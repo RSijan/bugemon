@@ -51,7 +51,8 @@ public class AutoCombatTest {
 
         CombatStep endStep = testAutoCombat.nextStep();
         assertEquals("First queued step should be END", StepType.END, endStep.getStepType());
-        assertTrue("END message should contain winner name", endStep.getMessage().contains("winningTeam wins"));
+        // Updated to French message
+        assertTrue("END message should contain win message", endStep.getMessage().contains("Vous avez perdu !"));
     }
 
     @Test
@@ -59,7 +60,7 @@ public class AutoCombatTest {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(null);
         });
-        assertTrue(e.getMessage().contains("attacker is null"));
+        assertTrue(e.getMessage().contains("l'attaquant est null"));
     }
 
     @Test
@@ -69,7 +70,7 @@ public class AutoCombatTest {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(attacker);
         });
-        assertTrue(e.getMessage().contains("has no moves"));
+        assertTrue(e.getMessage().contains("n'a pas de capacités"));
     }
 
     @Test
@@ -82,7 +83,7 @@ public class AutoCombatTest {
         MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> {
             attacker.learnAttack(new Attack("Attack4", 40, Type.LITHO, new AttackEffect()));
         });
-        assertTrue(e.getMessage().contains("has reached the limit of moves"));
+        assertTrue(e.getMessage().contains("a atteint la limite de capacités"));
     }
 
     @Test
