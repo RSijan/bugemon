@@ -260,10 +260,11 @@ public class CombatEngine {
         }
     }
 
-    public void useItem(GameObject object, Bugemon target) {
-        this.playerState.useItem(object);
-        pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + object.getName() + " on " + target.getName()
-                , null, target, null));
+    public void useItem(GameObject item, Bugemon ally, Bugemon enemy) {
+        this.playerState.useItem(item);
+        item.getEffect().useGameObject(ally, enemy);
+        pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + item.getName() + " on " + ally.getName()
+                , ally, enemy, null));
 
     }
 
