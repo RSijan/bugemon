@@ -300,7 +300,9 @@ public class CombatEngine {
             return;
 
         currentState = CombatState.PROCESSING;
-        playerInventory.useGameObject(object,target, null);
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        playerInventory.useGameObject(object, playerBugemon, enemyBugemon);
         pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "You used " + object.getName() + " on " + target.getName()
                 , null, target, null));
         queueEnemyTurn();
