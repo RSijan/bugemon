@@ -18,7 +18,7 @@ public class Config {
     public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
 
-    public static final int WINDOW_WIDTH = 800;
-    public static final int WINDOW_HEIGHT = 800;
+    public static final int WINDOW_WIDTH = 900;
+    public static final int WINDOW_HEIGHT = 600;
 }
 
