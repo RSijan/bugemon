@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 
-
 import static ulb.config.Config.TITLE_SCREEN_FXML_PATH;
 
 public class TitleScreenView extends View implements Initializable {
@@ -45,11 +44,11 @@ public class TitleScreenView extends View implements Initializable {
     public TitleScreenView() throws IOException {
         super(TITLE_SCREEN_FXML_PATH);
         this.controller = null;
-        this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
+//      uncomment if you need the button to debug the floor reward screen
+//      this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
         this.newGameButton.setOnAction((e -> this.controller.selectTeam()));
         this.quitButton.setOnAction((e -> this.controller.quitGame()));
     }
-
 
 
     public void setController(TitleScreenController controller) {
