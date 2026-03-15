@@ -8,6 +8,7 @@ import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.attack.Stat;
+import ulb.models.bugemonlevel.BugemonLevel;
 
 /**
  * Represents a Bugemon. Each Bugemon has a name, HP, attack, defense, speed, type, and a set of attacks it can use in battle.
@@ -25,7 +26,7 @@ public class Bugemon {
     private int initiative;
     private Type type;
     private List<Attack> moveSet;
-
+    private BugemonLevel level;
 
     public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
         this.name = name;
@@ -42,7 +43,7 @@ public class Bugemon {
         this.defaultAttack = attack;
         this.defaultDefense = defense;
         this.defaultInitiative = initiative;
-
+        this.level = new BugemonLevel();
     }
 
     public Bugemon(String imagePath) {
@@ -59,7 +60,7 @@ public class Bugemon {
         this.defaultAttack = 50;
         this.defaultDefense = 30;
         this.defaultInitiative = 20;
-
+        this.level = new BugemonLevel();
     }
 
     public String getImagePath() {

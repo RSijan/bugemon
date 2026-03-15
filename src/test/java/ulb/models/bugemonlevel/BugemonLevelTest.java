@@ -1,0 +1,43 @@
+package ulb.models.bugemonlevel;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+public class BugemonLevelTest {
+
+    @Test
+    public void testXpGainedBossFight(){
+        BugemonLevel level = new BugemonLevel();
+        int floor = 2;
+        int enemyNumber = 6;
+        boolean isBossFight = true;
+        int result = level.calculateXpForLevel(floor, enemyNumber, isBossFight);
+        assertEquals("The xp gained is not correct !", 720, result);
+    }
+
+    @Test
+    public void testXpGainedNormalFight(){
+        BugemonLevel level = new BugemonLevel();
+        int floor = 2;
+        int enemyNumber = 6;
+        boolean isBossFight = false;
+        int result = level.calculateXpForLevel(floor, enemyNumber, isBossFight);
+        assertEquals("The xp gained is not correct !", 360, result);
+    }
+
+    @Test
+    public void testLevelUp(){
+        BugemonLevel level2 = new BugemonLevel();
+        BugemonLevel level3 = new BugemonLevel();
+        BugemonLevel level4 = new BugemonLevel();
+        BugemonLevel level5 = new BugemonLevel();
+        level2.takeXp(2, 1, false);
+        level3.takeXp(2, 2, true);
+        level4.takeXp(2, 4, true);
+        level5.takeXp(3, 5, true);
+        assertEquals("The level should be 2 !", 2, level2.getLevel());
+        assertEquals("The level should be 3 !", 3, level3.getLevel());
+        assertEquals("The level should be 4 !", 4, level4.getLevel());
+    }
+}
