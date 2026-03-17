@@ -1,37 +1,22 @@
 package ulb.models.floorgenerator;
 
 import ulb.models.tower.Room;
+import ulb.models.tower.RoomType;
 
 public class FloorGridCell {
-    Room room;
-    Boolean isInBranch = false;
-    int BranchNumber = 0;
+    private RoomType roomType;
+    private int branchNumber;
+    private int branchPosition;
 
 
-
-
-    public FloorGridCell() {
-        this.room = null;
+    public FloorGridCell(RoomType roomType, int branchNumber, int branchPosition) {
+        this.roomType = roomType;
+        this.branchNumber = branchNumber;
+        this.branchPosition = branchPosition;
     }
 
-    public FloorGridCell(Room room) {
-        this.room = room;
-    }
-
-    public Room getRoom() {
-        return room;
-    }
-
-    public void setRoom(Room room) {
-        this.room = room;
-    }
-
-    public Boolean isInBranch() {
-        return isInBranch;
-    }
-
-    public void putInBranch() {
-        isInBranch = true;
+    public FloorGridCell(){
+        new FloorGridCell(RoomType.EMPTY, 0, 0);
     }
 
 
