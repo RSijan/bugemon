@@ -2,7 +2,6 @@ package ulb.models.combat;
 
 import java.util.*;
 
-import ulb.PlayerState;
 import ulb.models.DamageCalculator;
 import ulb.models.Inventory;
 import ulb.models.attack.Attack;
@@ -20,14 +19,11 @@ public class CombatEngine {
 
     public enum CombatState {
         WAITING_FOR_INPUT, // Controlled: Waiting for buttons
-        PROCESSING, // Logic running / Auto-Combat running
+        PROCESSING, // Logic running
         WAITING_FOR_SWITCH, // Bugemon died in Controlled mode
         FINISHED // Combat over
     }
 
-    private final PlayerState playerState;
-    private final boolean isAutoCombat;
-    private boolean autoPlayerTurn = true;
     private final Random random;
     private Team playerTeam;
     private Team enemyTeam;
@@ -37,33 +33,27 @@ public class CombatEngine {
     private CombatState currentState;
     private boolean combatStarted = false;
 
-    public CombatEngine(PlayerState playerState) {
-        this(false, playerState);
+    public CombatEngine() {
+        this(new Random());
     }
 
-    public CombatEngine(boolean isAutoCombat, PlayerState playerState) {
-        this(new Random(), isAutoCombat, playerState);
-    }
-
-    public CombatEngine(Random random, boolean isAutoCombat, PlayerState playerState) {
+    public CombatEngine(Random random) {
         this.random = random;
-        this.isAutoCombat = isAutoCombat;
         this.playerTeam = new Team("playerTeam");
         this.enemyTeam = new Team("enemyTeam");
         this.pendingCombatSteps = new ArrayDeque<>();
         this.combatResult = new CombatResult(null, null);
-        this.playerState = playerState;
 
         this.playerInventory = new Inventory();
         // If Auto, we start processing immediately. If Controlled, we wait.
-        this.currentState = isAutoCombat ? CombatState.PROCESSING : CombatState.WAITING_FOR_INPUT;
+        this.currentState = CombatState.WAITING_FOR_INPUT;
     }
 
     /**
      * Constructor with teams as parameters
      */
-    public CombatEngine(Team playerTeam, Team enemyTeam, boolean isAutoCombat, PlayerState playerState) {
-        this(new Random(), isAutoCombat, playerState);
+    public CombatEngine(Team playerTeam, Team enemyTeam) {
+        this(new Random());
         this.playerTeam = playerTeam;
         this.enemyTeam = enemyTeam;
     }
@@ -75,15 +65,6 @@ public class CombatEngine {
         if (!combatStarted && enemyTeam.getActiveBugemon() != null) {
             combatStarted = true;
             pendingCombatSteps.addLast(new CombatStep(StepType.START, "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null, enemyTeam.getActiveBugemon(), null));
-            
-            if (isAutoCombat) {
-                Bugemon player = playerTeam.getActiveBugemon();
-                Bugemon ennemy = enemyTeam.getActiveBugemon();
-                if (player != null && ennemy != null && ennemy.getInitiative() > player.getInitiative()) {
-                    autoPlayerTurn = false;
-                    pendingCombatSteps.addLast(new CombatStep(StepType.INFO, ennemy.getName() + " est plus rapide et commence le combat !", ennemy, player, null));
-                }
-            }
         }
 
         if (!pendingCombatSteps.isEmpty()) { // if something in queue handle that first
@@ -94,35 +75,9 @@ public class CombatEngine {
             return null;
         }
 
-        if (isAutoCombat) { // if auto, we process turns until we have something to show or combat is finished
-            if (checkWinCondition()) {
-                return pendingCombatSteps.pollFirst();
-            }
-            performSingleAutoAction();
-            return pendingCombatSteps.pollFirst();
-        }
-
         return null; 
     }
 
-    private void performSingleAutoAction() {
-        if (currentState == CombatState.FINISHED)
-            return;
-
-        if (autoPlayerTurn) {
-            Bugemon playerBugemon = playerTeam.getActiveBugemon();
-            Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-
-            Attack playerAttack = pickRandomAttack(playerBugemon);
-            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
-        } else {
-            queueEnemyTurn(); // enemy acts on its own click/step
-        }
-
-        if (currentState != CombatState.FINISHED) {
-            autoPlayerTurn = !autoPlayerTurn;
-        }
-    }
 
     private void processTurn(Attack playerAttack) {
 
@@ -156,12 +111,10 @@ public class CombatEngine {
 
     public void queuePlayerAttack(Attack attack) {
 
-        if (isAutoCombat || currentState != CombatState.WAITING_FOR_INPUT)
+        if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
 
         currentState = CombatState.PROCESSING;
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
 
         processTurn(attack);
         // reset state
@@ -172,7 +125,6 @@ public class CombatEngine {
 
 
     public void queuePlayerBugemonSwitch(Bugemon newActiveBugemon) {
-        if (isAutoCombat) return;
         if (currentState != CombatState.WAITING_FOR_INPUT && currentState != CombatState.WAITING_FOR_SWITCH) return;
 
         boolean isForced = (currentState == CombatState.WAITING_FOR_SWITCH);
@@ -218,7 +170,7 @@ public class CombatEngine {
      */
     private void handleKnockout(Team winningTeam, Team losingTeam) {
         if (losingTeam.hasAliveBugemon()) {
-            if (losingTeam == enemyTeam || isAutoCombat) {
+            if (losingTeam == enemyTeam) {
                 Bugemon newBugemon = losingTeam.switchToRandomAlive();
                 pendingCombatSteps.addLast(new CombatStep(StepType.SWITCH,
                         losingTeam.getName() + " envoie " + newBugemon.getName(), newBugemon, null, null));
@@ -231,19 +183,6 @@ public class CombatEngine {
             finishCombat(winningTeam, losingTeam);
         }
     }
-
-    private boolean checkWinCondition() {
-        if (!playerTeam.hasAliveBugemon()) {
-            finishCombat(enemyTeam, playerTeam);
-            return true;
-        }
-        if (!enemyTeam.hasAliveBugemon()) {
-            finishCombat(playerTeam, enemyTeam);
-            return true;
-        }
-        return false;
-    }
-        
 
     /**
      * Picks one random move from the attacker's move set.
@@ -315,7 +254,7 @@ public class CombatEngine {
     }
 
     public void useItem(GameObject object, Bugemon target) {
-        if (isAutoCombat || currentState != CombatState.WAITING_FOR_INPUT)
+        if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
 
         currentState = CombatState.PROCESSING;

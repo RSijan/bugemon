@@ -8,21 +8,18 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import ulb.PlayerState;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatResult;
 import ulb.models.combat.CombatStep;
 import ulb.models.combat.StepType;
 import ulb.models.team.Team;
 
-public class AutoCombatTest {
-    PlayerState testPlayerState = new PlayerState();
-    CombatEngine testAutoCombat = new CombatEngine(testPlayerState);
+public class CombatEngineTest {
+    CombatEngine testAutoCombat = new CombatEngine();
 
     @Test
     public void testIsCombatFinishedInitially(){

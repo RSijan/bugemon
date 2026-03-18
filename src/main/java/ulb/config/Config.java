@@ -29,6 +29,5 @@ public class Config {
     public static final String CRASHEON_SPRITE_PATH = "/ulb/assets/png/crasheon.png";
     public static final String BUGZILLA_SPRITE_PATH = "/ulb/assets/png/bugzilla.png";
 
-    public static final boolean COMBAT_IS_AUTO = false;
     public static final int MAX_STAT_UPGRADE = 20;
 }
