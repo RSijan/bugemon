@@ -1,26 +1,29 @@
 package ulb.models.combat;
 
-import java.util.*;
+// Java imports
+import java.util.Random;
+import java.util.Deque;
+import java.util.List;
+import java.util.ArrayDeque;
 
+// Project imports
 import ulb.models.DamageCalculator;
 import ulb.models.Inventory;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
-
-import java.util.List;
 import ulb.models.GameObject;
 
 /**
- * * Executes an automatic turn-based combat between two teams.
+ * Executes a turn-based combat between two teams.
  * The engine returns combat events as {@link CombatStep} objects.
  */
 public class CombatEngine {
 
     public enum CombatState {
-        WAITING_FOR_INPUT, // Controlled: Waiting for buttons
+        WAITING_FOR_INPUT, // Waiting for buttons
         PROCESSING, // Logic running
-        WAITING_FOR_SWITCH, // Bugemon died in Controlled mode
+        WAITING_FOR_SWITCH, // Bugemon died
         FINISHED // Combat over
     }
 
@@ -45,7 +48,6 @@ public class CombatEngine {
         this.combatResult = new CombatResult(null, null);
 
         this.playerInventory = new Inventory();
-        // If Auto, we start processing immediately. If Controlled, we wait.
         this.currentState = CombatState.WAITING_FOR_INPUT;
     }
 
@@ -64,7 +66,9 @@ public class CombatEngine {
     public CombatStep nextStep() {
         if (!combatStarted && enemyTeam.getActiveBugemon() != null) {
             combatStarted = true;
-            pendingCombatSteps.addLast(new CombatStep(StepType.START, "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null, enemyTeam.getActiveBugemon(), null));
+            addCombatStep(StepType.START, 
+                    "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null, 
+                    enemyTeam.getActiveBugemon(), null);
         }
 
         if (!pendingCombatSteps.isEmpty()) { // if something in queue handle that first
@@ -77,37 +81,6 @@ public class CombatEngine {
 
         return null; 
     }
-
-
-    private void processTurn(Attack playerAttack) {
-
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-
-        Attack enemyAttack = pickRandomAttack(enemyBugemon);
-
-        // Determine who attacks first using initiative
-        DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);
-        Bugemon first = calculator.getFirstToHit();
-
-        if (first == playerBugemon) {
-
-            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
-
-            if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
-                executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
-            }
-
-        } else {
-            pendingCombatSteps.addLast(new CombatStep(StepType.INFO, enemyBugemon.getName() + " est plus rapide et attaque en premier !", enemyBugemon, playerBugemon, null));
-            executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
-
-            if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
-                executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
-            }
-        }
-    }
-
 
     public void queuePlayerAttack(Attack attack) {
 
@@ -133,7 +106,7 @@ public class CombatEngine {
         Bugemon oldActiveBugemon = playerTeam.getActiveBugemon();
         playerTeam.setActiveBugemon(newActiveBugemon);
 
-        pendingCombatSteps.addLast(new CombatStep(StepType.SWITCH, "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null));
+        addCombatStep(StepType.SWITCH,  "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null);
 
         if (!isForced) { // Enemy gets free hit on voluntary switch
             queueEnemyTurn();
@@ -147,41 +120,7 @@ public class CombatEngine {
 
     public void queuePlayerFlee() {
         finishCombat(playerTeam, enemyTeam);
-        pendingCombatSteps.addLast(new CombatStep(StepType.END, "Vous avez pris la fuite !", null, null, null));
-    }
-
-
-    private void queueEnemyTurn() {
-        if (currentState == CombatState.FINISHED) return;
-
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
-
-        Attack attack = pickRandomAttack(enemyBugemon);
-        executeAttackLogic(enemyBugemon, playerBugemon, attack, true);
-    }
-
-    /**
-     * Handles the knockout of a Bugemon. If the losingTeam team has another alive
-     * Bugemon, queues a SWITCH step. Otherwise, finishes the combat.
-     * 
-     * @param winningTeam the team that caused the knockout
-     * @param losingTeam  the team that lost the Bugemon
-     */
-    private void handleKnockout(Team winningTeam, Team losingTeam) {
-        if (losingTeam.hasAliveBugemon()) {
-            if (losingTeam == enemyTeam) {
-                Bugemon newBugemon = losingTeam.switchToRandomAlive();
-                pendingCombatSteps.addLast(new CombatStep(StepType.SWITCH,
-                        losingTeam.getName() + " envoie " + newBugemon.getName(), newBugemon, null, null));
-            } else {
-                currentState = CombatState.WAITING_FOR_SWITCH;
-                pendingCombatSteps.addLast(
-                        new CombatStep(StepType.WAITING, "Votre Bugemon est K.O. ! Choisissez-en un autre !", null, null, null));
-            }
-        } else {
-            finishCombat(winningTeam, losingTeam);
-        }
+        addCombatStep(StepType.END, "Vous avez pris la fuite !", null, null, null);
     }
 
     /**
@@ -203,56 +142,6 @@ public class CombatEngine {
         return moveSet.get(randomIndex);
     }
 
-    /**
-     * Marks combat as finished and queues END step.
-     */
-    public void finishCombat(Team winningTeam, Team losingTeam) {
-        currentState = CombatState.FINISHED;
-        combatResult.setWinningTeam(winningTeam);
-        combatResult.setLosingTeam(losingTeam);
-        String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
-        pendingCombatSteps
-                .addLast(new CombatStep(StepType.END, winMsg, null, null, null));
-    }
-
-    public void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam){
-        DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
-        float multiplier = damageCalculator.getMultiplier();
-        int damage = (int)damageCalculator.calculateDamage();
-        defender.takeDamage(damage);
-
-        pendingCombatSteps.addLast(new CombatStep(
-                StepType.ATTACK,
-                attacker.getName() + " utilise " + attack.getName() + " ! "
-                        + defender.getName() + " perd " + damage + " PV.",
-                attacker, defender, attack));
-
-        if (multiplier == 1.5f) {
-            pendingCombatSteps.addLast(new CombatStep(
-                    StepType.ATTACK,
-                    "C'est super efficace !",
-                    attacker, defender, attack));
-        } else if (multiplier == 0.75f) {
-            pendingCombatSteps.addLast(new CombatStep(
-                    StepType.ATTACK,
-                    "Ce n'est pas très efficace...",
-                    attacker, defender, attack));
-        }
-
-        // Check for K.O.
-        if (!defender.isAlive()) {
-            pendingCombatSteps.addLast(new CombatStep(
-                    StepType.KO,
-                    defender.getName() + " est K.O. !",
-                    attacker, defender, attack));
-
-            // Identify who won/lost this specific interaction
-            Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
-            Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
-            handleKnockout(winningTeam, losingTeam);
-        }
-    }
-
     public void useItem(GameObject object, Bugemon target) {
         if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
@@ -261,15 +150,14 @@ public class CombatEngine {
         Bugemon playerBugemon = playerTeam.getActiveBugemon();
         Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
         playerInventory.useGameObject(object, playerBugemon, enemyBugemon);
-        pendingCombatSteps.addLast(new CombatStep(StepType.ITEM, "Vous utilisez " + object.getName() + " sur " + target.getName()
-                , null, target, null));
+        addCombatStep(StepType.ITEM, "Vous utilisez " + object.getName() + " sur " + target.getName()
+                , null, target, null);
         queueEnemyTurn();
         if (currentState == CombatState.PROCESSING) {
             currentState = CombatState.WAITING_FOR_INPUT;
         }
 
     }
-
 
     // Getters
     public boolean isCombatFinished() {
@@ -296,7 +184,9 @@ public class CombatEngine {
         return enemyTeam;
     }
 
-    public Inventory getPlayerInventory() { return playerInventory; }
+    public Inventory getPlayerInventory() { 
+        return playerInventory; 
+    }
 
     // Setters
     public void setPlayerTeam(Team playerTeam) {
@@ -316,4 +206,116 @@ public class CombatEngine {
     }
 
 
+    private void processTurn(Attack playerAttack) {
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        Attack enemyAttack = pickRandomAttack(enemyBugemon);
+        DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);
+        Bugemon first = calculator.getFirstToHit(); // Determine who attacks first using initiative
+
+        if (first == playerBugemon) {
+            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+            if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+            }
+        } else {
+            addCombatStep(StepType.INFO, enemyBugemon.getName()
+                    + " est plus rapide et attaque en premier !", enemyBugemon, playerBugemon, null);
+            executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
+
+            if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
+                executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+            }
+        }
+    }
+
+    private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+        float multiplier = applyDamage(attacker, defender, attack);
+        logEffectiveness(multiplier, attacker, defender, attack);
+
+        if (!defender.isAlive()) {
+            resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
+        }
+    }
+
+    private float applyDamage(Bugemon attacker, Bugemon defender, Attack attack) {
+        DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
+        int damage = (int) damageCalculator.calculateDamage();
+
+        defender.takeDamage(damage);
+
+        String message = String.format("%s utilise %s ! %s perd %d PV.",
+                attacker.getName(),
+                attack.getName(),
+                defender.getName(),
+                damage);
+
+        addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
+
+        return damageCalculator.getMultiplier();
+    }
+
+    private void logEffectiveness(float multiplier, Bugemon attacker, Bugemon defender, Attack attack) {
+        if (multiplier == 1.5f) {
+            addCombatStep(StepType.ATTACK, "C'est super efficace !", attacker, defender, attack);
+        } else if (multiplier == 0.75f) {
+            addCombatStep(StepType.ATTACK, "Ce n'est pas très efficace...", attacker, defender, attack);
+        }
+    }
+
+    private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+        addCombatStep(StepType.KO, defender.getName() + " est K.O. !", attacker, defender, attack);
+
+        Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
+        Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
+        handleKnockout(winningTeam, losingTeam);
+    }
+
+    /**
+     * Handles the knockout of a Bugemon. If the losingTeam team has another alive
+     * Bugemon, queues a SWITCH step. Otherwise, finishes the combat.
+     * 
+     * @param winningTeam the team that caused the knockout
+     * @param losingTeam  the team that lost the Bugemon
+     */
+    private void handleKnockout(Team winningTeam, Team losingTeam) {
+        if (losingTeam.hasAliveBugemon()) {
+            if (losingTeam == enemyTeam) {
+                Bugemon newBugemon = losingTeam.switchToRandomAlive();
+                addCombatStep(StepType.SWITCH, losingTeam.getName() + " envoie " + newBugemon.getName(), newBugemon,
+                        null, null);
+            } else {
+                currentState = CombatState.WAITING_FOR_SWITCH;
+                addCombatStep(StepType.WAITING, "Votre Bugemon est K.O. ! Choisissez-en un autre !", null, null, null);
+            }
+        } else {
+            finishCombat(winningTeam, losingTeam);
+        }
+    }
+
+    /**
+     * Marks combat as finished and queues END step.
+     */
+    private void finishCombat(Team winningTeam, Team losingTeam) {
+        currentState = CombatState.FINISHED;
+        combatResult.setWinningTeam(winningTeam);
+        combatResult.setLosingTeam(losingTeam);
+        String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
+        addCombatStep(StepType.END, winMsg, null, null, null);
+    }
+
+    private void queueEnemyTurn() {
+        if (currentState == CombatState.FINISHED)
+            return;
+
+        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+
+        Attack attack = pickRandomAttack(enemyBugemon);
+        executeAttackLogic(enemyBugemon, playerBugemon, attack, true);
+    }
+
+    private void addCombatStep(StepType type, String message, Bugemon attacker, Bugemon defender, Attack attack) {
+        pendingCombatSteps.addLast(new CombatStep(type, message, attacker, defender, attack));
+    }
 }

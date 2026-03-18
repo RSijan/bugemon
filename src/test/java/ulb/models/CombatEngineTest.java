@@ -35,24 +35,6 @@ public class CombatEngineTest {
     }
 
     @Test
-    public void testFinishCombatSetsResultAndQueuesEndStep() {
-        Team winner = new Team("winningTeam");
-        Team loser = new Team("losingTeam");
-
-        testAutoCombat.finishCombat(winner, loser);
-
-        assertTrue("Combat should be finished after finishCombat()", testAutoCombat.isCombatFinished());
-        assertEquals("Winning team should be stored in result", winner,
-                testAutoCombat.getCombatResult().getWinningTeam());
-        assertEquals("Losing team should be stored in result", loser, testAutoCombat.getCombatResult().getLosingTeam());
-
-        CombatStep endStep = testAutoCombat.nextStep();
-        assertEquals("First queued step should be END", StepType.END, endStep.getStepType());
-        // Updated to French message
-        assertTrue("END message should contain win message", endStep.getMessage().contains("Vous avez perdu !"));
-    }
-
-    @Test
     public void testPickRandomAttackNullAttackerThrows() {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(null);
