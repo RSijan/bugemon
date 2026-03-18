@@ -1,7 +1,5 @@
 package ulb.controllers.tower;
 
-
-import ulb.config.Config;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
@@ -42,11 +40,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
             currentRoom.doRoomActivity();
             metaController.startCombat(playerState.getPlayerTeam(), ((CombatRoom) currentRoom).getEnnemyTeam());
             System.out.println("Entering combat room with index " + this.floor.getCurrentRoomIndex());
-            if (Config.COMBAT_IS_AUTO) {
-                this.metaController.switchScene(MetaController.Scenes.AUTO_COMBAT_SCREEN);
-            } else {
-                this.metaController.switchScene(MetaController.Scenes.CONTROLLED_COMBAT_SCREEN);
-            }
+            this.metaController.switchScene(MetaController.Scenes.CONTROLLED_COMBAT_SCREEN);
         } else if (currentRoom instanceof CompensationRoom) {
             currentRoom.doRoomActivity();
             metaController.switchScene(MetaController.Scenes.FLOOR_REWARD_SCREEN);

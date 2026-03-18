@@ -6,12 +6,10 @@ import javafx.stage.Stage;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
 import ulb.models.team.Team;
-import ulb.config.Config;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.tower.FloorController;
-import ulb.controllers.combat.AutoCombatController;
 import ulb.PlayerState;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.team.TeamManagementController;
@@ -22,7 +20,6 @@ public class MetaController {
         TITLE_SCREEN,
         TEAM_MANAGEMENT_SCREEN,
         FLOOR_TEXT_SCREEN,
-        AUTO_COMBAT_SCREEN,
         CONTROLLED_COMBAT_SCREEN,
         FLOOR_REWARD_SCREEN,
         BUGEMON_REWARD_SCREEN,
@@ -38,7 +35,6 @@ public class MetaController {
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
-    private final AutoCombatController autoCombatController;
     private final ControlledCombatController controlledCombatController;
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
@@ -54,7 +50,6 @@ public class MetaController {
         this.bugemonRewardScreenController = new BugemonRewardScreenController(this);
         this.floorRewardScreenController = new FloorRewardScreenController(this);
         this.replaceAttackScreenController = new ReplaceAttackScreenController(this);
-        this.autoCombatController = new AutoCombatController(this, playerState);
         this.controlledCombatController = new ControlledCombatController(this, playerState);
         this.teamManagementController = new TeamManagementController(this, playerState);
         this.victoryController = new VictoryController(this);
@@ -69,8 +64,6 @@ public class MetaController {
                     this.teamManagementController.show(this.stage);
             case Scenes.FLOOR_TEXT_SCREEN ->
                 this.floorController.show(this.stage);
-            case Scenes.AUTO_COMBAT_SCREEN ->
-                this.autoCombatController.show(this.stage);
             case Scenes.CONTROLLED_COMBAT_SCREEN ->
                 this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
@@ -98,10 +91,6 @@ public class MetaController {
         this.switchScene(Scenes.FLOOR_TEXT_SCREEN);
     }
 
-    public boolean isAutoCombatFinished(){
-        return this.autoCombatController.isCombatFinished();
-    }
-
     public void quit() {
         Platform.exit();
         System.exit(0);
@@ -116,25 +105,14 @@ public class MetaController {
     }
 
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
-        if (Config.COMBAT_IS_AUTO) {
-            autoCombatController.startCombat(playerTeam, enemyTeam);
-        } else {
-            controlledCombatController.startCombat(playerTeam, enemyTeam);
-        }
+        controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
     public void resetCombatEngine() {
-        if (Config.COMBAT_IS_AUTO) {
-            this.autoCombatController.resetCombatEngine();
-        } else {
-            this.controlledCombatController.resetCombatEngine();
-        }
+        this.controlledCombatController.resetCombatEngine();
     }
 
     public boolean playerWonLastCombat() {
-        if (Config.COMBAT_IS_AUTO) {
-            return this.autoCombatController.playerWon();
-        }
         return this.controlledCombatController.playerWon();
     }
 

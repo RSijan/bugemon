@@ -4,27 +4,18 @@ import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
 import ulb.models.Inventory;
-import ulb.views.combat.AutoCombatFXMLController;
 import ulb.models.GameObject;
-import ulb.models.parsers.GameObjectParser;
 import ulb.models.team.Team;
 import ulb.views.combat.ControlledCombatFXMLController;
 
-import ulb.config.Config;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
-import ulb.models.team.Team;
-import ulb.utils.SpriteUtils;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ControlledCombatController extends Controller<ControlledCombatFXMLController>{
 
@@ -35,7 +26,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         super(metaController, new ControlledCombatFXMLController());
         this.view.setController(this);
         this.playerState = playerState;
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
+        this.controlledCombatEngine = new CombatEngine();
     }
 
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
@@ -93,7 +84,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void resetCombatEngine() {
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
+        this.controlledCombatEngine = new CombatEngine();
     }
 
     public boolean playerWon() {
