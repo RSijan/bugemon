@@ -3,8 +3,12 @@ package ulb.controllers.tower;
 import ulb.controllers.Controller;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.team.Team;
 import ulb.models.tower.*;
 import ulb.views.tower.FloorTextScreenView;
+
+import java.util.List;
 
 
 public class FloorController extends Controller<FloorTextScreenView> {
@@ -53,6 +57,16 @@ public class FloorController extends Controller<FloorTextScreenView> {
         processNextRoom();
     }
 
+    public void processXPAttributions(){
+        int floorNumber = this.floor.getFloorNumber();
+        List<Bugemon> playerTeam = playerState.getPlayerTeam().getMembers();
+        int enemyTeamSize = playerTeam.size();
+        boolean isBossFight = this.floor.getRoom() instanceof BossRoom;
+        for (Bugemon b : playerTeam) {
+            b.earnXp(floorNumber, enemyTeamSize, isBossFight);
+        }
+    }
+
     public void onCombatFinished() throws Exception {
         boolean playerWon = this.metaController.playerWonLastCombat();
         metaController.resetCombatEngine();
@@ -61,11 +75,14 @@ public class FloorController extends Controller<FloorTextScreenView> {
             resetFloor();
             return;
         }
+        processXPAttributions();
         processNextRoom();
     }
 
     private void resetFloor() {
         this.playerState.resetStartingInventory();
+        this.playerState.resetPlayerTeam();
+        this.metaController.resetTeam();
         this.floor = new Floor();
         this.view.setNextFloorText();
         this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);

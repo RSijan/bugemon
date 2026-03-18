@@ -135,5 +135,8 @@ public class MetaController {
         return floorRewardScreenController;
     }
 
+    public void resetTeam(){
+        this.teamManagementController.reset();
+    }
 
 }

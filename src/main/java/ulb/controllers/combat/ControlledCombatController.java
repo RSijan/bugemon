@@ -30,6 +30,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+        System.out.println(playerTeam.getActiveBugemon().getLevel().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getLevel().getXp());
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());

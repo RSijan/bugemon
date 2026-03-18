@@ -182,6 +182,11 @@ public class Bugemon {
         this.currentHP = this.maxHP;
     }
 
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight){
+        System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) + " XP");
+        this.level.earnXp(floorNumber, enemyNumber, isBossFight);
+    }
+
     @Override
     public String toString() {
         return getName();
@@ -227,6 +232,10 @@ public class Bugemon {
 
     public List<Attack> getMoveSet() {
         return this.moveSet;
+    }
+
+    public BugemonLevel getLevel() {
+        return this.level;
     }
 
 }

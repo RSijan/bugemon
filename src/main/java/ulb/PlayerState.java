@@ -29,6 +29,12 @@ public class PlayerState {
         inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
+    public void resetPlayerTeam() {
+        playerTeam = new Team("");
+        playerTeam.reset();
+        System.out.println("Team reset");
+    }
+
     public Team getPlayerTeam() {
         return playerTeam;
     }

@@ -119,7 +119,9 @@ public class CombatEngine {
     }
 
     public void queuePlayerFlee() {
-        finishCombat(playerTeam, enemyTeam);
+        currentState = CombatState.FINISHED;
+        combatResult.setWinningTeam(enemyTeam);
+        combatResult.setLosingTeam(playerTeam);
         addCombatStep(StepType.END, "Vous avez pris la fuite !", null, null, null);
     }
 

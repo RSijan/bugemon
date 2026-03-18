@@ -111,6 +111,11 @@ public class Team {
         }
     }
 
+    public void reset() {
+        this.members.clear();
+        this.activeBugemon = null;
+    }
+
     public String          getName()               { return this.name; }
     public int             getCurrentSize()        { return this.members.size(); }
     public List<Bugemon>   getMembers()            { return this.members; }
