@@ -1,22 +1,28 @@
 package ulb.models.floorgenerator;
 
-import ulb.models.tower.Room;
+import ulb.models.tower.RoomType;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class FloorGrid {
     public static final int HEIGHT = 5;
     public static final int WIDTH = 5;
-    public static final int START_ROOM_INDEX = 2;
+    public static final int START_ROOM_X = WIDTH / 2;
+    public static final int START_ROOM_Y = HEIGHT / 2;
+    public static final Coordinates START_ROOM_COORDINATES = new Coordinates(START_ROOM_X, START_ROOM_Y);
     public static final int MIN_BONUS_ROOM_COUNT = 2;
     public static final int MAX_BONUS_ROOM_COUNT = 3;
     public static final int MIN_COMBAT_ROOM_COUNT = 4;
     public static final int MAX_COMBAT_ROOM_COUNT = 6;
-    public static final int MIN_ROOM_COUNT = 3;
-    public static final int MAX_ROOM_COUNT = 4;
+    public static final int MIN_BRANCH_COUNT = 3;
+    public static final int MAX_BRANCH_COUNT = 4;
+    public static final int MIN_ROOM_COUNT = 1;
+    public static final int MAX_ROOM_COUNT = 6;
 
 
     ArrayList<ArrayList<FloorGridCell>> grid;
+    ArrayList<FloorGridBranch> branches = new ArrayList<>();
     int combatRoomCount = 0;
     int bonusRoomCount = 0;
 
@@ -37,15 +43,72 @@ public class FloorGrid {
     }
 
 
-    public void createStartCell(){
-        grid.get(START_ROOM_INDEX).get(START_ROOM_INDEX);
+    private FloorGridCell getCell(Coordinates coordinates){
+        return grid.get(coordinates.y).get(coordinates.x);
     }
 
-    private int getRandomBranchNumber(){
-        return MIN_ROOM_COUNT + (int)(Math.random() * (MAX_ROOM_COUNT - MIN_ROOM_COUNT + 1));
+    public void placeStartCell(){
+        FloorGridCell centerCell = getCell(START_ROOM_COORDINATES);
+        centerCell.setRoomType(RoomType.START);
+        branches.get(0).addCell(centerCell);
     }
 
-    private void generateBranches(int branchNumber){
+    int getRandomNumberBetween(int min, int max){
+        return (int)(Math.random() * (max - min + 1)) + min;
+    }
+
+    private Coordinates getRandomDirection(){
+        int x = Math.random() < 0.5 ? -1 : 1;
+        int y = Math.random() < 0.5 ? -1 : 1;
+        return new Coordinates(x, y);
+    }
+
+    private ArrayList<Integer> generateBranchLengths(int branchCount){
+        ArrayList<Integer> branchLengths = new ArrayList<>();
+
+        for (int i = 0; i < branchCount; i++) {
+            branchLengths.add(getRandomNumberBetween(MIN_ROOM_COUNT, MAX_ROOM_COUNT));
+        }
+
+        return branchLengths;
+    }
+
+    private void generateBranches(int branchCount){
+
+        List<Integer> branchLengths = generateBranchLengths(branchCount);
+        branchLengths.set(0, 0);
+        branches.add(new FloorGridBranch(0, 0));
+        for (int i = 1; i < branchCount; i++) {
+            FloorGridBranch branch = new FloorGridBranch(i, branchLengths.get(i));
+            branches.add(branch);
+        }
+    }
+
+    public void generateFloor(){
+        int branchCount = getRandomNumberBetween(MIN_BRANCH_COUNT, MAX_BRANCH_COUNT) + 1;
+        generateBranches(branchCount);
+        placeStartCell();
+        Coordinates previousCoordinates = START_ROOM_COORDINATES;
+
+        for (int roomIndex = 0; roomIndex < MAX_ROOM_COUNT; roomIndex++) {
+
+            for (int branchIndex = 0; branchIndex < branchCount; branchIndex++) {
+                FloorGridBranch currentBranch = branches.get(branchIndex);
+                if (roomIndex >= currentBranch.getBranchLength()) {
+                    continue;
+                }
+
+
+                Coordinates nextCoordinates = previousCoordinates.add(getRandomDirection());
+                FloorGridCell currentCell = getCell(nextCoordinates);
+                currentCell.setBranchNumber(branchIndex);
+                currentCell.setBranchPosition(roomIndex);
+                currentCell.setCoordinates(nextCoordinates);
+                currentBranch.addCell(currentCell);
+
+            }
+        }
+
 
     }
 
