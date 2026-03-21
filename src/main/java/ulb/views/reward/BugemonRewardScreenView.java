@@ -50,7 +50,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
     public void loadData() {
         choiceBox.getItems().clear();
         controller.getBugemons().forEach(x -> choiceBox.getItems().add(x));
-        if (controller != null && controller.getReward() != null) {
+        if (controller.getReward() != null) {
             rewardNameText.setText(controller.getReward().getName());
             rewardDescText.setText(controller.getReward().getDesc());
         }

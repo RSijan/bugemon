@@ -60,7 +60,7 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
     }
 
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         autoCombatEngine.setPlayerTeam(playerTeam);
         autoCombatEngine.setEnemyTeam(enemyTeam);
         autoCombatEngine.initializeInventory(playerState.getInventory());

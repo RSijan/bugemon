@@ -55,7 +55,7 @@ public class TestFloor {
     @Test
     public void testConstructorWithInvalidFloorNumber() {
         assertThrows(IllegalArgumentException.class, () -> {
-            Floor f = new Floor(11);
+            new Floor(11);
         });
     }
 

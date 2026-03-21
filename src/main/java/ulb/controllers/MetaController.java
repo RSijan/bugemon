@@ -90,10 +90,6 @@ public class MetaController implements IMetaController {
         this.switchScene(Scenes.FLOOR_TEXT_SCREEN);
     }
 
-    public boolean isAutoCombatFinished(){
-        return this.autoCombatController.isCombatFinished();
-    }
-
     @Override
     public void quit() {
         Platform.exit();

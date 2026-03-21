@@ -34,7 +34,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setController(this);
     }
 
-    public void chooseReward(int rewardIndex) throws Exception {
+    public void chooseReward(int rewardIndex) {
         var reward = rewards.get(rewardIndex);
         if (reward instanceof GameObjectReward gameObjectReward) {
             playerState.getInventory().addGameObject(gameObjectReward.getObject());
