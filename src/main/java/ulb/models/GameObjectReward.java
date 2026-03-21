@@ -1,9 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-import ulb.PlayerState;
 import ulb.config.Config;
-import ulb.controllers.IMetaController;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Collections;
@@ -11,15 +9,13 @@ import java.util.List;
 import java.util.Objects;
 
 public class GameObjectReward extends Reward {
-    final IMetaController metaController;
-    GameObject object;
+    final GameObject object;
 
-    public GameObjectReward(IMetaController metaController, GameObject object) {
-        this.metaController = metaController;
+    public GameObjectReward(GameObject object) {
         this.object = object;
     }
 
-    public static Reward getRandom(IMetaController metaController) {
+    public static Reward getRandom() {
         // this is what java wants me to do
         // FIXME: Consider caching the parsed full item list Somewhere at least
         List<GameObject> itemList = new java.util.ArrayList<>(
@@ -31,7 +27,7 @@ public class GameObjectReward extends Reward {
                         .toList()
         );
         Collections.shuffle(itemList);
-        return new GameObjectReward(metaController, itemList.getFirst());
+        return new GameObjectReward(itemList.getFirst());
     }
 
     @Override
@@ -50,9 +46,7 @@ public class GameObjectReward extends Reward {
         return new Image(object.getSpritePath());
     }
 
-    @Override
-    public void applyReward(PlayerState state) throws Exception {
-        state.getInventory().addGameObject(object);
-        metaController.nextStep();
+    public GameObject getObject() {
+        return object;
     }
 }

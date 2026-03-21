@@ -2,14 +2,11 @@ package ulb.models.tower;
 
 import org.junit.Test;
 
-import java.security.PublicKey;
 import java.util.Objects;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertThrows;
 
 public class TestFloor {
-
-
     @Test
     public void testLastFloor() {
         Floor f = new Floor(10);

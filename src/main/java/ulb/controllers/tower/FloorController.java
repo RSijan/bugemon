@@ -2,14 +2,17 @@ package ulb.controllers.tower;
 
 
 import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import ulb.PlayerState;
 import ulb.config.Config;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.PlayerState;
 import ulb.controllers.Scenes;
-import ulb.models.tower.*;
+import ulb.controllers.reward.FloorRewardScreenController;
+import ulb.models.tower.CombatRoom;
+import ulb.models.tower.CompensationRoom;
+import ulb.models.tower.Floor;
+import ulb.models.tower.Room;
 import ulb.views.tower.FloorTextScreenView;
 
 
@@ -18,14 +21,14 @@ public class FloorController extends Controller<FloorTextScreenView> {
 
     private Floor floor;
     private final PlayerState playerState;
-    private final Injector injector;
+    private final FloorRewardScreenController floorRewardScreenController;
 
     @Inject
-    public FloorController(IMetaController metaController, PlayerState gameState, Injector injector) throws Exception {
+    public FloorController(IMetaController metaController, PlayerState gameState, FloorRewardScreenController floorRewardScreenController) throws Exception {
         super(metaController, new FloorTextScreenView());
-        this.injector = injector;
+        this.floorRewardScreenController = floorRewardScreenController;
         this.view.setController(this);
-        this.floor = new Floor(injector);
+        this.floor = new Floor();
         this.view.setNextFloorText();
         this.playerState = gameState;
     }
@@ -55,8 +58,9 @@ public class FloorController extends Controller<FloorTextScreenView> {
             } else {
                 this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
             }
-        } else if (currentRoom instanceof CompensationRoom) {
-            currentRoom.doRoomActivity();
+        } else if (currentRoom instanceof CompensationRoom compensationRoom) {
+            compensationRoom.doRoomActivity();
+            floorRewardScreenController.setRewards(compensationRoom.getRewards());
             metaController.switchScene(Scenes.FLOOR_REWARD_SCREEN);
         } else {
             processNextRoom();
@@ -80,7 +84,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
 
     private void resetFloor() {
         this.playerState.resetStartingInventory();
-        this.floor = new Floor(injector);
+        this.floor = new Floor();
         this.view.setNextFloorText();
         this.metaController.switchScene(Scenes.TITLE_SCREEN);
     }
