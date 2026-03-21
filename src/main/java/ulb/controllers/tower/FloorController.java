@@ -1,29 +1,38 @@
 package ulb.controllers.tower;
 
 
+import com.google.inject.Inject;
+import com.google.inject.Injector;
+import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.controllers.Controller;
+import ulb.controllers.IMetaController;
 import ulb.controllers.MetaController;
 import ulb.PlayerState;
+import ulb.controllers.Scenes;
 import ulb.models.tower.*;
 import ulb.views.tower.FloorTextScreenView;
 
 
+@Singleton
 public class FloorController extends Controller<FloorTextScreenView> {
 
     private Floor floor;
     private final PlayerState playerState;
+    private final Injector injector;
 
-    public FloorController(MetaController metaController, PlayerState gameState) throws Exception {
+    @Inject
+    public FloorController(IMetaController metaController, PlayerState gameState, Injector injector) throws Exception {
         super(metaController, new FloorTextScreenView());
+        this.injector = injector;
         this.view.setController(this);
-        this.floor = new Floor();
+        this.floor = new Floor(injector);
         this.view.setNextFloorText();
         this.playerState = gameState;
     }
 
     public void skipFloorScreen() throws Exception {
-        this.metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+        this.metaController.switchScene(Scenes.FLOOR_TEXT_SCREEN);
         processNextRoom();
     }
 
@@ -43,13 +52,13 @@ public class FloorController extends Controller<FloorTextScreenView> {
             metaController.startCombat(playerState.getPlayerTeam(), ((CombatRoom) currentRoom).getEnnemyTeam());
             System.out.println("Entering combat room with index " + this.floor.getCurrentRoomIndex());
             if (Config.COMBAT_IS_AUTO) {
-                this.metaController.switchScene(MetaController.Scenes.AUTO_COMBAT_SCREEN);
+                this.metaController.switchScene(Scenes.AUTO_COMBAT_SCREEN);
             } else {
-                this.metaController.switchScene(MetaController.Scenes.CONTROLLED_COMBAT_SCREEN);
+                this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
             }
         } else if (currentRoom instanceof CompensationRoom) {
             currentRoom.doRoomActivity();
-            metaController.switchScene(MetaController.Scenes.FLOOR_REWARD_SCREEN);
+            metaController.switchScene(Scenes.FLOOR_REWARD_SCREEN);
         } else {
             processNextRoom();
         }
@@ -72,9 +81,9 @@ public class FloorController extends Controller<FloorTextScreenView> {
 
     private void resetFloor() {
         this.playerState.resetStartingInventory();
-        this.floor = new Floor();
+        this.floor = new Floor(injector);
         this.view.setNextFloorText();
-        this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
+        this.metaController.switchScene(Scenes.TITLE_SCREEN);
     }
 
 
@@ -87,7 +96,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
         } else {
             this.floor.goToNextFloor();
             this.view.setNextFloorText();
-            this.metaController.switchScene(MetaController.Scenes.FLOOR_TEXT_SCREEN);
+            this.metaController.switchScene(Scenes.FLOOR_TEXT_SCREEN);
         }
     }
 

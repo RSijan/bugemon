@@ -2,6 +2,9 @@ package ulb.models;
 
 import javafx.scene.image.Image;
 import ulb.PlayerState;
+import ulb.controllers.IMetaController;
+import ulb.controllers.MetaController;
+import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.AttackParser;
@@ -18,15 +21,16 @@ public class AttackReward extends TargetedReward {
     Attack attack;
     private int indexToReplace = -1;
 
-    public AttackReward(Attack attack) {
+    public AttackReward(IMetaController metaController, BugemonRewardScreenController bugemonRewardScreenController, Attack attack) {
+        super(metaController, bugemonRewardScreenController);
         this.attack = attack;
     }
 
-    public static Reward getRandom() {
+    public static Reward getRandom(IMetaController metaController, BugemonRewardScreenController bugemonRewardScreenController) {
         List<Attack> allAttacks = AttackParser.parseAttacks(Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH)));
         Random random = new Random();
         Attack randomAttack = allAttacks.get(random.nextInt(allAttacks.size()));
-        return new AttackReward(randomAttack);
+        return new AttackReward(metaController, bugemonRewardScreenController, randomAttack);
     }
 
     public void setIndexToReplace(int index) {

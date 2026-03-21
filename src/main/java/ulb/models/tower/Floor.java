@@ -1,8 +1,13 @@
 package ulb.models.tower;
 
+import com.google.inject.Inject;
+import com.google.inject.Injector;
+
 import java.util.ArrayList;
 
 public class Floor {
+    final Injector injector;
+
     private static final int MAX_FLOOR = 10;
     private static final int MIN_FLOOR = 2;
     private static final int LAST_ROOM_INDEX = 6;
@@ -19,10 +24,10 @@ public class Floor {
     private void addRoomsLinear() {
         rooms.add(new StartRoom());
         rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
+        rooms.add(injector.getInstance(CompensationRoom.class));
         rooms.add(new CombatRoom());
         rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
+        rooms.add(injector.getInstance(CompensationRoom.class));
         rooms.add(new BossRoom());
     }
 
@@ -31,14 +36,16 @@ public class Floor {
         rooms.add(new BossRoom());
     }
 
-    public Floor() {
+    public Floor(Injector injector) {
+        this.injector = injector;
         this.floorNumber = MIN_FLOOR;
         this.isCompleted = false;
         this.addRoomsLinear();
         this.currentRoomIndex = FIRST_ROOM_INDEX;
     }
 
-    public Floor(int floorNumber) {
+    public Floor(Injector injector, int floorNumber) {
+        this.injector = injector;
         if (MIN_FLOOR > floorNumber || floorNumber > MAX_FLOOR) {
             throw new IllegalArgumentException("Floor number must be between 2 and 10");
         }

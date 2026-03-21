@@ -1,12 +1,13 @@
 package ulb.views.reward;
 
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.PlayerState;
 import ulb.controllers.reward.BugemonRewardScreenController;
+import ulb.controllers.reward.IBugemonRewardScreenController;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
@@ -18,7 +19,7 @@ import static ulb.config.Config.BUGEMON_REWARD_SCREEN_FXML_PATH;
 
 public class BugemonRewardScreenView extends View implements Initializable {
 
-    private BugemonRewardScreenController controller;
+    private IBugemonRewardScreenController controller;
     @FXML
     private ChoiceBox<Bugemon> choiceBox;
     @FXML
@@ -28,9 +29,10 @@ public class BugemonRewardScreenView extends View implements Initializable {
     @FXML
     private Button confirmButton;
 
-    public BugemonRewardScreenView() throws IOException {
+    @Inject
+    public BugemonRewardScreenView(IBugemonRewardScreenController controller) throws IOException {
         super(BUGEMON_REWARD_SCREEN_FXML_PATH);
-        this.controller = null;
+        this.controller = controller;
         choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             confirmButton.setDisable(newValue == null);
         });
@@ -43,22 +45,12 @@ public class BugemonRewardScreenView extends View implements Initializable {
         });
     }
 
-    public BugemonRewardScreenView(String fxmlPath) throws IOException {
-        super(fxmlPath);
-    }
-
-    public void setController(BugemonRewardScreenController controller) {
-        this.controller = controller;
-    }
-
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        loadData();
-    }
+    public void initialize(URL url, ResourceBundle resourceBundle) {}
 
     public void loadData() {
         choiceBox.getItems().clear();
-        PlayerState.getInstance().getTeam().stream().forEach(x -> choiceBox.getItems().add(x));
+        controller.getBugemons().forEach(x -> choiceBox.getItems().add(x));
         if (controller != null && controller.getReward() != null) {
             rewardNameText.setText(controller.getReward().getName());
             rewardDescText.setText(controller.getReward().getDesc());

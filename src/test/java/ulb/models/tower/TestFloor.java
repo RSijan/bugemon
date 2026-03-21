@@ -9,6 +9,7 @@ import static org.junit.Assert.*;
 
 public class TestFloor {
 
+
     @Test
     public void testLastFloor() {
         Floor f = new Floor(10);

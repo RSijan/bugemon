@@ -2,6 +2,9 @@ package ulb.models;
 
 import javafx.scene.image.Image;
 import ulb.config.Config;
+import ulb.controllers.IMetaController;
+import ulb.controllers.MetaController;
+import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 
@@ -22,7 +25,8 @@ public class StatReward extends TargetedReward {
     Statistic stat;
     int modifier;
 
-    public StatReward(Statistic stat, int modifier) {
+    public StatReward(IMetaController metaController, BugemonRewardScreenController bugemonRewardScreenController, Statistic stat, int modifier) {
+        super(metaController, bugemonRewardScreenController);
         this.stat = stat;
         this.modifier = modifier;
     }
@@ -57,10 +61,10 @@ public class StatReward extends TargetedReward {
         }
     }
 
-    public static Reward getRandom() {
+    public static Reward getRandom(IMetaController metaController, BugemonRewardScreenController bugemonRewardScreenController) {
         Random random = new Random();
         Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
         int modifier = random.nextInt(0, Config.MAX_STAT_UPGRADE);
-        return new StatReward(statistic, modifier);
+        return new StatReward(metaController, bugemonRewardScreenController, statistic, modifier);
     }
 }

@@ -1,28 +1,26 @@
 package ulb.controllers.combat;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.config.Config;
 
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.PlayerState;
-import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
-import ulb.utils.SpriteUtils;
 import ulb.views.combat.AutoCombatFXMLController;
-import ulb.views.tower.FloorTextScreenView;
 import ulb.controllers.Controller;
 
-import java.util.List;
-
+@Singleton
 public class AutoCombatController extends Controller<AutoCombatFXMLController> {
     
     private CombatEngine autoCombatEngine;
     private final PlayerState playerState;
 
-    public AutoCombatController(MetaController metaController, PlayerState gameState) throws Exception {
+    @Inject
+    public AutoCombatController(IMetaController metaController, PlayerState gameState) throws Exception {
         super(metaController, new AutoCombatFXMLController());
         this.playerState = gameState;
         this.view.setController(this);
@@ -57,7 +55,7 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
             metaController.playerWonGame();
         }
         else {
-            metaController.playerLoseGame();
+            metaController.playerLostGame();
         }
     }
 

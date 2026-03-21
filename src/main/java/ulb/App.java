@@ -1,5 +1,7 @@
 package ulb;
 
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -8,12 +10,11 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import ulb.config.Config;
 import ulb.controllers.MetaController;
+import ulb.controllers.Scenes;
 
 import java.util.Objects;
 
 public class App extends Application {
-    private static MetaController metaController;
-
     public static void main(String[] args) {
         launch(args);
     }
@@ -23,12 +24,10 @@ public class App extends Application {
         stage.setTitle("Bugémon");
         stage.setResizable(false);
 
-        metaController = new MetaController(stage);
-        metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
-    }
+        Injector injector = Guice.createInjector(
+            new AppModule(stage)
+        );
 
-    public static MetaController getMetaController() {
-        return metaController;
+        injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);
     }
-
 }
