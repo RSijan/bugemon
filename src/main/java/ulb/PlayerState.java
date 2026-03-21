@@ -3,7 +3,6 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
-import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;

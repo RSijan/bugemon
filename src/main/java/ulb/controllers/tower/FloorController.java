@@ -7,7 +7,6 @@ import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.PlayerState;
 import ulb.controllers.Scenes;
 import ulb.models.tower.*;

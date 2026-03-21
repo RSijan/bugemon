@@ -1,6 +1,5 @@
 package ulb.models.tower;
 
-import com.google.inject.Inject;
 import com.google.inject.Injector;
 
 import java.util.ArrayList;

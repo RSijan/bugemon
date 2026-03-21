@@ -24,7 +24,7 @@ import java.util.List;
 public class ControlledCombatController extends Controller<ControlledCombatFXMLController>{
 
     private CombatEngine controlledCombatEngine;
-    private PlayerState playerState;
+    private final PlayerState playerState;
 
     @Inject
     public ControlledCombatController(IMetaController metaController, PlayerState playerState) throws IOException {
@@ -34,7 +34,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());
@@ -96,7 +96,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         return controlledCombatEngine.playerHasWon();
     }
 
-    public void endCombat() throws Exception {
+    public void endCombat() {
         if (controlledCombatEngine.playerHasWon()){
             metaController.playerWonGame();
         }

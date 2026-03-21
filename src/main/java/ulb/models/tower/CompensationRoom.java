@@ -1,9 +1,7 @@
 package ulb.models.tower;
 
 import com.google.inject.Inject;
-import ulb.App;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.models.AttackReward;

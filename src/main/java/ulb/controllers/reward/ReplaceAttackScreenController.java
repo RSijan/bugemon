@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.models.AttackReward;
 import ulb.models.TargetedReward;
 import ulb.models.attack.Attack;

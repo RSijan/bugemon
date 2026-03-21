@@ -5,14 +5,12 @@ import com.google.inject.Singleton;
 import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.controllers.Scenes;
-import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.models.AttackReward;
 import ulb.models.TargetedReward;
-import ulb.views.reward.BugemonRewardScreenView;
 import ulb.models.bugemon.Bugemon;
-import java.io.IOException;
+import ulb.views.reward.BugemonRewardScreenView;
+
 import java.util.stream.Stream;
 
 @Singleton
@@ -22,7 +20,7 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
     TargetedReward reward;
 
     @Inject
-    public BugemonRewardScreenController(IMetaController metaController, BugemonRewardScreenView view, PlayerState playerState, ReplaceAttackScreenController replaceAttackScreenController) throws IOException {
+    public BugemonRewardScreenController(IMetaController metaController, BugemonRewardScreenView view, PlayerState playerState, ReplaceAttackScreenController replaceAttackScreenController) {
         super(metaController, view);
         this.playerState = playerState;
         this.replaceAttackScreenController = replaceAttackScreenController;

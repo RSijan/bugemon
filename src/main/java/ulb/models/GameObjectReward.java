@@ -1,11 +1,9 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-import ulb.App;
 import ulb.PlayerState;
 import ulb.config.Config;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Collections;

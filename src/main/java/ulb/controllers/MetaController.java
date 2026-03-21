@@ -6,18 +6,17 @@ import com.google.inject.Singleton;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import ulb.config.Config;
+import ulb.controllers.combat.AutoCombatController;
+import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
-import ulb.models.team.Team;
-import ulb.config.Config;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
-import ulb.controllers.tower.FloorController;
-import ulb.controllers.combat.AutoCombatController;
-import ulb.PlayerState;
-import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.team.TeamManagementController;
+import ulb.controllers.tower.FloorController;
+import ulb.models.team.Team;
 
 @Singleton
 public class MetaController implements IMetaController {

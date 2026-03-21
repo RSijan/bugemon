@@ -5,7 +5,6 @@ import com.google.inject.Singleton;
 import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.models.Reward;
 import ulb.views.reward.FloorRewardSelectionScreenView;
 

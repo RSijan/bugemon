@@ -6,7 +6,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.IBugemonRewardScreenController;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
@@ -19,7 +18,7 @@ import static ulb.config.Config.BUGEMON_REWARD_SCREEN_FXML_PATH;
 
 public class BugemonRewardScreenView extends View implements Initializable {
 
-    private IBugemonRewardScreenController controller;
+    private final IBugemonRewardScreenController controller;
     @FXML
     private ChoiceBox<Bugemon> choiceBox;
     @FXML
@@ -33,9 +32,9 @@ public class BugemonRewardScreenView extends View implements Initializable {
     public BugemonRewardScreenView(IBugemonRewardScreenController controller) throws IOException {
         super(BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.controller = controller;
-        choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            confirmButton.setDisable(newValue == null);
-        });
+        choiceBox.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) ->
+                confirmButton.setDisable(newValue == null));
         confirmButton.setOnAction(e -> {
             try {
                 onConfirm();

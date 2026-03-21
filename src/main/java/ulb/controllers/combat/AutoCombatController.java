@@ -50,7 +50,7 @@ public class AutoCombatController extends Controller<AutoCombatFXMLController> {
         return autoCombatEngine.isCombatFinished();
     }
 
-    public void endCombat() throws Exception {
+    public void endCombat() {
         if (autoCombatEngine.playerHasWon()){
             metaController.playerWonGame();
         }

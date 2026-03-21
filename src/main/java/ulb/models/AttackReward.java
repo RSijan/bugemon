@@ -1,9 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-import ulb.PlayerState;
 import ulb.controllers.IMetaController;
-import ulb.controllers.MetaController;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
