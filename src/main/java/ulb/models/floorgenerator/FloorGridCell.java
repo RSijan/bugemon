@@ -1,6 +1,5 @@
 package ulb.models.floorgenerator;
 
-import ulb.models.tower.Room;
 import ulb.models.tower.RoomType;
 
 public class FloorGridCell {
@@ -29,6 +28,10 @@ public class FloorGridCell {
 
     public int getBranchNumber() {
         return branchNumber;
+    }
+
+    public boolean isAvailable(){
+        return (this.branchNumber == 0 && roomType != RoomType.START);
     }
 
     public void setBranchNumber(int branchNumber) {
