@@ -197,8 +197,8 @@ public class CombatEngine {
         this.enemyTeam = enemyTeam;
     }
 
-    public boolean playerHasWon() {
-        return combatResult.playerWon(playerTeam);
+    public boolean hasPlayerWon() {
+        return combatResult.hasPlayerWon(playerTeam);
     }
 
     public void initializeInventory(Inventory inventory) {

@@ -16,7 +16,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
-import javafx.scene.control.ScrollPane;
 import javafx.util.Duration;
 import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
@@ -24,6 +23,7 @@ import ulb.models.GameObject;
 import java.util.Map;
 
 import ulb.controllers.combat.ControlledCombatController;
+import ulb.models.Inventory;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -343,8 +343,8 @@ public class ControlledCombatFXMLController extends View {
         useItemButton.setVisible(false);
         selectedItem = null;
         selectedRow = null;
-
-        Map<GameObject, Integer> inventoryMap = controller.getPlayerInventory().getInventory();
+        Inventory inventory = controller.getPlayerInventory();
+        Map<GameObject, Integer> inventoryMap = inventory.getInventory();
 
         String defaultStyle = "-fx-border-color: #ccc; -fx-border-width: 0 0 1 0; -fx-padding: 5; -fx-cursor: hand; -fx-background-color: transparent;";
         String selectedStyle = "-fx-border-color: #4a86b8; -fx-border-width: 2; -fx-padding: 4; -fx-cursor: hand; -fx-background-color: #e6f2ff;";

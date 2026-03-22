@@ -113,7 +113,7 @@ public class MetaController {
     }
 
     public boolean playerWonLastCombat() {
-        return this.controlledCombatController.playerWon();
+        return this.controlledCombatController.hasPlayerWon();
     }
 
     public void playerWonGame(){

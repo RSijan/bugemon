@@ -87,12 +87,12 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         this.controlledCombatEngine = new CombatEngine();
     }
 
-    public boolean playerWon() {
-        return controlledCombatEngine.playerHasWon();
+    public boolean hasPlayerWon() {
+        return controlledCombatEngine.hasPlayerWon();
     }
 
     public void endCombat() throws Exception {
-        if (controlledCombatEngine.playerHasWon()){
+        if (controlledCombatEngine.hasPlayerWon()){
             metaController.playerWonGame();
         }
         else {
