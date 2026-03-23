@@ -163,10 +163,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
      * Otherwise, advances to the next floor.
      */
     private void onFloorCompleted() {
-        System.out.println("Floor completed " + this.floor.getFloorNumber());
-
         if (this.floor.isTowerCompleted()) {
-            System.out.println("Tower completed " + this.floor.getFloorNumber());
             resetFloor();
         } else {
             this.floor.goToNextFloor();
