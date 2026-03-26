@@ -1,14 +1,23 @@
 package ulb.controllers.reward;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import ulb.PlayerState;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
+import ulb.controllers.Scenes;
+import ulb.models.GameObjectReward;
 import ulb.models.Reward;
+import ulb.models.TargetedReward;
 import ulb.views.reward.FloorRewardSelectionScreenView;
 
 import java.io.IOException;
 import java.util.List;
 
+@Singleton
 public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> {
+    final PlayerState playerState;
+    final IBugemonRewardScreenController bugemonRewardScreenController;
 
     public void setRewards(List<Reward> rewards) {
         this.rewards = rewards;
@@ -17,12 +26,23 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
 
     List<Reward> rewards;
 
-    public FloorRewardScreenController(MetaController metaController) throws IOException {
+    @Inject
+    public FloorRewardScreenController(IMetaController metaController, PlayerState playerState, IBugemonRewardScreenController bugemonRewardScreenController) throws IOException {
         super(metaController, new FloorRewardSelectionScreenView());
+        this.playerState = playerState;
+        this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.view.setController(this);
     }
 
-    public void chooseReward(int reward) throws Exception {
-        rewards.get(reward).applyReward();
+    public void chooseReward(int rewardIndex) {
+        var reward = rewards.get(rewardIndex);
+        if (reward instanceof GameObjectReward gameObjectReward) {
+            playerState.getInventory().addGameObject(gameObjectReward.getObject());
+        } else if (reward instanceof TargetedReward targetedReward) {
+            bugemonRewardScreenController.setReward(targetedReward);
+            metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
+        } else {
+            throw new IllegalStateException("Reward is of unknown type");
+        }
     }
 }

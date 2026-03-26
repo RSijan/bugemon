@@ -1,12 +1,12 @@
 package ulb.controllers.combat;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.PlayerState;
 import ulb.models.Inventory;
-import ulb.views.combat.AutoCombatFXMLController;
 import ulb.models.GameObject;
-import ulb.models.parsers.GameObjectParser;
 import ulb.models.team.Team;
 import ulb.views.combat.ControlledCombatFXMLController;
 
@@ -14,31 +14,27 @@ import ulb.config.Config;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
-import ulb.models.team.Team;
-import ulb.utils.SpriteUtils;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+@Singleton
 public class ControlledCombatController extends Controller<ControlledCombatFXMLController>{
 
     private CombatEngine controlledCombatEngine;
-    private PlayerState playerState;
+    private final PlayerState playerState;
 
-    public ControlledCombatController(MetaController metaController, PlayerState playerState) throws IOException {
+    @Inject
+    public ControlledCombatController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new ControlledCombatFXMLController());
         this.view.setController(this);
         this.playerState = playerState;
         this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());
@@ -100,12 +96,12 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         return controlledCombatEngine.playerHasWon();
     }
 
-    public void endCombat() throws Exception {
+    public void endCombat() {
         if (controlledCombatEngine.playerHasWon()){
             metaController.playerWonGame();
         }
         else {
-            metaController.playerLoseGame();
+            metaController.playerLostGame();
         }
     }
 

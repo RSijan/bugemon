@@ -1,7 +1,6 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-import ulb.PlayerState;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.parsers.AttackParser;
