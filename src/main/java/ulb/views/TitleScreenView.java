@@ -36,6 +36,9 @@ public class TitleScreenView extends View implements Initializable {
     private Button newGameButton;
 
     @FXML
+    private Button addBugemonButton;
+
+    @FXML
     private Button quitButton;
     @FXML
     private Button rewardTestButton;
@@ -47,6 +50,7 @@ public class TitleScreenView extends View implements Initializable {
 //      uncomment if you need the button to debug the floor reward screen
 //      this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
         this.newGameButton.setOnAction((e -> this.controller.selectTeam()));
+        this.addBugemonButton.setOnAction((e -> this.controller.addBugemon())); // TODO ICI
         this.quitButton.setOnAction((e -> this.controller.quitGame()));
     }
 

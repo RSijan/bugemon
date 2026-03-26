@@ -21,6 +21,7 @@ public class MetaController {
     public enum Scenes {
         TITLE_SCREEN,
         TEAM_MANAGEMENT_SCREEN,
+        ADD_BUGEMON_SCREEN, // todo verifier
         FLOOR_TEXT_SCREEN,
         AUTO_COMBAT_SCREEN,
         CONTROLLED_COMBAT_SCREEN,
@@ -29,7 +30,7 @@ public class MetaController {
         REPLACE_ATTACK_SCREEN,
         DEFEAT_SCREEN,
         VICTORY_SCREEN
-        }
+    }
 
     private final Stage stage;
 
@@ -63,42 +64,37 @@ public class MetaController {
 
     public final void switchScene(Scenes scene) {
         switch (scene) {
-            case Scenes.TITLE_SCREEN ->
-                this.titleScreenController.show(this.stage);
-            case Scenes.TEAM_MANAGEMENT_SCREEN ->
-                    this.teamManagementController.show(this.stage);
-            case Scenes.FLOOR_TEXT_SCREEN ->
-                this.floorController.show(this.stage);
-            case Scenes.AUTO_COMBAT_SCREEN ->
-                this.autoCombatController.show(this.stage);
-            case Scenes.CONTROLLED_COMBAT_SCREEN ->
-                this.controlledCombatController.show(this.stage);
-            case Scenes.BUGEMON_REWARD_SCREEN ->
-                    this.bugemonRewardScreenController.show(this.stage);
-            case Scenes.FLOOR_REWARD_SCREEN ->
-                    this.floorRewardScreenController.show(this.stage);
-            case Scenes.REPLACE_ATTACK_SCREEN ->
-                    this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN ->
-                    this.victoryController.show(this.stage);
-            case Scenes.DEFEAT_SCREEN ->
-                    this.defeatController.show(this.stage);
-            default ->
-                throw new IllegalArgumentException("Invalid scene");
+            case Scenes.TITLE_SCREEN -> this.titleScreenController.show(this.stage);
+            case Scenes.TEAM_MANAGEMENT_SCREEN -> this.teamManagementController.show(this.stage);
+            // case ADD_BUGEMON_SCREEN -> TODO arranger
+
+            case Scenes.FLOOR_TEXT_SCREEN -> this.floorController.show(this.stage);
+            case Scenes.AUTO_COMBAT_SCREEN -> this.autoCombatController.show(this.stage);
+            case Scenes.CONTROLLED_COMBAT_SCREEN -> this.controlledCombatController.show(this.stage);
+            case Scenes.BUGEMON_REWARD_SCREEN -> this.bugemonRewardScreenController.show(this.stage);
+            case Scenes.FLOOR_REWARD_SCREEN -> this.floorRewardScreenController.show(this.stage);
+            case Scenes.REPLACE_ATTACK_SCREEN -> this.replaceAttackScreenController.show(this.stage);
+            case Scenes.VICTORY_SCREEN -> this.victoryController.show(this.stage);
+            case Scenes.DEFEAT_SCREEN -> this.defeatController.show(this.stage);
+            default -> throw new IllegalArgumentException("Invalid scene");
         }
     }
 
 
-    public void selectTeam(){
+    public void selectTeam() {
         this.teamManagementController.reset();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
 
-    public void startNewGame(){
+    public void startNewGame() {
         this.switchScene(Scenes.FLOOR_TEXT_SCREEN);
     }
 
-    public boolean isAutoCombatFinished(){
+    public void addBugemon() {
+        this.switchScene(Scenes.ADD_BUGEMON_SCREEN);
+    } //TODO utiliser
+
+    public boolean isAutoCombatFinished() {
         return this.autoCombatController.isCombatFinished();
     }
 
