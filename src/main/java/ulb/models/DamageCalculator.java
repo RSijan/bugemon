@@ -25,8 +25,8 @@ public class DamageCalculator {
         this.attacker = attacker;
         this.defender = defender;
         this.attack = attack;
-        this.attackFactor = (attacker.getAttack() + 100f) / 100f;
-        this.reductionFactor = 100f / (100f + defender.getDefense());
+        this.attackFactor = attacker.getAttackFactor();
+        this.reductionFactor = defender.getDefenseFactor();
     }
 
 
@@ -59,16 +59,9 @@ public class DamageCalculator {
      * @return the type effectiveness multiplier
      */
     public float getMultiplier() {
-        return attack.getType().effectivenessAgainst(defender.getType());
+        return attack.effectivenessAgainst(defender);
     }
 
-    /**
-     * Determines which Bugemon attacks first based on their initiative stat.
-     * @return the Bugemon that hits first
-     */
-    public Bugemon getFirstToHit() {
-        return (attacker.getInitiative() >= defender.getInitiative()) ? attacker : defender;
-    }
 
 
 }

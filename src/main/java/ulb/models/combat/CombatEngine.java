@@ -206,12 +206,19 @@ public class CombatEngine {
     }
 
 
+    /**
+     * Determines which Bugemon attacks first based on their initiative stat.
+     * @return the Bugemon that hits first
+     */
+    public Bugemon getFirstToHit(Bugemon playerBug, Bugemon enemyBug) {
+        return (playerBug.getInitiative() >= enemyBug.getInitiative()) ? playerBug : enemyBug;
+    }
+
     private void processTurn(Attack playerAttack) {
         Bugemon playerBugemon = playerTeam.getActiveBugemon();
         Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
         Attack enemyAttack = pickRandomAttack(enemyBugemon);
-        DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);
-        Bugemon first = calculator.getFirstToHit(); // Determine who attacks first using initiative
+        Bugemon first = getFirstToHit(playerBugemon, enemyBugemon); // Determine who attacks first using initiative
 
         if (first == playerBugemon) {
             executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
@@ -262,6 +269,7 @@ public class CombatEngine {
             addCombatStep(StepType.ATTACK, "Ce n'est pas très efficace...", attacker, defender, attack);
         }
     }
+
 
     private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         addCombatStep(StepType.KO, defender.getName() + " est K.O. !", attacker, defender, attack);
