@@ -1,41 +1,32 @@
 package ulb.models.tower;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
+import ulb.models.floorgenerator.Coordinates;
+import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.floorgenerator.FloorGridBranch;
+import ulb.models.floorgenerator.FloorGridCell;
+
 import java.util.ArrayList;
 
 public class Floor {
     private static final int MAX_FLOOR = 10;
     private static final int MIN_FLOOR = 2;
-    private static final int LAST_ROOM_INDEX = 6;
-    private static final int LAST_ROOM_INDEX_MAX_FLOOR = 1;
-    private static final int FIRST_ROOM_INDEX = 0;
 
     int floorNumber;
     boolean isCompleted;
     boolean isTowerCompleted;
-    public int currentRoomIndex;
 
-    ArrayList<Room> rooms = new ArrayList<>();
+    @NonNull FloorGrid grid;
 
-    private void addRoomsLinear() {
-        rooms.add(new StartRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
-        rooms.add(new BossRoom());
-    }
-
-    private void addRoomsLinearLastFloor() {
-        rooms.add(new StartRoom());
-        rooms.add(new BossRoom());
+    public void generateFloor() {
+        grid.generateFloor();
     }
 
     public Floor() {
+        this.grid = new FloorGrid();
+        this.generateFloor();
         this.floorNumber = MIN_FLOOR;
         this.isCompleted = false;
-        this.addRoomsLinear();
-        this.currentRoomIndex = FIRST_ROOM_INDEX;
     }
 
     public Floor(int floorNumber) {
@@ -44,36 +35,12 @@ public class Floor {
         }
         this.floorNumber = floorNumber;
         this.isCompleted = false;
-
-        if (floorNumber == MAX_FLOOR) {
-            this.addRoomsLinearLastFloor();
-        } else {
-            this.addRoomsLinear();
-        }
-        this.currentRoomIndex = FIRST_ROOM_INDEX;
+        this.grid = new FloorGrid();
+        this.generateFloor();
     }
 
     public void completeFloor() {
         this.isCompleted = true;
-    }
-
-
-    public void goToNextFloor() {
-        if (this.floorNumber < MAX_FLOOR && this.isCompleted) {
-
-            this.floorNumber++;
-            this.isCompleted = false;
-            this.currentRoomIndex = FIRST_ROOM_INDEX;
-            this.rooms.clear();                             //is there a way to rewrite new rooms directly?
-
-            if (this.floorNumber == MAX_FLOOR) {
-                this.addRoomsLinearLastFloor();
-            } else {
-                this.addRoomsLinear();
-            }
-        } else {
-            this.isTowerCompleted = true;
-        }
     }
 
     public String getFloorName(){
@@ -96,24 +63,11 @@ public class Floor {
         return this.isTowerCompleted;
     }
 
-    public Room getRoom() {
-        return this.rooms.get(this.currentRoomIndex);
+    public FloorGridCell getRoom(Coordinates at) {
+        return grid.getCell(at);
     }
 
-    public int getCurrentRoomIndex() {
-        return this.currentRoomIndex;
-    }
-
-    public void goToNextRoom() {
-        int lastRoomIndex = (this.floorNumber == MAX_FLOOR) ? LAST_ROOM_INDEX_MAX_FLOOR : LAST_ROOM_INDEX;
-
-        if (this.currentRoomIndex < lastRoomIndex) {
-            this.currentRoomIndex++;
-        } else {
-            completeFloor();
-            if (this.floorNumber == MAX_FLOOR) {
-                this.isTowerCompleted = true;
-            }
-        }
+    public ArrayList<FloorGridBranch> getBranches() {
+        return grid.getBranches();
     }
 }

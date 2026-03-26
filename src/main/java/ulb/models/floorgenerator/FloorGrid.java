@@ -60,7 +60,7 @@ public class FloorGrid {
         }
     }
 
-    private FloorGridCell getCell(Coordinates coordinates){
+    public FloorGridCell getCell(Coordinates coordinates){
         return grid.get(coordinates.y).get(coordinates.x);
     }
 
@@ -263,5 +263,9 @@ public class FloorGrid {
             placeRooms(RoomType.REWARD);
 
         } while (combatRoomCount < MIN_COMBAT_ROOM_COUNT || bonusRoomCount < MIN_BONUS_ROOM_COUNT);
+    }
+
+    public ArrayList<FloorGridBranch> getBranches() {
+        return branches;
     }
 }

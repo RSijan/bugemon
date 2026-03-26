@@ -6,3 +6,23 @@
     -fx-text-alignment: center;
 
 }
+
+.room-player {
+    -fx-background-color: lightBlue;
+}
+
+.room-combat {
+    -fx-background-color: yellow;
+}
+
+.room-reward {
+    -fx-background-color: green;
+}
+
+.room-boss {
+    -fx-background-color: red;
+}
+
+.transparentBackground {
+    -fx-background-color: #00000000;
+}

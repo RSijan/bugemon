@@ -4,11 +4,14 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.models.Inventory;
+import ulb.models.floorgenerator.Coordinates;
+import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;
 
 @Singleton
 public class PlayerState {
+    private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
 
@@ -16,6 +19,27 @@ public class PlayerState {
     public PlayerState() {
         inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
+        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+    }
+
+    public void resetPosition() {
+        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+    }
+
+    public int getX() {
+        return position.x;
+    }
+
+    public int getY() {
+        return position.y;
+    }
+
+    public void move(int dx, int dy) {
+        move(new Coordinates(dx, dy));
+    }
+
+    public void move(Coordinates delta) {
+        position = position.add(delta);
     }
 
     public void resetStartingInventory() {

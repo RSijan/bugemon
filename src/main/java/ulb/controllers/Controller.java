@@ -14,8 +14,9 @@ public abstract class Controller<T extends View> {
     }
 
     public void show(Stage stage) {
-         onShow(); this.view.show(stage);
+        beforeShow(); this.view.show(stage); afterShow();
     }
 
-    public void onShow() {}
+    public void beforeShow() {}
+    public void afterShow() {}
 }
