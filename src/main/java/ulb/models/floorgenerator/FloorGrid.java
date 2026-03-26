@@ -42,6 +42,23 @@ public class FloorGrid {
         return grid;
     }
 
+    public int getCellBranchNumber(Coordinates coordinates){
+        return getCell(coordinates).getBranchNumber();
+    }
+
+    public int getCellBranchPosition(Coordinates coordinates){
+        return getCell(coordinates).getBranchPosition();
+    }
+
+    private void initGrid() {
+        grid = new ArrayList<>();
+        for (int i = 0; i < HEIGHT; i++) {
+            grid.add(new ArrayList<>());
+            for (int j = 0; j < WIDTH; j++) {
+                grid.get(i).add(new FloorGridCell());
+            }
+        }
+    }
 
     private FloorGridCell getCell(Coordinates coordinates){
         return grid.get(coordinates.y).get(coordinates.x);
@@ -78,16 +95,6 @@ public class FloorGrid {
         return possibleDirections.get(index);
     }
 
-    private ArrayList<Integer> generateBranchLengths(int branchCount){
-        ArrayList<Integer> branchLengths = new ArrayList<>();
-
-        for (int i = 0; i < branchCount; i++) {
-            branchLengths.add(getRandomNumberBetween(MIN_ROOM_COUNT, MAX_ROOM_COUNT));
-        }
-
-        return branchLengths;
-    }
-
     private void initializeBranches(int branchCount){
         branches.add(new FloorGridBranch(0, 0));
         for (int i = 1; i < branchCount; i++) {
@@ -122,13 +129,16 @@ public class FloorGrid {
     private ArrayList<FloorGridCell> getPossibleCombatCells(){
         ArrayList<FloorGridCell> possibleCombatCells = new ArrayList<>();
         for (FloorGridBranch branch : branches){
+            //System.out.println("branch: " + branch.getBranchLength());
             for(int i = 0; i < branch.getBranchLength(); i++){
+
                 FloorGridCell cell = getCell(branch.getCellCoordinates(i));
                 if (cell.getRoomType() == RoomType.EMPTY){
                     possibleCombatCells.add(cell);
                 }
             }
         }
+
         return possibleCombatCells;
     }
 
@@ -150,6 +160,15 @@ public class FloorGrid {
         return possibleBonusCells;
     }
 
+    private int getRoomCount(int possibleCellsNumber, int min, int max){
+        if (possibleCellsNumber < min){
+            return possibleCellsNumber;
+        } else if (possibleCellsNumber >= max){
+            return getRandomNumberBetween(min, max);
+        } else {
+            return getRandomNumberBetween(min, possibleCellsNumber);
+        }
+    }
 
     private void placeRooms(RoomType type){
         int min, max;
@@ -158,18 +177,32 @@ public class FloorGrid {
             min = MIN_COMBAT_ROOM_COUNT;
             max = MAX_COMBAT_ROOM_COUNT;
             possibleCells = getPossibleCombatCells();
+            //System.out.println("possible Combat cells: " + possibleCells.size());
         } else if (type == RoomType.REWARD){
             min = MIN_BONUS_ROOM_COUNT;
             max = MAX_BONUS_ROOM_COUNT;
             possibleCells = getPossibleBonusCells();
+            //if (possibleCells.size() < min) System.out.println(possibleCells.size());
+            //System.out.println("possible Bonus cells: " + possibleCells.size());
         } else {
             return;
         }
 
         Collections.shuffle(possibleCells);
-        int roomCount = getRandomNumberBetween(min, max);
+        int roomCount = getRoomCount(possibleCells.size(), min, max);
         for (int i = 0; i < roomCount; i++){
             possibleCells.get(i).setRoomType(type);
+            switch (type) {
+                case COMBAT:
+                    combatRoomCount++;
+                    break;
+                case REWARD:
+                    bonusRoomCount++;
+                    break;
+                default:
+                    // no-op
+                    break;
+            }
         }
     }
 
@@ -212,10 +245,23 @@ public class FloorGrid {
         }
     }
 
+    private void reset(){
+        grid = new ArrayList<>();
+        branches = new ArrayList<>();
+        combatRoomCount = 0;
+        bonusRoomCount = 0;
+        initGrid();
+    }
+
     public void generateFloor(){
-        generateBranches();
-        placeBoss();
-        placeRooms(RoomType.COMBAT);
-        placeRooms(RoomType.REWARD);
+
+        do{
+            reset();
+            generateBranches();
+            placeBoss();
+            placeRooms(RoomType.COMBAT);
+            placeRooms(RoomType.REWARD);
+
+        } while (combatRoomCount < MIN_COMBAT_ROOM_COUNT || bonusRoomCount < MIN_BONUS_ROOM_COUNT);
     }
 }

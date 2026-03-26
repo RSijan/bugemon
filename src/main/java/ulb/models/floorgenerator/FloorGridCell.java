@@ -15,7 +15,7 @@ public class FloorGridCell {
     }
 
     public FloorGridCell(){
-        new FloorGridCell(RoomType.EMPTY, 0, 0);
+        this(RoomType.EMPTY, 0, 0);
     }
 
     public int getBranchPosition() {
