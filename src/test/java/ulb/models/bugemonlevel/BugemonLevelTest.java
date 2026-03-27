@@ -32,10 +32,10 @@ public class BugemonLevelTest {
         BugemonLevel level3 = new BugemonLevel();
         BugemonLevel level4 = new BugemonLevel();
         BugemonLevel level5 = new BugemonLevel();
-        level2.earnXp(2, 1, false);
-        level3.earnXp(2, 2, true);
-        level4.earnXp(2, 4, true);
-        level5.earnXp(3, 5, true);
+        level2.earnXp(2, 1, false,1);
+        level3.earnXp(2, 2, true,1);
+        level4.earnXp(2, 4, true,1);
+        level5.earnXp(3, 5, true, 1);
         assertEquals("The level should be 2 !", 2, level2.getLevel());
         assertEquals("The level should be 3 !", 3, level3.getLevel());
         assertEquals("The level should be 4 !", 4, level4.getLevel());
