@@ -68,11 +68,14 @@ public class FloorController extends Controller<FloorTextScreenView> {
 
     public void processXPAttributions(){
         int floorNumber = this.floor.getFloorNumber();
-        List<Bugemon> playerTeam = playerState.getPlayerTeam().getMembers();
-        int enemyTeamSize = playerTeam.size();
+        List<Bugemon> playerTeamMembers = playerState.getPlayerTeam().getMembers();
+        int enemyTeamSize = playerTeamMembers.size();
         boolean isBossFight = this.floor.getRoom() instanceof BossRoom;
-        for (Bugemon b : playerTeam) {
-            b.earnXp(floorNumber, enemyTeamSize, isBossFight);
+        Team activeTeam = playerState.getPlayerTeam();
+        for (Bugemon b : playerTeamMembers) {
+            if (b.hasParticipated() == true){
+                b.earnXp(floorNumber, enemyTeamSize, isBossFight, activeTeam.getParticipatedNumber());
+            }
         }
     }
 

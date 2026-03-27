@@ -124,4 +124,15 @@ public class Team {
     public Stream<Bugemon> stream()                { return members.stream(); }
     public boolean         isEmpty()               { return members.isEmpty(); }
 
+    public int getParticipatedNumber(){
+        int total = 0;
+        for(Bugemon b : members){
+            if(b != null) {
+                if(b.hasParticipated() == true){
+                    total++;
+                }
+            }
+        }
+        return total;
+    }
 }

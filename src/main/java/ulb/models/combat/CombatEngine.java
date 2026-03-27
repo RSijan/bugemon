@@ -105,7 +105,8 @@ public class CombatEngine {
 
         Bugemon oldActiveBugemon = playerTeam.getActiveBugemon();
         playerTeam.setActiveBugemon(newActiveBugemon);
-
+        oldActiveBugemon.markCombatParticipation();
+        newActiveBugemon.markCombatParticipation();
         addCombatStep(StepType.SWITCH,  "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null);
 
         if (!isForced) { // Enemy gets free hit on voluntary switch
@@ -210,6 +211,7 @@ public class CombatEngine {
 
     private void processTurn(Attack playerAttack) {
         Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        playerBugemon.markCombatParticipation();
         Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
         Attack enemyAttack = pickRandomAttack(enemyBugemon);
         DamageCalculator calculator = new DamageCalculator(playerBugemon, enemyBugemon, playerAttack);

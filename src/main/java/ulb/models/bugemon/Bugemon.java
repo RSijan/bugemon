@@ -27,6 +27,7 @@ public class Bugemon {
     private Type type;
     private List<Attack> moveSet;
     private BugemonLevel level;
+    private boolean hasFought;
 
     public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
         this.name = name;
@@ -44,6 +45,7 @@ public class Bugemon {
         this.defaultDefense = defense;
         this.defaultInitiative = initiative;
         this.level = new BugemonLevel();
+        this.hasFought = false;
     }
 
     public Bugemon(String imagePath) {
@@ -182,9 +184,9 @@ public class Bugemon {
         this.currentHP = this.maxHP;
     }
 
-    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight){
-        System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) + " XP");
-        this.level.earnXp(floorNumber, enemyNumber, isBossFight);
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated){
+        System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight)/totalParticipated + " XP");
+        this.level.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
     }
 
     @Override
@@ -238,4 +240,10 @@ public class Bugemon {
         return this.level;
     }
 
+    public void resetCombatParticipation(){ this.hasFought = false;}
+
+    public void markCombatParticipation(){this.hasFought = true;}
+
+    public boolean hasParticipated(){return this.hasFought;}
 }
+

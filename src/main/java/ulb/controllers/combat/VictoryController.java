@@ -8,6 +8,7 @@ import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.tower.BossRoom;
 import ulb.views.combat.VictoryView;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.team.Team;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,32 +28,27 @@ public class VictoryController extends Controller<VictoryView> {
     }
 
 
-
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.floorController.getFloorNumber();
-        List<Bugemon> playerTeam = playerState.getPlayerTeam().getMembers();
+        List<Bugemon> playerTeamMembers = playerState.getPlayerTeam().getMembers();
+        Team activeTeam = playerState.getPlayerTeam();
 
-        // On calcule l'XP (ici basée sur l'étage et la taille de l'équipe adverse)
-        // Note : assure-toi que enemyTeamSize correspond bien à ce que tu veux
-        int enemyTeamSize = playerTeam.size();
+        int enemyTeamSize = playerTeamMembers.size();
         boolean isBossFight = this.floorController.getRoom() instanceof BossRoom;
 
         int xpWon = level.calculateXpForLevel(floorNumber, enemyTeamSize, isBossFight);
-
-        // On prépare les lignes de texte pour la vue
+        int totalParticipated = activeTeam.getParticipatedNumber();
         List<String> bugemonLines = new ArrayList<>();
 
-        for (Bugemon b : playerTeam) {
-            // 1. On donne l'XP au Bugemon (si ta classe Bugemon le permet)
-            // b.addExperience(xpWon);
+        for (Bugemon b : playerTeamMembers) {
 
-            // 2. On prépare le texte à afficher
-            String line = b.getName() + " : +" + xpWon + " XP";
-            bugemonLines.add(line);
+            if(b.hasParticipated()) {
+                String line = b.getName() + " : +" + xpWon/totalParticipated + " XP";
+                bugemonLines.add(line);
+            }
         }
 
-        // 3. On envoie tout à la vue pour l'affichage
         this.view.displayStats(xpWon, bugemonLines);
     }
 
