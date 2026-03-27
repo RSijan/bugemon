@@ -91,7 +91,13 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         return controlledCombatEngine.hasPlayerWon();
     }
 
-    public void endCombat() throws Exception {
+    public List<String> getPlayerTeamNames() {
+        return getPlayerTeamBugemon().stream()
+                .map(Bugemon::getName)
+                .toList();
+    }
+
+        public void endCombat() throws Exception {
         if (controlledCombatEngine.hasPlayerWon()){
             metaController.playerWonGame();
         }

@@ -31,6 +31,7 @@ import ulb.models.combat.CombatStep;
 import ulb.models.combat.StepType;
 import ulb.views.View;
 import ulb.config.Config;
+import ulb.views.combat.components.SwitchMenu;
 
 import java.util.List;
 
@@ -74,8 +75,9 @@ public class ControlledCombatFXMLController extends View {
     @FXML
     private Label effectivenessLabel;
 
+    private SwitchMenu switchMenu;
     @FXML
-    private GridPane switchMenu;
+    private GridPane switchMenuPane;
     @FXML
     private Button btnSwitch1;
     @FXML
@@ -135,7 +137,7 @@ public class ControlledCombatFXMLController extends View {
         combatLogArea.clear();
         mainMenu.setVisible(true);
         attackMenu.setVisible(false);
-        switchMenu.setVisible(false);
+        switchMenuPane.setVisible(false);
         itemMenu.setVisible(false);
         isProcessingSteps = false;
     }
@@ -402,54 +404,18 @@ public class ControlledCombatFXMLController extends View {
     }
 
     @FXML
+    public void initialize() {
+        switchMenu = new SwitchMenu(
+                switchMenuPane,
+                List.of(btnSwitch1, btnSwitch2, btnSwitch3, btnSwitch4, btnSwitch5, btnSwitch6)
+        );
+    }
+
+    @FXML
     public void onSwitchBugemonClicked() {
         if (isProcessingSteps && !controller.isForcedSwitch()) return;
         mainMenu.setVisible(false);
-        List<Bugemon> bugemons = controller.getPlayerTeamBugemon();
-        if (bugemons.size() > 0) {
-            btnSwitch1.setText(bugemons.get(0).getName());
-            btnSwitch1.setVisible(true);
-        } else {
-            btnSwitch1.setVisible(false);
-        }
-
-        if (bugemons.size() > 1) {
-            btnSwitch2.setText(bugemons.get(1).getName());
-            btnSwitch2.setVisible(true);
-        } else {
-            btnSwitch2.setVisible(false);
-        }
-
-        if (bugemons.size() > 2) {
-            btnSwitch3.setText(bugemons.get(2).getName());
-            btnSwitch3.setVisible(true);
-        } else {
-            btnSwitch3.setVisible(false);
-        }
-
-        if (bugemons.size() > 3) {
-            btnSwitch4.setText(bugemons.get(3).getName());
-            btnSwitch4.setVisible(true);
-        } else {
-            btnSwitch4.setVisible(false);
-        }
-
-        if (bugemons.size() > 4) {
-            btnSwitch5.setText(bugemons.get(4).getName());
-            btnSwitch5.setVisible(true);
-        } else {
-            btnSwitch5.setVisible(false);
-        }
-
-        if (bugemons.size() > 5) {
-            btnSwitch6.setText(bugemons.get(5).getName());
-            btnSwitch6.setVisible(true);
-        } else {
-            btnSwitch6.setVisible(false);
-        }
-
-        switchMenu.setVisible(true);
-
+        switchMenu.show(controller.getPlayerTeamNames());
     }
 
     @FXML
@@ -484,7 +450,7 @@ public class ControlledCombatFXMLController extends View {
     @FXML
     public void onBackClicked() {
         attackMenu.setVisible(false);
-        switchMenu.setVisible(false);
+        switchMenuPane.setVisible(false);
         mainMenu.setVisible(true);
         itemMenu.setVisible(false);
     }
@@ -493,8 +459,10 @@ public class ControlledCombatFXMLController extends View {
         attackMenu.setVisible(false);
         mainMenu.setVisible(false);
         itemMenu.setVisible(false);
-        switchMenu.setVisible(false);
+        switchMenuPane.setVisible(false);
     }
+
+
 
     public void onSwitchButtonClicked(ActionEvent actionEvent) throws Exception {
         Button clickedButton = (Button) actionEvent.getSource();
