@@ -100,21 +100,27 @@ public class MetaController implements IMetaController {
         floorController.onCombatFinished();
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    @Override
+    public void startCombat(Team playerTeam, Team enemyTeam){
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
+    @Override
     public void resetCombatEngine() {
         this.controlledCombatController.resetCombatEngine();
     }
 
+    @Override
     public boolean playerWonLastCombat() {
         return this.controlledCombatController.hasPlayerWon();
     }
 
+    @Override
     public void playerWonGame(){
         this.switchScene(Scenes.VICTORY_SCREEN);
     }
+
+    @Override
     public void playerLostGame(){
         this.switchScene(Scenes.DEFEAT_SCREEN);
     }
