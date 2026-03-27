@@ -111,7 +111,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
      *
      * @throws Exception if processing the next room fails
      */
-    public void compensationTaked() throws Exception {
+    public void compensationTaken() throws Exception {
         processNextRoom();
     }
 

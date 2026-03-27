@@ -34,10 +34,11 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setController(this);
     }
 
-    public void chooseReward(int rewardIndex) {
+    public void chooseReward(int rewardIndex) throws Exception {
         var reward = rewards.get(rewardIndex);
         if (reward instanceof GameObjectReward gameObjectReward) {
             playerState.getInventory().addGameObject(gameObjectReward.getObject());
+            metaController.nextStep();
         } else if (reward instanceof TargetedReward targetedReward) {
             bugemonRewardScreenController.setReward(targetedReward);
             metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
