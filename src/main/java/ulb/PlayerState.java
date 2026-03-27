@@ -1,25 +1,18 @@
 package ulb;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.config.Config;
-import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;
 
+@Singleton
 public class PlayerState {
-    static PlayerState instance;
-
-    Inventory inventory;
+    private Inventory inventory;
     private Team playerTeam;
 
-
-    public static PlayerState getInstance() {
-        if (instance == null) {
-            instance = new PlayerState();
-        }
-        return instance;
-    }
-
+    @Inject
     public PlayerState() {
         inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
@@ -39,6 +32,10 @@ public class PlayerState {
 
     public Team getTeam() {
         return playerTeam;
+    }
+
+    public int getPlayerTeamSize() {
+        return playerTeam.getCurrentSize();
     }
 
     public void setPlayerTeam(Team team) {

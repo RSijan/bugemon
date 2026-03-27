@@ -1,6 +1,7 @@
 package ulb.models;
 
 import ulb.config.Config;
+import ulb.models.bugemon.Bugemon;
 
 import java.util.Objects;
 
@@ -30,13 +31,6 @@ public class GameObject {
         this.sprite = sprite;
     }
 
-    /**
-     * @return the object id
-     */
-    public String getID() {
-        return this.id;
-    }
-
     public String getDescription() {
         return this.description;
     }
@@ -60,27 +54,6 @@ public class GameObject {
         return this.effect;
     }
 
-    /**
-     * @return the object category
-     */
-    public String getCategory() {
-        return this.category;
-    }
-
-    /**
-     * @return a formatted string describing the object
-     */
-    @Override
-    public String toString() {
-        return "GameObject{" +
-                "id='" + id + '\'' +
-                ", name='" + name + '\'' +
-                ", category='" + category + '\'' +
-                ", sprite='" + sprite + '\'' +
-                '}';
-    }
-
-
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof GameObject that)) return false;
@@ -91,4 +64,10 @@ public class GameObject {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
+    public void applyEffect(Bugemon ally, Bugemon enemy) {
+        if (effect == null) return;
+        effect.applyGameObjectEffect(ally, enemy);
+    }
 }
+

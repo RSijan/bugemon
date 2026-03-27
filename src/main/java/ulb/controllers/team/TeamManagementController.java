@@ -1,7 +1,9 @@
 package ulb.controllers.team;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.PlayerState;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
@@ -10,12 +12,14 @@ import ulb.views.team.TeamManagementView;
 import java.io.IOException;
 import java.util.List;
 
+@Singleton
 public class TeamManagementController extends Controller<TeamManagementView> {
 
     private final PlayerState playerState;
     private final BugemonSelector bugemonSelector;
 
-    public TeamManagementController(MetaController metaController, PlayerState playerState) throws IOException {
+    @Inject
+    public TeamManagementController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new TeamManagementView());
         this.playerState = playerState;
         this.bugemonSelector = new BugemonSelector();
