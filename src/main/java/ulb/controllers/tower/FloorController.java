@@ -92,7 +92,7 @@ public class FloorController extends Controller<FloorTextScreenView> {
         if (currentRoom instanceof CombatRoom) {
             ((CombatRoom) currentRoom).setBugemonNumber(playerState.getPlayerTeam().getCurrentSize());
             currentRoom.doRoomActivity();
-            metaController.startCombat(playerState.getPlayerTeam(), ((CombatRoom) currentRoom).getEnnemyTeam());
+            metaController.startCombat(playerState.getPlayerTeam(), ((CombatRoom) currentRoom).getEnemyTeam());
             System.out.println("Entering combat room with index " + this.floor.getCurrentRoomIndex());
             this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
         } else if (currentRoom instanceof CompensationRoom) {

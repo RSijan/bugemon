@@ -7,8 +7,6 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import ulb.config.Config;
-import ulb.controllers.combat.AutoCombatController;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
@@ -35,7 +33,7 @@ public class MetaController implements IMetaController {
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, FloorController floorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, AutoCombatController autoCombatController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
+    public MetaController(@Nullable Stage stage, FloorController floorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
         this.stage = stage;
         this.floorController = floorController;
         this.titleScreenController = titleScreenController;
