@@ -56,6 +56,15 @@ public class FloorController extends Controller<FloorTextScreenView> {
     public void compensationTaked() throws Exception {
         processNextRoom();
     }
+    public Room getRoom(){
+        Room currentRoom = this.floor.getRoom();
+        return currentRoom;
+    }
+
+    public int getFloorNumber(){
+        return this.floor.getFloorNumber();
+    }
+
 
     public void processXPAttributions(){
         int floorNumber = this.floor.getFloorNumber();

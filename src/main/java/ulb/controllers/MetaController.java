@@ -5,6 +5,7 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
@@ -13,8 +14,12 @@ import ulb.controllers.tower.FloorController;
 import ulb.PlayerState;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.team.TeamManagementController;
+import ulb.models.tower.BossRoom;
+
+import java.util.List;
 
 public class MetaController {
+
 
     public enum Scenes {
         TITLE_SCREEN,
@@ -29,6 +34,7 @@ public class MetaController {
         }
 
     private final Stage stage;
+    PlayerState playerState = PlayerState.getInstance();
 
     private final FloorController floorController;
     private final TitleScreenController titleScreenController;
@@ -43,7 +49,7 @@ public class MetaController {
 
     public MetaController(Stage stage) throws Exception {
         this.stage = stage;
-        PlayerState playerState = PlayerState.getInstance();
+
 
         this.titleScreenController = new TitleScreenController(this);
         this.floorController = new FloorController(this, playerState);
@@ -52,7 +58,7 @@ public class MetaController {
         this.replaceAttackScreenController = new ReplaceAttackScreenController(this);
         this.controlledCombatController = new ControlledCombatController(this, playerState);
         this.teamManagementController = new TeamManagementController(this, playerState);
-        this.victoryController = new VictoryController(this);
+        this.victoryController = new VictoryController(this, this.floorController, playerState);
         this.defeatController = new DefeatController(this);
     }
 
@@ -72,8 +78,11 @@ public class MetaController {
                     this.floorRewardScreenController.show(this.stage);
             case Scenes.REPLACE_ATTACK_SCREEN ->
                     this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN ->
+            case Scenes.VICTORY_SCREEN -> {
+                    this.victoryController.initVictoryScreen();
                     this.victoryController.show(this.stage);
+            }
+
             case Scenes.DEFEAT_SCREEN ->
                     this.defeatController.show(this.stage);
             default ->
@@ -117,6 +126,7 @@ public class MetaController {
     }
 
     public void playerWonGame(){
+
         this.switchScene(Scenes.VICTORY_SCREEN);
     }
     public void playerLoseGame(){
