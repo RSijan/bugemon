@@ -11,7 +11,7 @@ public class CombatResult {
         this.losingTeam = losingTeam;
     }
     
-    public boolean playerWon(Team playerTeam) {
+    public boolean hasPlayerWon(Team playerTeam) {
         return playerTeam.equals(winningTeam);
     }
     

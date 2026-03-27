@@ -113,42 +113,6 @@ public class Bugemon {
         return Objects.equals(this.name, bugemon.name);
     }
 
-    public double getEffectivenessAgainst(Type otherType) {
-
-        double effectiveness = 1;
-        switch (this.type) {
-            case AQUA:
-                if (otherType == Type.FLORA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.PYRO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case PYRO:
-                if (otherType == Type.AQUA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.LITHO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case LITHO:
-                if (otherType == Type.PYRO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.FLORA) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case FLORA:
-                if (otherType == Type.LITHO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.AQUA) {
-                    effectiveness = 1.5;
-                }
-                break;
-        }
-        return effectiveness;
-    }
-
     /**
      * Updates the value of the specified stat by adding the given value.
      *
@@ -226,6 +190,14 @@ public class Bugemon {
 
     public List<Attack> getMoveSet() {
         return this.moveSet;
+    }
+
+    public float getAttackFactor() {
+        return (this.attack + 100f) / 100f;
+    }
+
+    public float getDefenseFactor() {
+        return 100f / (100f + this.defense);
     }
 
 }

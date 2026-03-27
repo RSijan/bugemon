@@ -2,6 +2,7 @@ package ulb.models.attack;
 
 
 import ulb.models.Type;
+import ulb.models.bugemon.Bugemon;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.
@@ -82,6 +83,14 @@ public class Attack {
      */
     public AttackEffect getEffect() {
         return effect;
+    }
+
+    /**
+     * @param defender the bugemon who takes the attack
+     * @return the effectiveness damage factor
+     */
+    public float effectivenessAgainst(Bugemon defender) {
+        return this.type.effectivenessAgainst(defender.getType());
     }
 
 }
