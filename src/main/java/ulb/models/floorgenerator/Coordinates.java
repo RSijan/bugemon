@@ -9,6 +9,15 @@ public class Coordinates {
         this.y = y;
     }
 
+    @Override
+    public boolean equals(Object other) {
+        if (other instanceof Coordinates o) {
+            return o.x == x && o.y == y;
+        } else {
+            return false;
+        }
+    }
+
     public Coordinates add(Coordinates other) {
         return new Coordinates(this.x + other.x, this.y + other.y);
     }

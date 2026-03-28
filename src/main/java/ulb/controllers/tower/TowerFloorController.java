@@ -34,6 +34,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
     private void updateGrid() {
         view.resetGrid(FloorGrid.WIDTH, FloorGrid.HEIGHT, this::buttonClicked);
         updateCellTypes();
+        updateCellAccessibility();
         updateBranches();
     }
 
@@ -67,6 +68,15 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         }
     }
 
+    private void updateCellAccessibility() {
+        for (int x = 0; x < FloorGrid.WIDTH; x++) {
+            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
+                System.out.println("Tile at " + x + ", " + y + ": " + playerCanReach(new Coordinates(x, y)));
+                view.setCellAccessibility(x, y, playerCanReach(new Coordinates(x, y)));
+            }
+        }
+    }
+
     private void updateBranches() {
         for (var branch : floor.getBranches()) {
             Coordinates previousCell = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
@@ -74,6 +84,42 @@ public class TowerFloorController extends Controller<TowerFloorView> {
                 var currentCell = branch.getCellCoordinates(i);
                 view.addLine(previousCell, currentCell);
                 previousCell = currentCell;
+            }
+        }
+    }
+
+    private boolean playerCanReach(Coordinates cell) {
+        // This depends on the specific way that branches are generated, where
+        // a player is either in the starting square (and therefore at the start of every branch),
+        // or on a specific branch (and therefore can only move further along or back on that branch).
+        // We deem the current tile "accessible", the player can just not move.
+        if (playerState.getPosition().equals(cell)) {
+            return true;
+        }
+
+        if (playerState.getX() == FloorGrid.START_ROOM_X && playerState.getY() == FloorGrid.START_ROOM_Y) {
+            // Is the target cell the first cell of any branch?
+            return floor.getBranches().stream().anyMatch(x -> x.getCellCoordinates(0) != null && x.getCellCoordinates(0).equals(cell));
+        } else {
+            // Find which branch the player is on and where they are along that branch
+            // Inspection disabled because we expect explicitly filter for branches where the player is and
+            // know that are accessible tiles are on a branch.
+
+            //noinspection OptionalGetWithoutIsPresent
+            var branch = floor.getBranches().stream().filter(x -> x.includes(playerState.getPosition())).findAny().get();
+            //noinspection OptionalGetWithoutIsPresent
+            int branchIndex = branch.getIndexOfCellAt(playerState.getPosition()).get();
+
+            // If the player is at the start of the branch, they can move either to the start cell or on the next
+            // cell of the branch.
+            if (branchIndex == 0) {
+                return (cell.x == FloorGrid.START_ROOM_X && cell.y == FloorGrid.START_ROOM_Y) || (branch.getCellCoordinates(branchIndex + 1).equals(cell));
+            } else if (branchIndex == (branch.getBranchLength() - 1)) {
+                // If they're at the end of the branch, they can only move back
+                return branch.getCellCoordinates(branchIndex - 1).equals(cell);
+            } else {
+                // Otherwise, they can go forward or backward
+                return branch.getCellCoordinates(branchIndex - 1).equals(cell) || branch.getCellCoordinates(branchIndex + 1).equals(cell);
             }
         }
     }

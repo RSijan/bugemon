@@ -3,9 +3,10 @@ package ulb.models.floorgenerator;
 import ulb.models.tower.RoomType;
 
 import java.util.ArrayList;
+import java.util.Optional;
 
 public class FloorGridBranch {
-    private ArrayList<FloorGridCell> cells;
+    private final ArrayList<FloorGridCell> cells;
     private final int branchNumber;
     private int branchLength;
 
@@ -50,5 +51,18 @@ public class FloorGridBranch {
             }
         }
         return -1;
+    }
+
+    public boolean includes(Coordinates cell) {
+        return cells.stream().anyMatch(x -> x.getCoordinates().equals(cell));
+    }
+
+    public Optional<Integer> getIndexOfCellAt(Coordinates cell) {
+        for (int i = 0; i < getBranchLength(); i++) {
+            if (getCellCoordinates(i) == cell) {
+                return Optional.of(i);
+            }
+        }
+        return Optional.empty();
     }
 }

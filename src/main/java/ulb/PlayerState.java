@@ -34,6 +34,10 @@ public class PlayerState {
         return position.y;
     }
 
+    public Coordinates getPosition() {
+        return position;
+    }
+
     public void move(int dx, int dy) {
         move(new Coordinates(dx, dy));
     }
