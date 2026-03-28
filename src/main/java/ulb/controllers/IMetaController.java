@@ -9,10 +9,6 @@ public interface IMetaController {
 
     void nextStep() throws Exception;
 
-    void showFloorNumber();
-    void showMenuGame();
-
-
     void startNewGame();
 
     void quit();
@@ -23,13 +19,11 @@ public interface IMetaController {
 
     void resetCombatEngine();
 
-    void onCombatFinished() throws Exception;
+    void onCombatFinished(boolean playerWon) throws Exception;
 
     boolean playerWonLastCombat();
 
     void playerWonGame();
 
     void playerLostGame();
-
-    String getFloorName();
 }

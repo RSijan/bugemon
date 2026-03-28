@@ -59,7 +59,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
 
     public void nextFloor() {
-        floor.goToNextFloor();
+        floor = new Floor(floor.getFloorNumber() + 1);
         playerState.resetPosition();
         updateGrid();
     }
@@ -337,8 +337,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      *
      * @throws Exception if processing the next step fails
      */
-    public void onCombatFinished() throws Exception {
-        boolean playerWon = this.metaController.playerWonLastCombat();
+    public void onCombatFinished(boolean playerWon) throws Exception {
         metaController.resetCombatEngine();
         if (!playerWon) {
             resetFloor();
@@ -347,7 +346,6 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         if(isBossRoom()){
             floor.completeFloor();
             this.nextFloor();
-            metaController.showFloorNumber();
             return;
         }
         metaController.nextStep();
@@ -357,7 +355,6 @@ public class TowerFloorController extends Controller<TowerFloorView> {
          Coordinates coor = playerState.getPosition();
          Room room = floor.getRoom(coor);
          room.setIsCompleted();
-         metaController.showMenuGame();
     }
 
     private boolean isBossRoom(){

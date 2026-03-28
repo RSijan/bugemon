@@ -17,6 +17,6 @@ public class VictoryController extends Controller<VictoryView> {
     }
 
     public void continueGame() throws Exception {
-        this.metaController.onCombatFinished();
+        this.metaController.onCombatFinished(true);
     }
 }

@@ -47,7 +47,7 @@ public class TowerFloorView extends View implements Initializable {
 
     private void clear() {
         gridContainer.getChildren().clear();
-        lineContainer.getChildren().clear();
+        //lineContainer.getChildren().clear();
         buttons.clear();
     }
 
