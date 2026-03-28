@@ -20,13 +20,11 @@
           <RowConstraints maxHeight="194.0" minHeight="10.0" prefHeight="41.0" vgrow="SOMETIMES" />
           <RowConstraints maxHeight="400.0" minHeight="10.0" prefHeight="400.0" vgrow="SOMETIMES" />
         </rowConstraints>
-         <children>
-            <VBox prefHeight="200.0" prefWidth="100.0">
-               <children>
-                  <Label alignment="CENTER" text="Ajouter un Bugemon" />
-               </children>
-            </VBox>
-         </children>
+         <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
+            <children>
+               <Label alignment="CENTER" text="Ajouter un Bugemon" />
+            </children>
+         </VBox>
           <VBox alignment="CENTER" spacing="10" GridPane.rowIndex="1">
 
               <children>
