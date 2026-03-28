@@ -36,6 +36,7 @@ public class MetaController {
 
     private final FloorController floorController;
     private final TitleScreenController titleScreenController;
+    private final AddBugemonScreenController addBugemonScreenController;
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
@@ -51,6 +52,7 @@ public class MetaController {
         PlayerState playerState = PlayerState.getInstance();
 
         this.titleScreenController = new TitleScreenController(this);
+        this.addBugemonScreenController = new AddBugemonScreenController(this);//todo reprendre ici
         this.floorController = new FloorController(this, playerState);
         this.bugemonRewardScreenController = new BugemonRewardScreenController(this);
         this.floorRewardScreenController = new FloorRewardScreenController(this);
@@ -66,8 +68,7 @@ public class MetaController {
         switch (scene) {
             case Scenes.TITLE_SCREEN -> this.titleScreenController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN -> this.teamManagementController.show(this.stage);
-            // case ADD_BUGEMON_SCREEN -> TODO arranger
-
+            case ADD_BUGEMON_SCREEN -> this.addBugemonScreenController.show(this.stage);
             case Scenes.FLOOR_TEXT_SCREEN -> this.floorController.show(this.stage);
             case Scenes.AUTO_COMBAT_SCREEN -> this.autoCombatController.show(this.stage);
             case Scenes.CONTROLLED_COMBAT_SCREEN -> this.controlledCombatController.show(this.stage);

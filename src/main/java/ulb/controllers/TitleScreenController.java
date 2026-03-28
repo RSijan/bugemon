@@ -32,7 +32,7 @@ public class TitleScreenController extends Controller<TitleScreenView> {
         this.metaController.selectTeam();
     }
     public void startGame() {this.metaController.startNewGame();}
-    public void addBugemon() {this.metaController.startNewGame();} //TODO arranger le hardcode
+    public void addBugemon() {this.metaController.addBugemon();} //TODO arranger le hardcode
     public void quitGame() {
         this.metaController.quit();
     }
