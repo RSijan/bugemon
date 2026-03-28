@@ -219,17 +219,19 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             System.out.println("Clicked button at " + x + ", " + y);
 
             Room room = floor.getRoom(new Coordinates(x, y));
-            if (room instanceof CombatRoom && !room.isCompleted()) {
-                room.setBugemonNumber(playerState.getPlayerTeamSize());
-                room.doRoomActivity();
-                metaController.startCombat(playerState.getPlayerTeam(), room.getEnemyTeam());
-                this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
-            } else if (room instanceof CompensationRoom compensationRoom) {
-                compensationRoom.doRoomActivity();
-                floorRewardScreenController.setRewards(compensationRoom.getRewards());
-                metaController.switchScene(Scenes.FLOOR_REWARD_SCREEN);
-            } else {
-                System.out.println("other");
+            if (!room.isCompleted()) {
+                if (room instanceof CombatRoom) {
+                    room.setBugemonNumber(playerState.getPlayerTeamSize());
+                    room.doRoomActivity();
+                    metaController.startCombat(playerState.getPlayerTeam(), room.getEnemyTeam());
+                    this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
+                } else if (room instanceof CompensationRoom compensationRoom) {
+                    compensationRoom.doRoomActivity();
+                    floorRewardScreenController.setRewards(compensationRoom.getRewards());
+                    metaController.switchScene(Scenes.FLOOR_REWARD_SCREEN);
+                } else {
+                    System.out.println("other");
+                }
             }
             updateGrid();
         }
