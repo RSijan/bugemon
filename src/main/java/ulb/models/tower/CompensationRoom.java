@@ -43,3 +43,4 @@ public class CompensationRoom extends Room {
         return rewards;
     }
 }
+

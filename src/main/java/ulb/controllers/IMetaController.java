@@ -9,6 +9,10 @@ public interface IMetaController {
 
     void nextStep() throws Exception;
 
+    void showFloorNumber();
+    void showMenuGame();
+
+
     void startNewGame();
 
     void quit();
@@ -26,4 +30,6 @@ public interface IMetaController {
     void playerWonGame();
 
     void playerLostGame();
+
+    String getFloorName();
 }

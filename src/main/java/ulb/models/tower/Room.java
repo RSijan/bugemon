@@ -15,6 +15,8 @@ import ulb.models.team.Team;
 public abstract class Room {
     private Boolean isInBranch = false;
     private int branchNumber = 0;
+    private boolean isCompleted = false;
+
     /**
      * Returns the enemy team associated with this room.
      *
@@ -65,4 +67,6 @@ public abstract class Room {
     public void setBranchNumber(int branchNumber) {
         this.branchNumber = branchNumber;
     }
+    public boolean isCompleted(){return isCompleted;}
+    public void setIsCompleted(){this.isCompleted = true;}
 }

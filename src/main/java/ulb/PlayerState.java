@@ -39,20 +39,23 @@ public class PlayerState {
     }
 
     public void move(int dx, int dy) {
+        System.out.println("Player moved to : (" + dx + ", " + dy + ")");
         move(new Coordinates(dx, dy));
     }
 
     public void move(Coordinates delta) {
+        System.out.println("Player moved to : (" + delta.x + ", " + delta.y + ")");
         position = position.add(delta);
-    }
-
-    public void resetStartingInventory() {
-        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
     public Team getPlayerTeam() {
         return playerTeam;
     }
+
+    public int getPlayerTeamSize() {
+        return playerTeam.getCurrentSize();
+    }
+
 
     public Inventory getInventory() {
         return inventory;
@@ -69,4 +72,6 @@ public class PlayerState {
     public void setPlayerTeam(Team team) {
         this.playerTeam = team;
     }
+
+    public Coordinates getPosition(){return position;}
 }

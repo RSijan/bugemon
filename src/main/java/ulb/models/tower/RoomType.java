@@ -5,5 +5,6 @@ public enum RoomType {
     START,
     REWARD,
     COMBAT,
-    BOSS
+    BOSS,
+    VISITED
 }

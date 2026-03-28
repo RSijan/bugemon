@@ -7,6 +7,8 @@ import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Represents a floor in the tower.
@@ -23,15 +25,46 @@ public class Floor {
     private boolean isCompleted;
     private boolean isTowerCompleted;
 
+    private Map<Coordinates, Room> rooms = new HashMap<>();
     @NonNull private FloorGrid grid;
 
     /**
-     * Generates a new floor using the grid generation algorithm.
+     * Generates a new floor using the grid generation algorithm, then populates
+     * the rooms stored in this floor.
      *
      * @see FloorGrid#generateFloor() FloorGrid.generateFloor
      */
     public void generateFloor() {
         grid.generateFloor();
+        this.generateRooms();
+    }
+
+    private void generateRooms() {
+        rooms.clear();
+
+        for (int x = 0; x < FloorGrid.WIDTH; x++) {
+            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
+
+                Coordinates coords = new Coordinates(x, y);
+                FloorGridCell cell = grid.getCell(coords);
+
+                Room room = null;
+
+                switch (cell.getRoomType()) {
+                    case COMBAT -> {
+                        room = new CombatRoom();System.out.println("Combat room at " + x + ", " + y);
+                    }
+                    case REWARD -> room = new CompensationRoom();
+                    case BOSS -> room = new BossRoom();
+                    case START -> room = new StartRoom();
+                    case EMPTY -> {
+                        continue;
+                    }
+                }
+
+                rooms.put(coords, room);
+            }
+        }
     }
 
     /**
@@ -107,7 +140,7 @@ public class Floor {
      * @param at the room position to query
      * @return the cell at that position
      */
-    public FloorGridCell getRoom(Coordinates at) {
+    public FloorGridCell getCell(Coordinates at) {
         return grid.getCell(at);
     }
 
@@ -119,5 +152,15 @@ public class Floor {
      */
     public ArrayList<FloorGridBranch> getBranches() {
         return grid.getBranches();
+    }
+
+    /**
+     * Returns the {@link Room} at the given {@link Coordinates} on this floor
+     *
+     * @param coords the room position to query
+     * @return the room at that position
+     */
+    public Room getRoom(Coordinates coords) {
+        return rooms.get(coords);
     }
 }
