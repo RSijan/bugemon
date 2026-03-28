@@ -111,6 +111,7 @@ public class MetaController implements IMetaController {
 
     @Override
     public void nextStep() throws Exception {
+        towerFloorController.roomCompleted();
     }
 
     @Override

@@ -220,7 +220,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             System.out.println("Clicked button at " + x + ", " + y);
 
             Room room = floor.getRoom(new Coordinates(x, y));
-            if (room instanceof CombatRoom) {
+            if (room instanceof CombatRoom && !room.isCompleted()) {
                 room.setBugemonNumber(playerState.getPlayerTeamSize());
                 room.doRoomActivity();
                 metaController.startCombat(playerState.getPlayerTeam(), room.getEnemyTeam());
@@ -351,7 +351,14 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             metaController.showFloorNumber();
             return;
         }
-        metaController.showMenuGame();
+        metaController.nextStep();
+    }
+
+    public void roomCompleted(){
+         Coordinates coor = playerState.getPosition();
+         Room room = floor.getRoom(coor);
+         room.setIsCompleted();
+         metaController.showMenuGame();
     }
 
     private boolean isBossRoom(){
