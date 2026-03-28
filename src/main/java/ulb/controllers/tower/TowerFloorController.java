@@ -7,11 +7,14 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
+import ulb.controllers.Scenes;
+import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.Floor;
 import ulb.models.tower.RoomType;
+import ulb.models.tower.*;
 import ulb.views.tower.TowerFloorView;
 
 import java.util.ArrayList;
@@ -20,24 +23,44 @@ import java.util.List;
 public class TowerFloorController extends Controller<TowerFloorView> {
     private final PlayerState playerState;
 
-    @NonNull Floor floor;
-    int floorNumber = 2;
+    public @NonNull Floor floor;
+
+    private final FloorRewardScreenController floorRewardScreenController;
 
     @Nullable
     Coordinates cursorPosition = null;
 
     @Inject
-    public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState) {
+    public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState, FloorRewardScreenController floorRewardScreenController) {
         super(metaController, view);
-        floor = new Floor(floorNumber);
+        floor = new Floor();
         this.playerState = playerState;
         cursorPosition = null;
+        this.floorRewardScreenController = floorRewardScreenController;
+
         updateGrid();
     }
 
+    /**
+     * Resets the current floor and returns the player to the title screen.
+     *
+     * <p>This includes:
+     * <ul>
+     *     <li>Resetting player inventory</li>
+     *     <li>Reinitializing the floor</li>
+     *     <li>Updating the view</li>
+     * </ul>
+     */
+    private void resetFloor() {
+        this.playerState.resetPosition();
+        this.floor = new Floor();
+        //this.view.setNextFloorText();
+        this.metaController.switchScene(Scenes.TITLE_SCREEN);
+    }
+
+
     public void nextFloor() {
-        floorNumber++;
-        floor = new Floor(floorNumber);
+        floor.goToNextFloor();
         playerState.resetPosition();
         updateGrid();
     }
@@ -73,12 +96,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
                 } else if (cursorPosition != null && cursorPosition.equals(coords)) {
                     // Keyboard / mouse cursor
-                    setCellTypeLabel(x, y, floor.getRoom(coords).getRoomType());
+                    setCellTypeLabel(x, y, floor.getCell(coords).getRoomType());
                     view.setCellStyleClass(x, y, "room-selected");
 
                 } else {
                     // Normal cell
-                    RoomType type = floor.getRoom(coords).getRoomType();
+                    RoomType type = floor.getCell(coords).getRoomType();
                     setCellTypeLabel(x, y, type);
 
                     boolean accessible = accessibleCells.contains(coords);
@@ -106,7 +129,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * Plain EMPTY cells that were never assigned to a branch are hidden.
      */
     private boolean isCellGenerated(Coordinates coords) {
-        FloorGridCell cell = floor.getRoom(coords);
+        FloorGridCell cell = floor.getCell(coords);
         return cell.getRoomType() == RoomType.START || cell.getBranchNumber() > 0;
     }
 
@@ -115,19 +138,19 @@ public class TowerFloorController extends Controller<TowerFloorView> {
                 && coords.y >= 0 && coords.y < FloorGrid.HEIGHT;
     }
 
-    /**
+    /**x
      * Returns all cells that the player can move to from their current position.
      */
     private List<Coordinates> getAccessibleCells() {
         Coordinates playerPos = new Coordinates(playerState.getX(), playerState.getY());
-        FloorGridCell currentCell = floor.getRoom(playerPos);
+        FloorGridCell currentCell = floor.getCell(playerPos);
         List<Coordinates> accessible = new ArrayList<>();
 
         int[][] deltas = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] d : deltas) {
             Coordinates neighbor = new Coordinates(playerPos.x + d[0], playerPos.y + d[1]);
             if (!isInBounds(neighbor)) continue;
-            FloorGridCell neighborCell = floor.getRoom(neighbor);
+            FloorGridCell neighborCell = floor.getCell(neighbor);
             if (isAccessibleFrom(currentCell, neighborCell)) {
                 accessible.add(neighbor);
             }
@@ -193,6 +216,28 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         if (!isCellAccessibleFromPlayer(target)) { return; }
         cursorPosition = target;
         activateCursor();
+        try{
+            System.out.println("Clicked button at " + x + ", " + y);
+
+            Room room = floor.getRoom(new Coordinates(x, y));
+            if (room instanceof CombatRoom) {
+                room.setBugemonNumber(playerState.getPlayerTeamSize());
+                room.doRoomActivity();
+                metaController.startCombat(playerState.getPlayerTeam(), room.getEnemyTeam());
+                this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
+            } else if (room instanceof CompensationRoom compensationRoom) {
+                compensationRoom.doRoomActivity();
+                floorRewardScreenController.setRewards(compensationRoom.getRewards());
+                metaController.switchScene(Scenes.FLOOR_REWARD_SCREEN);
+            } else {
+                System.out.println("other");
+            }
+            updateGrid();
+        }
+
+        catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void handleKeyPress(KeyEvent event) {
@@ -226,7 +271,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
     private void activateCursor() {
         if (cursorPosition == null) return;
 
-        FloorGridCell cell = floor.getRoom(cursorPosition);
+        FloorGridCell cell = floor.getCell(cursorPosition);
 
         RoomType cellRoomType = cell.getRoomType();
         // TODO : Gérer event de la case selon le type
@@ -281,6 +326,36 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             case BOSS         -> "room-boss-accessible";
             case VISITED      -> "room-visited-accessible";
         };
+    }
+
+
+
+    /**
+     * Handles the end of a combat.
+     *
+     * <p>If the player lost, the floor is reset.
+     * Otherwise, continues to the next room.
+     *
+     * @throws Exception if processing the next step fails
+     */
+    public void onCombatFinished() throws Exception {
+        boolean playerWon = this.metaController.playerWonLastCombat();
+        metaController.resetCombatEngine();
+        if (!playerWon) {
+            resetFloor();
+            return;
+        }
+        if(isBossRoom()){
+            floor.completeFloor();
+            this.nextFloor();
+        }
+        metaController.showMenuGame();
+    }
+
+    private boolean isBossRoom(){
+        Coordinates coor = playerState.getPosition();
+        Room room = floor.getRoom(coor);
+        return room instanceof BossRoom;
     }
 
     /**

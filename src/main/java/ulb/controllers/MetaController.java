@@ -85,7 +85,8 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void startNewGame() {
+    public void showMenuGame() {
+        System.out.println("floor = " + this.towerFloorController.floor.getFloorName());
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
@@ -101,6 +102,7 @@ public class MetaController implements IMetaController {
 
     @Override
     public void onCombatFinished() throws Exception {
+        towerFloorController.onCombatFinished();
     }
 
     @Override

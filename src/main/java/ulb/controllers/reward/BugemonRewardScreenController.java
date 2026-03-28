@@ -41,7 +41,7 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
             metaController.switchScene(Scenes.REPLACE_ATTACK_SCREEN);
         } else {
             reward.apply(bugemon);
-            metaController.nextStep();
+            metaController.showMenuGame();
         }
     }
 

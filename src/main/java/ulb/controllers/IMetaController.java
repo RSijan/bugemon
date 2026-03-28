@@ -7,7 +7,9 @@ import ulb.models.team.Team;
 public interface IMetaController {
     void switchScene(Scenes scene);
     void nextStep() throws Exception;
-    void startNewGame();
+
+    void showMenuGame();
+
     void quit();
 
     void selectTeam();

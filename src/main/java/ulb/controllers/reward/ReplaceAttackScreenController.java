@@ -50,7 +50,7 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
             if (index != -1) {
                 ((AttackReward) reward).setIndexToReplace(index);
                 reward.apply(targetedBugemon);
-                metaController.nextStep();
+                metaController.showMenuGame();
             }
         }
     }

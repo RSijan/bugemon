@@ -48,6 +48,11 @@ public class PlayerState {
         return playerTeam;
     }
 
+    public int getPlayerTeamSize() {
+        return playerTeam.getCurrentSize();
+    }
+
+
     public Inventory getInventory() {
         return inventory;
     }
@@ -59,4 +64,6 @@ public class PlayerState {
     public void setPlayerTeam(Team team) {
         this.playerTeam = team;
     }
+
+    public Coordinates getPosition(){return position;}
 }
