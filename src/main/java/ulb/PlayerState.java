@@ -62,6 +62,10 @@ public class PlayerState {
         return playerTeam;
     }
 
+    public int getPlayerTeamSize() {
+        return playerTeam.getCurrentSize();
+    }
+
     public void setPlayerTeam(Team team) {
         this.playerTeam = team;
     }

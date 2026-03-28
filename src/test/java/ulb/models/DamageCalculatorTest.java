@@ -31,17 +31,6 @@ public class DamageCalculatorTest {
     }
 
     @Test
-    public void firstToHitIsBugWithHigherInitiative() {
-        Bugemon firstBug = new Bugemon("FirstBug", 50, 20, 15, 30, Type.PYRO, "first.png");
-        Bugemon secondBug = new Bugemon("SecondBug", 40, 25, 10, 10, Type.AQUA, "second.png");
-        Attack attack = new Attack("Leaf Blade", 30, Type.FLORA, null);
-
-        DamageCalculator dmg = new DamageCalculator(firstBug, secondBug, attack);
-
-        Assert.assertEquals(firstBug, dmg.getFirstToHit());
-    }
-
-    @Test
     public void calculateDamageIsPositive() {
         Bugemon attacker = new Bugemon("Attacker", 50, 30, 10, 20, Type.PYRO, "attacker.png");
         Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");

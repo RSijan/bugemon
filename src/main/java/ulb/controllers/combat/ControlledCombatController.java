@@ -31,7 +31,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         super(metaController, new ControlledCombatFXMLController());
         this.view.setController(this);
         this.playerState = playerState;
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
+        this.controlledCombatEngine = new CombatEngine();
     }
 
     public void startCombat(Team playerTeam, Team enemyTeam) {
@@ -89,15 +89,21 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
     }
 
     public void resetCombatEngine() {
-        this.controlledCombatEngine = new CombatEngine(Config.COMBAT_IS_AUTO, playerState);
+        this.controlledCombatEngine = new CombatEngine();
     }
 
-    public boolean playerWon() {
-        return controlledCombatEngine.playerHasWon();
+    public boolean hasPlayerWon() {
+        return controlledCombatEngine.hasPlayerWon();
     }
 
-    public void endCombat() {
-        if (controlledCombatEngine.playerHasWon()){
+    public List<String> getPlayerTeamNames() {
+        return getPlayerTeamBugemon().stream()
+                .map(Bugemon::getName)
+                .toList();
+    }
+
+        public void endCombat() throws Exception {
+        if (controlledCombatEngine.hasPlayerWon()){
             metaController.playerWonGame();
         }
         else {

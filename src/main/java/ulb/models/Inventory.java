@@ -1,7 +1,6 @@
 package ulb.models;
 
 import ulb.models.bugemon.Bugemon;
-import ulb.models.parsers.GameObjectParser;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,11 +10,13 @@ public class Inventory {
 
     /**
      * Creates an inventory with an initial set of game objects and quantities.
+     *
      * @param inventory the map containing game objects and their quantities
      */
-    public Inventory(Map<GameObject, Integer> inventory){
+    public Inventory(Map<GameObject, Integer> inventory) {
         this.inventory = inventory;
     }
+
     public Inventory() {
         this.inventory = new HashMap<>();
     }
@@ -33,8 +34,10 @@ public class Inventory {
     public int getQuantity(GameObject object) {
         return inventory.getOrDefault(object, 0);
     }
+
     /**
      * Checks whether the inventory contains at least one instance of the given object.
+     *
      * @param gameObject the object to check
      * @return true if the object exists in the inventory, false otherwise
      */
@@ -44,18 +47,20 @@ public class Inventory {
 
     /**
      * Adds one instance of a game object to the inventory.
+     *
      * @param gameObject the object to add
      */
     public void addGameObject(GameObject gameObject) {
 
-        inventory.put(gameObject,inventory.getOrDefault(gameObject, 0) + 1
+        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + 1
         );
     }
 
     /**
      * Adds multiple instances of a game object to the inventory.
+     *
      * @param gameObject the object to add
-     * @param quantity the number of objects to add
+     * @param quantity   the number of objects to add
      */
     public void addGameObject(GameObject gameObject, int quantity) {
 
@@ -68,32 +73,35 @@ public class Inventory {
 
     /**
      * Removes one instance of a game object from the inventory.
+     *
      * @param gameObject the object to remove
      */
     public void removeGameObject(GameObject gameObject) {
 
-        if (!inventory.containsKey(gameObject)) return;
+        if (!hasGameObject(gameObject)) return;
 
-        int current = inventory.get(gameObject);
+        int current = getQuantity(gameObject);
 
         if (current <= 1) {
             inventory.remove(gameObject);
         } else {
             inventory.put(gameObject, current - 1);
         }
+
     }
 
     /**
      * Uses a game object from the inventory on a target Bugemon.
+     *
      * @param object the game object to use
-     * @param ally the allied Bugemon that may receive the effect
-     * @param enemy the enemy Bugemon that may receive the effect
+     * @param ally   the allied Bugemon that may receive the effect
+     * @param enemy  the enemy Bugemon that may receive the effect
      */
     public void useGameObject(GameObject object, Bugemon ally, Bugemon enemy) {
 
-        if (!inventory.containsKey(object)) return;
+        if (!hasGameObject(object)) return;
 
-        object.getEffect().useGameObject(ally, enemy);
+        object.applyEffect(ally, enemy);
 
         removeGameObject(object);
     }

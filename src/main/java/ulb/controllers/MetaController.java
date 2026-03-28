@@ -6,8 +6,6 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import ulb.config.Config;
-import ulb.controllers.combat.AutoCombatController;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
@@ -27,7 +25,6 @@ public class MetaController implements IMetaController {
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
-    private final AutoCombatController autoCombatController;
     private final ControlledCombatController controlledCombatController;
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
@@ -35,14 +32,13 @@ public class MetaController implements IMetaController {
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, AutoCombatController autoCombatController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.floorRewardScreenController = floorRewardScreenController;
-        this.autoCombatController = autoCombatController;
         this.controlledCombatController = controlledCombatController;
         this.teamManagementController = teamManagementController;
         this.victoryController = victoryController;
@@ -58,8 +54,6 @@ public class MetaController implements IMetaController {
                 this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
                     this.teamManagementController.show(this.stage);
-            case Scenes.AUTO_COMBAT_SCREEN ->
-                this.autoCombatController.show(this.stage);
             case Scenes.CONTROLLED_COMBAT_SCREEN ->
                 this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
@@ -104,32 +98,26 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
-        if (Config.COMBAT_IS_AUTO) {
-            autoCombatController.startCombat(playerTeam, enemyTeam);
-        } else {
-            controlledCombatController.startCombat(playerTeam, enemyTeam);
-        }
+    public void startCombat(Team playerTeam, Team enemyTeam){
+        controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
+    @Override
     public void resetCombatEngine() {
-        if (Config.COMBAT_IS_AUTO) {
-            this.autoCombatController.resetCombatEngine();
-        } else {
-            this.controlledCombatController.resetCombatEngine();
-        }
+        this.controlledCombatController.resetCombatEngine();
     }
 
+    @Override
     public boolean playerWonLastCombat() {
-        if (Config.COMBAT_IS_AUTO) {
-            return this.autoCombatController.playerWon();
-        }
-        return this.controlledCombatController.playerWon();
+        return this.controlledCombatController.hasPlayerWon();
     }
 
+    @Override
     public void playerWonGame(){
         this.switchScene(Scenes.VICTORY_SCREEN);
     }
+
+    @Override
     public void playerLostGame(){
         this.switchScene(Scenes.DEFEAT_SCREEN);
     }
