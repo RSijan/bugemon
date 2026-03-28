@@ -23,7 +23,7 @@ import java.util.List;
 public class TowerFloorController extends Controller<TowerFloorView> {
     private final PlayerState playerState;
 
-    public @NonNull Floor floor;
+    private @NonNull Floor floor;
 
     private final FloorRewardScreenController floorRewardScreenController;
 
@@ -348,6 +348,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         if(isBossRoom()){
             floor.completeFloor();
             this.nextFloor();
+            metaController.showFloorNumber();
+            return;
         }
         metaController.showMenuGame();
     }
@@ -357,6 +359,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         Room room = floor.getRoom(coor);
         return room instanceof BossRoom;
     }
+
+    public Floor getFloor(){return floor;}
 
     /**
      * Called after the view is added to the scene graph.

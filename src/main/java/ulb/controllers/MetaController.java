@@ -15,8 +15,10 @@ import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.team.TeamManagementController;
+import ulb.controllers.tower.FloorNumberController;
 import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
+import ulb.models.tower.Floor;
 
 @Singleton
 public class MetaController implements IMetaController {
@@ -32,12 +34,16 @@ public class MetaController implements IMetaController {
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
     private final DefeatController defeatController;
+    private final FloorNumberController floorNumberController;
+    private Floor floor;
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, AutoCombatController autoCombatController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, AutoCombatController autoCombatController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, FloorNumberController floorNumberController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
+        this.floor = this.towerFloorController.getFloor();
+        this.floorNumberController = floorNumberController;
         this.titleScreenController = titleScreenController;
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
@@ -54,6 +60,8 @@ public class MetaController implements IMetaController {
         switch (scene) {
             case Scenes.TITLE_SCREEN ->
                 this.titleScreenController.show(this.stage);
+            case Scenes.FLOOR_NUMBER_SCREEN ->
+                    this.floorNumberController.show(this.stage);
             case Scenes.TOWER_FLOOR_SCREEN ->
                 this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
@@ -85,8 +93,13 @@ public class MetaController implements IMetaController {
     }
 
     @Override
+    public void showFloorNumber(){
+        this.switchScene(Scenes.FLOOR_NUMBER_SCREEN);
+    }
+
+    @Override
     public void showMenuGame() {
-        System.out.println("floor = " + this.towerFloorController.floor.getFloorName());
+        System.out.println("floor = " + this.towerFloorController.getFloor().getFloorName());
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
@@ -103,6 +116,7 @@ public class MetaController implements IMetaController {
     @Override
     public void onCombatFinished() throws Exception {
         towerFloorController.onCombatFinished();
+        this.floor = towerFloorController.getFloor();
     }
 
     @Override
@@ -134,5 +148,9 @@ public class MetaController implements IMetaController {
     }
     public void playerLostGame(){
         this.switchScene(Scenes.DEFEAT_SCREEN);
+    }
+
+    public String getFloorName(){
+        return this.floor.getFloorName();
     }
 }

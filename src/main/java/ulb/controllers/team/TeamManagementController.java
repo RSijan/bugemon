@@ -31,7 +31,7 @@ public class TeamManagementController extends Controller<TeamManagementView> {
         Team playerTeam = this.bugemonSelector.getCurrentTeam();
         if (playerTeam != null && !playerTeam.isEmpty()) {
             playerState.setPlayerTeam(this.bugemonSelector.getCurrentTeam());
-            this.metaController.showMenuGame();
+            this.metaController.showFloorNumber();
         }
     }
 

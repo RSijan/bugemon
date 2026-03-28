@@ -8,6 +8,7 @@ public interface IMetaController {
     void switchScene(Scenes scene);
     void nextStep() throws Exception;
 
+    void showFloorNumber();
     void showMenuGame();
 
     void quit();
@@ -22,4 +23,6 @@ public interface IMetaController {
 
     void playerWonGame();
     void playerLostGame();
+
+    String getFloorName();
 }
