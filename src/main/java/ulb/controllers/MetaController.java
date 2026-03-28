@@ -105,12 +105,14 @@ public class MetaController implements IMetaController {
 
     @Override
     public void nextStep() throws Exception {
+        System.out.println("on arrive ici 4");
         towerFloorController.roomCompleted();
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
     @Override
     public void onCombatFinished(boolean playerWon) throws Exception {
+        System.out.println("on arrive ici 2");
         towerFloorController.onCombatFinished(playerWon);
     }
 

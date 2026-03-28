@@ -350,7 +350,6 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         if(isBossRoom()){
             floor.completeFloor();
             this.nextFloor();
-            return;
         }
         metaController.nextStep();
     }
