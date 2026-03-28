@@ -5,6 +5,14 @@ import ulb.models.tower.RoomType;
 import java.util.ArrayList;
 import java.util.Collections;
 
+/**
+ * Generates and stores a procedural floor as a fixed-size grid of cells containing rooms.
+ * <p>
+ * The generator creates branches starting from the center start room, then assigns
+ * boss, combat, and reward rooms while respecting configured minimum and maximum
+ * room-count constraints.
+ * </p>
+ */
 public class FloorGrid {
     public static final int HEIGHT = 5;
     public static final int WIDTH = 5;
@@ -17,7 +25,6 @@ public class FloorGrid {
     public static final int MAX_COMBAT_ROOM_COUNT = 6;
     public static final int MIN_BRANCH_COUNT = 3;
     public static final int MAX_BRANCH_COUNT = 4;
-    public static final int MIN_ROOM_COUNT = 1;
     public static final int MAX_ROOM_COUNT = 6;
 
 
@@ -26,30 +33,70 @@ public class FloorGrid {
     int combatRoomCount = 0;
     int bonusRoomCount = 0;
 
+
     public FloorGrid() {
-        grid = new ArrayList<>();
-
-        for (int i = 0; i < HEIGHT; i++) {
-            grid.add(new ArrayList<>());
-            for (int j = 0; j < WIDTH; j++) {
-                grid.get(i).add(new FloorGridCell());
-            }
-        }
-
+        initGrid();
     }
 
+    /**
+     * Generates a complete floor layout.
+     * <p>
+     * The grid is regenerated until both minimum constraints are satisfied:
+     * enough combat rooms and enough bonus rooms.
+     * </p>
+     */
+    public void generateFloor(){
+        do{
+            reset();
+            generateBranches();
+            placeBoss();
+            placeRooms(RoomType.COMBAT);
+            placeRooms(RoomType.REWARD);
+
+        } while (combatRoomCount < MIN_COMBAT_ROOM_COUNT || bonusRoomCount < MIN_BONUS_ROOM_COUNT);
+    }
+
+    /**
+     * Returns the underlying 2D grid of cells.
+     *
+     * @return the floor grid as rows of {@link FloorGridCell}
+     */
     public ArrayList<ArrayList<FloorGridCell>> getInternalGrid() {
         return grid;
     }
 
+    /**
+     * Returns the branch number assigned to the cell at the given coordinates.
+     *
+     * @param coordinates target cell coordinates
+     * @return branch number for the cell
+     */
     public int getCellBranchNumber(Coordinates coordinates){
         return getCell(coordinates).getBranchNumber();
     }
 
+    /**
+     * Returns the position index of the cell inside its branch.
+     *
+     * @param coordinates target cell coordinates
+     * @return branch position index for the cell
+     */
     public int getCellBranchPosition(Coordinates coordinates){
         return getCell(coordinates).getBranchPosition();
     }
 
+    /**
+     * Returns all generated branches for this floor.
+     *
+     * @return list of branches
+     */
+    public ArrayList<FloorGridBranch> getBranches() {
+        return branches;
+    }
+
+    /**
+     * Initializes the grid with empty cells.
+     */
     private void initGrid() {
         grid = new ArrayList<>();
         for (int i = 0; i < HEIGHT; i++) {
@@ -60,20 +107,41 @@ public class FloorGrid {
         }
     }
 
+    /**
+     * Returns the cell at the given coordinates.
+     *
+     * @param coordinates target coordinates
+     * @return matching cell from the grid
+     */
     public FloorGridCell getCell(Coordinates coordinates){
         return grid.get(coordinates.y).get(coordinates.x);
     }
 
-    public void placeStartCell(){
+    /**
+     * Marks the center cell as the start room and adds it to branch 0.
+     */
+    private void placeStartCell(){
         FloorGridCell centerCell = getCell(START_ROOM_COORDINATES);
         centerCell.setRoomType(RoomType.START);
         branches.getFirst().addCell(centerCell);
     }
 
-    int getRandomNumberBetween(int min, int max){
+    /**
+     * Returns a random integer in the inclusive range [min, max].
+     *
+     * @param min lower bound (inclusive)
+     * @param max upper bound (inclusive)
+     * @return random integer between min and max
+     */
+    private int getRandomNumberBetween(int min, int max){
         return (int)(Math.random() * (max - min + 1)) + min;
     }
 
+    /**
+     * Returns the four orthogonal movement directions.
+     *
+     * @return list containing right, left, down, and up deltas
+     */
     private ArrayList<Coordinates> getAllDirections(){
         ArrayList<Coordinates> directions = new ArrayList<>();
         directions.add(new Coordinates(1, 0));
@@ -84,17 +152,35 @@ public class FloorGrid {
         return directions;
     }
 
+    /**
+     * Returns all valid movement directions from a given coordinate.
+     *
+     * @param coordinates origin coordinates
+     * @return directions that lead to valid and available cells
+     */
     private ArrayList<Coordinates> getAllPossibleDirections(Coordinates coordinates){
         ArrayList<Coordinates> directions = getAllDirections();
         directions.removeIf(direction -> !isValidCell(coordinates.add(direction)));
         return directions;
     }
 
+    /**
+     * Picks one random direction from a non-empty list.
+     *
+     * @param possibleDirections candidate directions
+     * @return one randomly selected direction
+     */
     private Coordinates getRandomDirectionAmongPossible(ArrayList<Coordinates> possibleDirections){
         int index = getRandomNumberBetween(0, possibleDirections.size() - 1);
         return possibleDirections.get(index);
     }
 
+    /**
+     * Creates branches and assigns their target lengths.
+     * Branch 0 starts at length 0 because it is seeded with the start room.
+     *
+     * @param branchCount number of branches to create
+     */
     private void initializeBranches(int branchCount){
         branches.add(new FloorGridBranch(0, 0));
         for (int i = 1; i < branchCount; i++) {
@@ -103,6 +189,12 @@ public class FloorGrid {
         }
     }
 
+    /**
+     * Checks whether coordinates are inside bounds and point to an available cell.
+     *
+     * @param coordinates coordinates to validate
+     * @return true if the cell can be used, false otherwise
+     */
     private boolean isValidCell(Coordinates coordinates){
         if (!(coordinates.x >= 0 && coordinates.x < WIDTH && coordinates.y >= 0 && coordinates.y < HEIGHT)){
             return false;
@@ -110,7 +202,12 @@ public class FloorGrid {
         return (getCell(coordinates).isAvailable());
     }
 
-    private FloorGridBranch getLongestBranch(){
+    /**
+     * Finds the branch with the greatest length.
+     *
+     * @return longest generated branch
+     */
+    FloorGridBranch getLongestBranch(){
         FloorGridBranch longestBranch = branches.getFirst();
         for (FloorGridBranch branch : branches) {
             if (branch.getBranchLength() > longestBranch.getBranchLength()) {
@@ -120,16 +217,23 @@ public class FloorGrid {
         return longestBranch;
     }
 
+    /**
+     * Places the boss room at the end of the longest branch.
+     */
     private void placeBoss(){
         FloorGridBranch longestBranch = getLongestBranch();
         FloorGridCell bossCell = longestBranch.getLastCell();
         bossCell.setRoomType(RoomType.BOSS);
     }
 
+    /**
+     * Collects all empty cells that can receive combat rooms.
+     *
+     * @return candidate combat cells
+     */
     private ArrayList<FloorGridCell> getPossibleCombatCells(){
         ArrayList<FloorGridCell> possibleCombatCells = new ArrayList<>();
         for (FloorGridBranch branch : branches){
-            //System.out.println("branch: " + branch.getBranchLength());
             for(int i = 0; i < branch.getBranchLength(); i++){
 
                 FloorGridCell cell = getCell(branch.getCellCoordinates(i));
@@ -143,6 +247,12 @@ public class FloorGrid {
     }
 
 
+    /**
+     * Collects all empty cells that can receive bonus rooms.
+     * A bonus room can only appear after the earliest combat room in a branch.
+     *
+     * @return candidate bonus cells
+     */
     private ArrayList<FloorGridCell> getPossibleBonusCells(){
         ArrayList<FloorGridCell> possibleBonusCells = new ArrayList<>();
         for (FloorGridBranch branch : branches){
@@ -160,6 +270,14 @@ public class FloorGrid {
         return possibleBonusCells;
     }
 
+    /**
+     * Computes how many rooms to place based on availability and configured limits.
+     *
+     * @param possibleCellsNumber number of available candidate cells
+     * @param min minimum desired room count
+     * @param max maximum desired room count
+     * @return chosen number of rooms to place
+     */
     private int getRoomCount(int possibleCellsNumber, int min, int max){
         if (possibleCellsNumber < min){
             return possibleCellsNumber;
@@ -170,43 +288,42 @@ public class FloorGrid {
         }
     }
 
-    private void placeRooms(RoomType type){
-        int min, max;
-        ArrayList<FloorGridCell> possibleCells;
-        if (type == RoomType.COMBAT){
-            min = MIN_COMBAT_ROOM_COUNT;
-            max = MAX_COMBAT_ROOM_COUNT;
-            possibleCells = getPossibleCombatCells();
-            //System.out.println("possible Combat cells: " + possibleCells.size());
-        } else if (type == RoomType.REWARD){
-            min = MIN_BONUS_ROOM_COUNT;
-            max = MAX_BONUS_ROOM_COUNT;
-            possibleCells = getPossibleBonusCells();
-            //if (possibleCells.size() < min) System.out.println(possibleCells.size());
-            //System.out.println("possible Bonus cells: " + possibleCells.size());
-        } else {
-            return;
-        }
-
+    /**
+     * Places rooms of the given type on valid candidate cells.
+     *
+     * @param type room type to place (combat or reward)
+     */
+    private void placeRooms(RoomType type) {
+        ArrayList<FloorGridCell> possibleCells = switch (type) {
+            case COMBAT -> getPossibleCombatCells();
+            case REWARD -> getPossibleBonusCells();
+            default -> null;
+        };
+        if (possibleCells == null || possibleCells.isEmpty()) return;
+        int min = (type == RoomType.COMBAT) ? MIN_COMBAT_ROOM_COUNT : MIN_BONUS_ROOM_COUNT;
+        int max = (type == RoomType.COMBAT) ? MAX_COMBAT_ROOM_COUNT : MAX_BONUS_ROOM_COUNT;
         Collections.shuffle(possibleCells);
         int roomCount = getRoomCount(possibleCells.size(), min, max);
-        for (int i = 0; i < roomCount; i++){
+        for (int i = 0; i < roomCount; i++) {
             possibleCells.get(i).setRoomType(type);
-            switch (type) {
-                case COMBAT:
-                    combatRoomCount++;
-                    break;
-                case REWARD:
-                    bonusRoomCount++;
-                    break;
-                default:
-                    // no-op
-                    break;
-            }
+        }
+        if (type == RoomType.COMBAT) {
+            combatRoomCount += roomCount;
+        } else {
+            bonusRoomCount += roomCount;
         }
     }
 
-    public void setCell(Coordinates previousCoordinates, ArrayList<Coordinates> possibleDirections, FloorGridBranch currentBranch, int branchIndex, int roomIndex){
+    /**
+     * Places one new cell for the current branch from the previous position.
+     *
+     * @param previousCoordinates starting coordinates for this step
+     * @param possibleDirections valid movement directions from the start
+     * @param currentBranch branch being expanded
+     * @param branchIndex index of the branch
+     * @param roomIndex position of the room within the branch
+     */
+    private void setCell(Coordinates previousCoordinates, ArrayList<Coordinates> possibleDirections, FloorGridBranch currentBranch, int branchIndex, int roomIndex){
         Coordinates nextCoordinates = previousCoordinates.add(getRandomDirectionAmongPossible(possibleDirections));
         FloorGridCell currentCell = getCell(nextCoordinates);
         currentCell.setBranchNumber(branchIndex);
@@ -215,6 +332,14 @@ public class FloorGrid {
         currentBranch.addCell(currentCell);
     }
 
+    /**
+     * Returns the coordinates used as expansion origin for a branch step.
+     *
+     * @param previousCoordinates default origin coordinates
+     * @param roomIndex current room index in generation loop
+     * @param currentBranch branch being processed
+     * @return coordinates to use for the next placement
+     */
     private Coordinates getPreviousCoordinates(Coordinates previousCoordinates, int roomIndex, FloorGridBranch currentBranch){
         if (roomIndex > 0) {
             return currentBranch.getLastCellCoordinates();
@@ -223,6 +348,10 @@ public class FloorGrid {
         }
     }
 
+    /**
+     * Generates all branches by extending each branch room by room.
+     * Branches that cannot continue are shortened to the rooms already placed.
+     */
     private void generateBranches(){
         int branchCount = getRandomNumberBetween(MIN_BRANCH_COUNT, MAX_BRANCH_COUNT) + 1;
         initializeBranches(branchCount);
@@ -245,27 +374,14 @@ public class FloorGrid {
         }
     }
 
+    /**
+     * Resets generation state before attempting a new floor.
+     */
     private void reset(){
         grid = new ArrayList<>();
         branches = new ArrayList<>();
         combatRoomCount = 0;
         bonusRoomCount = 0;
         initGrid();
-    }
-
-    public void generateFloor(){
-
-        do{
-            reset();
-            generateBranches();
-            placeBoss();
-            placeRooms(RoomType.COMBAT);
-            placeRooms(RoomType.REWARD);
-
-        } while (combatRoomCount < MIN_COMBAT_ROOM_COUNT || bonusRoomCount < MIN_BONUS_ROOM_COUNT);
-    }
-
-    public ArrayList<FloorGridBranch> getBranches() {
-        return branches;
     }
 }

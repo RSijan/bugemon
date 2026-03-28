@@ -4,6 +4,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -21,6 +22,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class TowerFloorView extends View implements Initializable {
     @FXML
@@ -98,8 +100,6 @@ public class TowerFloorView extends View implements Initializable {
         var firstPos = getButtonPos(first);
         var secondPos = getButtonPos(second);
 
-        System.out.println("Created: " + firstPos + ", " + secondPos);
-
         var line = new Line(
                 firstPos.first(), firstPos.second(),
                 secondPos.first(), secondPos.second()
@@ -107,5 +107,35 @@ public class TowerFloorView extends View implements Initializable {
         line.setFill(Color.BLACK);
 
         lineContainer.getChildren().add(line);
+    }
+
+    /**
+     * Hides or shows a cell. Hidden cells stay in the layout (invisible) so that
+     * sibling positions — and thus the line coordinates — remain stable.
+     */
+    public void setCellVisible(int x, int y, boolean visible) {
+        Button btn = buttons.get(x).get(y);
+        btn.setVisible(visible);
+        // Keep managed=true so the layout is unaffected and line positions stay correct.
+    }
+
+    /**
+     * Removes all currently drawn branch lines from the overlay pane.
+     * Call this before redrawing lines to avoid duplicates.
+     */
+    public void clearLines() {
+        lineContainer.getChildren().clear();
+    }
+
+    /**
+     * Registers a keyboard handler on the scene that owns this view.
+     * Safe to call multiple times — subsequent calls replace the previous handler.
+     *
+     * @param handler key-press callback
+     */
+    public void setupKeyboard(Consumer<KeyEvent> handler) {
+        if (gridContainer.getScene() != null) {
+            gridContainer.getScene().setOnKeyPressed(handler::accept);
+        }
     }
 }

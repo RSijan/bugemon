@@ -6,6 +6,8 @@ import java.util.Objects;
 
 import static org.junit.Assert.assertThrows;
 
+// TODO : fix tests plus en accord avec la classe Floor
+
 public class TestFloor {
     @Test
     public void testLastFloor() {
