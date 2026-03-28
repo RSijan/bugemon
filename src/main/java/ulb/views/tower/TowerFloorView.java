@@ -4,6 +4,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
@@ -29,6 +30,8 @@ public class TowerFloorView extends View implements Initializable {
     HBox gridContainer;
     @FXML
     Pane lineContainer;
+    @FXML
+    Label floorName;
 
     @NonNull ArrayList<ArrayList<Button>> buttons;
 
@@ -42,7 +45,7 @@ public class TowerFloorView extends View implements Initializable {
 
     @Override
     protected String getTitle() {
-        return "";
+        return floorName.getText();
     }
 
     private void clear() {
@@ -90,6 +93,10 @@ public class TowerFloorView extends View implements Initializable {
     public void setCellStyleClass(int x, int y, String styleClass) {
         buttons.get(x).get(y).getStyleClass().removeIf(it -> it.startsWith("room-"));
         buttons.get(x).get(y).getStyleClass().add(styleClass);
+    }
+
+    public void setFloorName(String name) {
+        floorName.setText(name);
     }
 
     private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords) {

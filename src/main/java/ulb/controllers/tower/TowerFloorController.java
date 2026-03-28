@@ -66,6 +66,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
     private void updateGrid() {
         view.resetGrid(FloorGrid.WIDTH, FloorGrid.HEIGHT, this::onCellClicked);
+        view.setFloorName(floor.getFloorName());
         updateCellTypes();
     }
 
@@ -219,7 +220,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             System.out.println("Clicked button at " + x + ", " + y);
 
             Room room = floor.getRoom(new Coordinates(x, y));
-            if (!room.isCompleted()) {
+            if (room != null && !room.isCompleted()) {
                 if (room instanceof CombatRoom) {
                     room.setBugemonNumber(playerState.getPlayerTeamSize());
                     room.doRoomActivity();
