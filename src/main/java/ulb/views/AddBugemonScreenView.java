@@ -14,6 +14,7 @@ import ulb.models.attack.Attack;
 
 import java.io.File;
 
+import java.util.Arrays;
 import java.util.List;
 import java.io.IOException;
 import java.net.URL;
@@ -73,7 +74,6 @@ public class AddBugemonScreenView extends View implements Initializable {
         this.backButton.setOnAction((e -> this.controller.showTitleScreen()));
         this.saveBugemonButton.setOnAction((e -> {
             this.handleSave();
-            this.controller.showTitleScreen(); //back to the TitleScreen after adding a Bugemon
         }));
     }
 
@@ -135,7 +135,7 @@ public class AddBugemonScreenView extends View implements Initializable {
     @FXML
     private void handleChooseSprite() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Choisir un sprite");
+        fileChooser.setTitle("Sprite");
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif")
         );
@@ -170,7 +170,7 @@ public class AddBugemonScreenView extends View implements Initializable {
             int defense = Integer.parseInt(defenceField.getText());
             int initiative = Integer.parseInt(initiativeField.getText());
 
-            List<Attack> attacks = List.of(
+            List<Attack> attacks = Arrays.asList(
                     (Attack) attack1ComboBox.getValue(),
                     (Attack) attack2ComboBox.getValue(),
                     (Attack) attack3ComboBox.getValue()
@@ -199,6 +199,14 @@ public class AddBugemonScreenView extends View implements Initializable {
         alert.showAndWait();
     }
 
+    public void showSuccess(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Succès");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
     public void resetFields() {
         nameField.clear();
         typeComboBox.setValue(null);
@@ -206,7 +214,7 @@ public class AddBugemonScreenView extends View implements Initializable {
         attackField.clear();
         defenceField.clear();
         initiativeField.clear();
-        spriteField.setText("Choisir un sprite");
+        spriteField.setText("Sprite");
         attack1ComboBox.setValue(null);
         attack2ComboBox.setValue(null);
         attack3ComboBox.setValue(null);
