@@ -149,7 +149,10 @@ public class Bugemon {
 
     public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated){
         System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight)/totalParticipated + " XP");
+        int levelBefore = this.level.getLevel();
         this.level.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
+        int levelAfter = this.level.getLevel();
+        if(levelAfter > levelBefore) restoreFullHP();
     }
 
     public void restoreFullHP() {
