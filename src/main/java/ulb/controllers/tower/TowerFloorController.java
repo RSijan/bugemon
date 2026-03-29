@@ -227,7 +227,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
                     room.setBugemonNumber(playerState.getPlayerTeamSize());
                     room.doRoomActivity();
                     metaController.startCombat(playerState.getPlayerTeam(), room.getEnemyTeam());
-                    this.metaController.switchScene(Scenes.CONTROLLED_COMBAT_SCREEN);
+                    this.metaController.switchScene(Scenes.COMBAT_SCREEN);
                 } else if (room instanceof CompensationRoom compensationRoom) {
                     compensationRoom.doRoomActivity();
                     floorRewardScreenController.setRewards(compensationRoom.getRewards());

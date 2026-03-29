@@ -16,6 +16,7 @@ import org.json.JSONObject;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import ulb.utils.Log;
 
 public class BugemonParser {
     public static List<Bugemon> extractBugedex() {
@@ -55,10 +56,10 @@ public class BugemonParser {
                         try {
                             b.learnAttack(attack);
                         } catch (Exception e) {
-                            System.err.println("Impossible d'apprendre l'attaque : " + e.getMessage());
+                            Log.error("Impossible d'apprendre l'attaque", e);
                         }
                     } else {
-                        System.err.println("Attaque inconnue dans le JSON : " + attackId);
+                        Log.warn("Attaque inconnue dans le JSON : " + attackId);
                     }
                 }
 
@@ -84,10 +85,10 @@ public class BugemonParser {
                             try {
                                 bDuplicate.learnAttack(attack);
                             } catch (Exception e) {
-                                System.err.println("Impossible d'apprendre l'attaque : " + e.getMessage());
+                                Log.error("Impossible d'apprendre l'attaque", e);
                             }
                         } else {
-                            System.err.println("Attaque inconnue dans le JSON : " + attackId);
+                            Log.warn("Attaque inconnue dans le JSON : " + attackId);
                         }
                     }
 
@@ -96,8 +97,7 @@ public class BugemonParser {
                 // NÉCESSAIRE POUR DÉMO HISTOIRE 1 AU CLIENT
             }
         } catch (Exception e) {
-            System.err.println("Error while reading bugemons.json : " + e.getMessage());
-            e.printStackTrace();
+            Log.error("Error while reading bugemons.json", e);
         }
 
         return bugedex;

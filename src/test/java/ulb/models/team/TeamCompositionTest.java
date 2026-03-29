@@ -3,12 +3,9 @@ package ulb.models.team;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-
 import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
 import org.junit.Test;
-
-import java.util.Random;
 
 public class TeamCompositionTest {
 

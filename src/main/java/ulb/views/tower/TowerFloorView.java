@@ -12,6 +12,13 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.scene.shape.Circle;
+import javafx.util.Duration;
+
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.models.floorgenerator.Coordinates;
@@ -31,9 +38,13 @@ public class TowerFloorView extends View implements Initializable {
     @FXML
     Pane lineContainer;
     @FXML
+    Pane tokenContainer;
+    @FXML
     Label floorName;
 
     @NonNull ArrayList<ArrayList<Button>> buttons;
+    private Circle playerIconCircle;
+    private Timeline playerMoveTimeline;
 
     public TowerFloorView() throws IOException {
         super(Config.TOWER_FLOOR_FXML_PATH);
@@ -43,10 +54,59 @@ public class TowerFloorView extends View implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {}
 
+    public void positionPlayerIcon(Coordinates coords) {
+        ensurePlayerIcon();
+        Tuple<Double, Double> pos = getButtonPos(coords, tokenContainer);
+        playerIconCircle.setCenterX(pos.first());
+        playerIconCircle.setCenterY(pos.second());
+        playerIconCircle.toFront();
+    }
+
+    public void animatePlayerMove(Coordinates from, Coordinates to, Runnable onFinished) {
+        ensurePlayerIcon();
+
+        if (playerMoveTimeline != null) {
+            playerMoveTimeline.stop();
+        }
+
+        Tuple<Double, Double> fromPos = getButtonPos(from, tokenContainer);
+        Tuple<Double, Double> toPos = getButtonPos(to, tokenContainer);
+
+        playerIconCircle.setCenterX(fromPos.first());
+        playerIconCircle.setCenterY(fromPos.second());
+        playerIconCircle.toFront();
+
+        playerMoveTimeline = new Timeline(
+                new KeyFrame(
+                        Duration.seconds(Config.PLAYER_MOVE_ANIMATION_DURATION_SECONDS),
+                        new KeyValue(playerIconCircle.centerXProperty(), toPos.first(), Interpolator.LINEAR),
+                        new KeyValue(playerIconCircle.centerYProperty(), toPos.second(), Interpolator.LINEAR)));
+
+        playerMoveTimeline.setOnFinished(evt -> {
+            if (onFinished != null)
+                onFinished.run();
+        });
+
+        playerMoveTimeline.play();
+    }
+
+    private void ensurePlayerIcon() {
+        if (playerIconCircle != null)
+            return;
+
+        playerIconCircle = new Circle(10.0);
+        playerIconCircle.getStyleClass().add("player-token");
+        tokenContainer.getChildren().add(playerIconCircle);
+        tokenContainer.setMouseTransparent(true);
+        tokenContainer.toFront();
+        playerIconCircle.toFront();
+    }
+
     @Override
     protected String getTitle() {
         return floorName.getText();
     }
+
 
     private void clear() {
         gridContainer.getChildren().clear();
@@ -99,17 +159,16 @@ public class TowerFloorView extends View implements Initializable {
         floorName.setText(name);
     }
 
-    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords) {
+    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
         var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
-        var boundsInParent = button.getBoundsInParent();
-        var boundsInHbox = button.getParent().localToParent(boundsInParent);
-        var boundsInStackPane = button.getParent().getParent().localToParent(boundsInHbox);
-        return new Tuple<>(boundsInStackPane.getCenterX(), boundsInStackPane.getCenterY());
+        var boundsInScene = button.localToScene(button.getBoundsInLocal());
+        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
+        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
     }
 
     public void addLine(Coordinates first, Coordinates second) {
-        var firstPos = getButtonPos(first);
-        var secondPos = getButtonPos(second);
+        var firstPos = getButtonPos(first, lineContainer);
+        var secondPos = getButtonPos(second, lineContainer);
 
         var line = new Line(
                 firstPos.first(), firstPos.second(),
@@ -131,11 +190,10 @@ public class TowerFloorView extends View implements Initializable {
     }
 
     /**
-     * Removes all currently drawn branch lines from the overlay pane.
-     * Call this before redrawing lines to avoid duplicates.
+     * Removes all currently drawn branch lines from the overlay pane with a condition.
      */
     public void clearLines() {
-        lineContainer.getChildren().clear();
+        lineContainer.getChildren().removeIf(node -> node instanceof Line);
     }
 
     /**
