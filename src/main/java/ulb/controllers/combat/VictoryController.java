@@ -45,9 +45,9 @@ public class VictoryController extends Controller<VictoryView> {
         List<String> bugemonLines = new ArrayList<>();
 
         for (Bugemon b : playerTeamMembers) {
-
             if(b.hasParticipated()) {
                 String line = b.getName() + " : +" + xpWon/totalParticipated + " XP";
+                b.earnXp(floorNumber, enemyTeamSize, isBossFight, totalParticipated);
                 bugemonLines.add(line);
             }
         }
