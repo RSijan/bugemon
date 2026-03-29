@@ -2,6 +2,7 @@ package ulb.controllers;
 
 import com.google.inject.ImplementedBy;
 import ulb.models.team.Team;
+import ulb.models.tower.Room;
 
 @ImplementedBy(MetaController.class)
 public interface IMetaController {
@@ -30,4 +31,8 @@ public interface IMetaController {
     void playerWonGame();
 
     void playerLostGame();
+
+    int getFloorNumber();
+
+    Room getRoom();
 }
