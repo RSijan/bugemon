@@ -14,43 +14,49 @@ import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 
 @Singleton
 public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> {
     final PlayerState playerState;
-    private Bugemon bugemon;
-    private List<List<TargetedReward>> rewards;
-    private List<TargetedReward> chosenRewards;
+    private Bugemon currentBugemon;
+    private List<List<TargetedReward>> chosenRewards;
+    private final Queue<Bugemon> pendingBugemons;
 
     @Inject
     public BugemonLevelUpRewardScreenController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new BugemonLevelUpRewardScreenView());
         this.playerState = playerState;
         this.view.setController(this);
+        this.pendingBugemons = new LinkedList<>();
     }
 
     @Override
     public void beforeShow() {
-        boolean bugemonLeveledUp = false;
+        this.pendingBugemons.clear();
         for (Bugemon bugemon : playerState.getPlayerTeam().getMembers()) {
             if (bugemon.hasLeveledUp()) {
-                bugemonLeveledUp = true;
-                this.bugemon = bugemon;
-                this.rewards = generateRewards();
-                this.view.loadData(bugemon, rewards);
-                break;
+                this.pendingBugemons.add(bugemon);
             }
         }
-        if (!bugemonLeveledUp) {
+        showNextBugemonReward();
+    }
+
+    private void showNextBugemonReward() {
+        if (!this.pendingBugemons.isEmpty()) {
+            this.currentBugemon = this.pendingBugemons.poll();
+            this.chosenRewards = generateRewards();
+            this.view.loadData(this.currentBugemon, this.chosenRewards);
+        } else {
             try {
                 continueGame();
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
-
     }
 
     private List<List<TargetedReward>> generateRewards() {
@@ -95,19 +101,15 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         this.metaController.onCombatFinished(true);
     }
 
-    public void applyReward() {
-        this.bugemon.resetLeveledUp();
-        this.bugemon.restoreFullHP();
-        if (chosenRewards != null) {
-            for (TargetedReward reward : chosenRewards) {
-                reward.apply(bugemon);
-            }
-        }
-        this.metaController.handleBugemonLevelUpRewards();
-    }
-
     public void setAndApplyReward(int i) {
-        this.chosenRewards = rewards.get(i);
-        applyReward();
+        List<TargetedReward> chosenRewards = this.chosenRewards.get(i);
+
+        this.currentBugemon.resetLeveledUp();
+        this.currentBugemon.restoreFullHP();
+        for (TargetedReward reward : chosenRewards) {
+            reward.apply(this.currentBugemon);
+        }
+
+        showNextBugemonReward();
     }
 }

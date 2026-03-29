@@ -36,8 +36,8 @@ public class CombatController extends Controller<CombatView>{
         Bugemon activeBugemon = playerTeam.getActiveBugemon();
         if(activeBugemon != null) {
             activeBugemon.markCombatParticipation();
-            Log.log("Starting combat with active bugemon level " + activeBugemon.getLevel().getLevel()
-                    + " and xp " + activeBugemon.getLevel().getXp());
+            Log.log("Starting combat with active bugemon level " + activeBugemon.getLevel()
+                    + " and xp " + activeBugemon.getXp());
         }
         System.out.println(playerTeam.getActiveBugemon().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getXp());
         controlledCombatEngine.setPlayerTeam(playerTeam);
