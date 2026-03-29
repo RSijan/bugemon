@@ -122,3 +122,5 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
                 .anyMatch(b -> b.getName().equalsIgnoreCase(name));
     }
 }
+
+

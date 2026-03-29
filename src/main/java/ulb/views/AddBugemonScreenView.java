@@ -213,3 +213,4 @@ public class AddBugemonScreenView extends View implements Initializable {
         starterCheckBox.setSelected(false);
     }
 }
+

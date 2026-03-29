@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
+import ulb.utils.Log;
 
 
 public class BugemonSelector {
@@ -62,15 +63,14 @@ public class BugemonSelector {
                 bugedex.add(b1);
             }
         } catch (Exception e) {
-            System.err.println("Error while reading file : " + e.getMessage());
-            e.printStackTrace();
+            Log.error("Error while reading file", e);
         }
         return bugedex;
     }
 
     public boolean selectBugemon(Bugemon b) {
         if (!availableBugemons.contains(b)) {
-            System.out.println("The selected bugemon is not available");
+            Log.warn("The selected bugemon is not available");
             return false;
         }
 

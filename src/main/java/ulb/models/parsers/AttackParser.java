@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import ulb.utils.Log;
 
 public class AttackParser {
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -80,7 +81,7 @@ public class AttackParser {
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.error("Error while reading attacks from " + filePath, e);
         }
 
         return attacks;
@@ -143,8 +144,7 @@ public class AttackParser {
                 attacksMap.put(id, attack);
             }
         } catch (Exception e) {
-            System.err.println("Error while reading attaques.json : " + e.getMessage());
-            e.printStackTrace();
+            Log.error("Error while reading attaques.json", e);
         }
 
         return attacksMap;

@@ -8,39 +8,37 @@ import ulb.PlayerState;
 import ulb.models.Inventory;
 import ulb.models.GameObject;
 import ulb.models.team.Team;
-import ulb.views.combat.ControlledCombatFXMLController;
-
-import ulb.config.Config;
-
+import ulb.views.combat.CombatView;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
+import ulb.utils.Log;
 
 import java.io.IOException;
 import java.util.List;
 
 @Singleton
-public class ControlledCombatController extends Controller<ControlledCombatFXMLController>{
-
+public class CombatController extends Controller<CombatView>{
     private CombatEngine controlledCombatEngine;
     private final PlayerState playerState;
 
     @Inject
-    public ControlledCombatController(IMetaController metaController, PlayerState playerState) throws IOException {
-        super(metaController, new ControlledCombatFXMLController());
+    public CombatController(IMetaController metaController, PlayerState playerState) throws IOException {
+        super(metaController, new CombatView());
         this.view.setController(this);
         this.playerState = playerState;
         this.controlledCombatEngine = new CombatEngine();
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    public void startCombat(Team playerTeam, Team enemyTeam){
         for(Bugemon b : playerTeam.getMembers()) b.resetCombatParticipation();
-        if(playerTeam.getActiveBugemon() != null) {
-            Bugemon b = playerTeam.getActiveBugemon();
-            b.markCombatParticipation();
+        Bugemon activeBugemon = playerTeam.getActiveBugemon();
+        if(activeBugemon != null) {
+            activeBugemon.markCombatParticipation();
+            Log.log("Starting combat with active bugemon level " + activeBugemon.getLevel().getLevel()
+                    + " and xp " + activeBugemon.getLevel().getXp());
         }
-        System.out.println(playerTeam.getActiveBugemon().getLevel().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getLevel().getXp());
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());
