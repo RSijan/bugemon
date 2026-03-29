@@ -34,7 +34,13 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         this.controlledCombatEngine = new CombatEngine();
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) {
+    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+        for(Bugemon b : playerTeam.getMembers()) b.resetCombatParticipation();
+        if(playerTeam.getActiveBugemon() != null) {
+            Bugemon b = playerTeam.getActiveBugemon();
+            b.markCombatParticipation();
+        }
+        System.out.println(playerTeam.getActiveBugemon().getLevel().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getLevel().getXp());
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());
@@ -102,7 +108,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
                 .toList();
     }
 
-        public void endCombat() throws Exception {
+    public void endCombat() throws Exception {
         if (controlledCombatEngine.hasPlayerWon()){
             metaController.playerWonGame();
         }
