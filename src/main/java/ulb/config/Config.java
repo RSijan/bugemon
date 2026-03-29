@@ -1,6 +1,8 @@
 package ulb.config;
 
 public class Config {
+    public static final double PLAYER_MOVE_ANIMATION_DURATION_SECONDS = 0.5;
+
     public static final int WINDOW_WIDTH = 900;
     public static final int WINDOW_HEIGHT = 600;
 
@@ -9,13 +11,14 @@ public class Config {
     public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/TowerFloor.fxml";
     public static final String ADD_BUGEMON_FXML_PATH = "/ulb/views/AddBugemonScreen.fxml";
     public static final String AUTO_COMBAT_FXML_PATH = "/ulb/views/AutoCombatScreen.fxml";
-    public static final String CONTROLLED_COMBAT_FXML_PATH = "/ulb/views/ControlledCombatScreen.fxml";
+    public static final String CONTROLLED_COMBAT_FXML_PATH = "/ulb/views/CombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
     public static final String BUGEMON_REWARD_SCREEN_FXML_PATH = "/ulb/views/BugemonRewardScreen.fxml";
     public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
     public static final String VICTORY_SCREEN_FXML_PATH = "/ulb/views/VictoryScreen.fxml";
     public static final String DEFEAT_SCREEN_FXML_PATH = "/ulb/views/DefeatScreen.fxml";
+    public static final String FLOOR_NUMBER_SCREEN_PATH = "/ulb/views/FloorNumberScreen.fxml";
 
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";

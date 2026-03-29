@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
+import ulb.utils.Log;
 
 public class Team {
     private static final int CAPACITY = 6;
@@ -35,12 +36,12 @@ public class Team {
          */
 
         if (members.size() >= CAPACITY ) {
-            System.out.println("The team has reached max capacity!");
+            Log.warn("The team has reached max capacity!");
             return false;
         }
 
         if (members.contains(b)) {
-            System.out.println("The same Bugemon can not be added twice!");
+            Log.warn("The same Bugemon can not be added twice!");
             return false;
         }
 
@@ -58,7 +59,7 @@ public class Team {
          */
 
         if (!members.contains(b)) {
-            System.out.println("This Bugemon is not in the team!");
+            Log.warn("This Bugemon is not in the team!");
             return false;
         }
 

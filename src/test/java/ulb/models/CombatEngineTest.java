@@ -15,8 +15,6 @@ import ulb.models.attack.MoveSetFullException;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatResult;
-import ulb.models.combat.CombatStep;
-import ulb.models.combat.StepType;
 import ulb.models.team.Team;
 
 public class CombatEngineTest {

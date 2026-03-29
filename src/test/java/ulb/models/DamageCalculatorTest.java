@@ -5,13 +5,8 @@ import org.junit.Test;
 import org.junit.experimental.runners.Enclosed;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-
 import ulb.models.attack.Attack;
-import ulb.models.attack.AttackEffect;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.DamageCalculator;
-import ulb.models.Type;
-
 import java.util.Arrays;
 import java.util.Collection;
 
