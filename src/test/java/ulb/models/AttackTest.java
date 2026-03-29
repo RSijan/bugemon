@@ -2,14 +2,9 @@ package ulb.models;
 
 
 import static org.junit.Assert.assertEquals;
-
-
 import org.junit.Test;
-
-
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
-import ulb.models.Type;
 
 public class AttackTest {
 

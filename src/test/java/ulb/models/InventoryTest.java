@@ -2,11 +2,9 @@ package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.*;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
-
 import java.util.HashMap;
 import java.util.Map;
 

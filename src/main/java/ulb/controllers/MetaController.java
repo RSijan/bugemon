@@ -1,14 +1,15 @@
 package ulb.controllers;
 
+
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
+import ulb.controllers.combat.CombatController;
 import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
@@ -27,14 +28,14 @@ public class MetaController implements IMetaController {
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
-    private final ControlledCombatController controlledCombatController;
+    private final CombatController controlledCombatController;
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
     private final DefeatController defeatController;
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -59,7 +60,7 @@ public class MetaController implements IMetaController {
                     this.teamManagementController.show(this.stage);
             case ADD_BUGEMON_SCREEN ->
                     this.addBugemonScreenController.show(this.stage);
-            case Scenes.CONTROLLED_COMBAT_SCREEN ->
+            case Scenes.COMBAT_SCREEN ->
                 this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
                     this.bugemonRewardScreenController.show(this.stage);
@@ -70,8 +71,6 @@ public class MetaController implements IMetaController {
             case Scenes.VICTORY_SCREEN -> {
                     this.victoryController.initVictoryScreen();
                     this.victoryController.show(this.stage);
-            }
-
             case Scenes.DEFEAT_SCREEN ->
                     this.defeatController.show(this.stage);
             default ->
@@ -97,7 +96,7 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void quitAddBugemon() {
+    public void returnTitleScreen() {
         this.switchScene(Scenes.TITLE_SCREEN);
     }
 
@@ -116,7 +115,6 @@ public class MetaController implements IMetaController {
 
     @Override
     public void onCombatFinished(boolean playerWon) throws Exception {
-        System.out.println("on arrive ici 2");
         towerFloorController.onCombatFinished(playerWon);
     }
 

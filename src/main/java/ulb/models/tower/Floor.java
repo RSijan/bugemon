@@ -98,6 +98,7 @@ public class Floor {
      */
     public void completeFloor() {
         this.isCompleted = true;
+        if(this.floorNumber == MAX_FLOOR) isTowerCompleted = true;
     }
 
     /**
