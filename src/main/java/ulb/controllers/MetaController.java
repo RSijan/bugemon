@@ -1,43 +1,29 @@
 package ulb.controllers;
 
-
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.application.Platform;
 import javafx.stage.Stage;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
-import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
-import ulb.controllers.tower.FloorController;
-import ulb.PlayerState;
-import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.team.TeamManagementController;
-import ulb.models.tower.BossRoom;
+import ulb.controllers.tower.TowerFloorController;
+import ulb.models.team.Team;
 
-import java.util.List;
-
-public class MetaController {
-
-
-    public enum Scenes {
-        TITLE_SCREEN,
-        TEAM_MANAGEMENT_SCREEN,
-        FLOOR_TEXT_SCREEN,
-        CONTROLLED_COMBAT_SCREEN,
-        FLOOR_REWARD_SCREEN,
-        BUGEMON_REWARD_SCREEN,
-        REPLACE_ATTACK_SCREEN,
-        DEFEAT_SCREEN,
-        VICTORY_SCREEN
-        }
-
+@Singleton
+public class MetaController implements IMetaController {
     private final Stage stage;
-    PlayerState playerState = PlayerState.getInstance();
 
-    private final FloorController floorController;
+    private final TowerFloorController towerFloorController;
     private final TitleScreenController titleScreenController;
+    private final AddBugemonScreenController addBugemonScreenController;
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
@@ -47,29 +33,32 @@ public class MetaController {
     private final DefeatController defeatController;
 
 
-    public MetaController(Stage stage) throws Exception {
+    @Inject
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController) {
         this.stage = stage;
-
-
-        this.titleScreenController = new TitleScreenController(this);
-        this.floorController = new FloorController(this, playerState);
-        this.bugemonRewardScreenController = new BugemonRewardScreenController(this);
-        this.floorRewardScreenController = new FloorRewardScreenController(this);
-        this.replaceAttackScreenController = new ReplaceAttackScreenController(this);
-        this.controlledCombatController = new ControlledCombatController(this, playerState);
-        this.teamManagementController = new TeamManagementController(this, playerState);
-        this.victoryController = new VictoryController(this, this.floorController, playerState);
-        this.defeatController = new DefeatController(this);
+        this.towerFloorController = towerFloorController;
+        this.titleScreenController = titleScreenController;
+        this.addBugemonScreenController = addBugemonScreenController;//todo reprendre ici
+        this.bugemonRewardScreenController = bugemonRewardScreenController;
+        this.replaceAttackScreenController = replaceAttackScreenController;
+        this.floorRewardScreenController = floorRewardScreenController;
+        this.controlledCombatController = controlledCombatController;
+        this.teamManagementController = teamManagementController;
+        this.victoryController = victoryController;
+        this.defeatController = defeatController;
     }
 
-    public final void switchScene(Scenes scene) {
+    @Override
+    public final void switchScene(@NonNull Scenes scene) {
         switch (scene) {
             case Scenes.TITLE_SCREEN ->
                 this.titleScreenController.show(this.stage);
+            case Scenes.TOWER_FLOOR_SCREEN ->
+                this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
                     this.teamManagementController.show(this.stage);
-            case Scenes.FLOOR_TEXT_SCREEN ->
-                this.floorController.show(this.stage);
+            case ADD_BUGEMON_SCREEN ->
+                    this.addBugemonScreenController.show(this.stage);
             case Scenes.CONTROLLED_COMBAT_SCREEN ->
                 this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
@@ -91,45 +80,66 @@ public class MetaController {
     }
 
 
+    @Override
     public void selectTeam(){
         this.teamManagementController.reset();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
 
-    public void startNewGame(){
-        this.switchScene(Scenes.FLOOR_TEXT_SCREEN);
+    @Override
+    public void startNewGame() {
+        this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
+    @Override
+    public void addBugemon() {
+        this.switchScene(Scenes.ADD_BUGEMON_SCREEN);
+    }
+
+    @Override
+    public void quitAddBugemon() {
+        this.switchScene(Scenes.TITLE_SCREEN);
+    }
+
+    @Override
     public void quit() {
         Platform.exit();
         System.exit(0);
     }
 
+    @Override
     public void nextStep() throws Exception {
-        floorController.compensationTaked();
+        towerFloorController.roomCompleted();
+        this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
-    public void onCombatFinished() throws Exception {
-        floorController.onCombatFinished();
+    @Override
+    public void onCombatFinished(boolean playerWon) throws Exception {
+        towerFloorController.onCombatFinished(playerWon);
     }
 
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception{
+    @Override
+    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
+    @Override
     public void resetCombatEngine() {
         this.controlledCombatController.resetCombatEngine();
     }
 
+    @Override
     public boolean playerWonLastCombat() {
-        return this.controlledCombatController.playerWon();
+        return this.controlledCombatController.hasPlayerWon();
     }
 
+    @Override
     public void playerWonGame(){
-
         this.switchScene(Scenes.VICTORY_SCREEN);
     }
-    public void playerLoseGame(){
+
+    @Override
+    public void playerLostGame(){
         this.switchScene(Scenes.DEFEAT_SCREEN);
     }
 

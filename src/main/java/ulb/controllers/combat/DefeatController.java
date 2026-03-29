@@ -1,19 +1,22 @@
 package ulb.controllers.combat;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.views.combat.DefeatView;
 
 import java.io.IOException;
 
+@Singleton
 public class DefeatController extends Controller<DefeatView> {
-
-    public DefeatController(MetaController metaController) throws IOException {
+    @Inject
+    public DefeatController(IMetaController metaController) throws IOException {
         super(metaController, new DefeatView());
         this.view.setDefeatController(this);
     }
 
     public void continueGame() throws Exception {
-        this.metaController.onCombatFinished();
+        this.metaController.onCombatFinished(false);
     }
 }

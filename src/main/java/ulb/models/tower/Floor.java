@@ -1,81 +1,110 @@
 package ulb.models.tower;
 
-import java.util.ArrayList;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import ulb.models.floorgenerator.Coordinates;
+import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.floorgenerator.FloorGridBranch;
+import ulb.models.floorgenerator.FloorGridCell;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Represents a floor in the tower.
+ *
+ * <p>A floor has a grid of tiles which are connected across branches. The player
+ * can move between connected tiles. Tiles can be empty or contain a fight, a reward
+ * or a boss fight.
+ */
 public class Floor {
     private static final int MAX_FLOOR = 10;
     private static final int MIN_FLOOR = 2;
-    private static final int LAST_ROOM_INDEX = 6;
-    private static final int LAST_ROOM_INDEX_MAX_FLOOR = 1;
-    private static final int FIRST_ROOM_INDEX = 0;
 
-    int floorNumber;
-    boolean isCompleted;
-    boolean isTowerCompleted;
-    public int currentRoomIndex;
+    private int floorNumber;
+    private boolean isCompleted;
+    private boolean isTowerCompleted;
 
-    ArrayList<Room> rooms = new ArrayList<>();
+    private Map<Coordinates, Room> rooms = new HashMap<>();
+    @NonNull private FloorGrid grid;
 
-    private void addRoomsLinear() {
-        rooms.add(new StartRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CombatRoom());
-        rooms.add(new CompensationRoom());
-        rooms.add(new BossRoom());
+    /**
+     * Generates a new floor using the grid generation algorithm, then populates
+     * the rooms stored in this floor.
+     *
+     * @see FloorGrid#generateFloor() FloorGrid.generateFloor
+     */
+    public void generateFloor() {
+        grid.generateFloor();
+        this.generateRooms();
     }
 
-    private void addRoomsLinearLastFloor() {
-        rooms.add(new StartRoom());
-        rooms.add(new BossRoom());
+    private void generateRooms() {
+        rooms.clear();
+
+        for (int x = 0; x < FloorGrid.WIDTH; x++) {
+            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
+
+                Coordinates coords = new Coordinates(x, y);
+                FloorGridCell cell = grid.getCell(coords);
+
+                Room room = null;
+
+                switch (cell.getRoomType()) {
+                    case COMBAT -> {
+                        room = new CombatRoom();System.out.println("Combat room at " + x + ", " + y);
+                    }
+                    case REWARD -> room = new CompensationRoom();
+                    case BOSS -> room = new BossRoom();
+                    case START -> room = new StartRoom();
+                    case EMPTY -> {
+                        continue;
+                    }
+                }
+
+                rooms.put(coords, room);
+            }
+        }
     }
 
+    /**
+     * Creates a new floor starting at the minimum floor level.
+     */
     public Floor() {
+        this.grid = new FloorGrid();
+        this.generateFloor();
         this.floorNumber = MIN_FLOOR;
         this.isCompleted = false;
-        this.addRoomsLinear();
-        this.currentRoomIndex = FIRST_ROOM_INDEX;
     }
 
+    /**
+     * Creates a floor with a specific floor number.
+     *
+     * @param floorNumber the number of the floor (must be between 2 and 10)
+     * @throws IllegalArgumentException if the floor number is out of bounds
+     */
     public Floor(int floorNumber) {
         if (MIN_FLOOR > floorNumber || floorNumber > MAX_FLOOR) {
             throw new IllegalArgumentException("Floor number must be between 2 and 10");
         }
         this.floorNumber = floorNumber;
         this.isCompleted = false;
-
-        if (floorNumber == MAX_FLOOR) {
-            this.addRoomsLinearLastFloor();
-        } else {
-            this.addRoomsLinear();
-        }
-        this.currentRoomIndex = FIRST_ROOM_INDEX;
+        this.grid = new FloorGrid();
+        this.generateFloor();
     }
 
+    /**
+     * Marks the current floor as completed.
+     */
     public void completeFloor() {
         this.isCompleted = true;
     }
 
-
-    public void goToNextFloor() {
-        if (this.floorNumber < MAX_FLOOR && this.isCompleted) {
-
-            this.floorNumber++;
-            this.isCompleted = false;
-            this.currentRoomIndex = FIRST_ROOM_INDEX;
-            this.rooms.clear();                             //is there a way to rewrite new rooms directly?
-
-            if (this.floorNumber == MAX_FLOOR) {
-                this.addRoomsLinearLastFloor();
-            } else {
-                this.addRoomsLinear();
-            }
-        } else {
-            this.isTowerCompleted = true;
-        }
-    }
-
+    /**
+     * Returns the display name of the current floor.
+     *
+     * @return "Final BOSS" for the last floor, otherwise a formatted floor number
+     */
     public String getFloorName(){
         if (this.floorNumber == MAX_FLOOR) {
             return "Final BOSS";
@@ -84,36 +113,54 @@ public class Floor {
         }
     }
 
+    /**
+     * @return current floor number
+     */
     public int getFloorNumber() {
         return this.floorNumber;
     }
 
+    /**
+     * @return true if the floor is completed
+     */
     public boolean isCompleted() {
         return this.isCompleted;
     }
 
+    /**
+     * @return true if the tower is completed
+     */
     public boolean isTowerCompleted() {
         return this.isTowerCompleted;
     }
 
-    public Room getRoom() {
-        return this.rooms.get(this.currentRoomIndex);
+    /**
+     * Returns the {@link FloorGridCell} at the given {@link Coordinates} on this floor
+     *
+     * @param at the room position to query
+     * @return the cell at that position
+     */
+    public FloorGridCell getCell(Coordinates at) {
+        return grid.getCell(at);
     }
 
-    public int getCurrentRoomIndex() {
-        return this.currentRoomIndex;
+    /**
+     * Returns a list of {@link FloorGridBranch}es corresponding to the branches
+     * of this floor.
+     *
+     * @return this floor's branches
+     */
+    public ArrayList<FloorGridBranch> getBranches() {
+        return grid.getBranches();
     }
 
-    public void goToNextRoom() {
-        int lastRoomIndex = (this.floorNumber == MAX_FLOOR) ? LAST_ROOM_INDEX_MAX_FLOOR : LAST_ROOM_INDEX;
-
-        if (this.currentRoomIndex < lastRoomIndex) {
-            this.currentRoomIndex++;
-        } else {
-            completeFloor();
-            if (this.floorNumber == MAX_FLOOR) {
-                this.isTowerCompleted = true;
-            }
-        }
+    /**
+     * Returns the {@link Room} at the given {@link Coordinates} on this floor
+     *
+     * @param coords the room position to query
+     * @return the room at that position
+     */
+    public Room getRoom(Coordinates coords) {
+        return rooms.get(coords);
     }
 }

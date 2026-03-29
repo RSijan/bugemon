@@ -2,7 +2,6 @@ package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.*;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
@@ -26,7 +25,7 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.useGameObject(ally, enemy);
+        effect.applyGameObjectEffect(ally, enemy);
 
         Assert.assertEquals(90, ally.getCurrentHP());
     }
@@ -47,7 +46,7 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.useGameObject(ally, enemy);
+        effect.applyGameObjectEffect(ally, enemy);
 
         Assert.assertEquals(initialAttack + 10, ally.getAttack());
     }
@@ -68,7 +67,7 @@ public class GameObjectEffectTest {
                 EffectDuration.PERMANENT
         );
 
-        effect.useGameObject(ally, enemy);
+        effect.applyGameObjectEffect(ally, enemy);
 
         Assert.assertEquals(initialDefense - 5, enemy.getDefense());
     }
@@ -89,7 +88,7 @@ public class GameObjectEffectTest {
                 EffectDuration.PERMANENT
         );
 
-        effect.useGameObject(ally, enemy);
+        effect.applyGameObjectEffect(ally, enemy);
 
         Assert.assertEquals(50, ally.getAttack());
     }

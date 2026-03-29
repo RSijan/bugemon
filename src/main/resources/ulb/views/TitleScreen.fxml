@@ -52,6 +52,8 @@
 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>-->
 <!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
+                <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
+<!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>

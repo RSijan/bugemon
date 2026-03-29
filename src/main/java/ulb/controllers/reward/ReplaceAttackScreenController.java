@@ -1,7 +1,9 @@
 package ulb.controllers.reward;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.models.AttackReward;
 import ulb.models.TargetedReward;
 import ulb.models.attack.Attack;
@@ -10,13 +12,13 @@ import ulb.views.reward.ReplaceAttackScreenView;
 
 import java.io.IOException;
 
+@Singleton
 public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> {
-
-
     TargetedReward reward;
     Bugemon targetedBugemon;
 
-    public ReplaceAttackScreenController(MetaController metaController) throws IOException {
+    @Inject
+    public ReplaceAttackScreenController(IMetaController metaController) throws IOException {
         super(metaController, new ReplaceAttackScreenView());
         this.view.setController(this);
     }
@@ -38,7 +40,7 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
     }
 
     @Override
-    public void onShow() {
+    public void beforeShow() {
         this.view.loadData();
     }
 

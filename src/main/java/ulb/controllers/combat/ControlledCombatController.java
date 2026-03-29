@@ -1,13 +1,16 @@
 package ulb.controllers.combat;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
+import ulb.controllers.IMetaController;
 import ulb.PlayerState;
 import ulb.models.Inventory;
 import ulb.models.GameObject;
 import ulb.models.team.Team;
 import ulb.views.combat.ControlledCombatFXMLController;
 
+import ulb.config.Config;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -17,12 +20,14 @@ import ulb.models.combat.CombatStep;
 import java.io.IOException;
 import java.util.List;
 
+@Singleton
 public class ControlledCombatController extends Controller<ControlledCombatFXMLController>{
 
     private CombatEngine controlledCombatEngine;
-    private PlayerState playerState;
+    private final PlayerState playerState;
 
-    public ControlledCombatController(MetaController metaController, PlayerState playerState) throws IOException {
+    @Inject
+    public ControlledCombatController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new ControlledCombatFXMLController());
         this.view.setController(this);
         this.playerState = playerState;
@@ -93,16 +98,22 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
         this.controlledCombatEngine = new CombatEngine();
     }
 
-    public boolean playerWon() {
-        return controlledCombatEngine.playerHasWon();
+    public boolean hasPlayerWon() {
+        return controlledCombatEngine.hasPlayerWon();
+    }
+
+    public List<String> getPlayerTeamNames() {
+        return getPlayerTeamBugemon().stream()
+                .map(Bugemon::getName)
+                .toList();
     }
 
     public void endCombat() throws Exception {
-        if (controlledCombatEngine.playerHasWon()){
+        if (controlledCombatEngine.hasPlayerWon()){
             metaController.playerWonGame();
         }
         else {
-            metaController.playerLoseGame();
+            metaController.playerLostGame();
         }
     }
 
