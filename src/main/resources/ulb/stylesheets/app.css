@@ -4,5 +4,79 @@
 
 .centeredLabel {
     -fx-text-alignment: center;
+}
 
+.transparentBackground {
+    -fx-background-color: #00000000;
+}
+
+.room-start {
+    -fx-background-color: darkblue;
+}
+
+.room-player {
+    -fx-background-color: lightBlue;
+}
+
+.room-combat {
+    -fx-background-color: yellow;
+}
+
+.room-reward {
+    -fx-background-color: green;
+}
+
+.room-boss {
+    -fx-background-color: red;
+}
+
+.room-visited {
+    -fx-background-color: #e0e0e0; /* Fond gris clair */
+    -fx-border-color: #b0b0b0;     /* Bordure grise */
+    -fx-opacity: 0.7;              /* Légèrement transparent */
+}
+
+.room-empty-accessible,
+.room-combat-accessible,
+.room-reward-accessible,
+.room-boss-accessible,
+.room-visited-accessible {
+    -fx-border-color: #4a90e2;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.room-start-accessible {
+    -fx-background-color: #4a4af1;
+}
+
+.room-empty-accessible {
+}
+
+.room-combat-accessible {
+    -fx-background-color: yellow;
+}
+
+.room-reward-accessible {
+    -fx-background-color: green;
+}
+
+.room-boss-accessible {
+    -fx-background-color: red;
+}
+
+.room-visited-accessible {
+    -fx-background-color: #e0e0e0;
+    -fx-opacity: 0.7;
+    -fx-text-fill: #555555;
+}
+
+.room-empty-accessible:hover,
+.room-combat-accessible:hover,
+.room-reward-accessible:hover,
+.room-boss-accessible:hover,
+.room-visited-accessible:hover {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 0);
 }

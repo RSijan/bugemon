@@ -1,10 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-import ulb.App;
-import ulb.PlayerState;
 import ulb.config.Config;
-import ulb.controllers.MetaController;
 import ulb.models.parsers.GameObjectParser;
 
 import java.util.Collections;
@@ -12,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class GameObjectReward extends Reward {
-    GameObject object;
+    final GameObject object;
 
     public GameObjectReward(GameObject object) {
         this.object = object;
@@ -49,9 +46,7 @@ public class GameObjectReward extends Reward {
         return new Image(object.getSpritePath());
     }
 
-    @Override
-    public void applyReward(PlayerState state) throws Exception {
-        state.getInventory().addGameObject(object);
-        App.getMetaController().nextStep();
+    public GameObject getObject() {
+        return object;
     }
 }

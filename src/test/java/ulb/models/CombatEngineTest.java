@@ -6,6 +6,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 
+import org.junit.Assert;
 import org.junit.Test;
 
 import ulb.models.attack.Attack;
@@ -88,5 +89,13 @@ public class CombatEngineTest {
 
         assertSame("Player team should be updated", player, testAutoCombat.getPlayerTeam());
         assertSame("Enemy team should be updated", enemy, testAutoCombat.getEnemyTeam());
+    }
+
+    @Test
+    public void firstToHitIsBugWithHigherInitiative() {
+        Bugemon firstBug = new Bugemon("FirstBug", 50, 20, 15, 30, Type.PYRO, "first.png");
+        Bugemon secondBug = new Bugemon("SecondBug", 40, 25, 10, 10, Type.AQUA, "second.png");
+
+        Assert.assertEquals(firstBug, testAutoCombat.getFirstToHit(firstBug,secondBug));
     }
 }

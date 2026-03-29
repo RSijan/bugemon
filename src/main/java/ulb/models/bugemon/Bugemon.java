@@ -29,6 +29,7 @@ public class Bugemon {
     private BugemonLevel level;
     private boolean hasFought;
 
+
     public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
         this.name = name;
         this.maxHP = maxHP;
@@ -46,6 +47,7 @@ public class Bugemon {
         this.defaultInitiative = initiative;
         this.level = new BugemonLevel();
         this.hasFought = false;
+
     }
 
     public Bugemon(String imagePath) {
@@ -63,6 +65,7 @@ public class Bugemon {
         this.defaultDefense = 30;
         this.defaultInitiative = 20;
         this.level = new BugemonLevel();
+
     }
 
     public String getImagePath() {
@@ -116,42 +119,6 @@ public class Bugemon {
         return Objects.equals(this.name, bugemon.name);
     }
 
-    public double getEffectivenessAgainst(Type otherType) {
-
-        double effectiveness = 1;
-        switch (this.type) {
-            case AQUA:
-                if (otherType == Type.FLORA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.PYRO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case PYRO:
-                if (otherType == Type.AQUA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.LITHO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case LITHO:
-                if (otherType == Type.PYRO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.FLORA) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case FLORA:
-                if (otherType == Type.LITHO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.AQUA) {
-                    effectiveness = 1.5;
-                }
-                break;
-        }
-        return effectiveness;
-    }
-
     /**
      * Updates the value of the specified stat by adding the given value.
      *
@@ -180,13 +147,13 @@ public class Bugemon {
         initiative = defaultInitiative;
     }
 
-    public void restoreFullHP() {
-        this.currentHP = this.maxHP;
-    }
-
     public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated){
         System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight)/totalParticipated + " XP");
         this.level.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
+    }
+
+    public void restoreFullHP() {
+        this.currentHP = this.maxHP;
     }
 
     @Override
@@ -236,14 +203,23 @@ public class Bugemon {
         return this.moveSet;
     }
 
+    public float getAttackFactor() {
+        return (this.attack + 100f) / 100f;
+    }
+
+    public float getDefenseFactor() {
+        return 100f / (100f + this.defense);
+    }
+
     public BugemonLevel getLevel() {
         return this.level;
     }
-
     public void resetCombatParticipation(){ this.hasFought = false;}
 
     public void markCombatParticipation(){this.hasFought = true;}
 
     public boolean hasParticipated(){return this.hasFought;}
+
+
 }
 
