@@ -12,4 +12,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
         this.view.setController(this);
 
     }
+    public void showTitleScreen(){
+        this.metaController.switchScene(MetaController.Scenes.TITLE_SCREEN);
+    }
 }
