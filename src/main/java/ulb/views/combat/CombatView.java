@@ -101,7 +101,7 @@ public class CombatView extends View {
     private boolean isProcessingSteps = false;
 
     public CombatView() throws IOException {
-        super(Config.CONTROLLED_COMBAT_FXML_PATH);
+        super(Config.COMBAT_FXML_PATH);
         this.controller = null;
     }
 

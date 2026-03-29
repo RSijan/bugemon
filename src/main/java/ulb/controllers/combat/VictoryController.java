@@ -30,33 +30,6 @@ public class VictoryController extends Controller<VictoryView> {
 
     }
 
-
-    public void initVictoryScreen() {
-        BugemonLevel level = new BugemonLevel();
-        int floorNumber = this.metaController.getFloorNumber();
-        List<Bugemon> playerTeamMembers = playerState.getPlayerTeam().getMembers();
-        Team activeTeam = playerState.getPlayerTeam();
-
-        int enemyTeamSize = playerTeamMembers.size();
-        boolean isBossFight = this.metaController.getRoom() instanceof BossRoom;
-
-        int xpWon = level.calculateXpForLevel(floorNumber, enemyTeamSize, isBossFight);
-        int totalParticipated = activeTeam.getParticipatedNumber();
-        List<String> bugemonLines = new ArrayList<>();
-
-        for (Bugemon b : playerTeamMembers) {
-
-            if(b.hasParticipated()) {
-                String line = b.getName() + " : +" + xpWon/totalParticipated + " XP";
-                bugemonLines.add(line);
-            }
-        }
-
-        this.view.displayStats(xpWon, bugemonLines);
-
-    }
-
-
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();

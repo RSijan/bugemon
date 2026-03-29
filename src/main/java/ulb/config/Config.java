@@ -10,7 +10,7 @@ public class Config {
     public static final String TITLE_SCREEN_FXML_PATH = "/ulb/views/TitleScreen.fxml";
     public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/TowerFloor.fxml";
     public static final String ADD_BUGEMON_FXML_PATH = "/ulb/views/AddBugemonScreen.fxml";
-    public static final String CONTROLLED_COMBAT_FXML_PATH = "/ulb/views/CombatScreen.fxml";
+    public static final String COMBAT_FXML_PATH = "/ulb/views/CombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
     public static final String BUGEMON_REWARD_SCREEN_FXML_PATH = "/ulb/views/BugemonRewardScreen.fxml";
