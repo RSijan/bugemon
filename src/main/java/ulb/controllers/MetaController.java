@@ -53,15 +53,15 @@ public class MetaController implements IMetaController {
     public final void switchScene(@NonNull Scenes scene) {
         switch (scene) {
             case Scenes.TITLE_SCREEN ->
-                this.titleScreenController.show(this.stage);
+                    this.titleScreenController.show(this.stage);
             case Scenes.TOWER_FLOOR_SCREEN ->
-                this.towerFloorController.show(this.stage);
+                    this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
                     this.teamManagementController.show(this.stage);
             case ADD_BUGEMON_SCREEN ->
                     this.addBugemonScreenController.show(this.stage);
             case Scenes.COMBAT_SCREEN ->
-                this.controlledCombatController.show(this.stage);
+                    this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
                     this.bugemonRewardScreenController.show(this.stage);
             case Scenes.FLOOR_REWARD_SCREEN ->
@@ -69,14 +69,17 @@ public class MetaController implements IMetaController {
             case Scenes.REPLACE_ATTACK_SCREEN ->
                     this.replaceAttackScreenController.show(this.stage);
             case Scenes.VICTORY_SCREEN -> {
-                    this.victoryController.initVictoryScreen();
-                    this.victoryController.show(this.stage);
+                this.victoryController.initVictoryScreen();
+                this.victoryController.show(this.stage);
+            }
+
             case Scenes.DEFEAT_SCREEN ->
                     this.defeatController.show(this.stage);
             default ->
-                throw new IllegalArgumentException("Invalid scene");
+                    throw new IllegalArgumentException("Invalid scene");
         }
     }
+
 
 
     @Override
