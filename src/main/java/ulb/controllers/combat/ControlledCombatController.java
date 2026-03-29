@@ -40,7 +40,7 @@ public class ControlledCombatController extends Controller<ControlledCombatFXMLC
             Bugemon b = playerTeam.getActiveBugemon();
             b.markCombatParticipation();
         }
-        System.out.println(playerTeam.getActiveBugemon().getLevel().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getLevel().getXp());
+        System.out.println(playerTeam.getActiveBugemon().getLevel() + "Le niveau et l'xp: " + playerTeam.getActiveBugemon().getXp());
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(playerState.getInventory());

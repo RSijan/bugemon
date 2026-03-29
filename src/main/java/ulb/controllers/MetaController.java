@@ -9,6 +9,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
+import ulb.controllers.reward.BugemonLevelUpRewardScreenController;
 import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
@@ -27,6 +28,7 @@ public class MetaController implements IMetaController {
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
+    private final BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController;
     private final ControlledCombatController controlledCombatController;
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
@@ -34,7 +36,7 @@ public class MetaController implements IMetaController {
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -46,13 +48,14 @@ public class MetaController implements IMetaController {
         this.teamManagementController = teamManagementController;
         this.victoryController = victoryController;
         this.defeatController = defeatController;
+        this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
     }
 
     @Override
     public final void switchScene(@NonNull Scenes scene) {
         switch (scene) {
             case Scenes.TITLE_SCREEN ->
-                this.titleScreenController.show(this.stage);
+            this.titleScreenController.show(this.stage);
             case Scenes.TOWER_FLOOR_SCREEN ->
                 this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
@@ -71,9 +74,10 @@ public class MetaController implements IMetaController {
                     this.victoryController.initVictoryScreen();
                     this.victoryController.show(this.stage);
             }
-
             case Scenes.DEFEAT_SCREEN ->
                     this.defeatController.show(this.stage);
+            case Scenes.BUGEMON_LEVELUP_REWARD ->
+                this.bugemonLevelUpRewardScreenController.show(this.stage);
             default ->
                 throw new IllegalArgumentException("Invalid scene");
         }
@@ -138,6 +142,11 @@ public class MetaController implements IMetaController {
     @Override
     public void playerWonGame(){
         this.switchScene(Scenes.VICTORY_SCREEN);
+    }
+
+    @Override
+    public void handleBugemonLevelUpRewards(){
+        this.switchScene(Scenes.BUGEMON_LEVELUP_REWARD);
     }
 
     @Override

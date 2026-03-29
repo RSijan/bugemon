@@ -4,8 +4,6 @@ import ulb.PlayerState;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.controllers.Controller;
-import ulb.controllers.MetaController;
-import ulb.controllers.tower.TowerFloorController;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.tower.BossRoom;
 import ulb.controllers.IMetaController;
@@ -55,7 +53,7 @@ public class VictoryController extends Controller<VictoryView> {
         this.view.displayStats(xpWon, bugemonLines);
     }
 
-    public void continueGame() throws Exception {
-        this.metaController.onCombatFinished(true);
+    public void continueGame() {
+       this.metaController.handleBugemonLevelUpRewards();
     }
 }
