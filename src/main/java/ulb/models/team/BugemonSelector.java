@@ -93,6 +93,9 @@ public class BugemonSelector {
 
     public void reset() {
         this.currentTeam.restoreFullHP();
+        this.currentTeam = new Team("");
+        this.availableBugemons = BugemonParser.extractBugedex();
+
     }
 
     public List<Bugemon> getAvailableBugemons() { return availableBugemons; }

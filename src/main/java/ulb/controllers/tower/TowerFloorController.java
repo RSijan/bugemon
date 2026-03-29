@@ -366,7 +366,11 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         return room instanceof BossRoom;
     }
 
-    public Floor getFloor(){return floor;}
+    public int getFloorNumber(){return floor.getFloorNumber();}
+    public Room getRoom(){
+        Coordinates coor = playerState.getPosition();
+        return floor.getRoom(coor);
+    }
 
     /**
      * Called after the view is added to the scene graph.

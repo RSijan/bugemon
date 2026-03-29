@@ -9,6 +9,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.controllers.combat.ControlledCombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
+import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
@@ -66,8 +67,11 @@ public class MetaController implements IMetaController {
                     this.floorRewardScreenController.show(this.stage);
             case Scenes.REPLACE_ATTACK_SCREEN ->
                     this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN ->
+            case Scenes.VICTORY_SCREEN -> {
+                    this.victoryController.initVictoryScreen();
                     this.victoryController.show(this.stage);
+            }
+
             case Scenes.DEFEAT_SCREEN ->
                     this.defeatController.show(this.stage);
             default ->
@@ -117,7 +121,7 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam){
+    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
@@ -140,4 +144,21 @@ public class MetaController implements IMetaController {
     public void playerLostGame(){
         this.switchScene(Scenes.DEFEAT_SCREEN);
     }
+
+    public ReplaceAttackScreenController getReplaceAttackScreenController() {
+        return replaceAttackScreenController;
+    }
+
+    public BugemonRewardScreenController getBugemonRewardScreenController() {
+        return bugemonRewardScreenController;
+    }
+
+    public FloorRewardScreenController getFloorRewardScreenController() {
+        return floorRewardScreenController;
+    }
+
+    public void resetTeam(){
+        this.teamManagementController.reset();
+    }
+
 }
