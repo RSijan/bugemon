@@ -8,6 +8,7 @@ import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.attack.Stat;
+import ulb.models.bugemonlevel.BugemonLevel;
 
 /**
  * Represents a Bugemon. Each Bugemon has a name, HP, attack, defense, speed, type, and a set of attacks it can use in battle.
@@ -25,6 +26,8 @@ public class Bugemon {
     private int initiative;
     private Type type;
     private List<Attack> moveSet;
+    private BugemonLevel level;
+    private boolean hasFought;
 
 
     public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
@@ -42,6 +45,8 @@ public class Bugemon {
         this.defaultAttack = attack;
         this.defaultDefense = defense;
         this.defaultInitiative = initiative;
+        this.level = new BugemonLevel();
+        this.hasFought = false;
 
     }
 
@@ -59,6 +64,7 @@ public class Bugemon {
         this.defaultAttack = 50;
         this.defaultDefense = 30;
         this.defaultInitiative = 20;
+        this.level = new BugemonLevel();
 
     }
 
@@ -141,6 +147,11 @@ public class Bugemon {
         initiative = defaultInitiative;
     }
 
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated){
+        System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight)/totalParticipated + " XP");
+        this.level.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
+    }
+
     public void restoreFullHP() {
         this.currentHP = this.maxHP;
     }
@@ -200,4 +211,15 @@ public class Bugemon {
         return 100f / (100f + this.defense);
     }
 
+    public BugemonLevel getLevel() {
+        return this.level;
+    }
+    public void resetCombatParticipation(){ this.hasFought = false;}
+
+    public void markCombatParticipation(){this.hasFought = true;}
+
+    public boolean hasParticipated(){return this.hasFought;}
+
+
 }
+

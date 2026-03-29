@@ -27,6 +27,11 @@
                 </font>
             </Label>
 
+            <Label fx:id="totalXpLabel" text="XP gagnée : +0" style="-fx-font-size: 24; -fx-font-weight: bold;"/>
+
+            <VBox fx:id="bugemonListFighter" alignment="CENTER" spacing="8">
+            </VBox>
+
             <Button fx:id="continueButton"
                     text="Continue"
                     prefWidth="150"/>

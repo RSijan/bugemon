@@ -2,6 +2,7 @@ package ulb.controllers;
 
 import com.google.inject.ImplementedBy;
 import ulb.models.team.Team;
+import ulb.models.tower.Room;
 
 @ImplementedBy(MetaController.class)
 public interface IMetaController {
@@ -11,6 +12,10 @@ public interface IMetaController {
 
     void startNewGame();
 
+    void addBugemon();
+
+    void returnTitleScreen();
+
     void quit();
 
     void selectTeam();
@@ -19,11 +24,15 @@ public interface IMetaController {
 
     void resetCombatEngine();
 
-    void onCombatFinished() throws Exception;
+    void onCombatFinished(boolean playerWon) throws Exception;
 
     boolean playerWonLastCombat();
 
     void playerWonGame();
 
     void playerLostGame();
+
+    int getFloorNumber();
+
+    Room getRoom();
 }

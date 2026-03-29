@@ -13,6 +13,10 @@ import ulb.models.team.Team;
  * the controller to interact with rooms in a generic way.
  */
 public abstract class Room {
+    private Boolean isInBranch = false;
+    private int branchNumber = 0;
+    private boolean isCompleted = false;
+
     /**
      * Returns the enemy team associated with this room.
      *
@@ -47,4 +51,22 @@ public abstract class Room {
      * @throws Exception if the room activity fails
      */
     public abstract void doRoomActivity() throws Exception;
+
+    public Boolean getInBranch() {
+        return isInBranch;
+    }
+
+    public void setInBranch(Boolean inBranch) {
+        isInBranch = inBranch;
+    }
+
+    public int getBranchNumber() {
+        return branchNumber;
+    }
+
+    public void setBranchNumber(int branchNumber) {
+        this.branchNumber = branchNumber;
+    }
+    public boolean isCompleted(){return isCompleted;}
+    public void setIsCompleted(){this.isCompleted = true;}
 }

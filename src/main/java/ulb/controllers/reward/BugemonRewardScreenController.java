@@ -46,7 +46,7 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
     }
 
     @Override
-    public void onShow() {
+    public void beforeShow() {
         this.view.loadData();
     }
 

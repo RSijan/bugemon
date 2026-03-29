@@ -1,9 +1,14 @@
 package ulb.models.parsers;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import ulb.config.Config;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.attack.Attack;
 import ulb.models.Type;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,13 +23,8 @@ public class BugemonParser {
         List<Bugemon> bugedex = new ArrayList<>();
 
         try {
-            InputStream is = BugemonParser.class.getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
-            if (is == null) { throw new Exception("bugemons.json not found in resources"); }
-
-            String content;
-            try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
-                content = scanner.useDelimiter("\\A").next();
-            }
+            String filePath = "src/main/resources/ulb/assets/json/bugemons.json";
+            String content = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(filePath)));
 
             JSONObject root = new JSONObject(content);
             JSONArray jsonArray = root.getJSONArray("bugemons");
@@ -101,5 +101,53 @@ public class BugemonParser {
         }
 
         return bugedex;
+    }
+
+    public static void saveBugemon(String name, Type type, int hp, int attack,
+                                   int defence, int initiative,
+                                   List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
+
+        String filePath = "src/main/resources/ulb/assets/json/bugemons.json";
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        // Garder l'ordre des clés
+        ObjectNode root =
+                (ObjectNode) mapper.readTree(new java.io.File(filePath));
+
+        ArrayNode bugemons =
+                (ArrayNode) root.get("bugemons");
+
+        String id = name.toLowerCase().replaceAll(" ", "_");
+
+        // Extraire uniquement le nom du fichier à partir du sous-dossier /png
+        String spriteFileName = sprite.substring(sprite.indexOf(Config.BUGEMON_SPRITES_PATH) + Config.BUGEMON_SPRITES_PATH.length());
+
+        // Construire le nouveau bugemon dans le bon ordre
+        ObjectNode newBugmnToAdd = mapper.createObjectNode();
+        newBugmnToAdd.put("id", id);
+        newBugmnToAdd.put("nom", name);
+        newBugmnToAdd.put("type", type.name().charAt(0) + type.name().substring(1).toLowerCase());
+
+        ObjectNode stats = mapper.createObjectNode();
+        stats.put("pv", hp);
+        stats.put("attaque", attack);
+        stats.put("defense", defence);
+        stats.put("initiative", initiative);
+        newBugmnToAdd.set("stats", stats);
+
+        ArrayNode attaquesJson = mapper.createArrayNode();
+        for (Attack a : attacks) {
+            attaquesJson.add(a.getName().toLowerCase().replace(" ", "_").replace("-", "_"));
+        }
+
+        newBugmnToAdd.set("attaques", attaquesJson);
+        newBugmnToAdd.put("sprite", spriteFileName);
+        newBugmnToAdd.put("starter", isStarter);
+
+        bugemons.add(newBugmnToAdd);
+
+        // Écrire avec indentation
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(filePath), root);
     }
 }
