@@ -22,6 +22,7 @@ public class MetaController implements IMetaController {
 
     private final TowerFloorController towerFloorController;
     private final TitleScreenController titleScreenController;
+    private final AddBugemonScreenController addBugemonScreenController;
     private final BugemonRewardScreenController bugemonRewardScreenController;
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
@@ -32,10 +33,11 @@ public class MetaController implements IMetaController {
 
 
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, ControlledCombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
+        this.addBugemonScreenController = addBugemonScreenController;//todo reprendre ici
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.floorRewardScreenController = floorRewardScreenController;
@@ -54,6 +56,8 @@ public class MetaController implements IMetaController {
                 this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
                     this.teamManagementController.show(this.stage);
+            case ADD_BUGEMON_SCREEN ->
+                    this.addBugemonScreenController.show(this.stage);
             case Scenes.CONTROLLED_COMBAT_SCREEN ->
                 this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
@@ -81,6 +85,16 @@ public class MetaController implements IMetaController {
     @Override
     public void startNewGame() {
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
+    }
+
+    @Override
+    public void addBugemon() {
+        this.switchScene(Scenes.ADD_BUGEMON_SCREEN);
+    }
+
+    @Override
+    public void quitAddBugemon() {
+        this.switchScene(Scenes.TITLE_SCREEN);
     }
 
     @Override

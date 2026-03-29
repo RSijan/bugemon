@@ -11,6 +11,10 @@ public interface IMetaController {
 
     void startNewGame();
 
+    void addBugemon();
+
+    void quitAddBugemon();
+
     void quit();
 
     void selectTeam();
