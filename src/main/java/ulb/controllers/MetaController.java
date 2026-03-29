@@ -15,7 +15,7 @@ import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
-import ulb.models.team.Team;
+import ulb.models.tower.Room;
 
 @Singleton
 public class MetaController implements IMetaController {
@@ -109,12 +109,14 @@ public class MetaController implements IMetaController {
 
     @Override
     public void nextStep() throws Exception {
+        System.out.println("on arrive ici 4");
         towerFloorController.roomCompleted();
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
     @Override
     public void onCombatFinished(boolean playerWon) throws Exception {
+        System.out.println("on arrive ici 2");
         towerFloorController.onCombatFinished(playerWon);
     }
 
@@ -157,6 +159,14 @@ public class MetaController implements IMetaController {
 
     public void resetTeam(){
         this.teamManagementController.reset();
+    }
+
+    @Override
+    public int getFloorNumber(){return this.towerFloorController.getFloorNumber();}
+
+    @Override
+    public Room getRoom(){
+        return this.towerFloorController.getRoom();
     }
 
 }

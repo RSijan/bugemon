@@ -19,14 +19,12 @@ import java.util.List;
 
 @Singleton
 public class VictoryController extends Controller<VictoryView> {
-    private final TowerFloorController towerFloorController;
     private final PlayerState playerState;
 
 
     @Inject
-    public VictoryController(IMetaController metaController, TowerFloorController towerFloorController, PlayerState playerState) throws IOException {
+    public VictoryController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new VictoryView());
-        this.towerFloorController = towerFloorController;
         this.playerState = playerState;
         this.view.setVictoryController(this);
 
@@ -35,12 +33,12 @@ public class VictoryController extends Controller<VictoryView> {
 
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
-        int floorNumber = this.towerFloorController.getFloorNumber();
+        int floorNumber = this.metaController.getFloorNumber();
         List<Bugemon> playerTeamMembers = playerState.getPlayerTeam().getMembers();
         Team activeTeam = playerState.getPlayerTeam();
 
         int enemyTeamSize = playerTeamMembers.size();
-        boolean isBossFight = this.towerFloorController.getRoom() instanceof BossRoom;
+        boolean isBossFight = this.metaController.getRoom() instanceof BossRoom;
 
         int xpWon = level.calculateXpForLevel(floorNumber, enemyTeamSize, isBossFight);
         int totalParticipated = activeTeam.getParticipatedNumber();
