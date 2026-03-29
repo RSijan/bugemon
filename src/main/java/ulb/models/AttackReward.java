@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import ulb.utils.Log;
 
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;
@@ -37,7 +38,7 @@ public class AttackReward extends TargetedReward {
         if (indexToReplace != -1) {
             bugemon.replaceAttack(indexToReplace, attack);
         } else {
-            System.out.println("Index to replace not set in AttackReward");
+            Log.warn("Index to replace not set in AttackReward");
         }
     }
 
@@ -56,7 +57,7 @@ public class AttackReward extends TargetedReward {
         try {
             return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.error("Unable to load reward image", e);
             return null; // swagever
         }
     }

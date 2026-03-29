@@ -13,6 +13,7 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import ulb.utils.Log;
 
 public class GameObjectParser {
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -58,7 +59,7 @@ public class GameObjectParser {
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.error("Unable to parse game objects from " + filePath, e);
         }
 
         return objects;
@@ -96,7 +97,7 @@ public class GameObjectParser {
                     if (gameObject != null) {
                         inventory.put(gameObject, quantity);
                     } else {
-                        System.out.println("Objet inconnu dans inventaire_depart : " + gameObjectId);
+                        Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
                     }
                 }
             }

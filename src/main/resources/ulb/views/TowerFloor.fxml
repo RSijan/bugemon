@@ -12,5 +12,6 @@
         <HBox fx:id="gridContainer" alignment="CENTER" spacing="30" styleClass="transparentBackground">
             <Text text="Hello, World!"/>
         </HBox>
+        <AnchorPane fx:id="tokenContainer"/>
     </StackPane>
 </AnchorPane>

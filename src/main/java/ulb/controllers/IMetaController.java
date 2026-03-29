@@ -14,7 +14,7 @@ public interface IMetaController {
 
     void addBugemon();
 
-    void quitAddBugemon();
+    void returnTitleScreen();
 
     void quit();
 

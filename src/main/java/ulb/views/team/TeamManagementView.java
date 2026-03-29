@@ -11,7 +11,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import ulb.controllers.team.TeamManagementController;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.parsers.BugemonParser;
 import ulb.views.View;
 
 import java.io.IOException;

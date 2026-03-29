@@ -8,6 +8,7 @@ import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.team.Team;
 import ulb.models.parsers.GameObjectParser;
+import ulb.utils.Log;
 
 @Singleton
 public class PlayerState {
@@ -44,7 +45,7 @@ public class PlayerState {
      * @param dy how many tiles the player should move down
      */
     public void move(int dx, int dy) {
-        System.out.println("Player moved to : (" + dx + ", " + dy + ")");
+        Log.log("Player moved to : (" + dx + ", " + dy + ")");
         move(new Coordinates(dx, dy));
     }
 
@@ -53,7 +54,7 @@ public class PlayerState {
      * @param delta motion vector
      */
     public void move(Coordinates delta) {
-        System.out.println("Player moved to : (" + delta.x + ", " + delta.y + ")");
+        Log.log("Player moved to : (" + delta.x + ", " + delta.y + ")");
         position = position.add(delta);
     }
 
@@ -72,17 +73,12 @@ public class PlayerState {
     public void resetPlayerTeam() {
         playerTeam = new Team("");
         playerTeam.reset();
-        System.out.println("Team reset");
+        Log.log("Team reset");
     }
 
     public Team getPlayerTeam() {
         return playerTeam;
     }
-
-    public int getPlayerTeamSize() {
-        return playerTeam.getCurrentSize();
-    }
-
 
     public Inventory getInventory() {
         return inventory;
@@ -90,6 +86,10 @@ public class PlayerState {
 
     public Team getTeam() {
         return playerTeam;
+    }
+
+    public int getPlayerTeamSize() {
+        return playerTeam.getCurrentSize();
     }
 
     public void setPlayerTeam(Team team) {

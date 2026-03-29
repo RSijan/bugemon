@@ -4,9 +4,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-
-import java.io.IOException;
-
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,12 +14,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.util.Duration;
+
 import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
-
-import java.util.Map;
-
-import ulb.controllers.combat.ControlledCombatController;
 import ulb.models.Inventory;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
@@ -30,12 +24,15 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatStep;
 import ulb.models.combat.StepType;
 import ulb.views.View;
-import ulb.config.Config;
 import ulb.views.combat.components.SwitchMenu;
+import ulb.config.Config;
+import ulb.controllers.combat.CombatController;
 
+import java.io.IOException;
+import java.util.Map;
 import java.util.List;
 
-public class ControlledCombatFXMLController extends View {
+public class CombatView extends View {
     @FXML
     private ImageView playerSprite;
     @FXML
@@ -100,15 +97,15 @@ public class ControlledCombatFXMLController extends View {
     private GameObject selectedItem = null;
     private javafx.scene.layout.HBox selectedRow = null;
 
-    private ControlledCombatController controller;
+    private CombatController controller;
     private boolean isProcessingSteps = false;
 
-    public ControlledCombatFXMLController() throws IOException {
-        super(Config.CONTROLLED_COMBAT_FXML_PATH);
+    public CombatView() throws IOException {
+        super(Config.COMBAT_FXML_PATH);
         this.controller = null;
     }
 
-    public void setController(ControlledCombatController controller) {
+    public void setController(CombatController controller) {
         this.controller = controller;
     }
 

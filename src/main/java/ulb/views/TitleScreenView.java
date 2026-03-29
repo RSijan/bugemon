@@ -1,6 +1,5 @@
 package ulb.views;
 
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
@@ -8,19 +7,18 @@ import javafx.scene.image.ImageView;
 import javafx.scene.control.Button;
 import ulb.config.Config;
 import ulb.controllers.TitleScreenController;
-import ulb.models.bugemon.Bugemon;
 import ulb.utils.SpriteUtils;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
+import ulb.utils.Log;
 
 
 import static ulb.config.Config.TITLE_SCREEN_FXML_PATH;
 
 public class TitleScreenView extends View implements Initializable {
-
     private TitleScreenController controller;
 
     @FXML
@@ -74,7 +72,7 @@ public class TitleScreenView extends View implements Initializable {
             setImageFromBugemon(randomBugemonImage2, bugemons.get(1));
             setImageFromBugemon(randomBugemonImage3, bugemons.get(2));
         } catch (Exception e) {
-            System.out.println("Error loading random Bugemon images: " + e.getMessage());
+            Log.error("Error loading random Bugemon images", e);
         }
     }
 
@@ -83,7 +81,7 @@ public class TitleScreenView extends View implements Initializable {
             Image image = new Image(imagePath);
             imageView.setImage(image);
         } catch (Exception e) {
-            System.out.println("Error setting image for " + imagePath + ": " + e.getMessage());
+            Log.error("Error setting image for " + imagePath, e);
         }
     }
 
