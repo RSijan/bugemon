@@ -85,7 +85,6 @@ public class MetaController implements IMetaController {
     }
 
 
-
     @Override
     public void selectTeam(){
         this.teamManagementController.reset();

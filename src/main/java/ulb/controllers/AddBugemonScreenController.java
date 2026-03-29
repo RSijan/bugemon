@@ -33,6 +33,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     }
     public void showTitleScreen(){
+        view.resetFields();
         this.metaController.returnTitleScreen();
     }
 
@@ -66,6 +67,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
         try {
             saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
+            view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {
             view.showError("Erreur lors de la sauvegarde : " + e.getMessage());
@@ -117,9 +119,11 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     }
 
     public boolean bugemonExists(String name) {
+        String cleanName = name.trim();
+
         return bugemonSelector.getAvailableBugemons()
                 .stream()
-                .anyMatch(b -> b.getName().equalsIgnoreCase(name));
+                .anyMatch(b -> b.getName().trim().equalsIgnoreCase(cleanName));
     }
 }
 

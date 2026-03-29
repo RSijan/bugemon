@@ -21,6 +21,7 @@ import ulb.models.Inventory;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.combat.CombatStep;
 import ulb.models.combat.StepType;
 import ulb.views.View;
@@ -146,7 +147,8 @@ public class CombatView extends View {
 
     private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite, ImageView typeIcon) {
         if (b != null) {
-            name.setText(b.getName());
+            BugemonLevel level = b.getLevel();
+            name.setText(b.getName() + " (Lv. " + level.getLevel() + ") ");
             hpBar.setProgress((double) b.getCurrentHP() / b.getMaxHP());
             hpLabel.setText("HP: " + Integer.toString(b.getCurrentHP()) + "/" + Integer.toString(b.getMaxHP()));
             if (b.getImagePath() != null && !b.getImagePath().isEmpty()) {
