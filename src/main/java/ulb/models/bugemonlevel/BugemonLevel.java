@@ -3,10 +3,12 @@ package ulb.models.bugemonlevel;
 public class BugemonLevel {
     private int level;
     private int xp;
+    private boolean hasLeveledUp;
 
     public BugemonLevel() {
         this.level = 1;
         this.xp = 0;
+        this.hasLeveledUp = false;
     }
 
     /**
@@ -19,6 +21,18 @@ public class BugemonLevel {
      */
     public int getLevelUpXpRequired() {
         return (50 + 50 * (this.level - 1));
+    }
+
+    public boolean hasLeveledUp() {
+        return hasLeveledUp;
+    }
+
+    public void resetLeveledUp() {
+        this.hasLeveledUp = false;
+    }
+
+    public void markLeveledUp() {
+        this.hasLeveledUp = true;
     }
 
 
@@ -38,6 +52,7 @@ public class BugemonLevel {
             this.level++;
             this.xp -= xpRequired;
             xpRequired = this.getLevelUpXpRequired();
+            markLeveledUp();
         }
     }
 

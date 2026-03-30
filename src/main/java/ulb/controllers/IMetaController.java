@@ -30,6 +30,8 @@ public interface IMetaController {
 
     void playerWonGame();
 
+    void handleBugemonLevelUpRewards();
+
     void playerLostGame();
 
     int getFloorNumber();

@@ -147,8 +147,7 @@ public class CombatView extends View {
 
     private void updateSide(Bugemon b, Label name, ProgressBar hpBar, Label hpLabel, ImageView sprite, ImageView typeIcon) {
         if (b != null) {
-            BugemonLevel level = b.getLevel();
-            name.setText(b.getName() + " (Lv. " + level.getLevel() + ") ");
+            name.setText(b.getName() + " (Lv. " + b.getLevel() + ") ");
             hpBar.setProgress((double) b.getCurrentHP() / b.getMaxHP());
             hpLabel.setText("HP: " + Integer.toString(b.getCurrentHP()) + "/" + Integer.toString(b.getMaxHP()));
             if (b.getImagePath() != null && !b.getImagePath().isEmpty()) {

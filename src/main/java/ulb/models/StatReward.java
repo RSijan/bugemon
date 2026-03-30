@@ -12,19 +12,26 @@ import java.util.Random;
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
 public class StatReward extends TargetedReward {
-    public enum Statistic {
-        HP,
-        ATTACK,
-        DEFENSE,
-        INITIATIVE
-    }
-
     Statistic stat;
     int modifier;
-
     public StatReward(Statistic stat, int modifier) {
         this.stat = stat;
         this.modifier = modifier;
+    }
+
+    public static Reward getRandom() {
+        Random random = new Random();
+        Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
+        int modifier = random.nextInt(0, Config.MAX_STAT_UPGRADE);
+        return new StatReward(statistic, modifier);
+    }
+
+    public Statistic getStat() {
+        return stat;
+    }
+
+    public int getModifier() {
+        return modifier;
     }
 
     @Override
@@ -57,10 +64,10 @@ public class StatReward extends TargetedReward {
         }
     }
 
-    public static Reward getRandom() {
-        Random random = new Random();
-        Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
-        int modifier = random.nextInt(0, Config.MAX_STAT_UPGRADE);
-        return new StatReward(statistic, modifier);
+    public enum Statistic {
+        HP,
+        ATTACK,
+        DEFENSE,
+        INITIATIVE
     }
 }

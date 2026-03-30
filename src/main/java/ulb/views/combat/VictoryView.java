@@ -17,8 +17,10 @@ public class VictoryView extends View {
 
     @FXML
     private Button continueButton;
-    @FXML private Label totalXpLabel;
-    @FXML private VBox bugemonListFighter;
+    @FXML
+    private Label totalXpLabel;
+    @FXML
+    private VBox bugemonListFighter;
 
     public VictoryView() throws IOException {
         super(VICTORY_SCREEN_FXML_PATH);
@@ -27,14 +29,9 @@ public class VictoryView extends View {
     public void setVictoryController(VictoryController victoryController) {
         this.victoryController = victoryController;
         this.continueButton.setOnAction(e -> {
-            try {
-                victoryController.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            victoryController.continueGame();
         });
     }
-
     // Fonction pour remplir l'interface avec les données reçues du contrôleur
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);

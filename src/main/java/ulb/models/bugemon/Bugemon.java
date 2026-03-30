@@ -28,7 +28,7 @@ public class Bugemon {
     private int initiative;
     private Type type;
     private List<Attack> moveSet;
-    private BugemonLevel level;
+    private BugemonLevel levelData;
     private boolean hasFought;
 
 
@@ -47,9 +47,8 @@ public class Bugemon {
         this.defaultAttack = attack;
         this.defaultDefense = defense;
         this.defaultInitiative = initiative;
-        this.level = new BugemonLevel();
+        this.levelData = new BugemonLevel();
         this.hasFought = false;
-
     }
 
     public Bugemon(String imagePath) {
@@ -66,7 +65,7 @@ public class Bugemon {
         this.defaultAttack = 50;
         this.defaultDefense = 30;
         this.defaultInitiative = 20;
-        this.level = new BugemonLevel();
+        this.levelData = new BugemonLevel();
 
     }
 
@@ -121,6 +120,18 @@ public class Bugemon {
         return Objects.equals(this.name, bugemon.name);
     }
 
+    public boolean hasLeveledUp() {
+        return levelData.hasLeveledUp();
+    }
+
+    public void resetLeveledUp() {
+        levelData.resetLeveledUp();
+    }
+
+    public void markLeveledUp() {
+        levelData.markLeveledUp();
+    }
+
     /**
      * Updates the value of the specified stat by adding the given value.
      *
@@ -149,12 +160,9 @@ public class Bugemon {
         initiative = defaultInitiative;
     }
 
-    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated){
-        System.out.println(this.name + " earned " + this.level.calculateXpForLevel(floorNumber, enemyNumber, isBossFight)/totalParticipated + " XP");
-        int levelBefore = this.level.getLevel();
-        this.level.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
-        int levelAfter = this.level.getLevel();
-        if(levelAfter > levelBefore) restoreFullHP();
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
+        System.out.println(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
+        this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
     }
 
     public void restoreFullHP() {
@@ -216,14 +224,27 @@ public class Bugemon {
         return 100f / (100f + this.defense);
     }
 
-    public BugemonLevel getLevel() {
-        return this.level;
+    public int getLevel() {
+        return this.levelData.getLevel();
     }
-    public void resetCombatParticipation(){ this.hasFought = false;}
 
-    public void markCombatParticipation(){this.hasFought = true;}
+    public int getXp() {
+        return this.levelData.getXp();
+    }
 
-    public boolean hasParticipated(){return this.hasFought;}
+
+    public void resetCombatParticipation() {
+        this.hasFought = false;
+    }
+
+    public void markCombatParticipation() {
+        this.hasFought = true;
+    }
+
+    public boolean hasParticipated() {
+        return this.hasFought;
+    }
 
 
 }
+

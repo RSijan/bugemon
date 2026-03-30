@@ -17,6 +17,7 @@ public class Config {
     public static final String REPLACE_ATTACK_SCREEN_FXML_PATH = "/ulb/views/ReplaceAttackScreen.fxml";
     public static final String VICTORY_SCREEN_FXML_PATH = "/ulb/views/VictoryScreen.fxml";
     public static final String DEFEAT_SCREEN_FXML_PATH = "/ulb/views/DefeatScreen.fxml";
+    public static final String BUGEMON_LEVELUP_REWARDS_FXML_PATH = "/ulb/views/BugemonLevelUpRewards.fxml";
 
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
