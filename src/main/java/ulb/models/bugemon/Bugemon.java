@@ -171,7 +171,7 @@ public class Bugemon {
 
     @Override
     public String toString() {
-        return getName();
+        return getName() + " (Lv." + getLevel() + ")";
     }
 
 
