@@ -68,7 +68,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
     }
 
     public void loadData(Bugemon bugemon, List<List<TargetedReward>> rewards) {
-        bugemonInfoLabel.setText(bugemon + " a atteint le niveau " + bugemon.getLevel() + " !");
+        bugemonInfoLabel.setText(bugemon.getName() + " a atteint le niveau " + bugemon.getLevel() + " !");
         bugemonSprite.setImage(new Image(bugemon.getImagePath()));
 
         firstRewardButton.setText(formatRewardText(rewards.get(0)));
