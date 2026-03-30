@@ -17,6 +17,6 @@ public class DefeatController extends Controller<DefeatView> {
     }
 
     public void continueGame() throws Exception {
-        this.metaController.onCombatFinished();
+        this.metaController.onCombatFinished(false);
     }
 }

@@ -6,23 +6,19 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 
+import org.junit.Assert;
 import org.junit.Test;
 
-import ulb.PlayerState;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatResult;
-import ulb.models.combat.CombatStep;
-import ulb.models.combat.StepType;
 import ulb.models.team.Team;
 
-public class AutoCombatTest {
-    PlayerState testPlayerState = new PlayerState();
-    CombatEngine testAutoCombat = new CombatEngine(testPlayerState);
+public class CombatEngineTest {
+    CombatEngine testAutoCombat = new CombatEngine();
 
     @Test
     public void testIsCombatFinishedInitially(){
@@ -35,24 +31,6 @@ public class AutoCombatTest {
         CombatResult result = testAutoCombat.getCombatResult();
         assertNull("Winning team should be null before combat ends", result.getWinningTeam());
         assertNull("Losing team should be null before combat ends", result.getLosingTeam());
-    }
-
-    @Test
-    public void testFinishCombatSetsResultAndQueuesEndStep() {
-        Team winner = new Team("winningTeam");
-        Team loser = new Team("losingTeam");
-
-        testAutoCombat.finishCombat(winner, loser);
-
-        assertTrue("Combat should be finished after finishCombat()", testAutoCombat.isCombatFinished());
-        assertEquals("Winning team should be stored in result", winner,
-                testAutoCombat.getCombatResult().getWinningTeam());
-        assertEquals("Losing team should be stored in result", loser, testAutoCombat.getCombatResult().getLosingTeam());
-
-        CombatStep endStep = testAutoCombat.nextStep();
-        assertEquals("First queued step should be END", StepType.END, endStep.getStepType());
-        // Updated to French message
-        assertTrue("END message should contain win message", endStep.getMessage().contains("Vous avez perdu !"));
     }
 
     @Test
@@ -109,5 +87,13 @@ public class AutoCombatTest {
 
         assertSame("Player team should be updated", player, testAutoCombat.getPlayerTeam());
         assertSame("Enemy team should be updated", enemy, testAutoCombat.getEnemyTeam());
+    }
+
+    @Test
+    public void firstToHitIsBugWithHigherInitiative() {
+        Bugemon firstBug = new Bugemon("FirstBug", 50, 20, 15, 30, Type.PYRO, "first.png");
+        Bugemon secondBug = new Bugemon("SecondBug", 40, 25, 10, 10, Type.AQUA, "second.png");
+
+        Assert.assertEquals(firstBug, testAutoCombat.getFirstToHit(firstBug,secondBug));
     }
 }

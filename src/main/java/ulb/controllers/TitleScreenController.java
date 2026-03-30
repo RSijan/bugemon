@@ -17,6 +17,9 @@ public class TitleScreenController extends Controller<TitleScreenView> {
     public void selectTeam() {
         this.metaController.selectTeam();
     }
+
+    public void addBugemon() {this.metaController.addBugemon();}
+
     public void quitGame() {
         this.metaController.quit();
     }

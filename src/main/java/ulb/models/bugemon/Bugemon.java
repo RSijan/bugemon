@@ -8,6 +8,9 @@ import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.attack.Stat;
+import ulb.models.bugemonlevel.BugemonLevel;
+import ulb.utils.Log;
+
 
 /**
  * Represents a Bugemon. Each Bugemon has a name, HP, attack, defense, speed, type, and a set of attacks it can use in battle.
@@ -25,6 +28,8 @@ public class Bugemon {
     private int initiative;
     private Type type;
     private List<Attack> moveSet;
+    private BugemonLevel levelData;
+    private boolean hasFought;
 
 
     public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
@@ -42,7 +47,8 @@ public class Bugemon {
         this.defaultAttack = attack;
         this.defaultDefense = defense;
         this.defaultInitiative = initiative;
-
+        this.levelData = new BugemonLevel();
+        this.hasFought = false;
     }
 
     public Bugemon(String imagePath) {
@@ -59,6 +65,7 @@ public class Bugemon {
         this.defaultAttack = 50;
         this.defaultDefense = 30;
         this.defaultInitiative = 20;
+        this.levelData = new BugemonLevel();
 
     }
 
@@ -113,40 +120,16 @@ public class Bugemon {
         return Objects.equals(this.name, bugemon.name);
     }
 
-    public double getEffectivenessAgainst(Type otherType) {
+    public boolean hasLeveledUp() {
+        return levelData.hasLeveledUp();
+    }
 
-        double effectiveness = 1;
-        switch (this.type) {
-            case AQUA:
-                if (otherType == Type.FLORA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.PYRO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case PYRO:
-                if (otherType == Type.AQUA) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.LITHO) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case LITHO:
-                if (otherType == Type.PYRO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.FLORA) {
-                    effectiveness = 1.5;
-                }
-                break;
-            case FLORA:
-                if (otherType == Type.LITHO) {
-                    effectiveness = 0.75;
-                } else if (otherType == Type.AQUA) {
-                    effectiveness = 1.5;
-                }
-                break;
-        }
-        return effectiveness;
+    public void resetLeveledUp() {
+        levelData.resetLeveledUp();
+    }
+
+    public void markLeveledUp() {
+        levelData.markLeveledUp();
     }
 
     /**
@@ -177,13 +160,18 @@ public class Bugemon {
         initiative = defaultInitiative;
     }
 
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
+        System.out.println(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
+        this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
+    }
+
     public void restoreFullHP() {
         this.currentHP = this.maxHP;
     }
 
     @Override
     public String toString() {
-        return getName();
+        return getName() + " (Lv." + getLevel() + ")";
     }
 
 
@@ -228,4 +216,35 @@ public class Bugemon {
         return this.moveSet;
     }
 
+    public float getAttackFactor() {
+        return (this.attack + 100f) / 100f;
+    }
+
+    public float getDefenseFactor() {
+        return 100f / (100f + this.defense);
+    }
+
+    public int getLevel() {
+        return this.levelData.getLevel();
+    }
+
+    public int getXp() {
+        return this.levelData.getXp();
+    }
+
+
+    public void resetCombatParticipation() {
+        this.hasFought = false;
+    }
+
+    public void markCombatParticipation() {
+        this.hasFought = true;
+    }
+
+    public boolean hasParticipated() {
+        return this.hasFought;
+    }
+
+
 }
+

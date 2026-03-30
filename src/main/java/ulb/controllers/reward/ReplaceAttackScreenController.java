@@ -40,7 +40,7 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
     }
 
     @Override
-    public void onShow() {
+    public void beforeShow() {
         this.view.loadData();
     }
 

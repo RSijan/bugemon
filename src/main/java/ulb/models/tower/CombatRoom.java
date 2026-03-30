@@ -7,15 +7,43 @@ import ulb.models.parsers.BugemonParser;
 import java.util.List;
 import java.util.Collections;
 
+/**
+ * Represents a combat room in the tower.
+ *
+ * <p>A combat room generates an enemy team that the player must defeat.
+ * The composition of the team depends on the number of bugemons specified
+ * before entering the room.
+ *
+ * <p>This class defines the default behavior for combat encounters.
+ * Specialized rooms (e.g., boss rooms) may extend and customize this behavior.
+ */
 public class CombatRoom extends Room {
     private int bugemonNumber = 0;
     private Team ennemyTeam;
 
+    /**
+     * Executes the room activity by generating the enemy team.
+     *
+     * @throws Exception if the team generation fails
+     */
     @Override
     public void doRoomActivity() throws Exception {
         this.ennemyTeam = this.generateEnemyTeam();
     }
 
+    /**
+     * Generates a random enemy team for the combat.
+     *
+     * <p>This method:
+     * <ul>
+     *     <li>Retrieves all available bugemons</li>
+     *     <li>Shuffles them randomly</li>
+     *     <li>Selects a subset based on the configured number</li>
+     *     <li>Limits the team size to a maximum of 6 bugemons</li>
+     * </ul>
+     *
+     * @return the generated enemy team
+     */
     public Team generateEnemyTeam() {
         List<Bugemon> allBugemons = BugemonParser.extractBugedex();
         Collections.shuffle(allBugemons);
@@ -28,11 +56,25 @@ public class CombatRoom extends Room {
         return enemyTeam;
     }
 
+    /**
+     * Sets the number of bugemons to include in the enemy team.
+     *
+     * @param size number of bugemons to generate
+     */
+    @Override
     public void setBugemonNumber(int size){
         this.bugemonNumber = size;
     }
 
-    public Team getEnnemyTeam() {
+    /**
+     * Returns the enemy team generated for this combat.
+     *
+     * @return enemy team
+     */
+    @Override
+    public Team getEnemyTeam() {
         return ennemyTeam;
     }
 }
+
+

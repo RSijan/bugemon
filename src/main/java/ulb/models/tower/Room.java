@@ -1,6 +1,72 @@
 package ulb.models.tower;
 
-public abstract class Room {
+import ulb.models.team.Team;
 
+/**
+ * Abstract representation of a room in the tower.
+ *
+ * <p>A room defines a step in the player's progression through a floor.
+ * Each specific type of room (e.g., combat, reward, boss) implements
+ * its own behavior through {@link #doRoomActivity()}.
+ *
+ * <p>This class provides a common interface for all room types, allowing
+ * the controller to interact with rooms in a generic way.
+ */
+public abstract class Room {
+    private Boolean isInBranch = false;
+    private int branchNumber = 0;
+    private boolean isCompleted = false;
+
+    /**
+     * Returns the enemy team associated with this room.
+     *
+     * <p>By default, rooms do not contain enemies and return null.
+     * Combat-related rooms override this method to provide an enemy team.
+     *
+     * @return the enemy team, or null if not applicable
+     */
+    public Team getEnemyTeam() {
+        return null;
+    }
+
+    /**
+     * Sets the number of bugemons to be used in the room.
+     *
+     * <p>This method is mainly used by combat rooms to configure
+     * the size of the enemy team. Other room types may ignore it.
+     *
+     * @param size number of bugemons
+     */
+    public void setBugemonNumber(int size){}
+
+    /**
+     * Executes the main activity of the room.
+     *
+     * <p>This method defines the behavior of the room, such as:
+     * <ul>
+     *     <li>Generating enemies (combat rooms)</li>
+     *     <li>Generating rewards (compensation rooms)</li>
+     * </ul>
+     *
+     * @throws Exception if the room activity fails
+     */
     public abstract void doRoomActivity() throws Exception;
+
+    public Boolean getInBranch() {
+        return isInBranch;
+    }
+
+    public void setInBranch(Boolean inBranch) {
+        isInBranch = inBranch;
+    }
+
+    public int getBranchNumber() {
+        return branchNumber;
+    }
+
+    public void setBranchNumber(int branchNumber) {
+        this.branchNumber = branchNumber;
+    }
+    public boolean isCompleted(){return isCompleted;}
+    public void setIsCompleted(){this.isCompleted = true;}
 }

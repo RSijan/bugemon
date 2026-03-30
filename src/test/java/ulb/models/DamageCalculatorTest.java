@@ -5,13 +5,8 @@ import org.junit.Test;
 import org.junit.experimental.runners.Enclosed;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-
 import ulb.models.attack.Attack;
-import ulb.models.attack.AttackEffect;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.DamageCalculator;
-import ulb.models.Type;
-
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -28,17 +23,6 @@ public class DamageCalculatorTest {
 
         // FLORA vs AQUA = bonus 1.5
         Assert.assertEquals(1.5f, dmg.getMultiplier(), 0.0001);
-    }
-
-    @Test
-    public void firstToHitIsBugWithHigherInitiative() {
-        Bugemon firstBug = new Bugemon("FirstBug", 50, 20, 15, 30, Type.PYRO, "first.png");
-        Bugemon secondBug = new Bugemon("SecondBug", 40, 25, 10, 10, Type.AQUA, "second.png");
-        Attack attack = new Attack("Leaf Blade", 30, Type.FLORA, null);
-
-        DamageCalculator dmg = new DamageCalculator(firstBug, secondBug, attack);
-
-        Assert.assertEquals(firstBug, dmg.getFirstToHit());
     }
 
     @Test

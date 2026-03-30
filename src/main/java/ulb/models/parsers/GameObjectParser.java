@@ -6,13 +6,14 @@ import ulb.models.*;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
+import ulb.models.GameObject;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import ulb.utils.Log;
 
 public class GameObjectParser {
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -20,6 +21,7 @@ public class GameObjectParser {
     /**
      * Parses a JSON file containing the game objects.
      * The function builds the corresponding GameObject and GameObjectEffect instances.
+     *
      * @param filePath path to the JSON file containing the game objects
      * @return a Map associating each object's id (String) with the corresponding GameObject
      */
@@ -39,64 +41,25 @@ public class GameObjectParser {
                 String category = node.get("categorie").asText();
                 String sprite = node.get("sprite").asText();
 
-                // Effet
-                JsonNode effetNode = node.get("effet");
-                if (effetNode == null) {
+                JsonNode effectNode = node.get("effet");
+                if (effectNode == null) {
                     throw new IllegalArgumentException("Objet sans effet: " + id);
                 }
 
-                String typeString = effetNode.get("type").asText();
+                EffectType effectType = parseEffectType(effectNode.get("type").asText());
+                TargetType targetType = parseTargetType(effectNode.get("cible").asText());
+                int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
+                Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
+                int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
+                EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
 
-                EffectType type = switch (typeString) {
-                    case "soin" -> EffectType.HEAL;
-                    case "stat_modifier" -> EffectType.STAT_MODIFIER;
-                    case "reset_malus" -> EffectType.RESET_MALUS;
-                    default -> throw new IllegalArgumentException("Type inconnu: " + typeString);
-                };
-
-                String targetString = effetNode.get("cible").asText();
-                TargetType target = switch (targetString) {
-                    case "lanceur" -> TargetType.SELF;
-                    case "adversaire" -> TargetType.ENEMY;
-                    default -> throw new IllegalArgumentException("Cible inconnue: " + targetString);
-                };
-
-                int value = 0;
-                Stat stat = null;
-                int modifier = 0;
-                EffectDuration duration = null;
-                if (effetNode.has("valeur"))
-                    value = effetNode.get("valeur").asInt();
-
-                if (effetNode.has("stat")) {
-                    String statString = effetNode.get("stat").asText();
-                    stat = switch (statString) {
-                        case "attaque" -> Stat.ATTACK;
-                        case "defense" -> Stat.DEFENSE;
-                        case "initiative" -> Stat.INITIATIVE;
-                        default -> throw new IllegalArgumentException("Stat inconnue: " + statString);
-                    };
-                }
-
-
-                if (effetNode.has("modificateur"))
-                    modifier = effetNode.get("modificateur").asInt();
-
-                if (effetNode.has("duree")) {
-                    String durationString = effetNode.get("duree").asText();
-                    duration = switch (durationString){
-                        case "permanent" -> EffectDuration.PERMANENT;
-                        default -> throw new IllegalArgumentException("durée inconnue: " + durationString);
-                    };
-                }
-
-                GameObjectEffect effect = new GameObjectEffect(type, target, value, stat, modifier, duration);
+                GameObjectEffect effect = new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
                 GameObject gameObject = new GameObject(id, name, description, category, effect, sprite);
                 objects.put(id, gameObject);
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.error("Unable to parse game objects from " + filePath, e);
         }
 
         return objects;
@@ -134,13 +97,13 @@ public class GameObjectParser {
                     if (gameObject != null) {
                         inventory.put(gameObject, quantity);
                     } else {
-                        System.out.println("Objet inconnu dans inventaire_depart : " + gameObjectId);
+                        Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
                     }
                 }
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Impossible de parser l'inventaire : " + filePath);
         }
 
         return inventory;
@@ -154,6 +117,64 @@ public class GameObjectParser {
      */
     public static Map<GameObject, Integer> parseStartingInventory(URL filePath) {
         return parseStartingInventory(filePath, parseGameObjects(filePath));
+    }
+
+    /**
+     * Converts a string into an EffectType enum.
+     * @param s string representation of the effect type
+     * @return corresponding EffectType
+     * @throws IllegalArgumentException if the type is unknown
+     */
+    private static EffectType parseEffectType(String s) {
+        return switch (s) {
+            case "soin" -> EffectType.HEAL;
+            case "stat_modifier" -> EffectType.STAT_MODIFIER;
+            case "reset_malus" -> EffectType.RESET_MALUS;
+            default -> throw new IllegalArgumentException("Type inconnu: " + s);
+        };
+    }
+
+    /**
+     * Converts a string into a TargetType enum.
+     * @param s string representation of the target type
+     * @return corresponding TargetType
+     * @throws IllegalArgumentException if the target is unknown
+     */
+    private static TargetType parseTargetType(String s) {
+        return switch (s) {
+            case "lanceur" -> TargetType.SELF;
+            case "adversaire" -> TargetType.ENEMY;
+            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
+        };
+    }
+
+    /**
+     * Converts a string into a Stat enum.
+     * @param s string representation of the stat
+     * @return corresponding Stat
+     * @throws IllegalArgumentException if the stat is unknown
+     */
+    private static Stat parseStat(String s) {
+        return switch (s) {
+            case "attaque" -> Stat.ATTACK;
+            case "defense" -> Stat.DEFENSE;
+            case "initiative" -> Stat.INITIATIVE;
+            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
+        };
+    }
+
+
+    /**
+     * Converts a string into an EffectDuration enum.
+     * @param s string representation of the duration
+     * @return corresponding EffectDuration
+     * @throws IllegalArgumentException if the duration is unknown
+     */
+    private static EffectDuration parseEffectDuration(String s) {
+        return switch (s) {
+            case "permanent" -> EffectDuration.PERMANENT;
+            default -> throw new IllegalArgumentException("Durée inconnue: " + s);
+        };
     }
 }
 

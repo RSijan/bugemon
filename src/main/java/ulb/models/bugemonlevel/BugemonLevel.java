@@ -1,0 +1,107 @@
+package ulb.models.bugemonlevel;
+
+public class BugemonLevel {
+    private int level;
+    private int xp;
+    private boolean hasLeveledUp;
+
+    public BugemonLevel() {
+        this.level = 1;
+        this.xp = 0;
+        this.hasLeveledUp = false;
+    }
+
+    /**
+     * Calculates the amount of experience points required to reach the next level.
+     * <p>
+     * This follows the linear progression formula: 50 + 50 * (n - 1),
+     * where 'n' is the current level of the Bugemon.
+     * </p>
+     * @return The total XP threshold required to level up from the current level.
+     */
+    public int getLevelUpXpRequired() {
+        return (50 + 50 * (this.level - 1));
+    }
+
+    public boolean hasLeveledUp() {
+        return hasLeveledUp;
+    }
+
+    public void resetLeveledUp() {
+        this.hasLeveledUp = false;
+    }
+
+    public void markLeveledUp() {
+        this.hasLeveledUp = true;
+    }
+
+
+    /**
+     * Processes the Bugemon's accumulated experience to determine if any level-ups have occurred.
+     * <p>
+     * This method uses a loop to handle cases where the Bugemon gains enough XP to
+     * increase multiple levels at once. For each level gained, the required XP
+     * for that specific level is subtracted from the total, and the threshold
+     * is recalculated for the next level.
+     * </p>
+     * @see #getLevelUpXpRequired()
+     */
+    public void updateLevel() {
+        int xpRequired = this.getLevelUpXpRequired();
+        while (this.xp >= xpRequired) {
+            this.level++;
+            this.xp -= xpRequired;
+            xpRequired = this.getLevelUpXpRequired();
+            markLeveledUp();
+        }
+    }
+
+    /**
+     * Calculates the total experience points earned for completing a battle.
+     * The formula scales linearly with the floor depth and the number of enemies.
+     * @param floorNumber the current floor level in the dungeon (higher floors yield more XP)
+     * @param enemyNumber the total count of enemies defeated during the encounter
+     * @param isBossFight true if the encounter is a boss fight, false for standard encounters
+     * @return the total calculated XP (Base 30 * floor * multiplier * enemy count)
+     */
+    public int calculateXpForLevel(int floorNumber, int enemyNumber, boolean isBossFight) {
+        return 30 * floorNumber * this.getBattleTypeXpMultiplier(isBossFight) * enemyNumber;
+    }
+
+    /**
+     * @param isBossFight true if the fight is a boss fight, false otherwise
+     * @return the xp multiplier for the battle type (2 for boss fights, 1 otherwise)
+     */
+    public int getBattleTypeXpMultiplier(boolean isBossFight) {
+        return isBossFight ? 2 : 1;
+    }
+
+    /**
+     * Calculates and grants experience points (XP) to the Bugemon after a victorious battle.
+     * <p>
+     * The XP gain is based on the floor level, the number of enemies, and whether
+     * the encounter was a boss fight. It automatically triggers a level check
+     * once the XP is added.
+     * </p>
+     *
+     * @param floorNumber  The current floor number where the battle took place.
+     * @param enemyNumber  The total number of opponents faced during the encounter.
+     * @param isBossFight  True if the battle was against a boss (doubles the XP),
+     * false for a normal encounter.
+     * @see #getBattleTypeXpMultiplier(boolean)
+     * @see #updateLevel()
+     */
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
+        int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
+        this.xp += xpTotal/totalParticipated;
+        this.updateLevel();
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public int getXp() {
+        return xp;
+    }
+}
