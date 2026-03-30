@@ -52,7 +52,17 @@ public class VictoryController extends Controller<VictoryView> {
         this.view.displayStats(xpWon, bugemonLines);
     }
 
-    public void continueGame() {
-       this.metaController.handleBugemonLevelUpRewards();
+    public void continueGame() throws Exception {
+        boolean hasABugemonLeveledUp = false;
+        for (Bugemon bugemon : playerState.getPlayerTeam().getMembers()) {
+            if (bugemon.hasLeveledUp()) {
+                hasABugemonLeveledUp = true;
+                this.metaController.handleBugemonLevelUpRewards();
+                break;
+            }
+        }
+        if (!hasABugemonLeveledUp) {
+            this.metaController.onCombatFinished(true);
+        }
     }
 }

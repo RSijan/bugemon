@@ -29,7 +29,11 @@ public class VictoryView extends View {
     public void setVictoryController(VictoryController victoryController) {
         this.victoryController = victoryController;
         this.continueButton.setOnAction(e -> {
-            victoryController.continueGame();
+            try {
+                victoryController.continueGame();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
         });
     }
     // Fonction pour remplir l'interface avec les données reçues du contrôleur
@@ -46,6 +50,6 @@ public class VictoryView extends View {
 
     @Override
     protected String getTitle() {
-        return "Victory";
+        return "Victoire";
     }
 }

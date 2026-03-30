@@ -31,7 +31,7 @@
             </Label>
         </VBox>
 
-        <HBox alignment="CENTER_RIGHT" GridPane.rowIndex="1">
+        <HBox alignment="CENTER" GridPane.rowIndex="1">
             <padding>
                 <Insets right="40.0"/>
             </padding>
