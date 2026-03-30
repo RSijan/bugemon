@@ -103,7 +103,7 @@ public class CombatController extends Controller<CombatView>{
 
     public List<String> getPlayerTeamNames() {
         return getPlayerTeamBugemon().stream()
-                .map(Bugemon::getName)
+                .map(b -> b.getName() + " (Lv. " + b.getLevel() + ")")
                 .toList();
     }
 
