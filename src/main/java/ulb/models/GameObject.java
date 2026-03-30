@@ -65,6 +65,13 @@ public class GameObject {
         return Objects.hashCode(id);
     }
 
+
+
+    /**
+     * Applies the effect of this attack to the given Bugemons.
+     * @param ally the Bugemon using the attack
+     * @param enemy the target Bugemon
+     */
     public void applyEffect(Bugemon ally, Bugemon enemy) {
         if (effect == null) return;
         effect.applyGameObjectEffect(ally, enemy);

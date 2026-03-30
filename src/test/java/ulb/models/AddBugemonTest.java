@@ -1,0 +1,126 @@
+package ulb.models;
+
+import org.junit.Test;
+import ulb.models.attack.Attack;
+import ulb.models.attack.AttackEffect;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.parsers.BugemonParser;
+import org.junit.After;
+import org.junit.Before;
+import java.nio.file.StandardCopyOption;
+
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class AddBugemonTest {
+
+    private static final String FILE_PATH = "src/main/resources/ulb/assets/json/bugemons.json";
+    private static final String BACKUP_PATH = "src/main/resources/ulb/assets/json/bugemons_backup.json";
+
+    @Before
+    public void backupJson() throws Exception {
+        Files.copy(Paths.get(FILE_PATH), Paths.get(BACKUP_PATH), StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    @After
+    public void restoreJson() throws Exception {
+        Files.copy(Paths.get(BACKUP_PATH), Paths.get(FILE_PATH), StandardCopyOption.REPLACE_EXISTING);
+        Files.deleteIfExists(Paths.get(BACKUP_PATH));
+    }
+
+    /**
+     * Verifies that a newly created Bugemon can be found in the bugedex after saving it.
+     */
+    @Test
+    public void canFoundNewBugemonAfterCreation() throws Exception {
+        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+        BugemonParser.saveBugemon("TestStarter", Type.FLORA, 100, 50, 40, 30,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/florachu.png", true);
+
+        List<Bugemon> bugedex = BugemonParser.extractBugedex();
+        boolean found = bugedex.stream().anyMatch(b -> b.getName().equals("TestStarter"));
+        assertTrue(found);
+    }
+
+    /**
+     * Verifies that the attacks are correctly saved in the JSON file.
+     * Attack names should be converted to snake_case (e.g. "Fouet Liane" -> "fouet_liane").
+     */
+    @Test
+    public void checkingAttacks() throws Exception {
+        Attack attack1 = new Attack("Attaque 1", 40, Type.FLORA, new AttackEffect());
+        Attack attack2 = new Attack("Attaque 2", 50, Type.PYRO, new AttackEffect());
+        Attack attack3 = new Attack("Attaque 3", 60, Type.LITHO, new AttackEffect());
+
+        BugemonParser.saveBugemon("TestMon3Attaques", Type.FLORA, 100, 50, 40, 30,
+                List.of(attack1, attack2, attack3),
+                "src/main/resources/ulb/assets/png/florachu.png", false);
+
+        String content = new String(Files.readAllBytes(Paths.get(FILE_PATH)));
+        assertTrue(content.contains("\"attaque_1\""));
+        assertTrue(content.contains("\"attaque_2\""));
+        assertTrue(content.contains("\"attaque_3\""));
+    }
+
+    /**
+     * Verifies that the bugedex size increases by exactly 1 after saving a new Bugemon.
+     */
+    @Test
+    public void sizeIncreasingAfterSaveBugemon() throws Exception {
+        Attack attack = new Attack("Kaméhaméha", 1000, Type.PYRO, new AttackEffect());
+
+        int sizeBefore = BugemonParser.extractBugedex().size();
+
+        BugemonParser.saveBugemon("Gogeta", Type.PYRO, 100, 100, 100, 100,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/florachu.png", false);
+
+        int sizeAfter = BugemonParser.extractBugedex().size();
+
+        assertEquals(sizeAfter, sizeBefore + 1);
+    }
+
+    /**
+     * Verifies that two Bugemons saved consecutively are both present in the bugedex.
+     */
+    @Test
+    public void saveBugemon_deuxBugemonsALaSuite() throws Exception {
+        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+
+        BugemonParser.saveBugemon("TestMonA", Type.FLORA, 100, 50, 40, 30,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/florachu.png", false);
+
+        BugemonParser.saveBugemon("TestMonB", Type.PYRO, 80, 60, 35, 55,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/exceflam.png", false);
+
+        List<Bugemon> bugedex = BugemonParser.extractBugedex();
+        boolean foundA = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonA"));
+        boolean foundB = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonB"));
+
+        assertTrue(foundA);
+        assertTrue(foundB);
+    }
+
+    /**
+     * Verifies that adding the same Bugemon twice throws an exception.
+     */
+    @Test(expected = Exception.class)
+    public void saveBugemon_ajouterDeuxFoisLeMeme() throws Exception {
+        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+
+        BugemonParser.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/florachu.png", false);
+
+        BugemonParser.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
+                List.of(attack),
+                "src/main/resources/ulb/assets/png/florachu.png", false);
+    }
+}
