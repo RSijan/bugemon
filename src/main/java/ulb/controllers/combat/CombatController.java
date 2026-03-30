@@ -153,7 +153,9 @@ public class CombatController extends Controller<CombatView>{
 
     /** Returns the display name of every Bugémon in the player's team. */
     public List<String> getPlayerTeamNames() {
-        return getPlayerTeamBugemon().stream().map(Bugemon::getName).toList();
+        return getPlayerTeamBugemon().stream()
+                .map(b -> b.getName() + " (Lv. " + b.getLevel() + ")")
+                .toList();
     }
 
     // ── Private helpers ──
