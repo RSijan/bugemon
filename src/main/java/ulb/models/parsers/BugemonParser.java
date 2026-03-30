@@ -19,6 +19,13 @@ import java.util.*;
 import ulb.utils.Log;
 
 public class BugemonParser {
+
+    /**
+     * Reads the bugemons.json file and returns a list of all Bugemons.
+     * Florachu is duplicated as required for the client demo.
+     *
+     * @return a list of all Bugemons from the JSON file
+     */
     public static List<Bugemon> extractBugedex() {
         Map<String, Attack> allAttacks = AttackParser.extractAttacks();
         List<Bugemon> bugedex = new ArrayList<>();
@@ -103,6 +110,21 @@ public class BugemonParser {
         return bugedex;
     }
 
+    /**
+     * Saves a new Bugemon to the bugemons.json file.
+     * Throws an exception if a Bugemon with the same name already exists.
+     *
+     * @param name       the name of the Bugemon
+     * @param type       the type of the Bugemon (FLORA, PYRO, AQUA, LITHO)
+     * @param hp         the health points of the Bugemon
+     * @param attack     the attack stat of the Bugemon
+     * @param defence    the defence stat of the Bugemon
+     * @param initiative the initiative stat of the Bugemon
+     * @param attacks    the list of attacks the Bugemon knows
+     * @param sprite     the absolute path to the sprite image
+     * @param isStarter  whether the Bugemon is a starter
+     * @throws Exception if the Bugemon already exists or if the file cannot be written
+     */
     public static void saveBugemon(String name, Type type, int hp, int attack,
                                    int defence, int initiative,
                                    List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
@@ -110,20 +132,18 @@ public class BugemonParser {
         String filePath = "src/main/resources/ulb/assets/json/bugemons.json";
 
         ObjectMapper mapper = new ObjectMapper();
+        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(filePath));
+        ArrayNode bugemons = (ArrayNode) root.get("bugemons");
 
-        // Garder l'ordre des clés
-        ObjectNode root =
-                (ObjectNode) mapper.readTree(new java.io.File(filePath));
-
-        ArrayNode bugemons =
-                (ArrayNode) root.get("bugemons");
+        for (JsonNode bugemon : bugemons) {
+            if (bugemon.get("nom").asText().equalsIgnoreCase(name)) {
+                throw new Exception("Ce Bugemon existe déjà");
+            }
+        }
 
         String id = name.toLowerCase().replaceAll(" ", "_");
-
-        // Extraire uniquement le nom du fichier à partir du sous-dossier /png
         String spriteFileName = sprite.substring(sprite.indexOf(Config.BUGEMON_SPRITES_PATH) + Config.BUGEMON_SPRITES_PATH.length());
 
-        // Construire le nouveau bugemon dans le bon ordre
         ObjectNode newBugmnToAdd = mapper.createObjectNode();
         newBugmnToAdd.put("id", id);
         newBugmnToAdd.put("nom", name);
@@ -147,7 +167,6 @@ public class BugemonParser {
 
         bugemons.add(newBugmnToAdd);
 
-        // Écrire avec indentation
         mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(filePath), root);
     }
 }

@@ -47,13 +47,13 @@ public class GameObjectParser {
                 }
 
                 EffectType effectType = parseEffectType(effectNode.get("type").asText());
-                TargetType target = parseTargetType(effectNode.get("cible").asText());
+                TargetType targetType = parseTargetType(effectNode.get("cible").asText());
                 int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
                 Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
                 int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-                EffectDuration duration = effectNode.has("duree") ? parseDuration(effectNode.get("duree").asText()) : null;
+                EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
 
-                GameObjectEffect effect = new GameObjectEffect(effectType, target, value, stat, modifier, duration);
+                GameObjectEffect effect = new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
                 GameObject gameObject = new GameObject(id, name, description, category, effect, sprite);
                 objects.put(id, gameObject);
             }
@@ -119,6 +119,12 @@ public class GameObjectParser {
         return parseStartingInventory(filePath, parseGameObjects(filePath));
     }
 
+    /**
+     * Converts a string into an EffectType enum.
+     * @param s string representation of the effect type
+     * @return corresponding EffectType
+     * @throws IllegalArgumentException if the type is unknown
+     */
     private static EffectType parseEffectType(String s) {
         return switch (s) {
             case "soin" -> EffectType.HEAL;
@@ -128,6 +134,12 @@ public class GameObjectParser {
         };
     }
 
+    /**
+     * Converts a string into a TargetType enum.
+     * @param s string representation of the target type
+     * @return corresponding TargetType
+     * @throws IllegalArgumentException if the target is unknown
+     */
     private static TargetType parseTargetType(String s) {
         return switch (s) {
             case "lanceur" -> TargetType.SELF;
@@ -136,6 +148,12 @@ public class GameObjectParser {
         };
     }
 
+    /**
+     * Converts a string into a Stat enum.
+     * @param s string representation of the stat
+     * @return corresponding Stat
+     * @throws IllegalArgumentException if the stat is unknown
+     */
     private static Stat parseStat(String s) {
         return switch (s) {
             case "attaque" -> Stat.ATTACK;
@@ -145,7 +163,14 @@ public class GameObjectParser {
         };
     }
 
-    private static EffectDuration parseDuration(String s) {
+
+    /**
+     * Converts a string into an EffectDuration enum.
+     * @param s string representation of the duration
+     * @return corresponding EffectDuration
+     * @throws IllegalArgumentException if the duration is unknown
+     */
+    private static EffectDuration parseEffectDuration(String s) {
         return switch (s) {
             case "permanent" -> EffectDuration.PERMANENT;
             default -> throw new IllegalArgumentException("Durée inconnue: " + s);
