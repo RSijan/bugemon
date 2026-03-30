@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 
 import static ulb.config.Config.ADD_BUGEMON_FXML_PATH;
+import static ulb.config.Config.BUGEMON_SPRITES_PATH;
 
 
 public class AddBugemonScreenView extends View implements Initializable {
@@ -67,7 +68,10 @@ public class AddBugemonScreenView extends View implements Initializable {
     @FXML
     private Button saveBugemonButton;
 
-
+    /**
+     * Constructor: loads the FXML view and initializes back button and save button actions.
+     * @throws IOException if the FXML file cannot be loaded
+     */
     public AddBugemonScreenView() throws IOException {
         super(ADD_BUGEMON_FXML_PATH);
         this.controller = null;
@@ -77,11 +81,20 @@ public class AddBugemonScreenView extends View implements Initializable {
         }));
     }
 
+    /**
+     * @return the window title as a String
+     */
     @Override
     protected String getTitle() {
         return "Ajouter un Bugemon";
     }
 
+
+    /**
+     * Initializes UI components after FXML loading.
+     * @param url location used to resolve relative paths
+     * @param resourceBundle resources for localization
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         typeComboBox.getItems().addAll(Type.PYRO, Type.LITHO, Type.FLORA, Type.AQUA);
@@ -89,22 +102,37 @@ public class AddBugemonScreenView extends View implements Initializable {
         backButton.setOnAction(e -> controller.showTitleScreen());
     }
 
+    /**
+     * Sets the controller associated with this view.
+     * @param controller the AddBugemonScreenController instance
+     */
     public void setController(AddBugemonScreenController controller) {
         this.controller = controller;
     }
 
+    /**
+     * Populates all attack ComboBoxes with available attacks.
+     * @param attacks list of available Attack objects
+     */
     public void setAttacks(List<Attack> attacks) {
         attack1ComboBox.getItems().setAll(attacks);
         attack2ComboBox.getItems().setAll(attacks);
         attack3ComboBox.getItems().setAll(attacks);
     }
 
+    /**
+     * Initializes validation to prevent selecting duplicate attacks.
+     */
     private void setupAttackValidation() {
         setupComboBox(attack1ComboBox);
         setupComboBox(attack2ComboBox);
         setupComboBox(attack3ComboBox);
     }
 
+    /**
+     * Adds a listener to a ComboBox to prevent duplicate attack selection.
+     * @param comboBox the ComboBox to apply validation on
+     */
     private void setupComboBox(ComboBox<Attack> comboBox) {
         comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
 
@@ -122,6 +150,12 @@ public class AddBugemonScreenView extends View implements Initializable {
         });
     }
 
+    /**
+     * Checks if the selected attack is already chosen in another ComboBox.
+     * @param selected the selected Attack
+     * @param source the ComboBox where the selection was made
+     * @return true if duplicate found, false otherwise
+     */
     private boolean isDuplicate(Attack selected, ComboBox<Attack> source) {
         if (selected == null) return false;
 
@@ -132,6 +166,11 @@ public class AddBugemonScreenView extends View implements Initializable {
         return false;
     }
 
+
+    /**
+     * Opens a file chooser to select a sprite image.
+     * Ensures the file is located in the png assets folder.
+     */
     @FXML
     private void handleChooseSprite() {
         FileChooser fileChooser = new FileChooser();
@@ -141,7 +180,7 @@ public class AddBugemonScreenView extends View implements Initializable {
         );
 
         // Forcer l'ouverture dans le dossier png
-        File pngFolder = new File("src/main/resources/ulb/assets/png");
+        File pngFolder = new File("src/main/resources/ulb/assets/png"); //todo config
         if (pngFolder.exists()) {
             fileChooser.setInitialDirectory(pngFolder);
         }
@@ -154,10 +193,14 @@ public class AddBugemonScreenView extends View implements Initializable {
                 showError("Le sprite doit être dans le dossier png");
                 return;
             }
-            spriteField.setText("/ulb/assets/png/" + file.getName());
+            spriteField.setText(BUGEMON_SPRITES_PATH + file.getName());
         }
     }
 
+    /**
+     * Retrieves user input, validates it, and creates a Bugemon via the controller.
+     * Displays an error if numeric values are invalid.
+     */
     @FXML
     private void handleSave() {
 
@@ -191,6 +234,10 @@ public class AddBugemonScreenView extends View implements Initializable {
         }
     }
 
+    /**
+     * Displays an error alert dialog.
+     * @param message the error message to display
+     */
     public void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Erreur");
@@ -199,6 +246,10 @@ public class AddBugemonScreenView extends View implements Initializable {
         alert.showAndWait();
     }
 
+    /**
+     * Displays a success alert dialog.
+     * @param message the success message to display
+     */
     public void showSuccess(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Succès");
@@ -207,6 +258,9 @@ public class AddBugemonScreenView extends View implements Initializable {
         alert.showAndWait();
     }
 
+    /**
+     * Resets all input fields to their default state.
+     */
     public void resetFields() {
         nameField.clear();
         typeComboBox.setValue(null);
