@@ -27,7 +27,6 @@ public class VictoryController extends Controller<VictoryView> {
         this.view.setVictoryController(this);
 
     }
-
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();
