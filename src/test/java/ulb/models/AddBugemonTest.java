@@ -37,7 +37,7 @@ public class AddBugemonTest {
      */
     @Test
     public void canFoundNewBugemonAfterCreation() throws Exception {
-        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+        Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
         BugemonParser.saveBugemon("TestStarter", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", true);
@@ -53,9 +53,9 @@ public class AddBugemonTest {
      */
     @Test
     public void checkingAttacks() throws Exception {
-        Attack attack1 = new Attack("Attaque 1", 40, Type.FLORA, new AttackEffect());
-        Attack attack2 = new Attack("Attaque 2", 50, Type.PYRO, new AttackEffect());
-        Attack attack3 = new Attack("Attaque 3", 60, Type.LITHO, new AttackEffect());
+        Attack attack1 = new Attack("attaque 1","Attaque 1", 40, Type.FLORA, new AttackEffect());
+        Attack attack2 = new Attack("attaque 2","Attaque 2", 50, Type.PYRO, new AttackEffect());
+        Attack attack3 = new Attack("attaque 3","Attaque 3", 60, Type.LITHO, new AttackEffect());
 
         BugemonParser.saveBugemon("TestMon3Attaques", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack1, attack2, attack3),
@@ -72,7 +72,7 @@ public class AddBugemonTest {
      */
     @Test
     public void sizeIncreasingAfterSaveBugemon() throws Exception {
-        Attack attack = new Attack("Kaméhaméha", 1000, Type.PYRO, new AttackEffect());
+        Attack attack = new Attack("kaméhaméha","Kaméhaméha", 1000, Type.PYRO, new AttackEffect());
 
         int sizeBefore = BugemonParser.extractBugedex().size();
 
@@ -90,7 +90,7 @@ public class AddBugemonTest {
      */
     @Test
     public void saveBugemon_deuxBugemonsALaSuite() throws Exception {
-        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+        Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
 
         BugemonParser.saveBugemon("TestMonA", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
@@ -113,7 +113,7 @@ public class AddBugemonTest {
      */
     @Test(expected = Exception.class)
     public void saveBugemon_ajouterDeuxFoisLeMeme() throws Exception {
-        Attack attack = new Attack("Fouet Liane", 40, Type.FLORA, new AttackEffect());
+        Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
 
         BugemonParser.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
