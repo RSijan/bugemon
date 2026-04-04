@@ -91,7 +91,7 @@ public class BugemonTest {
     public void testLearnAttack() throws MoveSetFullException {
         Bugemon bugemon = createBugemon();
         AttackEffect testAttackEffect = new AttackEffect();
-        Attack testAttack = new Attack("testAttack", 10, Type.PYRO, testAttackEffect);
+        Attack testAttack = new Attack("testAttack","testAttack", 10, Type.PYRO, testAttackEffect);
 
         bugemon.learnAttack(testAttack);
         assertEquals("The learned attack's name should be testAttack", "testAttack", testAttack.getName());
