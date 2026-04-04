@@ -8,7 +8,7 @@ import ulb.models.attack.AttackEffect;
 
 public class AttackTest {
 
-    Attack testAttack = new Attack("Test Attack", 50, Type.PYRO, new AttackEffect());
+    Attack testAttack = new Attack("test attack","Test Attack", 50, Type.PYRO, new AttackEffect());
 
     @Test
     public void testGetName() {

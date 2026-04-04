@@ -14,9 +14,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import ulb.utils.Log;
+
+import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 public class BugemonParser {
 
@@ -27,7 +30,12 @@ public class BugemonParser {
      * @return a list of all Bugemons from the JSON file
      */
     public static List<Bugemon> extractBugedex() {
-        Map<String, Attack> allAttacks = AttackParser.extractAttacks();
+        URL url = BugemonParser.class.getResource(ATTACKS_JSON_PATH);
+        List<Attack> attacks = AttackParser.parseAttacks(url);
+        Map<String, Attack> allAttacks = new HashMap<>();
+        for (Attack a : attacks) {
+            allAttacks.put(a.getId(), a);
+        }
         List<Bugemon> bugedex = new ArrayList<>();
 
         try {
