@@ -5,23 +5,26 @@ import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 
 /**
- * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.
+ * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
  */
 public class Attack {
+    private final String id;
     private final String name;
     private final int power;
     private final Type type;
     private final AttackEffect effect;
 
     /**
-     * Creates a new Attack with the specified name, power, type, and effect.
+     * Creates a new Attack with the specified id, name, power, type, and effect.
      *
+     * @param id
      * @param name
      * @param power
      * @param type
      * @param effect
      */
-    public Attack(String name, int power, Type type, AttackEffect effect) {
+    public Attack(String id, String name, int power, Type type, AttackEffect effect) {
+        this.id = id;
         this.name = name;
         this.power = power;
         this.type = type;
@@ -29,20 +32,26 @@ public class Attack {
     }
 
     /**
-     * Checks if this attack is equal to another object. Two attacks are considered equal if they have the same name, power, type, and effect.
+     * Checks if this attack is equal to another object. Two attacks are considered equal if they have the same id.
      */
     @Override
     public boolean equals(Object obj) {
         if (!(obj instanceof Attack))
             return false;
         Attack other = (Attack) obj;
-        return this.name.equals(other.name) &&
-                this.power == other.power &&
-                this.type == other.type;
+        return this.id.equals(other.id);
     }
 
 
     // Getters
+    /**
+     * Returns the id of the attack.
+     *
+     * @return the attack id
+     */
+    public String getId() {
+        return id;
+    }
 
     /**
      * Returns the name of the attack.
@@ -94,3 +103,4 @@ public class Attack {
     }
 
 }
+
