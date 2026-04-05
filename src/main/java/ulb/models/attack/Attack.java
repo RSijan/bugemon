@@ -5,7 +5,7 @@ import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 
 /**
- * Represents an attack that a Bugemon can use in battle. Each attack has a name, power, type, and an effect.
+ * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
  */
 public class Attack {
     private final String id;
@@ -103,3 +103,4 @@ public class Attack {
     }
 
 }
+

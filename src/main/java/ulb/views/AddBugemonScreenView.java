@@ -13,6 +13,7 @@ import ulb.models.attack.Attack;
 
 import java.io.File;
 
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.io.IOException;
@@ -66,7 +67,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     @FXML
     private Button saveBugemonButton;
-    
+
     public interface Listener {
 
         void showTitleScreen();
@@ -185,22 +186,31 @@ public class AddBugemonScreenView extends View implements Initializable {
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif")
         );
 
-        // Forcer l'ouverture dans le dossier png
-        File pngFolder = new File("src/main/resources/ulb/assets/png"); //todo config
+        File pngFolder = new File("src/main/resources/ulb/assets/png");
         if (pngFolder.exists()) {
             fileChooser.setInitialDirectory(pngFolder);
         }
 
         File file = fileChooser.showOpenDialog(null);
 
-        if (file != null) {
-            // Vérifier que le fichier est bien dans le dossier png
-            if (!file.getAbsolutePath().contains("png")) {
-                showError("Le sprite doit être dans le dossier png");
-                return;
-            }
-            spriteField.setText(BUGEMON_SPRITES_PATH + file.getName());
+        if (file == null) return;
+
+        Path filePath = file.toPath().normalize();
+        Path pngPath = pngFolder.toPath().toAbsolutePath().normalize();
+        Path forbiddenPath = pngPath.resolve("typeImages").normalize();
+
+        if (!filePath.startsWith(pngPath)) {
+            showError("Le sprite doit être dans le dossier png");
+            return;
         }
+
+        if (filePath.startsWith(forbiddenPath)) {
+            showError("Le sprite ne doit pas être dans le dossier png/typeImages");
+            return;
+        }
+
+        Path relativePath = pngPath.relativize(filePath);
+        spriteField.setText(BUGEMON_SPRITES_PATH + relativePath.toString().replace("\\", "/"));
     }
 
     /**
