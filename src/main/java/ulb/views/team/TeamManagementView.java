@@ -9,7 +9,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import ulb.controllers.team.TeamManagementController;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
@@ -23,21 +22,36 @@ import static ulb.config.Config.TEAM_MANAGEMENT_FXML_PATH;
 
 public class TeamManagementView extends View implements Initializable {
 
-    private TeamManagementController teamManagementController;
+    private Listener listener;
 
     @FXML private GridPane teamGrid;
     @FXML private GridPane availableGrid;
     @FXML private Button continueButton;
 
+    public interface Listener {
+
+        void confirmTeam();
+
+        List<Bugemon> getCurrentTeam();
+
+        List<Bugemon> getBugedex();
+
+        boolean isSelected(Bugemon b);
+
+        boolean removeBugemon(Bugemon b);
+
+        boolean addBugemon(Bugemon b);
+    }
+    
     public TeamManagementView() throws IOException {
         super(TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
-            if (teamManagementController != null) teamManagementController.confirmTeam();
+            if (listener != null) listener.confirmTeam();
         });
     }
 
-    public void setTeamManagementController(TeamManagementController teamManagementController) {
-        this.teamManagementController = teamManagementController;
+    public void setListener(Listener listener) {
+        this.listener = listener;
     }
 
     public void reset() {
@@ -50,7 +64,7 @@ public class TeamManagementView extends View implements Initializable {
 
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
-        List<Bugemon> teamMembers = this.teamManagementController.getCurrentTeam();
+        List<Bugemon> teamMembers = this.listener.getCurrentTeam();
 
         int col = 0, row = 0;
         for (int i = 0; i < 6; i++) {
@@ -80,7 +94,7 @@ public class TeamManagementView extends View implements Initializable {
 
     private void displayCatalog() {
         availableGrid.getChildren().clear();
-        List<Bugemon> bugedex = this.teamManagementController.getBugedex();
+        List<Bugemon> bugedex = this.listener.getBugedex();
 
         int col = 0, row = 0;
         for (Bugemon b : bugedex) {
@@ -108,11 +122,11 @@ public class TeamManagementView extends View implements Initializable {
 
     private void handleSelection(Bugemon b, javafx.scene.layout.StackPane cell) {
         boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
-        boolean isSpeciesAlreadyInTeam = this.teamManagementController.isSelected(b);
+        boolean isSpeciesAlreadyInTeam = this.listener.isSelected(b);
 
         if (isCurrentCellSelected) {
             // This specific bugemon is selected, we remove it
-            if (this.teamManagementController.removeBugemon(b)) {
+            if (this.listener.removeBugemon(b)) {
                 fillGridTeam();
                 updateCellStyle(cell, b);
             }
@@ -121,7 +135,7 @@ public class TeamManagementView extends View implements Initializable {
             triggerDuplicateWarning(cell, b);
         } else {
             // None of the cases above, we try to add the bugemon
-            if (this.teamManagementController.addBugemon(b)) {
+            if (this.listener.addBugemon(b)) {
                 fillGridTeam();
                 updateCellStyle(cell, b);
             } else {
@@ -156,7 +170,7 @@ public class TeamManagementView extends View implements Initializable {
     }
 
     private boolean isThisSpecificInstanceInTeam(Bugemon b) {
-        return this.teamManagementController.getCurrentTeam().stream().anyMatch(member -> member == b);
+        return this.listener.getCurrentTeam().stream().anyMatch(member -> member == b);
     }
 
     @Override

@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.List;
 
 @Singleton
-public class TeamManagementController extends Controller<TeamManagementView> {
+public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener{
 
     private final PlayerState playerState;
     private final BugemonSelector bugemonSelector;
@@ -23,7 +23,7 @@ public class TeamManagementController extends Controller<TeamManagementView> {
         super(metaController, new TeamManagementView());
         this.playerState = playerState;
         this.bugemonSelector = new BugemonSelector();
-        this.view.setTeamManagementController(this);
+        this.view.setListener(this);
         this.view.reset();
     }
 

@@ -13,7 +13,7 @@ import static ulb.config.Config.VICTORY_SCREEN_FXML_PATH;
 
 public class VictoryView extends View {
 
-    private VictoryController victoryController;
+    private Listener listener;
 
     @FXML
     private Button continueButton;
@@ -22,15 +22,19 @@ public class VictoryView extends View {
     @FXML
     private VBox bugemonListFighter;
 
+    public interface Listener {
+
+    }
+
     public VictoryView() throws IOException {
         super(VICTORY_SCREEN_FXML_PATH);
     }
 
-    public void setVictoryController(VictoryController victoryController) {
-        this.victoryController = victoryController;
+    public void setListener(VictoryController listener) {
+        this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                victoryController.continueGame();
+                listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
