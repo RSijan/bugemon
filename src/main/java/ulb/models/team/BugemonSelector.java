@@ -1,71 +1,32 @@
 package ulb.models.team;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-import ulb.config.Config;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
-import ulb.models.parsers.BugemonParser;
+import ulb.repositories.AttackRepository;
+import ulb.repositories.BugemonRepository;
+import ulb.services.BugemonService;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.Scanner;
 import ulb.utils.Log;
 
 
+@Singleton
 public class BugemonSelector {
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
+    private final BugemonService bugemonService;
 
     public BugemonSelector() {
-        currentTeam = new Team(""); //TODO
-        availableBugemons = extractAllBugemons(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
-        this.currentTeam = new Team("");
-        this.availableBugemons = BugemonParser.extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this(new BugemonService(new BugemonRepository(new AttackRepository())));
     }
 
-    public static List<Bugemon> extractAllBugemons() {
-        List<Bugemon> bugedex = new ArrayList<>();
-
-        try {
-            InputStream is = BugemonSelector.class.getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
-
-            if (is == null) {
-                throw new Exception("File not found in resources");
-            }
-
-            String content;
-            try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
-                content = scanner.useDelimiter("\\A").next();
-            }
-
-            JSONObject root = new JSONObject(content);
-            JSONArray jsonArray = root.getJSONArray("bugemons");
-
-            for (int i = 0; i < jsonArray.length(); i++) {
-                JSONObject obj = jsonArray.getJSONObject(i);
-                JSONObject stats = obj.getJSONObject("stats");
-
-                String spriteName = obj.getString("sprite");
-                String fullPath = Config.BUGEMON_SPRITES_PATH + spriteName;
-
-                // TEST
-                String nom = obj.getString("nom");
-                int pv = stats.getInt("pv");
-                int attaque = stats.getInt("attaque");
-                int defense = stats.getInt("defense");
-                int initiative = stats.getInt("initiative");
-                Type type = Type.valueOf(obj.getString("type").toUpperCase());
-                Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
-                bugedex.add(b1);
-            }
-        } catch (Exception e) {
-            Log.error("Error while reading file", e);
-        }
-        return bugedex;
+    @Inject
+    public BugemonSelector(BugemonService bugemonService) {
+        this.bugemonService = bugemonService;
+        this.currentTeam = new Team("");
+        this.availableBugemons = bugemonService.getBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
     }
 
     public boolean selectBugemon(Bugemon b) {
@@ -94,7 +55,7 @@ public class BugemonSelector {
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
-        this.availableBugemons = BugemonParser.extractBugedex();
+        this.availableBugemons = bugemonService.getBugedex();
 
     }
 

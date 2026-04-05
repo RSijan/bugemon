@@ -1,8 +1,10 @@
 package ulb.models.tower;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.repositories.AttackRepository;
+import ulb.repositories.BugemonRepository;
 import ulb.models.team.Team;
-import ulb.models.parsers.BugemonParser;
+import ulb.services.BugemonService;
 
 import java.util.List;
 import java.util.Collections;
@@ -18,6 +20,7 @@ import java.util.Collections;
  * Specialized rooms (e.g., boss rooms) may extend and customize this behavior.
  */
 public class CombatRoom extends Room {
+    private static final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
     private int bugemonNumber = 0;
     private Team ennemyTeam;
 
@@ -45,7 +48,7 @@ public class CombatRoom extends Room {
      * @return the generated enemy team
      */
     public Team generateEnemyTeam() {
-        List<Bugemon> allBugemons = BugemonParser.extractBugedex();
+        List<Bugemon> allBugemons = bugemonService.getBugedex();
         Collections.shuffle(allBugemons);
         Team enemyTeam = new Team("Enemy Team");
 

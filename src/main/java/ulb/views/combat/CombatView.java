@@ -21,7 +21,6 @@ import ulb.models.combat.StepType;
 import ulb.views.View;
 import ulb.views.combat.components.SwitchMenu;
 import ulb.config.Config;
-import ulb.controllers.combat.CombatController;
 
 import java.io.IOException;
 import java.util.Map;
@@ -57,7 +56,7 @@ public class CombatView extends View {
     @FXML private Button useItemButton;
 
     // ── Internal state ───────────────────────────────────────────────────────────
-    private CombatController controller;
+    private Listener listener;
     private SwitchMenu switchMenu;
     private List<Button> attackButtons;
     private List<Button> switchButtons;
@@ -71,6 +70,35 @@ public class CombatView extends View {
             "-fx-padding:5;-fx-cursor:hand;-fx-background-color:transparent;";
     private static final String ROW_SELECTED_STYLE = "-fx-border-color:#4a86b8;-fx-border-width:2;" +
             "-fx-padding:4;-fx-cursor:hand;-fx-background-color:#e6f2ff;";
+
+    public interface Listener {
+
+        Bugemon getActivePlayerBugemon();
+
+        Bugemon getActiveEnemyBugemon();
+
+        List<Attack> getPlayerAttacks();
+
+        CombatStep getNextStep();
+
+        void endCombat();
+
+        boolean isForcedSwitch();
+
+        boolean isCombatFinished();
+
+        Map<GameObject, Integer> getInventoryMap();
+
+        void useItem(GameObject selectedItem, Bugemon activePlayerBugemon);
+
+        List<String> getPlayerTeamNames();
+
+        List<Bugemon> getPlayerTeamBugemon();
+
+        void executeAttack(Attack attack);
+
+        void executeSwitch(Bugemon selected);
+    }
 
     /**
      * Groups the five UI nodes that represent one side of the combat display,
@@ -86,8 +114,8 @@ public class CombatView extends View {
     }
 
     /** Injects the controller; must be called before {@link #initializeUI()}. */
-    public void setController(CombatController controller) {
-        this.controller = controller;
+    public void setListener(Listener listener) {
+        this.listener = listener;
     }
 
     /** Returns the window title displayed for this view. */
@@ -123,8 +151,8 @@ public class CombatView extends View {
 
     /** Refreshes both sides of the combat display from the current game state. */
     public void updateUI() {
-        updateSide(controller.getActivePlayerBugemon(), playerUI);
-        updateSide(controller.getActiveEnemyBugemon(), enemyUI);
+        updateSide(listener.getActivePlayerBugemon(), playerUI);
+        updateSide(listener.getActiveEnemyBugemon(), enemyUI);
     }
 
     // ── Reset & update helpers ─────────────────────────────────────────────────
@@ -234,7 +262,7 @@ public class CombatView extends View {
      * Wires hover handlers that display effectiveness hints for each attack button.
      */
     private void setupAttackHover() {
-        List<Attack> attacks = controller.getPlayerAttacks();
+        List<Attack> attacks = listener.getPlayerAttacks();
         for (int i = 0; i < attackButtons.size(); i++) {
             Button btn = attackButtons.get(i);
             Attack atk = i < attacks.size() ? attacks.get(i) : null;
@@ -252,13 +280,13 @@ public class CombatView extends View {
             effectivenessLabel.setText("");
             return;
         }
-        Bugemon enemy = controller.getActiveEnemyBugemon();
+        Bugemon enemy = listener.getActiveEnemyBugemon();
         if (enemy == null) {
             effectivenessLabel.setText("");
             return;
         }
         float multiplier = new DamageCalculator(
-                controller.getActivePlayerBugemon(), enemy, attack).getMultiplier();
+                listener.getActivePlayerBugemon(), enemy, attack).getMultiplier();
         applyEffectivenessStyle(multiplier);
     }
 
@@ -294,7 +322,7 @@ public class CombatView extends View {
 
     /** Processes one queued combat step, or finishes the step loop. */
     private void processSingleStep(Timeline timeline) {
-        CombatStep step = controller.getNextStep();
+        CombatStep step = listener.getNextStep();
         if (step != null)
             handleStep(step, timeline);
         else
@@ -314,7 +342,7 @@ public class CombatView extends View {
         timeline.stop();
         combatLogArea.appendText("Combat terminé ! " + step.getMessage() + "\n");
         try {
-            controller.endCombat();
+            listener.endCombat();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -324,9 +352,9 @@ public class CombatView extends View {
     private void handleNoMoreSteps(Timeline timeline) {
         timeline.stop();
         isProcessingSteps = false;
-        if (controller.isForcedSwitch())
+        if (listener.isForcedSwitch())
             onSwitchBugemonClicked();
-        else if (!controller.isCombatFinished())
+        else if (!listener.isCombatFinished())
             showMainMenu();
     }
 
@@ -401,7 +429,7 @@ public class CombatView extends View {
         if (isProcessingSteps)
             return;
         mainMenu.setVisible(false);
-        List<Attack> attacks = controller.getPlayerAttacks();
+        List<Attack> attacks = listener.getPlayerAttacks();
         for (int i = 0; i < attackButtons.size(); i++) {
             setAttackButton(attackButtons.get(i), i < attacks.size() ? attacks.get(i) : null);
         }
@@ -416,7 +444,7 @@ public class CombatView extends View {
             return;
         mainMenu.setVisible(false);
         initItemMenu();
-        populateInventory(controller.getInventoryMap());
+        populateInventory(listener.getInventoryMap());
         itemMenu.setVisible(true);
     }
 
@@ -426,24 +454,24 @@ public class CombatView extends View {
         if (selectedItem == null)
             return;
         onBackClicked();
-        controller.useItem(selectedItem, controller.getActivePlayerBugemon());
+        listener.useItem(selectedItem, listener.getActivePlayerBugemon());
         processNextStepWithDelay();
     }
 
     /** Opens the Bugémon switch menu. */
     @FXML
     public void onSwitchBugemonClicked() {
-        if (isProcessingSteps && !controller.isForcedSwitch())
+        if (isProcessingSteps && !listener.isForcedSwitch())
             return;
         mainMenu.setVisible(false);
-        switchMenu.show(controller.getPlayerTeamNames());
+        switchMenu.show(listener.getPlayerTeamNames());
         updateSwitchButtonStates();
     }
 
     /** Disables switching to the currently active Bugemon. */
     private void updateSwitchButtonStates() {
-        List<Bugemon> team = controller.getPlayerTeamBugemon();
-        Bugemon active = controller.getActivePlayerBugemon();
+        List<Bugemon> team = listener.getPlayerTeamBugemon();
+        Bugemon active = listener.getActivePlayerBugemon();
         for (int i = 0; i < switchButtons.size(); i++) {
             Button button = switchButtons.get(i);
             if (i < team.size()) {
@@ -471,18 +499,18 @@ public class CombatView extends View {
     public void onFleeClicked(){
         if (isProcessingSteps)
             return;
-        controller.endCombat();
+        listener.endCombat();
     }
 
     /** Executes the attack bound to the clicked button. */
     @FXML
     public void onAttackButtonClicked(ActionEvent event) {
         int index = attackButtons.indexOf((Button) event.getSource());
-        List<Attack> attacks = controller.getPlayerAttacks();
+        List<Attack> attacks = listener.getPlayerAttacks();
         if (index < 0 || index >= attacks.size())
             return;
         onBackClicked();
-        controller.executeAttack(attacks.get(index));
+        listener.executeAttack(attacks.get(index));
         processNextStepWithDelay();
     }
 
@@ -496,14 +524,14 @@ public class CombatView extends View {
     @FXML
     public void onSwitchButtonClicked(ActionEvent event) {
         int index = switchButtons.indexOf((Button) event.getSource());
-        List<Bugemon> team = controller.getPlayerTeamBugemon();
+        List<Bugemon> team = listener.getPlayerTeamBugemon();
         if (index < 0 || index >= team.size()) return;
-        Bugemon active = controller.getActivePlayerBugemon();
+        Bugemon active = listener.getActivePlayerBugemon();
         Bugemon selected = team.get(index);
         if (selected == active) return;
         if (!selected.isAlive()) return;
         onBackClicked();
-        controller.executeSwitch(selected);
+        listener.executeSwitch(selected);
         processNextStepWithDelay();
     }
 }

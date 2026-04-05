@@ -5,15 +5,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 
-import ulb.controllers.AddBugemonScreenController;
+
 import ulb.models.Type;
 
 import javafx.stage.FileChooser;
-import javafx.stage.Stage;
 import ulb.models.attack.Attack;
 
 import java.io.File;
 
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.io.IOException;
@@ -27,7 +27,7 @@ import static ulb.config.Config.BUGEMON_SPRITES_PATH;
 
 public class AddBugemonScreenView extends View implements Initializable {
 
-    private AddBugemonScreenController controller;
+    private Listener listener;
     private boolean isUpdating = false;
 
     @FXML
@@ -68,14 +68,21 @@ public class AddBugemonScreenView extends View implements Initializable {
     @FXML
     private Button saveBugemonButton;
 
+    public interface Listener {
+
+        void showTitleScreen();
+
+        void createBugemon(String name, Type type, int hp, int attack, int defense, int initiative, List<Attack> attacks, String sprite, boolean isStarter);
+    }
+
     /**
      * Constructor: loads the FXML view and initializes back button and save button actions.
      * @throws IOException if the FXML file cannot be loaded
      */
     public AddBugemonScreenView() throws IOException {
         super(ADD_BUGEMON_FXML_PATH);
-        this.controller = null;
-        this.backButton.setOnAction((e -> this.controller.showTitleScreen()));
+        this.listener = null;
+        this.backButton.setOnAction((e -> this.listener.showTitleScreen()));
         this.saveBugemonButton.setOnAction((e -> {
             this.handleSave();
         }));
@@ -99,15 +106,15 @@ public class AddBugemonScreenView extends View implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         typeComboBox.getItems().addAll(Type.PYRO, Type.LITHO, Type.FLORA, Type.AQUA);
         setupAttackValidation();
-        backButton.setOnAction(e -> controller.showTitleScreen());
+        backButton.setOnAction(e -> listener.showTitleScreen());
     }
 
     /**
      * Sets the controller associated with this view.
-     * @param controller the AddBugemonScreenController instance
+     * @param listener the AddBugemonScreenController instance
      */
-    public void setController(AddBugemonScreenController controller) {
-        this.controller = controller;
+    public void setListener(Listener listener) {
+        this.listener = listener;
     }
 
     /**
@@ -179,22 +186,31 @@ public class AddBugemonScreenView extends View implements Initializable {
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif")
         );
 
-        // Forcer l'ouverture dans le dossier png
-        File pngFolder = new File("src/main/resources/ulb/assets/png"); //todo config
+        File pngFolder = new File("src/main/resources/ulb/assets/png");
         if (pngFolder.exists()) {
             fileChooser.setInitialDirectory(pngFolder);
         }
 
         File file = fileChooser.showOpenDialog(null);
 
-        if (file != null) {
-            // Vérifier que le fichier est bien dans le dossier png
-            if (!file.getAbsolutePath().contains("png")) {
-                showError("Le sprite doit être dans le dossier png");
-                return;
-            }
-            spriteField.setText(BUGEMON_SPRITES_PATH + file.getName());
+        if (file == null) return;
+
+        Path filePath = file.toPath().normalize();
+        Path pngPath = pngFolder.toPath().toAbsolutePath().normalize();
+        Path forbiddenPath = pngPath.resolve("typeImages").normalize();
+
+        if (!filePath.startsWith(pngPath)) {
+            showError("Le sprite doit être dans le dossier png");
+            return;
         }
+
+        if (filePath.startsWith(forbiddenPath)) {
+            showError("Le sprite ne doit pas être dans le dossier png/typeImages");
+            return;
+        }
+
+        Path relativePath = pngPath.relativize(filePath);
+        spriteField.setText(BUGEMON_SPRITES_PATH + relativePath.toString().replace("\\", "/"));
     }
 
     /**
@@ -223,7 +239,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
             boolean isStarter = starterCheckBox.isSelected();
 
-            controller.createBugemon(
+            listener.createBugemon(
                     name, type, hp, attack, defense, initiative,
                     attacks,
                     sprite, isStarter
