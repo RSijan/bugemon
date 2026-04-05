@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 @Singleton
-public class CombatController extends Controller<CombatView>{
+public class CombatController extends Controller<CombatView> implements CombatView.Listener{
 
     private CombatEngine controlledCombatEngine;
     private final PlayerState playerState;
@@ -32,7 +32,7 @@ public class CombatController extends Controller<CombatView>{
     @Inject
     public CombatController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new CombatView());
-        this.view.setController(this);
+        this.view.setListener(this);
         this.playerState = playerState;
         this.controlledCombatEngine = new CombatEngine();
     }

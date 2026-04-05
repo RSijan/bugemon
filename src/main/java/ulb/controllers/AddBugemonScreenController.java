@@ -19,7 +19,7 @@ import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.models.parsers.BugemonParser.saveBugemon;
 
 @Singleton
-public class AddBugemonScreenController extends Controller<AddBugemonScreenView> {
+public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
 
     private final BugemonSelector bugemonSelector;
 
@@ -32,7 +32,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     @Inject
     public AddBugemonScreenController(IMetaController metaController, BugemonSelector bugemonSelector) throws IOException {
         super(metaController, new AddBugemonScreenView());
-        this.view.setController(this);
+        this.view.setListener(this);
         this.bugemonSelector = bugemonSelector;
 
     }

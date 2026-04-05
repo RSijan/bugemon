@@ -20,7 +20,8 @@ import java.util.Queue;
 import java.util.Random;
 
 @Singleton
-public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> {
+public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView>
+        implements BugemonLevelUpRewardScreenView.Listener{
     final PlayerState playerState;
     private Bugemon currentBugemon;
     private List<List<TargetedReward>> chosenRewards;
@@ -30,7 +31,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     public BugemonLevelUpRewardScreenController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new BugemonLevelUpRewardScreenView());
         this.playerState = playerState;
-        this.view.setController(this);
+        this.view.setListener(this);
         this.pendingBugemons = new LinkedList<>();
     }
 

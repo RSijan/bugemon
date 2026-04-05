@@ -11,20 +11,25 @@ import static ulb.config.Config.DEFEAT_SCREEN_FXML_PATH;
 
 public class DefeatView extends View {
 
-    private DefeatController defeatController;
+    private Listener listener;
 
     @FXML
     private Button continueButton;
+
+    public interface Listener {
+
+        void continueGame() throws Exception;
+    }
 
     public DefeatView() throws IOException {
         super(DEFEAT_SCREEN_FXML_PATH);
     }
 
-    public void setDefeatController(DefeatController defeatController) {
-        this.defeatController = defeatController;
+    public void setListener(Listener listener) {
+        this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                defeatController.continueGame();
+                listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
