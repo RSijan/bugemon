@@ -6,7 +6,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import ulb.models.attack.Attack;
-import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
 import java.io.IOException;
