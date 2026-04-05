@@ -20,6 +20,12 @@ import java.util.List;
 public class AttackRepository {
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    /**
+     * Reads all attacks from the provided JSON resource.
+     *
+     * @param filePath URL pointing to the attacks JSON file
+     * @return all parsed attacks, or an empty list if parsing fails
+     */
     public List<Attack> findAll(URL filePath) {
         List<Attack> attacks = new ArrayList<>();
 
@@ -28,60 +34,7 @@ public class AttackRepository {
             JsonNode attacksNode = root.get("attaques");
 
             for (JsonNode node : attacksNode) {
-                String id = node.get("id").asText();
-                String name = node.get("nom").asText();
-                String typeString = node.get("type").asText();
-                Type type = Type.valueOf(typeString.toUpperCase());
-                int power = node.get("puissance").asInt();
-
-                AttackEffect effect = new AttackEffect();
-
-                if (node.has("effets") && node.get("effets").isArray() && !node.get("effets").isEmpty()) {
-                    JsonNode effectNode = node.get("effets").get(0);
-
-                    String targetStr = effectNode.get("cible").asText();
-                    TargetType targetType = switch (targetStr) {
-                        case "adversaire" -> TargetType.ENEMY;
-                        case "lanceur" -> TargetType.SELF;
-                        case "equipe" -> TargetType.TEAM;
-                        default -> TargetType.ENEMY;
-                    };
-
-                    String effectTypeStr = effectNode.get("type").asText();
-                    EffectType effectType = switch (effectTypeStr) {
-                        case "stat_modifier" -> EffectType.STAT_MODIFIER;
-                        case "soin" -> EffectType.HEAL;
-                        default -> EffectType.STAT_MODIFIER;
-                    };
-
-                    Stat stat = null;
-                    if (effectNode.has("stat")) {
-                        String statStr = effectNode.get("stat").asText();
-                        stat = switch (statStr) {
-                            case "attaque" -> Stat.ATTACK;
-                            case "defense" -> Stat.DEFENSE;
-                            case "initiative" -> Stat.INITIATIVE;
-                            default -> Stat.ATTACK;
-                        };
-                    }
-
-                    int duration = 0;
-                    if (effectNode.has("duree")) {
-                        String dureeStr = effectNode.get("duree").asText();
-                        if (!dureeStr.equals("permanent")) {
-                            try {
-                                duration = Integer.parseInt(dureeStr.split("_")[0]);
-                            } catch (Exception ignored) {
-                                duration = 1;
-                            }
-                        }
-                    }
-
-                    effect = new AttackEffect(targetType, effectType, stat, duration);
-                }
-
-                Attack attack = new Attack(id, name, power, type, effect);
-                attacks.add(attack);
+                attacks.add(parseAttack(node));
             }
 
         } catch (IOException e) {
@@ -89,5 +42,75 @@ public class AttackRepository {
         }
 
         return attacks;
+    }
+
+    private Attack parseAttack(JsonNode node) {
+        String id = node.get("id").asText();
+        String name = node.get("nom").asText();
+        Type type = Type.valueOf(node.get("type").asText().toUpperCase());
+        int power = node.get("puissance").asInt();
+        AttackEffect effect = parseEffect(node);
+        return new Attack(id, name, power, type, effect);
+    }
+
+    private AttackEffect parseEffect(JsonNode node) {
+        if (!node.has("effets") || !node.get("effets").isArray() || node.get("effets").isEmpty()) {
+            return new AttackEffect();
+        }
+
+        JsonNode effectNode = node.get("effets").get(0);
+        TargetType targetType = parseTargetType(effectNode.get("cible").asText());
+        EffectType effectType = parseEffectType(effectNode.get("type").asText());
+        Stat stat = parseStat(effectNode);
+        int duration = parseDuration(effectNode);
+
+        return new AttackEffect(targetType, effectType, stat, duration);
+    }
+
+    private TargetType parseTargetType(String targetStr) {
+        return switch (targetStr) {
+            case "adversaire" -> TargetType.ENEMY;
+            case "lanceur" -> TargetType.SELF;
+            case "equipe" -> TargetType.TEAM;
+            default -> TargetType.ENEMY;
+        };
+    }
+
+    private EffectType parseEffectType(String effectTypeStr) {
+        return switch (effectTypeStr) {
+            case "stat_modifier" -> EffectType.STAT_MODIFIER;
+            case "soin" -> EffectType.HEAL;
+            default -> EffectType.STAT_MODIFIER;
+        };
+    }
+
+    private Stat parseStat(JsonNode effectNode) {
+        if (!effectNode.has("stat")) {
+            return null;
+        }
+
+        return switch (effectNode.get("stat").asText()) {
+            case "attaque" -> Stat.ATTACK;
+            case "defense" -> Stat.DEFENSE;
+            case "initiative" -> Stat.INITIATIVE;
+            default -> Stat.ATTACK;
+        };
+    }
+
+    private int parseDuration(JsonNode effectNode) {
+        if (!effectNode.has("duree")) {
+            return 0;
+        }
+
+        String durationText = effectNode.get("duree").asText();
+        if ("permanent".equals(durationText)) {
+            return 0;
+        }
+
+        try {
+            return Integer.parseInt(durationText.split("_")[0]);
+        } catch (Exception ignored) {
+            return 1;
+        }
     }
 }

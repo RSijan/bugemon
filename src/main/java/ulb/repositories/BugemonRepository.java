@@ -27,6 +27,8 @@ import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 @Singleton
 public class BugemonRepository {
+    private static final String BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/bugemons.json";
+
     private final AttackRepository attackRepository;
 
     @Inject
@@ -40,82 +42,22 @@ public class BugemonRepository {
      * @return list of all bugemons available in the bugedex source file
      */
     public List<Bugemon> findAll() {
-        URL url = BugemonRepository.class.getResource(ATTACKS_JSON_PATH);
-        List<Attack> attacks = attackRepository.findAll(url);
-        Map<String, Attack> allAttacks = new HashMap<>();
-        for (Attack attack : attacks) {
-            allAttacks.put(attack.getId(), attack);
-        }
-
         List<Bugemon> bugedex = new ArrayList<>();
+        Map<String, Attack> allAttacks = loadAttacksById();
 
         try {
-            String filePath = "src/main/resources/ulb/assets/json/bugemons.json";
-            String content = new String(Files.readAllBytes(Paths.get(filePath)));
-
-            JSONObject root = new JSONObject(content);
-            JSONArray jsonArray = root.getJSONArray("bugemons");
+            JSONArray jsonArray = readBugemonArray();
 
             for (int i = 0; i < jsonArray.length(); i++) {
                 JSONObject obj = jsonArray.getJSONObject(i);
-                JSONObject stats = obj.getJSONObject("stats");
-
-                String spriteName = obj.getString("sprite");
-                String fullPath = Config.BUGEMON_SPRITES_PATH + spriteName;
-
-                Bugemon bugemon = new Bugemon(
-                        obj.getString("nom"),
-                        stats.getInt("pv"),
-                        stats.getInt("attaque"),
-                        stats.getInt("defense"),
-                        stats.getInt("initiative"),
-                        Type.valueOf(obj.getString("type").toUpperCase()),
-                        fullPath
-                );
-
-                JSONArray attaquesJson = obj.getJSONArray("attaques");
-                for (int j = 0; j < attaquesJson.length(); j++) {
-                    String attackId = attaquesJson.getString(j);
-                    Attack attack = allAttacks.get(attackId);
-
-                    if (attack != null) {
-                        try {
-                            bugemon.learnAttack(attack);
-                        } catch (Exception e) {
-                            Log.error("Impossible d'apprendre l'attaque", e);
-                        }
-                    } else {
-                        Log.warn("Attaque inconnue dans le JSON : " + attackId);
-                    }
-                }
+                Bugemon bugemon = createBugemonFromJson(obj);
+                applyAttacks(bugemon, obj.getJSONArray("attaques"), allAttacks);
 
                 bugedex.add(bugemon);
 
                 if (Objects.equals(bugemon.getName(), "Florachu")) {
-                    Bugemon duplicate = new Bugemon(
-                            obj.getString("nom"),
-                            stats.getInt("pv"),
-                            stats.getInt("attaque"),
-                            stats.getInt("defense"),
-                            stats.getInt("initiative"),
-                            Type.valueOf(obj.getString("type").toUpperCase()),
-                            fullPath
-                    );
-
-                    for (int j = 0; j < attaquesJson.length(); j++) {
-                        String attackId = attaquesJson.getString(j);
-                        Attack attack = allAttacks.get(attackId);
-
-                        if (attack != null) {
-                            try {
-                                duplicate.learnAttack(attack);
-                            } catch (Exception e) {
-                                Log.error("Impossible d'apprendre l'attaque", e);
-                            }
-                        } else {
-                            Log.warn("Attaque inconnue dans le JSON : " + attackId);
-                        }
-                    }
+                    Bugemon duplicate = createBugemonFromJson(obj);
+                    applyAttacks(duplicate, obj.getJSONArray("attaques"), allAttacks);
 
                     bugedex.add(duplicate);
                 }
@@ -160,24 +102,84 @@ public class BugemonRepository {
     public void save(String name, Type type, int hp, int attack,
                      int defence, int initiative,
                      List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
-
-        String filePath = "src/main/resources/ulb/assets/json/bugemons.json";
-
         ObjectMapper mapper = new ObjectMapper();
-        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(filePath));
+        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(BUGEMONS_JSON_FILE));
         ArrayNode bugemons = (ArrayNode) root.get("bugemons");
 
+        ensureNameIsAvailable(name, bugemons);
+        bugemons.add(buildBugemonNode(mapper, name, type, hp, attack, defence, initiative, attacks, sprite, isStarter));
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(BUGEMONS_JSON_FILE), root);
+    }
+
+    private Map<String, Attack> loadAttacksById() {
+        URL attacksUrl = BugemonRepository.class.getResource(ATTACKS_JSON_PATH);
+        List<Attack> attacks = attackRepository.findAll(attacksUrl);
+        Map<String, Attack> allAttacks = new HashMap<>();
+        for (Attack attack : attacks) {
+            allAttacks.put(attack.getId(), attack);
+        }
+        return allAttacks;
+    }
+
+    private JSONArray readBugemonArray() throws Exception {
+        String content = new String(Files.readAllBytes(Paths.get(BUGEMONS_JSON_FILE)));
+        JSONObject root = new JSONObject(content);
+        return root.getJSONArray("bugemons");
+    }
+
+    private Bugemon createBugemonFromJson(JSONObject obj) {
+        JSONObject stats = obj.getJSONObject("stats");
+        String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString("sprite");
+
+        return new Bugemon(
+                obj.getString("nom"),
+                stats.getInt("pv"),
+                stats.getInt("attaque"),
+                stats.getInt("defense"),
+                stats.getInt("initiative"),
+                Type.valueOf(obj.getString("type").toUpperCase()),
+                fullPath
+        );
+    }
+
+    private void applyAttacks(Bugemon bugemon, JSONArray attacksJson, Map<String, Attack> allAttacks) {
+        for (int j = 0; j < attacksJson.length(); j++) {
+            String attackId = attacksJson.getString(j);
+            Attack attack = allAttacks.get(attackId);
+
+            if (attack == null) {
+                Log.warn("Attaque inconnue dans le JSON : " + attackId);
+                continue;
+            }
+
+            try {
+                bugemon.learnAttack(attack);
+            } catch (Exception e) {
+                Log.error("Impossible d'apprendre l'attaque", e);
+            }
+        }
+    }
+
+    private void ensureNameIsAvailable(String name, ArrayNode bugemons) throws Exception {
         for (JsonNode bugemon : bugemons) {
             if (bugemon.get("nom").asText().equalsIgnoreCase(name)) {
                 throw new Exception("Ce Bugemon existe deja");
             }
         }
+    }
 
-        String id = name.toLowerCase().replaceAll(" ", "_");
-        String spriteFileName = sprite.substring(sprite.indexOf(Config.BUGEMON_SPRITES_PATH) + Config.BUGEMON_SPRITES_PATH.length());
-
+    private ObjectNode buildBugemonNode(ObjectMapper mapper,
+                                        String name,
+                                        Type type,
+                                        int hp,
+                                        int attack,
+                                        int defence,
+                                        int initiative,
+                                        List<Attack> attacks,
+                                        String sprite,
+                                        boolean isStarter) {
         ObjectNode newBugemonToAdd = mapper.createObjectNode();
-        newBugemonToAdd.put("id", id);
+        newBugemonToAdd.put("id", name.toLowerCase().replaceAll(" ", "_"));
         newBugemonToAdd.put("nom", name);
         newBugemonToAdd.put("type", type.name().charAt(0) + type.name().substring(1).toLowerCase());
 
@@ -188,17 +190,22 @@ public class BugemonRepository {
         stats.put("initiative", initiative);
         newBugemonToAdd.set("stats", stats);
 
-        ArrayNode attaquesJson = mapper.createArrayNode();
-        for (Attack attackValue : attacks) {
-            attaquesJson.add(attackValue.getName().toLowerCase().replace(" ", "_").replace("-", "_"));
-        }
-
-        newBugemonToAdd.set("attaques", attaquesJson);
-        newBugemonToAdd.put("sprite", spriteFileName);
+        newBugemonToAdd.set("attaques", buildAttackArray(mapper, attacks));
+        newBugemonToAdd.put("sprite", extractSpriteFileName(sprite));
         newBugemonToAdd.put("starter", isStarter);
 
-        bugemons.add(newBugemonToAdd);
+        return newBugemonToAdd;
+    }
 
-        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(filePath), root);
+    private ArrayNode buildAttackArray(ObjectMapper mapper, List<Attack> attacks) {
+        ArrayNode attacksJson = mapper.createArrayNode();
+        for (Attack attackValue : attacks) {
+            attacksJson.add(attackValue.getName().toLowerCase().replace(" ", "_").replace("-", "_"));
+        }
+        return attacksJson;
+    }
+
+    private String extractSpriteFileName(String sprite) {
+        return sprite.substring(sprite.indexOf(Config.BUGEMON_SPRITES_PATH) + Config.BUGEMON_SPRITES_PATH.length());
     }
 }

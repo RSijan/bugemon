@@ -18,10 +18,22 @@ public class AttackService {
         this.attackRepository = attackRepository;
     }
 
+    /**
+     * Returns all attacks available in the given JSON resource.
+     *
+     * @param filePath URL pointing to the attacks JSON file
+     * @return list of parsed attacks
+     */
     public List<Attack> getAllAttacks(URL filePath) {
         return attackRepository.findAll(filePath);
     }
 
+    /**
+     * Picks a random attack from the given JSON resource.
+     *
+     * @param filePath URL pointing to the attacks JSON file
+     * @return randomly selected attack
+     */
     public Attack getRandomAttack(URL filePath) {
         List<Attack> allAttacks = attackRepository.findAll(filePath);
         Random random = new Random();
