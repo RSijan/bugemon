@@ -42,7 +42,7 @@ public class TeamManagementView extends View implements Initializable {
 
         boolean addBugemon(Bugemon b);
     }
-    
+
     public TeamManagementView() throws IOException {
         super(TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
