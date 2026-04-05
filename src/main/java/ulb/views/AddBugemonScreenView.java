@@ -66,7 +66,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     @FXML
     private Button saveBugemonButton;
-    
+
     public interface Listener {
 
         void showTitleScreen();
