@@ -19,7 +19,7 @@ import ulb.utils.Log;
 import static ulb.config.Config.TITLE_SCREEN_FXML_PATH;
 
 public class TitleScreenView extends View implements Initializable {
-    private TitleScreenController controller;
+    private Listener listener;
 
     @FXML
     private ImageView randomBugemonImage1;
@@ -41,20 +41,28 @@ public class TitleScreenView extends View implements Initializable {
     @FXML
     private Button rewardTestButton;
 
+    public interface Listener {
+
+        void selectTeam();
+
+        void quitGame();
+
+        void addBugemon();
+    }
 
     public TitleScreenView() throws IOException {
         super(TITLE_SCREEN_FXML_PATH);
-        this.controller = null;
+        this.listener = null;
 //      uncomment if you need the button to debug the floor reward screen
 //      this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
-        this.newGameButton.setOnAction((e -> this.controller.selectTeam()));
-        this.addBugemonButton.setOnAction((e -> this.controller.addBugemon()));
-        this.quitButton.setOnAction((e -> this.controller.quitGame()));
+        this.newGameButton.setOnAction((e -> this.listener.selectTeam()));
+        this.addBugemonButton.setOnAction((e -> this.listener.addBugemon()));
+        this.quitButton.setOnAction((e -> this.listener.quitGame()));
     }
 
 
-    public void setController(TitleScreenController controller) {
-        this.controller = controller;
+    public void setListener(TitleScreenController listener) {
+        this.listener = listener;
     }
 
     @Override
