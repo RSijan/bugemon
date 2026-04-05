@@ -13,14 +13,14 @@ import ulb.views.reward.ReplaceAttackScreenView;
 import java.io.IOException;
 
 @Singleton
-public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> {
+public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> implements ReplaceAttackScreenView.Listener{
     TargetedReward reward;
     Bugemon targetedBugemon;
 
     @Inject
     public ReplaceAttackScreenController(IMetaController metaController) throws IOException {
         super(metaController, new ReplaceAttackScreenView());
-        this.view.setController(this);
+        this.view.setListener(this);
     }
 
     public TargetedReward getReward() {

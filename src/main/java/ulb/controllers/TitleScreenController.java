@@ -7,11 +7,11 @@ import ulb.views.TitleScreenView;
 import java.io.IOException;
 
 @Singleton
-public class TitleScreenController extends Controller<TitleScreenView> {
+public class TitleScreenController extends Controller<TitleScreenView> implements TitleScreenView.Listener {
     @Inject
     public TitleScreenController(IMetaController metaController) throws IOException {
         super(metaController, new TitleScreenView());
-        this.view.setController(this);
+        this.view.setListener(TitleScreenController.this);
     }
 
     public void selectTeam() {
