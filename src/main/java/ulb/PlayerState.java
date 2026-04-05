@@ -7,7 +7,7 @@ import ulb.models.Inventory;
 import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.team.Team;
-import ulb.models.parsers.GameObjectParser;
+import ulb.services.GameObjectService;
 import ulb.utils.Log;
 
 @Singleton
@@ -15,10 +15,12 @@ public class PlayerState {
     private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
+    private final GameObjectService gameObjectService;
 
     @Inject
-    public PlayerState() {
-        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+    public PlayerState(GameObjectService gameObjectService) {
+        this.gameObjectService = gameObjectService;
+        inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
         position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
     }
@@ -67,7 +69,7 @@ public class PlayerState {
     }
 
     public void resetStartingInventory() {
-        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+        inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
     public void resetPlayerTeam() {
