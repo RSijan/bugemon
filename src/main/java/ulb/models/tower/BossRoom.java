@@ -1,6 +1,5 @@
 package ulb.models.tower;
 
-
 /**
  * Represents a boss room in the tower.
  *
@@ -13,3 +12,4 @@ package ulb.models.tower;
 public class BossRoom extends CombatRoom{
 
 }
+
