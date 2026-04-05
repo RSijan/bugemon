@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-public class VictoryController extends Controller<VictoryView> {
+public class VictoryController extends Controller<VictoryView> implements VictoryView.Listener{
     private final PlayerState playerState;
 
 
@@ -24,7 +24,7 @@ public class VictoryController extends Controller<VictoryView> {
     public VictoryController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new VictoryView());
         this.playerState = playerState;
-        this.view.setVictoryController(this);
+        this.view.setListener(this);
 
     }
     public void initVictoryScreen() {

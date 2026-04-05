@@ -6,7 +6,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
-import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.models.Reward;
 import ulb.views.View;
 
@@ -20,7 +19,7 @@ import static ulb.config.Config.REWARD_SELECTION_SCREEN_FXML_PATH;
 // Set les labels selon les rewards
 // Set les images qui vont avec
 public class FloorRewardSelectionScreenView extends View implements Initializable {
-    private FloorRewardScreenController controller;
+    private Listener listener;
     @FXML
     private ImageView rewardImage1;
     @FXML
@@ -40,9 +39,14 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     @FXML
     private Label reward3Desc;
 
+    public interface Listener {
+
+        void chooseReward(int i) throws Exception;
+    }
+
     public FloorRewardSelectionScreenView() throws IOException {
         super(REWARD_SELECTION_SCREEN_FXML_PATH);
-        this.controller = null;
+        this.listener = null;
     }
 
     public FloorRewardSelectionScreenView(String fxmlPath) throws IOException {
@@ -59,8 +63,8 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
 
     }
 
-    public void setController(FloorRewardScreenController controller) {
-        this.controller = controller;
+    public void setListener(Listener listener) {
+        this.listener = listener;
     }
 
     public void setRewards(List<Reward> rewards) {
@@ -87,10 +91,10 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     }
 
     public void reward1Choosen(MouseEvent mouseEvent) throws Exception {
-        controller.chooseReward(0);
+        listener.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) throws Exception { controller.chooseReward(1); }
+    public void reward2Choosen(MouseEvent mouseEvent) throws Exception { listener.chooseReward(1); }
 
-    public void reward3Choosen(MouseEvent mouseEvent) throws Exception { controller.chooseReward(2); }
+    public void reward3Choosen(MouseEvent mouseEvent) throws Exception { listener.chooseReward(2); }
 }

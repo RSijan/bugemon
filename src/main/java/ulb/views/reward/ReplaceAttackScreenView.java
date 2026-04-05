@@ -5,8 +5,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.models.attack.Attack;
+import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -26,16 +26,23 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     @FXML
     private Label attackToReplaceLabel;
 
-    private ReplaceAttackScreenController controller;
+    private Listener listener;
+
+    public interface Listener {
+
+        void onReplace(Attack selectedAttack) throws Exception;
+
+        Bugemon getTargetedBugemon();
+    }
 
     public ReplaceAttackScreenView() throws IOException {
         super(REPLACE_ATTACK_SCREEN_FXML_PATH);
-        this.controller = null;
+        this.listener = null;
         replaceButton.setOnAction(e -> {
             Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
-            if (selectedAttack != null && controller != null) {
+            if (selectedAttack != null && listener != null) {
                 try {
-                    controller.onReplace(selectedAttack);
+                    listener.onReplace(selectedAttack);
                 } catch (Exception ex) {
                     throw new RuntimeException(ex);
                 }
@@ -47,8 +54,8 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         super(fxmlPath);
     }
 
-    public void setController(ReplaceAttackScreenController controller) {
-        this.controller = controller;
+    public void setListener(Listener listener) {
+        this.listener = listener;
     }
 
 
@@ -61,8 +68,8 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     public void loadData() {
         attackChoiceBox.getItems().clear();
-        if (controller != null && controller.getTargetedBugemon() != null) {
-            attackChoiceBox.getItems().addAll(controller.getTargetedBugemon().getMoveSet());
+        if (listener != null && listener.getTargetedBugemon() != null) {
+            attackChoiceBox.getItems().addAll(listener.getTargetedBugemon().getMoveSet());
         }
     }
 

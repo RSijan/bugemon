@@ -1,24 +1,24 @@
 package ulb.views.reward;
 
-import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.controllers.reward.IBugemonRewardScreenController;
+import ulb.models.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
 
 import static ulb.config.Config.BUGEMON_REWARD_SCREEN_FXML_PATH;
 
 public class BugemonRewardScreenView extends View implements Initializable {
 
-    private final IBugemonRewardScreenController controller;
+    private Listener listener;
     @FXML
     private ChoiceBox<Bugemon> choiceBox;
     @FXML
@@ -28,10 +28,15 @@ public class BugemonRewardScreenView extends View implements Initializable {
     @FXML
     private Button confirmButton;
 
-    @Inject
-    public BugemonRewardScreenView(IBugemonRewardScreenController controller) throws IOException {
+    public interface Listener {
+        Stream<Bugemon> getBugemons();
+        TargetedReward getReward();
+        void onBugemonSelected(Bugemon bugemon) throws Exception;
+    }
+
+    public BugemonRewardScreenView() throws IOException {
         super(BUGEMON_REWARD_SCREEN_FXML_PATH);
-        this.controller = controller;
+        this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) ->
                 confirmButton.setDisable(newValue == null));
@@ -47,20 +52,29 @@ public class BugemonRewardScreenView extends View implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {}
 
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
     public void loadData() {
         choiceBox.getItems().clear();
-        controller.getBugemons().forEach(x -> choiceBox.getItems().add(x));
-        if (controller.getReward() != null) {
-            rewardNameText.setText(controller.getReward().getName());
-            rewardDescText.setText(controller.getReward().getDesc());
+        if (listener == null) {
+            confirmButton.setDisable(true);
+            return;
+        }
+
+        listener.getBugemons().forEach(x -> choiceBox.getItems().add(x));
+        if (listener.getReward() != null) {
+            rewardNameText.setText(listener.getReward().getName());
+            rewardDescText.setText(listener.getReward().getDesc());
         }
         confirmButton.setDisable(true);
     }
 
     private void onConfirm() throws Exception {
         Bugemon selectedBugemon = choiceBox.getSelectionModel().getSelectedItem();
-        if (selectedBugemon != null && controller != null) {
-            controller.onBugemonSelected(selectedBugemon);
+        if (selectedBugemon != null && listener != null) {
+            listener.onBugemonSelected(selectedBugemon);
         }
     }
 

@@ -11,19 +11,21 @@ import ulb.models.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.BugemonRewardScreenView;
 
+import java.io.IOException;
 import java.util.stream.Stream;
 
 @Singleton
-public class BugemonRewardScreenController extends Controller<BugemonRewardScreenView> implements IBugemonRewardScreenController {
+public class BugemonRewardScreenController extends Controller<BugemonRewardScreenView> implements BugemonRewardScreenView.Listener {
     final PlayerState playerState;
     final ReplaceAttackScreenController replaceAttackScreenController;
     TargetedReward reward;
 
     @Inject
-    public BugemonRewardScreenController(IMetaController metaController, BugemonRewardScreenView view, PlayerState playerState, ReplaceAttackScreenController replaceAttackScreenController) {
-        super(metaController, view);
+    public BugemonRewardScreenController(IMetaController metaController, PlayerState playerState, ReplaceAttackScreenController replaceAttackScreenController) throws IOException {
+        super(metaController, new BugemonRewardScreenView());
         this.playerState = playerState;
         this.replaceAttackScreenController = replaceAttackScreenController;
+        this.view.setListener(this);
     }
 
     public TargetedReward getReward() {
