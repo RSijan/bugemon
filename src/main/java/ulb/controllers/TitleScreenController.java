@@ -11,7 +11,7 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     @Inject
     public TitleScreenController(IMetaController metaController) throws IOException {
         super(metaController, new TitleScreenView());
-        this.view.setListener(this);
+        this.view.setListener(TitleScreenController.this);
     }
 
     public void selectTeam() {

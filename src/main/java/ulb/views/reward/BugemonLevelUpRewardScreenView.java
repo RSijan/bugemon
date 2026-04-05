@@ -7,7 +7,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import ulb.controllers.reward.BugemonLevelUpRewardScreenController;
 import ulb.models.StatReward;
 import ulb.models.TargetedReward;
 import ulb.models.bugemon.Bugemon;
@@ -22,7 +21,7 @@ import static ulb.config.Config.BUGEMON_LEVELUP_REWARDS_FXML_PATH;
 
 public class BugemonLevelUpRewardScreenView extends View implements Initializable {
 
-    private BugemonLevelUpRewardScreenController controller;
+    private Listener listener;
 
     @FXML
     private Label bugemonInfoLabel;
@@ -38,11 +37,16 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
 
     @FXML
     private ImageView bugemonSprite;
+    
+    public interface Listener {
 
+        void setAndApplyReward(int i);
+    }
+    
     @Inject
     public BugemonLevelUpRewardScreenView() throws IOException {
         super(BUGEMON_LEVELUP_REWARDS_FXML_PATH);
-        this.controller = null;
+        this.listener = null;
     }
 
     @Override
@@ -54,16 +58,16 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
     public void initialize(URL url, ResourceBundle resourceBundle) {
     }
 
-    public void setController(BugemonLevelUpRewardScreenController controller) {
-        this.controller = controller;
+    public void setListener(Listener listener) {
+        this.listener = listener;
         this.firstRewardButton.setOnAction(e -> {
-            this.controller.setAndApplyReward(0);
+            this.listener.setAndApplyReward(0);
         });
         this.secondRewardButton.setOnAction(e -> {
-            this.controller.setAndApplyReward(1);
+            this.listener.setAndApplyReward(1);
         });
         this.thirdRewardButton.setOnAction(e -> {
-            this.controller.setAndApplyReward(2);
+            this.listener.setAndApplyReward(2);
         });
     }
 

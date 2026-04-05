@@ -6,7 +6,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
-import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.models.Reward;
 import ulb.views.View;
 
@@ -64,7 +63,7 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
 
     }
 
-    public void setListener(FloorRewardScreenController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
     }
 

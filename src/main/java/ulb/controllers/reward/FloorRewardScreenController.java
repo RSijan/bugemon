@@ -17,7 +17,7 @@ import java.util.List;
 @Singleton
 public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> implements FloorRewardSelectionScreenView.Listener{
     final PlayerState playerState;
-    final IBugemonRewardScreenController bugemonRewardScreenController;
+    final BugemonRewardScreenController bugemonRewardScreenController;
 
     public void setRewards(List<Reward> rewards) {
         this.rewards = rewards;
@@ -27,7 +27,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
     List<Reward> rewards;
 
     @Inject
-    public FloorRewardScreenController(IMetaController metaController, PlayerState playerState, IBugemonRewardScreenController bugemonRewardScreenController) throws IOException {
+    public FloorRewardScreenController(IMetaController metaController, PlayerState playerState, BugemonRewardScreenController bugemonRewardScreenController) throws IOException {
         super(metaController, new FloorRewardSelectionScreenView());
         this.playerState = playerState;
         this.bugemonRewardScreenController = bugemonRewardScreenController;

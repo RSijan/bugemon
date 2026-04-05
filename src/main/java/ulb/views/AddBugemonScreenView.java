@@ -5,7 +5,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 
-import ulb.controllers.AddBugemonScreenController;
+
 import ulb.models.Type;
 
 import javafx.stage.FileChooser;
@@ -112,7 +112,7 @@ public class AddBugemonScreenView extends View implements Initializable {
      * Sets the controller associated with this view.
      * @param listener the AddBugemonScreenController instance
      */
-    public void setListener(AddBugemonScreenController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
     }
 

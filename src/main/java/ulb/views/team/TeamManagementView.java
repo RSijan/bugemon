@@ -9,7 +9,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import ulb.controllers.team.TeamManagementController;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
@@ -51,7 +50,7 @@ public class TeamManagementView extends View implements Initializable {
         });
     }
 
-    public void setListener(TeamManagementController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
     }
 

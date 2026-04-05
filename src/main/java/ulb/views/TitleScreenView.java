@@ -61,7 +61,7 @@ public class TitleScreenView extends View implements Initializable {
     }
 
 
-    public void setListener(TitleScreenController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
     }
 

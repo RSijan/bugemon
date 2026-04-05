@@ -5,7 +5,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
@@ -55,7 +54,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         super(fxmlPath);
     }
 
-    public void setListener(ReplaceAttackScreenController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
     }
 
