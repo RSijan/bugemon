@@ -1,12 +1,5 @@
 package ulb.models.tower;
 
-import ulb.models.bugemon.Bugemon;
-import ulb.models.parsers.BugemonParser;
-import ulb.models.team.Team;
-
-import java.util.Collections;
-import java.util.List;
-
 /**
  * Represents a boss room in the tower.
  *

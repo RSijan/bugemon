@@ -19,10 +19,11 @@ public class TeamManagementController extends Controller<TeamManagementView> {
     private final BugemonSelector bugemonSelector;
 
     @Inject
-    public TeamManagementController(IMetaController metaController, PlayerState playerState) throws IOException {
+    public TeamManagementController(IMetaController metaController, PlayerState playerState,
+                                    BugemonSelector bugemonSelector) throws IOException {
         super(metaController, new TeamManagementView());
         this.playerState = playerState;
-        this.bugemonSelector = new BugemonSelector();
+        this.bugemonSelector = bugemonSelector;
         this.view.setTeamManagementController(this);
         this.view.reset();
     }
