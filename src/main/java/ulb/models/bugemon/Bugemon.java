@@ -161,7 +161,7 @@ public class Bugemon {
     }
 
     public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
-        System.out.println(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
+        Log.log(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
         this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
     }
 

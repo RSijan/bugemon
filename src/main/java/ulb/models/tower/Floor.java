@@ -5,6 +5,7 @@ import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
+import ulb.utils.Log;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,7 +53,8 @@ public class Floor {
 
                 switch (cell.getRoomType()) {
                     case COMBAT -> {
-                        room = new CombatRoom();System.out.println("Combat room at " + x + ", " + y);
+                        room = new CombatRoom();
+                        Log.log("Combat room at " + x + ", " + y);
                     }
                     case REWARD -> room = new CompensationRoom();
                     case BOSS -> room = new BossRoom();

@@ -4,7 +4,9 @@ import org.junit.Test;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.parsers.BugemonParser;
+import ulb.repositories.AttackRepository;
+import ulb.repositories.BugemonRepository;
+import ulb.services.BugemonService;
 import org.junit.After;
 import org.junit.Before;
 import java.nio.file.StandardCopyOption;
@@ -20,6 +22,7 @@ public class AddBugemonTest {
 
     private static final String FILE_PATH = "src/main/resources/ulb/assets/json/bugemons.json";
     private static final String BACKUP_PATH = "src/main/resources/ulb/assets/json/bugemons_backup.json";
+    private final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
 
     @Before
     public void backupJson() throws Exception {
@@ -38,11 +41,11 @@ public class AddBugemonTest {
     @Test
     public void canFoundNewBugemonAfterCreation() throws Exception {
         Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
-        BugemonParser.saveBugemon("TestStarter", Type.FLORA, 100, 50, 40, 30,
+        bugemonService.saveBugemon("TestStarter", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", true);
 
-        List<Bugemon> bugedex = BugemonParser.extractBugedex();
+        List<Bugemon> bugedex = bugemonService.getBugedex();
         boolean found = bugedex.stream().anyMatch(b -> b.getName().equals("TestStarter"));
         assertTrue(found);
     }
@@ -57,7 +60,7 @@ public class AddBugemonTest {
         Attack attack2 = new Attack("attaque 2","Attaque 2", 50, Type.PYRO, new AttackEffect());
         Attack attack3 = new Attack("attaque 3","Attaque 3", 60, Type.LITHO, new AttackEffect());
 
-        BugemonParser.saveBugemon("TestMon3Attaques", Type.FLORA, 100, 50, 40, 30,
+        bugemonService.saveBugemon("TestMon3Attaques", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack1, attack2, attack3),
                 "src/main/resources/ulb/assets/png/florachu.png", false);
 
@@ -74,13 +77,13 @@ public class AddBugemonTest {
     public void sizeIncreasingAfterSaveBugemon() throws Exception {
         Attack attack = new Attack("kaméhaméha","Kaméhaméha", 1000, Type.PYRO, new AttackEffect());
 
-        int sizeBefore = BugemonParser.extractBugedex().size();
+        int sizeBefore = bugemonService.getBugedex().size();
 
-        BugemonParser.saveBugemon("Gogeta", Type.PYRO, 100, 100, 100, 100,
+        bugemonService.saveBugemon("Gogeta", Type.PYRO, 100, 100, 100, 100,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", false);
 
-        int sizeAfter = BugemonParser.extractBugedex().size();
+        int sizeAfter = bugemonService.getBugedex().size();
 
         assertEquals(sizeAfter, sizeBefore + 1);
     }
@@ -92,15 +95,15 @@ public class AddBugemonTest {
     public void saveBugemon_deuxBugemonsALaSuite() throws Exception {
         Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
 
-        BugemonParser.saveBugemon("TestMonA", Type.FLORA, 100, 50, 40, 30,
+        bugemonService.saveBugemon("TestMonA", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", false);
 
-        BugemonParser.saveBugemon("TestMonB", Type.PYRO, 80, 60, 35, 55,
+        bugemonService.saveBugemon("TestMonB", Type.PYRO, 80, 60, 35, 55,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/exceflam.png", false);
 
-        List<Bugemon> bugedex = BugemonParser.extractBugedex();
+        List<Bugemon> bugedex = bugemonService.getBugedex();
         boolean foundA = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonA"));
         boolean foundB = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonB"));
 
@@ -115,11 +118,11 @@ public class AddBugemonTest {
     public void saveBugemon_ajouterDeuxFoisLeMeme() throws Exception {
         Attack attack = new Attack("fouet liane","Fouet Liane", 40, Type.FLORA, new AttackEffect());
 
-        BugemonParser.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
+        bugemonService.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", false);
 
-        BugemonParser.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
+        bugemonService.saveBugemon("TestMonDouble", Type.FLORA, 100, 50, 40, 30,
                 List.of(attack),
                 "src/main/resources/ulb/assets/png/florachu.png", false);
     }

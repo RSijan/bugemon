@@ -4,9 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.parsers.AttackParser;
+import ulb.services.AttackService;
+import ulb.services.BugemonService;
 import ulb.views.AddBugemonScreenView;
-import ulb.models.team.BugemonSelector;
 
 
 import java.io.IOException;
@@ -16,24 +16,27 @@ import java.util.List;
 
 
 import static ulb.config.Config.ATTACKS_JSON_PATH;
-import static ulb.models.parsers.BugemonParser.saveBugemon;
 
 @Singleton
 public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
 
-    private final BugemonSelector bugemonSelector;
+    private final AttackService attackService;
+    private final BugemonService bugemonService;
 
     /**
      * Constructor: initializes the controller with dependencies and view.
      * @param metaController  main controller handling navigation
-     * @param bugemonSelector provides access to existing Bugemons
+        * @param attackService service used to fetch available attacks
+        * @param bugemonService service used for bugemon validation and persistence
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-    public AddBugemonScreenController(IMetaController metaController, BugemonSelector bugemonSelector) throws IOException {
+        public AddBugemonScreenController(IMetaController metaController,
+                                   AttackService attackService, BugemonService bugemonService) throws IOException {
         super(metaController, new AddBugemonScreenView());
+        this.attackService = attackService;
+        this.bugemonService = bugemonService;
         this.view.setListener(this);
-        this.bugemonSelector = bugemonSelector;
 
     }
 
@@ -51,7 +54,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      */
     public List<Attack> getAllAttacks() {
         URL url = getClass().getResource(ATTACKS_JSON_PATH);
-        return new ArrayList<>(AttackParser.parseAttacks(url));
+        return new ArrayList<>(attackService.getAllAttacks(url));
     }
 
     /**
@@ -94,7 +97,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
         if (!isvalidateSprite(spritePath)) return;
 
         try {
-            saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
+            bugemonService.saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
             view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {
@@ -184,11 +187,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @return true if it exists, false otherwise
      */
     public boolean bugemonExists(String name) {
-        String cleanName = name.trim();
-
-        return bugemonSelector.getAvailableBugemons()
-                .stream()
-                .anyMatch(b -> b.getName().trim().equalsIgnoreCase(cleanName));
+        return bugemonService.existsByName(name);
     }
 
 
