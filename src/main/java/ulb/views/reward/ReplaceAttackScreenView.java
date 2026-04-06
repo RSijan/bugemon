@@ -28,13 +28,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     private Listener listener;
 
-    public interface Listener {
-
-        void onReplace(Attack selectedAttack) throws Exception;
-
-        Bugemon getTargetedBugemon();
-    }
-
     public ReplaceAttackScreenView() throws IOException {
         super(REPLACE_ATTACK_SCREEN_FXML_PATH);
         this.listener = null;
@@ -58,7 +51,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         this.listener = listener;
     }
 
-
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         attackChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
@@ -76,5 +68,12 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     @Override
     protected String getTitle() {
         return "Choisissez une attaque à remplacer.";
+    }
+
+    public interface Listener {
+
+        void onReplace(Attack selectedAttack) throws Exception;
+
+        Bugemon getTargetedBugemon();
     }
 }

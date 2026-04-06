@@ -15,14 +15,15 @@ public class GameObject {
 
     /**
      * Creates a game object with its properties and associated effect.
-     * @param id the unique identifier of the object
-     * @param name the name of the object
+     *
+     * @param id          the unique identifier of the object
+     * @param name        the name of the object
      * @param description the description of the object
-     * @param category the category of the object
-     * @param effect the effect applied when the object is used
-     * @param sprite the sprite representing the object
+     * @param category    the category of the object
+     * @param effect      the effect applied when the object is used
+     * @param sprite      the sprite representing the object
      */
-    public GameObject(String id, String name, String description, String category, GameObjectEffect effect , String sprite){
+    public GameObject(String id, String name, String description, String category, GameObjectEffect effect, String sprite) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -66,10 +67,10 @@ public class GameObject {
     }
 
 
-
     /**
      * Applies the effect of this attack to the given Bugemons.
-     * @param ally the Bugemon using the attack
+     *
+     * @param ally  the Bugemon using the attack
      * @param enemy the target Bugemon
      */
     public void applyEffect(Bugemon ally, Bugemon enemy) {

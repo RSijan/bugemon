@@ -9,9 +9,13 @@ import java.util.Objects;
  * </p>
  */
 public class Coordinates {
-    /** Horizontal position. */
+    /**
+     * Horizontal position.
+     */
     public int x;
-    /** Vertical position. */
+    /**
+     * Vertical position.
+     */
     public int y;
 
     /**

@@ -1,12 +1,12 @@
 package ulb.models.team;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.utils.Log;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
-import ulb.utils.Log;
 
 public class Team {
     private static final int CAPACITY = 6;
@@ -24,7 +24,9 @@ public class Team {
         this(name);
 
         if (bugemons != null) {
-            for (Bugemon b : bugemons) { this.addBugemon(b); }
+            for (Bugemon b : bugemons) {
+                this.addBugemon(b);
+            }
         }
     }
 
@@ -35,7 +37,7 @@ public class Team {
          * @returns A boolean indicating if the bugemon has been successfully added or not
          */
 
-        if (members.size() >= CAPACITY ) {
+        if (members.size() >= CAPACITY) {
             Log.warn("The team has reached max capacity!");
             return false;
         }
@@ -45,7 +47,9 @@ public class Team {
             return false;
         }
 
-        if (activeBugemon == null) { activeBugemon = b; }
+        if (activeBugemon == null) {
+            activeBugemon = b;
+        }
 
         members.add(b);
         return true;
@@ -75,7 +79,9 @@ public class Team {
 
     public boolean hasAliveBugemon() {
         for (Bugemon b : members) {
-            if (b.isAlive()) { return true; }
+            if (b.isAlive()) {
+                return true;
+            }
         }
         return false;
     }
@@ -87,23 +93,21 @@ public class Team {
          * @returns A random alive bugemon, or null if all bugemons are dead
          */
 
-        if (!hasAliveBugemon()) { return null; }
+        if (!hasAliveBugemon()) {
+            return null;
+        }
 
         List<Bugemon> aliveMembers = new ArrayList<>();
         for (Bugemon b : members) {
-            if (b.isAlive() && b != this.activeBugemon) { aliveMembers.add(b); }
+            if (b.isAlive() && b != this.activeBugemon) {
+                aliveMembers.add(b);
+            }
         }
 
         Random random = new Random();
         this.activeBugemon = aliveMembers.get(random.nextInt(aliveMembers.size()));
 
         return this.activeBugemon;
-    }
-
-    public void setActiveBugemon(Bugemon bugemon) {
-        if (bugemon != null && bugemon.isAlive() && members.contains(bugemon)) {
-            activeBugemon = bugemon;
-        }
     }
 
     public void restoreFullHP() {
@@ -117,19 +121,45 @@ public class Team {
         this.activeBugemon = null;
     }
 
-    public String          getName()               { return this.name; }
-    public int             getCurrentSize()        { return this.members.size(); }
-    public List<Bugemon>   getMembers()            { return this.members; }
-    public Bugemon         getActiveBugemon()      { return this.activeBugemon; }
-    public boolean         teamContains(Bugemon b) { return this.members.contains(b); }
-    public Stream<Bugemon> stream()                { return members.stream(); }
-    public boolean         isEmpty()               { return members.isEmpty(); }
+    public String getName() {
+        return this.name;
+    }
 
-    public int getParticipatedNumber(){
+    public int getCurrentSize() {
+        return this.members.size();
+    }
+
+    public List<Bugemon> getMembers() {
+        return this.members;
+    }
+
+    public Bugemon getActiveBugemon() {
+        return this.activeBugemon;
+    }
+
+    public void setActiveBugemon(Bugemon bugemon) {
+        if (bugemon != null && bugemon.isAlive() && members.contains(bugemon)) {
+            activeBugemon = bugemon;
+        }
+    }
+
+    public boolean teamContains(Bugemon b) {
+        return this.members.contains(b);
+    }
+
+    public Stream<Bugemon> stream() {
+        return members.stream();
+    }
+
+    public boolean isEmpty() {
+        return members.isEmpty();
+    }
+
+    public int getParticipatedNumber() {
         int total = 0;
-        for(Bugemon b : members){
-            if(b != null) {
-                if(b.hasParticipated() == true){
+        for (Bugemon b : members) {
+            if (b != null) {
+                if (b.hasParticipated() == true) {
                     total++;
                 }
             }

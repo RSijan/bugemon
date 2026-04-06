@@ -2,7 +2,6 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             prefHeight="600.0" prefWidth="800.0">
@@ -19,13 +18,13 @@
               AnchorPane.rightAnchor="0.0"
               style="-fx-background-color: #f0f0f0; -fx-padding: 15; -fx-border-color: #cccccc; -fx-border-radius: 10; -fx-background-radius: 10;">
         <columnConstraints>
-            <ColumnConstraints prefWidth="100" halignment="CENTER" />
-            <ColumnConstraints prefWidth="100" halignment="CENTER" />
-            <ColumnConstraints prefWidth="100" halignment="CENTER" />
+            <ColumnConstraints prefWidth="100" halignment="CENTER"/>
+            <ColumnConstraints prefWidth="100" halignment="CENTER"/>
+            <ColumnConstraints prefWidth="100" halignment="CENTER"/>
         </columnConstraints>
         <rowConstraints>
-            <RowConstraints prefHeight="100" valignment="CENTER" />
-            <RowConstraints prefHeight="100" valignment="CENTER" />
+            <RowConstraints prefHeight="100" valignment="CENTER"/>
+            <RowConstraints prefHeight="100" valignment="CENTER"/>
         </rowConstraints>
     </GridPane>
 
@@ -38,7 +37,7 @@
 
     <Label text="Bugémons disponibles"
            style="-fx-font-size: 18px; -fx-font-weight: bold;"
-           AnchorPane.topAnchor="350.0" AnchorPane.leftAnchor="20.0" />
+           AnchorPane.topAnchor="350.0" AnchorPane.leftAnchor="20.0"/>
 
     <ScrollPane prefHeight="200.0"
                 fitToWidth="true"
@@ -53,6 +52,6 @@
             prefWidth="120.0"
             style="-fx-font-size: 14px; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
             AnchorPane.bottomAnchor="20.0"
-            AnchorPane.rightAnchor="20.0" />
+            AnchorPane.rightAnchor="20.0"/>
 
 </AnchorPane>

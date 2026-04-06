@@ -1,35 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
-
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23"
+            xmlns:fx="http://javafx.com/fxml/1">
     <children>
-        <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
+                  AnchorPane.topAnchor="0.0">
             <rowConstraints>
-                <RowConstraints vgrow="NEVER" />
-                <RowConstraints vgrow="ALWAYS" />
-                <RowConstraints vgrow="NEVER" />
+                <RowConstraints vgrow="NEVER"/>
+                <RowConstraints vgrow="ALWAYS"/>
+                <RowConstraints vgrow="NEVER"/>
             </rowConstraints>
 
             <columnConstraints>
-                <ColumnConstraints hgrow="ALWAYS" />
+                <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
             <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                 <children>
                     <Label alignment="CENTER" text="Ajouter un Bugemon">
                         <font>
-                            <Font size="23.0" />
+                            <Font size="23.0"/>
                         </font>
                     </Label>
                 </children>
@@ -38,22 +30,22 @@
 
                 <children>
 
-                    <TextField fx:id="nameField" promptText="Nom" />
-                    <ComboBox fx:id="typeComboBox" nodeOrientation="LEFT_TO_RIGHT" promptText="Type" />
-                    <TextField fx:id="hpField" promptText="HP" />
-                    <TextField fx:id="attackField" promptText="Attaque" />
-                    <TextField fx:id="defenceField" promptText="Defense" />
-                    <TextField fx:id="initiativeField" promptText="Initiative" />
-                    <Button fx:id="spriteField" onAction="#handleChooseSprite" text="Sprite" />
-                    <ComboBox fx:id="attack1ComboBox" promptText="Attaque 1" />
-                    <ComboBox fx:id="attack2ComboBox" promptText="Attaque 2" />
-                    <ComboBox fx:id="attack3ComboBox" promptText="Attaque 3" />
-                    <CheckBox fx:id="starterCheckBox" mnemonicParsing="false" text="Starter" />
+                    <TextField fx:id="nameField" promptText="Nom"/>
+                    <ComboBox fx:id="typeComboBox" nodeOrientation="LEFT_TO_RIGHT" promptText="Type"/>
+                    <TextField fx:id="hpField" promptText="HP"/>
+                    <TextField fx:id="attackField" promptText="Attaque"/>
+                    <TextField fx:id="defenceField" promptText="Defense"/>
+                    <TextField fx:id="initiativeField" promptText="Initiative"/>
+                    <Button fx:id="spriteField" onAction="#handleChooseSprite" text="Sprite"/>
+                    <ComboBox fx:id="attack1ComboBox" promptText="Attaque 1"/>
+                    <ComboBox fx:id="attack2ComboBox" promptText="Attaque 2"/>
+                    <ComboBox fx:id="attack3ComboBox" promptText="Attaque 3"/>
+                    <CheckBox fx:id="starterCheckBox" mnemonicParsing="false" text="Starter"/>
 
                     <HBox alignment="CENTER" spacing="10">
                         <children>
-                            <Button fx:id="saveBugemonButton" text="Valider" />
-                            <Button fx:id="backButton" text="Retour" />
+                            <Button fx:id="saveBugemonButton" text="Valider"/>
+                            <Button fx:id="backButton" text="Retour"/>
                         </children>
                     </HBox>
 

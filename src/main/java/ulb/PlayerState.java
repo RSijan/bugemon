@@ -12,10 +12,10 @@ import ulb.utils.Log;
 
 @Singleton
 public class PlayerState {
+    private final GameObjectService gameObjectService;
     private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
-    private final GameObjectService gameObjectService;
 
     @Inject
     public PlayerState(GameObjectService gameObjectService) {
@@ -43,6 +43,7 @@ public class PlayerState {
 
     /**
      * Moves the player a relative amount
+     *
      * @param dx how many tiles the player should move to the right
      * @param dy how many tiles the player should move down
      */
@@ -53,6 +54,7 @@ public class PlayerState {
 
     /**
      * Moves the player a relative amount
+     *
      * @param delta motion vector
      */
     public void move(Coordinates delta) {
@@ -62,6 +64,7 @@ public class PlayerState {
 
     /**
      * Moves the player to the set coordinates
+     *
      * @param target where to move the player
      */
     public void goTo(Coordinates target) {
@@ -82,6 +85,10 @@ public class PlayerState {
         return playerTeam;
     }
 
+    public void setPlayerTeam(Team team) {
+        this.playerTeam = team;
+    }
+
     public Inventory getInventory() {
         return inventory;
     }
@@ -92,9 +99,5 @@ public class PlayerState {
 
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
-    }
-
-    public void setPlayerTeam(Team team) {
-        this.playerTeam = team;
     }
 }

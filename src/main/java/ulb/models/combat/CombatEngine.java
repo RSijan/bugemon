@@ -1,31 +1,26 @@
 package ulb.models.combat;
 
 // Java imports
-import java.util.Random;
-import java.util.Deque;
-import java.util.List;
-import java.util.ArrayDeque;
 
-// Project imports
 import ulb.models.DamageCalculator;
+import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
-import ulb.models.GameObject;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Random;
+
+// Project imports
 
 /**
  * Executes a turn-based combat between two teams.
  * The engine returns combat events as {@link CombatStep} objects.
  */
 public class CombatEngine {
-
-    public enum CombatState {
-        WAITING_FOR_INPUT, // Waiting for buttons
-        PROCESSING, // Logic running
-        WAITING_FOR_SWITCH, // Bugemon died
-        FINISHED // Combat over
-    }
 
     private final Random random;
     private Team playerTeam;
@@ -35,8 +30,9 @@ public class CombatEngine {
     private CombatResult combatResult;
     private CombatState currentState;
     private boolean combatStarted = false;
-
-    /** Creates a combat engine with default random generator and empty teams. */
+    /**
+     * Creates a combat engine with default random generator and empty teams.
+     */
     public CombatEngine() {
         this(new Random());
     }
@@ -61,7 +57,7 @@ public class CombatEngine {
      * Creates a combat engine initialized with both teams.
      *
      * @param playerTeam player's team
-     * @param enemyTeam enemy team
+     * @param enemyTeam  enemy team
      */
     public CombatEngine(Team playerTeam, Team enemyTeam) {
         this(new Random());
@@ -77,8 +73,8 @@ public class CombatEngine {
     public CombatStep nextStep() {
         if (!combatStarted && enemyTeam.getActiveBugemon() != null) {
             combatStarted = true;
-            addCombatStep(StepType.START, 
-                    "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null, 
+            addCombatStep(StepType.START,
+                    "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null,
                     enemyTeam.getActiveBugemon(), null);
         }
 
@@ -90,7 +86,7 @@ public class CombatEngine {
             return null;
         }
 
-        return null; 
+        return null;
     }
 
     /**
@@ -112,7 +108,6 @@ public class CombatEngine {
         }
     }
 
-
     /**
      * Queues a player switch and processes the enemy response when applicable.
      *
@@ -128,7 +123,7 @@ public class CombatEngine {
         playerTeam.setActiveBugemon(newActiveBugemon);
         oldActiveBugemon.markCombatParticipation();
         newActiveBugemon.markCombatParticipation();
-        addCombatStep(StepType.SWITCH,  "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null);
+        addCombatStep(StepType.SWITCH, "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null);
 
         if (!isForced) { // Enemy gets free hit on voluntary switch
             queueEnemyTurn();
@@ -140,7 +135,9 @@ public class CombatEngine {
         }
     }
 
-    /** Ends combat immediately as a player flee action. */
+    /**
+     * Ends combat immediately as a player flee action.
+     */
     public void queuePlayerFlee() {
         currentState = CombatState.FINISHED;
         combatResult.setWinningTeam(enemyTeam);
@@ -151,8 +148,8 @@ public class CombatEngine {
     /**
      * Picks one random move from the attacker's move set.
      *
-        * @param attacker Bugemon whose move set is used
-        * @return randomly selected attack from the attacker's move set
+     * @param attacker Bugemon whose move set is used
+     * @return randomly selected attack from the attacker's move set
      * @throws IllegalStateException if attacker is null or has no moves
      */
     public Attack pickRandomAttack(Bugemon attacker) {
@@ -192,7 +189,6 @@ public class CombatEngine {
 
     }
 
-    // Getters
     /**
      * Checks whether combat has ended.
      *
@@ -201,6 +197,8 @@ public class CombatEngine {
     public boolean isCombatFinished() {
         return currentState == CombatState.FINISHED;
     }
+
+    // Getters
 
     /**
      * Checks whether the player must choose a replacement Bugemon.
@@ -239,25 +237,6 @@ public class CombatEngine {
     }
 
     /**
-     * Returns the enemy team.
-     *
-     * @return enemy team
-     */
-    public Team getEnemyTeam() {
-        return enemyTeam;
-    }
-
-    /**
-     * Returns the player's combat inventory.
-     *
-     * @return player inventory
-     */
-    public Inventory getPlayerInventory() { 
-        return playerInventory; 
-    }
-
-    // Setters
-    /**
      * Replaces the player's team.
      *
      * @param playerTeam new player team
@@ -267,12 +246,32 @@ public class CombatEngine {
     }
 
     /**
+     * Returns the enemy team.
+     *
+     * @return enemy team
+     */
+    public Team getEnemyTeam() {
+        return enemyTeam;
+    }
+
+    /**
      * Replaces the enemy team.
      *
      * @param enemyTeam new enemy team
      */
     public void setEnemyTeam(Team enemyTeam) {
         this.enemyTeam = enemyTeam;
+    }
+
+    // Setters
+
+    /**
+     * Returns the player's combat inventory.
+     *
+     * @return player inventory
+     */
+    public Inventory getPlayerInventory() {
+        return playerInventory;
     }
 
     /**
@@ -293,12 +292,11 @@ public class CombatEngine {
         this.playerInventory = inventory;
     }
 
-
     /**
      * Determines which Bugemon attacks first based on their initiative stat.
      *
      * @param playerBug active player Bugemon
-     * @param enemyBug active enemy Bugemon
+     * @param enemyBug  active enemy Bugemon
      * @return the Bugemon that hits first
      */
     public Bugemon getFirstToHit(Bugemon playerBug, Bugemon enemyBug) {
@@ -336,9 +334,9 @@ public class CombatEngine {
     /**
      * Executes one attack sequence and resolves knockout if needed.
      *
-     * @param attacker attacking Bugemon
-     * @param defender defending Bugemon
-     * @param attack attack being executed
+     * @param attacker             attacking Bugemon
+     * @param defender             defending Bugemon
+     * @param attack               attack being executed
      * @param defenderIsPlayerTeam whether defender belongs to player team
      */
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
@@ -355,7 +353,7 @@ public class CombatEngine {
      *
      * @param attacker attacking Bugemon
      * @param defender defending Bugemon
-     * @param attack attack used
+     * @param attack   attack used
      * @return type-effectiveness multiplier used by damage calculator
      */
     private float applyDamage(Bugemon attacker, Bugemon defender, Attack attack) {
@@ -379,9 +377,9 @@ public class CombatEngine {
      * Adds effectiveness flavor text when multiplier is not neutral.
      *
      * @param multiplier computed type-effectiveness multiplier
-     * @param attacker attacking Bugemon
-     * @param defender defending Bugemon
-     * @param attack attack used
+     * @param attacker   attacking Bugemon
+     * @param defender   defending Bugemon
+     * @param attack     attack used
      */
     private void logEffectiveness(float multiplier, Bugemon attacker, Bugemon defender, Attack attack) {
         if (multiplier == 1.5f) {
@@ -391,13 +389,12 @@ public class CombatEngine {
         }
     }
 
-
     /**
      * Logs a knockout and delegates post-KO state handling.
      *
-     * @param attacker attacking Bugemon
-     * @param defender knocked out Bugemon
-     * @param attack attack that caused the knockout
+     * @param attacker             attacking Bugemon
+     * @param defender             knocked out Bugemon
+     * @param attack               attack that caused the knockout
      * @param defenderIsPlayerTeam whether knocked out Bugemon is on player team
      */
     private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
@@ -409,8 +406,8 @@ public class CombatEngine {
     }
 
     /**
-        * Handles team state after a knockout by forcing switch or ending combat.
-     * 
+     * Handles team state after a knockout by forcing switch or ending combat.
+     *
      * @param winningTeam the team that caused the knockout
      * @param losingTeam  the team that lost the Bugemon
      */
@@ -433,7 +430,7 @@ public class CombatEngine {
      * Marks combat as finished and queues END step.
      *
      * @param winningTeam team that wins combat
-     * @param losingTeam team that loses combat
+     * @param losingTeam  team that loses combat
      */
     private void finishCombat(Team winningTeam, Team losingTeam) {
         currentState = CombatState.FINISHED;
@@ -443,7 +440,9 @@ public class CombatEngine {
         addCombatStep(StepType.END, winMsg, null, null, null);
     }
 
-    /** Executes the enemy's immediate turn when combat is still active. */
+    /**
+     * Executes the enemy's immediate turn when combat is still active.
+     */
     private void queueEnemyTurn() {
         if (currentState == CombatState.FINISHED)
             return;
@@ -458,13 +457,20 @@ public class CombatEngine {
     /**
      * Appends a combat step to the pending step queue.
      *
-     * @param type step type
-     * @param message text displayed in combat log
+     * @param type     step type
+     * @param message  text displayed in combat log
      * @param attacker attacking Bugemon, if any
      * @param defender defending Bugemon, if any
-     * @param attack attack associated with the step, if any
+     * @param attack   attack associated with the step, if any
      */
     private void addCombatStep(StepType type, String message, Bugemon attacker, Bugemon defender, Attack attack) {
         pendingCombatSteps.addLast(new CombatStep(type, message, attacker, defender, attack));
+    }
+
+    public enum CombatState {
+        WAITING_FOR_INPUT, // Waiting for buttons
+        PROCESSING, // Logic running
+        WAITING_FOR_SWITCH, // Bugemon died
+        FINISHED // Combat over
     }
 }

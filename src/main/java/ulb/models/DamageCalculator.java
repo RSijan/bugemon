@@ -1,25 +1,26 @@
 package ulb.models;
 
-import java.util.Random;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 
+import java.util.Random;
+
 public class DamageCalculator {
+    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
+    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
+    private static final Random RANDOM = new Random();
     private final Bugemon attacker;
     private final Bugemon defender;
     private final Attack attack;
     private final float attackFactor;
     private final float reductionFactor;
 
-    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
-    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
-    private static final Random RANDOM = new Random();
-
     /**
      * Initializes the damage calculator and precomputes attack and defense factors.
+     *
      * @param attacker the Bugemon performing the attack
      * @param defender the Bugemon receiving the attack
-     * @param attack the attack used by the attacker
+     * @param attack   the attack used by the attacker
      */
     public DamageCalculator(Bugemon attacker, Bugemon defender, Attack attack) {
         this.attacker = attacker;
@@ -33,6 +34,7 @@ public class DamageCalculator {
     /**
      * Calculates the final damage dealt by the attack using attack, defense,
      * type effectiveness, and critical hit modifiers.
+     *
      * @return the computed damage value
      */
     public float calculateDamage() {
@@ -44,6 +46,7 @@ public class DamageCalculator {
 
     /**
      * Determines if the attack is a critical hit and returns the corresponding damage multiplier.
+     *
      * @return the critical hit multiplier (1.5 for critical hit, 1.0 otherwise)
      */
     public float criticalHitCalculation() {
@@ -56,12 +59,12 @@ public class DamageCalculator {
 
     /**
      * Computes the effectiveness multiplier based on the attack type and the defender's type.
+     *
      * @return the type effectiveness multiplier
      */
     public float getMultiplier() {
         return attack.effectivenessAgainst(defender);
     }
-
 
 
 }

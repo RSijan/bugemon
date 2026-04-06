@@ -14,6 +14,7 @@ import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 public class StatReward extends TargetedReward {
     Statistic stat;
     int modifier;
+
     public StatReward(Statistic stat, int modifier) {
         this.stat = stat;
         this.modifier = modifier;

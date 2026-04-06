@@ -37,12 +37,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
 
     @FXML
     private ImageView bugemonSprite;
-    
-    public interface Listener {
 
-        void setAndApplyReward(int i);
-    }
-    
     @Inject
     public BugemonLevelUpRewardScreenView() throws IOException {
         super(BUGEMON_LEVELUP_REWARDS_FXML_PATH);
@@ -102,5 +97,10 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
             }
         }
         return stringBuilder.toString();
+    }
+
+    public interface Listener {
+
+        void setAndApplyReward(int i);
     }
 }

@@ -22,10 +22,6 @@ public class VictoryView extends View {
     @FXML
     private VBox bugemonListFighter;
 
-    public interface Listener {
-
-    }
-
     public VictoryView() throws IOException {
         super(VICTORY_SCREEN_FXML_PATH);
     }
@@ -40,6 +36,7 @@ public class VictoryView extends View {
             }
         });
     }
+
     // Fonction pour remplir l'interface avec les données reçues du contrôleur
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
@@ -55,5 +52,9 @@ public class VictoryView extends View {
     @Override
     protected String getTitle() {
         return "Victoire";
+    }
+
+    public interface Listener {
+
     }
 }

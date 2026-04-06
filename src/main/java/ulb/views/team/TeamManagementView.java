@@ -24,25 +24,13 @@ public class TeamManagementView extends View implements Initializable {
 
     private Listener listener;
 
-    @FXML private GridPane teamGrid;
-    @FXML private GridPane availableGrid;
-    @FXML private Button continueButton;
+    @FXML
+    private GridPane teamGrid;
+    @FXML
+    private GridPane availableGrid;
+    @FXML
+    private Button continueButton;
 
-    public interface Listener {
-
-        void confirmTeam();
-
-        List<Bugemon> getCurrentTeam();
-
-        List<Bugemon> getBugedex();
-
-        boolean isSelected(Bugemon b);
-
-        boolean removeBugemon(Bugemon b);
-
-        boolean addBugemon(Bugemon b);
-    }
-    
     public TeamManagementView() throws IOException {
         super(TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
@@ -60,7 +48,8 @@ public class TeamManagementView extends View implements Initializable {
     }
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {}
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+    }
 
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
@@ -88,7 +77,10 @@ public class TeamManagementView extends View implements Initializable {
                 slot.getChildren().add(container);
             }
             teamGrid.add(slot, col++, row);
-            if (col >= 3) { col = 0; row++; }
+            if (col >= 3) {
+                col = 0;
+                row++;
+            }
         }
     }
 
@@ -116,7 +108,10 @@ public class TeamManagementView extends View implements Initializable {
             cell.setOnMouseClicked(event -> handleSelection(b, cell));
 
             availableGrid.add(cell, col++, row);
-            if (col > 9) { col = 0; row++; }
+            if (col > 9) {
+                col = 0;
+                row++;
+            }
         }
     }
 
@@ -176,5 +171,20 @@ public class TeamManagementView extends View implements Initializable {
     @Override
     protected String getTitle() {
         return "Gestion de l'équipe";
+    }
+
+    public interface Listener {
+
+        void confirmTeam();
+
+        List<Bugemon> getCurrentTeam();
+
+        List<Bugemon> getBugedex();
+
+        boolean isSelected(Bugemon b);
+
+        boolean removeBugemon(Bugemon b);
+
+        boolean addBugemon(Bugemon b);
     }
 }
