@@ -76,16 +76,6 @@ public class FloorGrid {
     }
 
     /**
-     * Returns the position index of the cell inside its branch.
-     *
-     * @param coordinates target cell coordinates
-     * @return branch position index for the cell
-     */
-    public int getCellBranchPosition(Coordinates coordinates) {
-        return getCell(coordinates).getBranchPosition();
-    }
-
-    /**
      * Returns all generated branches for this floor.
      *
      * @return list of branches

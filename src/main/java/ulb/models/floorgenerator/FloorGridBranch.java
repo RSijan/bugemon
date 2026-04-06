@@ -2,7 +2,6 @@ package ulb.models.floorgenerator;
 
 import ulb.models.tower.RoomType;
 import java.util.ArrayList;
-import java.util.Optional;
 
 /**
  * Represents one generated branch in a floor grid.
@@ -36,10 +35,6 @@ public class FloorGridBranch {
      */
     public void addCell(FloorGridCell cell) {
         cells.add(cell);
-    }
-
-    public boolean includes(Coordinates cell) {
-        return cells.stream().anyMatch(x -> x.getCoordinates().equals(cell));
     }
 
     /**
@@ -111,12 +106,4 @@ public class FloorGridBranch {
         return getLastCell().getCoordinates();
     }
 
-    public Optional<Integer> getIndexOfCellAt(Coordinates cell) {
-        for (int i = 0; i < getBranchLength(); i++) {
-            if (getCellCoordinates(i) == cell) {
-                return Optional.of(i);
-            }
-        }
-        return Optional.empty();
-    }
 }

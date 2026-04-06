@@ -4,6 +4,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -27,13 +28,15 @@ import ulb.views.View;
 import ulb.views.combat.components.SwitchMenu;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 /**
  * Main view for the combat screen
  */
-public class CombatView extends View {
+public class CombatView extends View implements Initializable {
     private static final String ROW_DEFAULT_STYLE = "-fx-border-color:#ccc;-fx-border-width:0 0 1 0;" +
             "-fx-padding:5;-fx-cursor:hand;-fx-background-color:transparent;";
     private static final String ROW_SELECTED_STYLE = "-fx-border-color:#4a86b8;-fx-border-width:2;" +
@@ -119,7 +122,7 @@ public class CombatView extends View {
      * Builds UI groups and button lists after FXML injection.
      */
     @FXML
-    public void initialize() {
+    public void initialize(URL url, ResourceBundle resourceBundle) { //TODO
         playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
                 playerSprite, playerTypeIcon);
         enemyUI = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel,

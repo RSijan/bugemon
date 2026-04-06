@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import ulb.models.Reward;
 import ulb.views.View;
 import java.io.IOException;
@@ -51,19 +50,15 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         this.listener = null;
     }
 
-    public FloorRewardSelectionScreenView(String fxmlPath) throws IOException {
-        super(fxmlPath);
-    }
-
-    public void reward1Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward1Choosen() throws Exception {
         listener.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward2Choosen() throws Exception {
         listener.chooseReward(1);
     }
 
-    public void reward3Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward3Choosen() throws Exception {
         listener.chooseReward(2);
     }
 

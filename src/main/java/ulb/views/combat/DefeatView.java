@@ -26,7 +26,7 @@ public class DefeatView extends View {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                listener.continueGame();
+                this.listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }

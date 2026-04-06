@@ -20,15 +20,6 @@ public class Team {
         this.activeBugemon = null;
     }
 
-    public Team(String name, List<Bugemon> bugemons) {
-        this(name);
-        if (bugemons != null) {
-            for (Bugemon b : bugemons) {
-                this.addBugemon(b);
-            }
-        }
-    }
-
     public boolean addBugemon(Bugemon b) {
         /**
          * @param A bugemon
@@ -101,11 +92,6 @@ public class Team {
         for (Bugemon b : this.members) {
             b.restoreFullHP();
         }
-    }
-
-    public void reset() {
-        this.members.clear();
-        this.activeBugemon = null;
     }
 
     public boolean teamContains(Bugemon b) {
