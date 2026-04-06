@@ -9,11 +9,11 @@ import ulb.models.TargetedReward;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.ReplaceAttackScreenView;
-
 import java.io.IOException;
 
 @Singleton
 public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> implements ReplaceAttackScreenView.Listener {
+
     TargetedReward reward;
     Bugemon targetedBugemon;
 
@@ -21,6 +21,22 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
     public ReplaceAttackScreenController(IMetaController metaController) throws IOException {
         super(metaController, new ReplaceAttackScreenView());
         this.view.setListener(this);
+    }
+
+    public void onReplace(Attack attackToReplace) throws Exception {
+        if (reward instanceof AttackReward && targetedBugemon != null) {
+            int index = targetedBugemon.getIndexOfAttack(attackToReplace);
+            if (index != -1) {
+                ((AttackReward) reward).setIndexToReplace(index);
+                reward.apply(targetedBugemon);
+                metaController.nextStep();
+            }
+        }
+    }
+
+    @Override
+    public void beforeShow() {
+        this.view.loadData();
     }
 
     public TargetedReward getReward() {
@@ -37,21 +53,5 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
 
     public void setTargetedBugemon(Bugemon targetedBugemon) {
         this.targetedBugemon = targetedBugemon;
-    }
-
-    @Override
-    public void beforeShow() {
-        this.view.loadData();
-    }
-
-    public void onReplace(Attack attackToReplace) throws Exception {
-        if (reward instanceof AttackReward && targetedBugemon != null) {
-            int index = targetedBugemon.getMoveSet().indexOf(attackToReplace);
-            if (index != -1) {
-                ((AttackReward) reward).setIndexToReplace(index);
-                reward.apply(targetedBugemon);
-                metaController.nextStep();
-            }
-        }
     }
 }

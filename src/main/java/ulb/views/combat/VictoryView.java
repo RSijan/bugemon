@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import ulb.controllers.combat.VictoryController;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -17,8 +16,10 @@ public class VictoryView extends View {
 
     @FXML
     private Button continueButton;
+
     @FXML
     private Label totalXpLabel;
+
     @FXML
     private VBox bugemonListFighter;
 
@@ -26,22 +27,10 @@ public class VictoryView extends View {
         super(VICTORY_SCREEN_FXML_PATH);
     }
 
-    public void setListener(VictoryController listener) {
-        this.listener = listener;
-        this.continueButton.setOnAction(e -> {
-            try {
-                listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
-        });
-    }
-
     // Fonction pour remplir l'interface avec les données reçues du contrôleur
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
         bugemonListFighter.getChildren().clear();
-
         for (String line : bugemonLines) {
             Label lbl = new Label(line);
             lbl.setStyle("-fx-font-size: 18;");
@@ -54,7 +43,18 @@ public class VictoryView extends View {
         return "Victoire";
     }
 
-    public interface Listener {
+    public void setListener(Listener listener) {
+        this.listener = listener;
+        this.continueButton.setOnAction(e -> {
+            try {
+                this.listener.continueGame();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+    }
 
+    public interface Listener {
+            void continueGame() throws Exception;
     }
 }

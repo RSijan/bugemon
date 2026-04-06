@@ -3,9 +3,7 @@ package ulb.views.combat;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import ulb.views.View;
-
 import java.io.IOException;
-
 import static ulb.config.Config.DEFEAT_SCREEN_FXML_PATH;
 
 public class DefeatView extends View {
@@ -19,20 +17,20 @@ public class DefeatView extends View {
         super(DEFEAT_SCREEN_FXML_PATH);
     }
 
+    @Override
+    protected String getTitle() {
+        return "Defeat";
+    }
+
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                listener.continueGame();
+                this.listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
         });
-    }
-
-    @Override
-    protected String getTitle() {
-        return "Defeat";
     }
 
     public interface Listener {

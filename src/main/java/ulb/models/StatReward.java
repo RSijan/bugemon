@@ -4,20 +4,33 @@ import javafx.scene.image.Image;
 import ulb.config.Config;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
-
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Random;
-
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
 public class StatReward extends TargetedReward {
+
     Statistic stat;
     int modifier;
 
     public StatReward(Statistic stat, int modifier) {
         this.stat = stat;
         this.modifier = modifier;
+    }
+
+    @Override
+    public void apply(Bugemon bugemon) {
+        switch(stat) {
+            case HP ->
+                bugemon.increaseMaxHP(modifier);
+            case ATTACK ->
+                bugemon.updateStat(Stat.ATTACK, modifier);
+            case DEFENSE ->
+                bugemon.updateStat(Stat.DEFENSE, modifier);
+            case INITIATIVE ->
+                bugemon.updateStat(Stat.INITIATIVE, modifier);
+        }
     }
 
     public static Reward getRandom() {
@@ -36,16 +49,6 @@ public class StatReward extends TargetedReward {
     }
 
     @Override
-    public void apply(Bugemon bugemon) {
-        switch (stat) {
-            case HP -> bugemon.increaseMaxHP(modifier);
-            case ATTACK -> bugemon.updateStat(Stat.ATTACK, modifier);
-            case DEFENSE -> bugemon.updateStat(Stat.DEFENSE, modifier);
-            case INITIATIVE -> bugemon.updateStat(Stat.INITIATIVE, modifier);
-        }
-    }
-
-    @Override
     public String getName() {
         return "Bonus de stat : +" + modifier + " " + stat.toString();
     }
@@ -58,17 +61,17 @@ public class StatReward extends TargetedReward {
     @Override
     public Image getImage() {
         try {
-            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
+            // Placeholder given we do not have actual images for moves
+            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream());
         } catch (IOException e) {
             e.printStackTrace();
-            return null; // swagever
+            // swagever
+            return null;
         }
     }
 
     public enum Statistic {
-        HP,
-        ATTACK,
-        DEFENSE,
-        INITIATIVE
+
+        HP, ATTACK, DEFENSE, INITIATIVE
     }
 }

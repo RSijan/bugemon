@@ -6,7 +6,6 @@ import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.utils.Log;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,14 +18,14 @@ import java.util.Map;
  * or a boss fight.
  */
 public class Floor {
+
     private static final int MAX_FLOOR = 10;
     private static final int MIN_FLOOR = 2;
-
     private int floorNumber;
     private boolean isCompleted;
     private boolean isTowerCompleted;
-
     private Map<Coordinates, Room> rooms = new HashMap<>();
+
     @NonNull
     private FloorGrid grid;
 
@@ -67,41 +66,42 @@ public class Floor {
         this.generateRooms();
     }
 
-    private void generateRooms() {
-        rooms.clear();
-
-        for (int x = 0; x < FloorGrid.WIDTH; x++) {
-            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
-
-                Coordinates coords = new Coordinates(x, y);
-                FloorGridCell cell = grid.getCell(coords);
-
-                Room room = null;
-
-                switch (cell.getRoomType()) {
-                    case COMBAT -> {
-                        room = new CombatRoom();
-                        Log.log("Combat room at " + x + ", " + y);
-                    }
-                    case REWARD -> room = new CompensationRoom();
-                    case BOSS -> room = new BossRoom();
-                    case START -> room = new StartRoom();
-                    case EMPTY -> {
-                        continue;
-                    }
-                }
-
-                rooms.put(coords, room);
-            }
-        }
-    }
-
     /**
      * Marks the current floor as completed.
      */
     public void completeFloor() {
         this.isCompleted = true;
-        if (this.floorNumber == MAX_FLOOR) isTowerCompleted = true;
+        if (this.floorNumber == MAX_FLOOR)
+            isTowerCompleted = true;
+    }
+
+    private void generateRooms() {
+        rooms.clear();
+        for (int x = 0; x < FloorGrid.WIDTH; x++) {
+            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
+                Coordinates coords = new Coordinates(x, y);
+                FloorGridCell cell = grid.getCell(coords);
+                Room room = null;
+                switch(cell.getRoomType()) {
+                    case COMBAT ->
+                        {
+                            room = new CombatRoom();
+                            Log.log("Combat room at " + x + ", " + y);
+                        }
+                    case REWARD ->
+                        room = new CompensationRoom();
+                    case BOSS ->
+                        room = new BossRoom();
+                    case START ->
+                        room = new StartRoom();
+                    case EMPTY ->
+                        {
+                            continue;
+                        }
+                }
+                rooms.put(coords, room);
+            }
+        }
     }
 
     /**
@@ -166,5 +166,9 @@ public class Floor {
      */
     public Room getRoom(Coordinates coords) {
         return rooms.get(coords);
+    }
+
+    public RoomType getRoomType(Coordinates coords){
+        return this.grid.getCell(coords).getRoomType();
     }
 }

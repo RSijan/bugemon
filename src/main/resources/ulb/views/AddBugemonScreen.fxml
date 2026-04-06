@@ -6,8 +6,8 @@
 <AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23"
             xmlns:fx="http://javafx.com/fxml/1">
     <children>
-        <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                  AnchorPane.topAnchor="0.0">
+        <GridPane AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0"
+                  AnchorPane.topAnchor="20.0">
             <rowConstraints>
                 <RowConstraints vgrow="NEVER"/>
                 <RowConstraints vgrow="ALWAYS"/>
@@ -17,7 +17,7 @@
             <columnConstraints>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
+            <VBox alignment="CENTER" prefHeight="100.0" prefWidth="100.0">
                 <children>
                     <Label alignment="CENTER" text="Ajouter un Bugemon">
                         <font>
@@ -31,15 +31,15 @@
                 <children>
 
                     <TextField fx:id="nameField" promptText="Nom"/>
-                    <ComboBox fx:id="typeComboBox" nodeOrientation="LEFT_TO_RIGHT" promptText="Type"/>
+                    <ComboBox fx:id="typeComboBox" nodeOrientation="LEFT_TO_RIGHT" promptText="Type" maxWidth="Infinity"/>
                     <TextField fx:id="hpField" promptText="HP"/>
                     <TextField fx:id="attackField" promptText="Attaque"/>
                     <TextField fx:id="defenceField" promptText="Defense"/>
                     <TextField fx:id="initiativeField" promptText="Initiative"/>
-                    <Button fx:id="spriteField" onAction="#handleChooseSprite" text="Sprite"/>
-                    <ComboBox fx:id="attack1ComboBox" promptText="Attaque 1"/>
-                    <ComboBox fx:id="attack2ComboBox" promptText="Attaque 2"/>
-                    <ComboBox fx:id="attack3ComboBox" promptText="Attaque 3"/>
+                    <Button fx:id="spriteField" onAction="#handleChooseSprite" text="Sprite" maxWidth="Infinity"/>
+                    <ComboBox fx:id="attack1ComboBox" promptText="Attaque 1" maxWidth="Infinity"/>
+                    <ComboBox fx:id="attack2ComboBox" promptText="Attaque 2" maxWidth="Infinity"/>
+                    <ComboBox fx:id="attack3ComboBox" promptText="Attaque 3" maxWidth="Infinity"/>
                     <CheckBox fx:id="starterCheckBox" mnemonicParsing="false" text="Starter"/>
 
                     <HBox alignment="CENTER" spacing="10">

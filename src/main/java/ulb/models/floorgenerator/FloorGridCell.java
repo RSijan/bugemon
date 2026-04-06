@@ -9,6 +9,7 @@ import ulb.models.tower.RoomType;
  * </p>
  */
 public class FloorGridCell {
+
     private RoomType roomType;
     private int branchNumber;
     private int branchPosition;
@@ -114,6 +115,4 @@ public class FloorGridCell {
     public boolean isAvailable() {
         return (this.branchNumber == 0 && roomType != RoomType.START);
     }
-
-
 }

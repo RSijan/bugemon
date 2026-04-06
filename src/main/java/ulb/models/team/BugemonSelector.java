@@ -7,13 +7,11 @@ import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.services.BugemonService;
 import ulb.utils.Log;
-
 import java.util.List;
-import java.util.Random;
-
 
 @Singleton
 public class BugemonSelector {
+
     private final BugemonService bugemonService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
@@ -26,7 +24,8 @@ public class BugemonSelector {
     public BugemonSelector(BugemonService bugemonService) {
         this.bugemonService = bugemonService;
         this.currentTeam = new Team("");
-        this.availableBugemons = bugemonService.getBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this.availableBugemons = bugemonService.getBugedex();
     }
 
     public boolean selectBugemon(Bugemon b) {
@@ -34,7 +33,6 @@ public class BugemonSelector {
             Log.warn("The selected bugemon is not available");
             return false;
         }
-
         return currentTeam.addBugemon(b);
     }
 
@@ -42,21 +40,10 @@ public class BugemonSelector {
         return currentTeam.removeBugemon(b);
     }
 
-    void selectRandomBugemon() {
-        int availableBugemonsSize = availableBugemons.size();
-
-        Random random = new Random();
-        int randomBugemonIndex = random.nextInt(availableBugemonsSize);
-        Bugemon randomBugemon = availableBugemons.get(randomBugemonIndex);
-
-        selectBugemon(randomBugemon);
-    }
-
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
         this.availableBugemons = bugemonService.getBugedex();
-
     }
 
     public List<Bugemon> getAvailableBugemons() {
@@ -66,6 +53,8 @@ public class BugemonSelector {
     public Team getCurrentTeam() {
         return currentTeam;
     }
+
+    public List<Bugemon> getCurrentTeamMembers(){return this.currentTeam.getMembers();}
 
     public boolean isSelected(Bugemon b) {
         return currentTeam.teamContains(b);

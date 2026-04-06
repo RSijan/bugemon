@@ -14,7 +14,6 @@ import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.views.combat.CombatView;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +73,6 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     // ── Player actions ──
-
     /**
      * Queues an attack for the current player turn.
      */
@@ -90,21 +88,27 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     /**
-     * Queues a flee action for the current player turn.
-     */
-    public void executeFlee() {
-        controlledCombatEngine.queuePlayerFlee();
-    }
-
-    /**
      * Queues an item usage for the current player turn.
      */
     public void useItem(GameObject object, Bugemon target) {
         controlledCombatEngine.useItem(object, target);
     }
 
-    // ── Combat state queries ──
+    // ── Private helpers ──
+    /**
+     * Resets combat-participation flags for the whole team and marks the active
+     * member.
+     */
+    private void preparePlayerTeam() {
+        playerTeam.resetCombatParticipationForAll();
+        Bugemon activeBugemon = playerTeam.getActiveBugemon();
+        if (activeBugemon == null)
+            return;
+        activeBugemon.markCombatParticipation();
+        Log.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
+    }
 
+    // ── Combat state queries ──
     /**
      * Advances the combat by one step, processing all queued player actions and enemy responses.
      *
@@ -139,7 +143,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Returns the move-set of the player's currently active Bugémon.
      */
     public List<Attack> getPlayerAttacks() {
-        return getActivePlayerBugemon().getMoveSet();
+        return playerTeam.getPlayerAttacks();
     }
 
     /**
@@ -165,35 +169,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     /**
-     * Returns {@code true} if the player has won the combat.
-     */
-    public boolean hasPlayerWon() {
-        return controlledCombatEngine.hasPlayerWon();
-    }
-
-    /**
      * Returns the display name of every Bugémon in the player's team.
      */
     public List<String> getPlayerTeamNames() {
-        return getPlayerTeamBugemon().stream()
-                .map(b -> b.getName() + " (Lv. " + b.getLevel() + ")")
-                .toList();
+        return getPlayerTeamBugemon().stream().map(b -> b.getName() + " (Lv. " + b.getLevel() + ")").toList();
     }
-
-    // ── Private helpers ──
-
-    /**
-     * Resets combat-participation flags for the whole team and marks the active
-     * member.
-     */
-    private void preparePlayerTeam() {
-        playerTeam.getMembers().forEach(Bugemon::resetCombatParticipation);
-        Bugemon activeBugemon = playerTeam.getActiveBugemon();
-        if (activeBugemon == null)
-            return;
-        activeBugemon.markCombatParticipation();
-        Log.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
-    }
-
-
 }

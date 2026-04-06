@@ -7,14 +7,10 @@ import ulb.models.attack.Attack;
 import ulb.services.AttackService;
 import ulb.services.BugemonService;
 import ulb.views.AddBugemonScreenView;
-
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-
-
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 @Singleton
@@ -32,13 +28,11 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-    public AddBugemonScreenController(IMetaController metaController,
-                                      AttackService attackService, BugemonService bugemonService) throws IOException {
+    public AddBugemonScreenController(IMetaController metaController, AttackService attackService, BugemonService bugemonService) throws IOException {
         super(metaController, new AddBugemonScreenView());
         this.attackService = attackService;
         this.bugemonService = bugemonService;
         this.view.setListener(this);
-
     }
 
     /**
@@ -47,25 +41,6 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     public void showTitleScreen() {
         view.resetFields();
         this.metaController.returnTitleScreen();
-    }
-
-    /**
-     * Retrieves all available attacks from the JSON file.
-     *
-     * @return list of Attack objects
-     */
-    public List<Attack> getAllAttacks() {
-        URL url = getClass().getResource(ATTACKS_JSON_PATH);
-        return new ArrayList<>(attackService.getAllAttacks(url));
-    }
-
-    /**
-     * Called after the view is shown.
-     * Populates attack ComboBoxes.
-     */
-    @Override
-    public void afterShow() {
-        view.setAttacks(this.getAllAttacks());
     }
 
     /**
@@ -81,24 +56,18 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param spritePath path to sprite image
      * @param isStarter  whether the Bugemon is a starter
      */
-    public void createBugemon(
-            String name,
-            Type type,
-            int hp,
-            int attack,
-            int defence,
-            int initiative,
-            List<Attack> attacks,
-            String spritePath,
-            boolean isStarter
-    ) {
+    public void createBugemon(String name, Type type, int hp, int attack, int defence, int initiative, List<Attack> attacks, String spritePath, boolean isStarter) {
         // Checking of inputs
-        if (!isvalidateName(name)) return;
-        if (!isvalidateType(type)) return;
-        if (!isvalidateStats(hp, attack, defence, initiative)) return;
-        if (!validateAttacks(attacks)) return;
-        if (!isvalidateSprite(spritePath)) return;
-
+        if (!isvalidateName(name))
+            return;
+        if (!isvalidateType(type))
+            return;
+        if (!isvalidateStats(hp, attack, defence, initiative))
+            return;
+        if (!validateAttacks(attacks))
+            return;
+        if (!isvalidateSprite(spritePath))
+            return;
         try {
             bugemonService.saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
             view.showSuccess("Bugemon crée !");
@@ -106,6 +75,16 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
         } catch (Exception e) {
             view.showError("Erreur lors de la sauvegarde : " + e.getMessage());
         }
+    }
+
+    /**
+     * Checks if a Bugemon with the given name already exists.
+     *
+     * @param name Bugemon name
+     * @return true if it exists, false otherwise
+     */
+    public boolean bugemonExists(String name) {
+        return bugemonService.existsByName(name);
     }
 
     /**
@@ -190,16 +169,21 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     }
 
     /**
-     * Checks if a Bugemon with the given name already exists.
-     *
-     * @param name Bugemon name
-     * @return true if it exists, false otherwise
+     * Called after the view is shown.
+     * Populates attack ComboBoxes.
      */
-    public boolean bugemonExists(String name) {
-        return bugemonService.existsByName(name);
+    @Override
+    public void afterShow() {
+        view.setAttacks(this.getAllAttacks());
     }
 
-
+    /**
+     * Retrieves all available attacks from the JSON file.
+     *
+     * @return list of Attack objects
+     */
+    public List<Attack> getAllAttacks() {
+        URL url = getClass().getResource(ATTACKS_JSON_PATH);
+        return new ArrayList<>(attackService.getAllAttacks(url));
+    }
 }
-
-

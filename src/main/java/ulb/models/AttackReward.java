@@ -6,31 +6,19 @@ import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.services.AttackService;
 import ulb.utils.Log;
-
 import java.io.IOException;
 import java.util.Objects;
-
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;
 
 public class AttackReward extends TargetedReward {
+
     private static final AttackService attackService = new AttackService(new AttackRepository());
-    Attack attack;
+    private final Attack attack;
     private int indexToReplace = -1;
 
     public AttackReward(Attack attack) {
         this.attack = attack;
-    }
-
-    public static Reward getRandom() {
-        Attack randomAttack = attackService.getRandomAttack(
-                Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH))
-        );
-        return new AttackReward(randomAttack);
-    }
-
-    public void setIndexToReplace(int index) {
-        this.indexToReplace = index;
     }
 
     @Override
@@ -55,11 +43,22 @@ public class AttackReward extends TargetedReward {
     @Override
     public Image getImage() {
         try {
-            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
+            // Placeholder given we do not have actual images for moves
+            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream());
         } catch (IOException e) {
             Log.error("Unable to load reward image", e);
-            return null; // swagever
+            // swagever
+            return null;
         }
+    }
+
+    public static Reward getRandom() {
+        Attack randomAttack = attackService.getRandomAttack(Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH)));
+        return new AttackReward(randomAttack);
+    }
+
+    public void setIndexToReplace(int index) {
+        this.indexToReplace = index;
     }
 
     public Attack getAttack() {

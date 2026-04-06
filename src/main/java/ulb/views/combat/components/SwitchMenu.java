@@ -2,7 +2,6 @@ package ulb.views.combat.components;
 
 import javafx.scene.control.Button;
 import javafx.scene.layout.Pane;
-
 import java.util.List;
 
 public class SwitchMenu {
@@ -28,7 +27,4 @@ public class SwitchMenu {
         container.setVisible(true);
     }
 
-    public void hide() {
-        container.setVisible(false);
-    }
 }

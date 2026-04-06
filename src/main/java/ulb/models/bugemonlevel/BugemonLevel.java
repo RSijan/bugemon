@@ -1,6 +1,7 @@
 package ulb.models.bugemonlevel;
 
 public class BugemonLevel {
+
     private int level;
     private int xp;
     private boolean hasLeveledUp;
@@ -9,19 +10,6 @@ public class BugemonLevel {
         this.level = 1;
         this.xp = 0;
         this.hasLeveledUp = false;
-    }
-
-    /**
-     * Calculates the amount of experience points required to reach the next level.
-     * <p>
-     * This follows the linear progression formula: 50 + 50 * (n - 1),
-     * where 'n' is the current level of the Bugemon.
-     * </p>
-     *
-     * @return The total XP threshold required to level up from the current level.
-     */
-    public int getLevelUpXpRequired() {
-        return (50 + 50 * (this.level - 1));
     }
 
     public boolean hasLeveledUp() {
@@ -35,7 +23,6 @@ public class BugemonLevel {
     public void markLeveledUp() {
         this.hasLeveledUp = true;
     }
-
 
     /**
      * Processes the Bugemon's accumulated experience to determine if any level-ups have occurred.
@@ -72,14 +59,6 @@ public class BugemonLevel {
     }
 
     /**
-     * @param isBossFight true if the fight is a boss fight, false otherwise
-     * @return the xp multiplier for the battle type (2 for boss fights, 1 otherwise)
-     */
-    public int getBattleTypeXpMultiplier(boolean isBossFight) {
-        return isBossFight ? 2 : 1;
-    }
-
-    /**
      * Calculates and grants experience points (XP) to the Bugemon after a victorious battle.
      * <p>
      * The XP gain is based on the floor level, the number of enemies, and whether
@@ -98,6 +77,27 @@ public class BugemonLevel {
         int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
         this.xp += xpTotal / totalParticipated;
         this.updateLevel();
+    }
+
+    /**
+     * Calculates the amount of experience points required to reach the next level.
+     * <p>
+     * This follows the linear progression formula: 50 + 50 * (n - 1),
+     * where 'n' is the current level of the Bugemon.
+     * </p>
+     *
+     * @return The total XP threshold required to level up from the current level.
+     */
+    public int getLevelUpXpRequired() {
+        return (50 + 50 * (this.level - 1));
+    }
+
+    /**
+     * @param isBossFight true if the fight is a boss fight, false otherwise
+     * @return the xp multiplier for the battle type (2 for boss fights, 1 otherwise)
+     */
+    public int getBattleTypeXpMultiplier(boolean isBossFight) {
+        return isBossFight ? 2 : 1;
     }
 
     public int getLevel() {
