@@ -4,6 +4,7 @@ import ulb.models.tower.RoomType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Generates and stores a procedural floor as a fixed-size grid of cells containing rooms.
@@ -61,8 +62,16 @@ public class FloorGrid {
      *
      * @return the floor grid as rows of {@link FloorGridCell}
      */
-    public ArrayList<ArrayList<FloorGridCell>> getInternalGrid() {
-        return grid;
+
+
+    public List<List<FloorGridCell>> getInternalGrid() {
+        List<List<FloorGridCell>> copy = new ArrayList<>();
+
+        for (List<FloorGridCell> row : grid) {
+            copy.add(List.copyOf(row)); // rend chaque ligne immuable
+        }
+
+        return List.copyOf(copy); // rend la grille immuable
     }
 
     /**
