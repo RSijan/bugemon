@@ -122,7 +122,7 @@ public class CombatView extends View implements Initializable {
      * Builds UI groups and button lists after FXML injection.
      */
     @FXML
-    public void initialize(URL url, ResourceBundle resourceBundle) { //TODO
+    public void initialize(URL url, ResourceBundle resourceBundle) {
         playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
                 playerSprite, playerTypeIcon);
         enemyUI = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel,
