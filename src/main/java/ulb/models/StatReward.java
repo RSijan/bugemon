@@ -36,7 +36,7 @@ public class StatReward extends TargetedReward {
     public static Reward getRandom() {
         Random random = new Random();
         Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
-        int modifier = random.nextInt(0, Config.MAX_STAT_UPGRADE);
+        int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
         return new StatReward(statistic, modifier);
     }
 
