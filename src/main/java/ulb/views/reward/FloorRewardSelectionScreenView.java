@@ -61,43 +61,38 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         this.listener = listener;
     }
 
-    public void setRewards(List<Reward> rewards) {
-        try {
-            if (rewards.size() != 3) {
-                throw new Exception("Reward count is not 3.");
-            }
-
-            rewardImage1.setImage(rewards.get(0).getImage());
-            rewardImage2.setImage(rewards.get(1).getImage());
-            rewardImage3.setImage(rewards.get(2).getImage());
-
-            reward1Name.setText(rewards.get(0).getName());
-            reward2Name.setText(rewards.get(1).getName());
-            reward3Name.setText(rewards.get(2).getName());
-
-            reward1Desc.setText(rewards.get(0).getDesc());
-            reward2Desc.setText(rewards.get(1).getDesc());
-            reward3Desc.setText(rewards.get(2).getDesc());
-
-        } catch (Exception e) {
-            e.printStackTrace();
+    public void setRewards(List<Reward> rewards) throws IOException {
+        if (rewards.size() != 3) {
+            throw new IllegalArgumentException("Reward count is not 3.");
         }
+
+        rewardImage1.setImage(rewards.get(0).getImage());
+        rewardImage2.setImage(rewards.get(1).getImage());
+        rewardImage3.setImage(rewards.get(2).getImage());
+
+        reward1Name.setText(rewards.get(0).getName());
+        reward2Name.setText(rewards.get(1).getName());
+        reward3Name.setText(rewards.get(2).getName());
+
+        reward1Desc.setText(rewards.get(0).getDesc());
+        reward2Desc.setText(rewards.get(1).getDesc());
+        reward3Desc.setText(rewards.get(2).getDesc());
     }
 
-    public void reward1Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward1Choosen(MouseEvent mouseEvent) {
         listener.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward2Choosen(MouseEvent mouseEvent) {
         listener.chooseReward(1);
     }
 
-    public void reward3Choosen(MouseEvent mouseEvent) throws Exception {
+    public void reward3Choosen(MouseEvent mouseEvent) {
         listener.chooseReward(2);
     }
 
     public interface Listener {
 
-        void chooseReward(int i) throws Exception;
+        void chooseReward(int i);
     }
 }

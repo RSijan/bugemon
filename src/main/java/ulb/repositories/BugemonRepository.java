@@ -9,11 +9,13 @@ import com.google.inject.Singleton;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import ulb.config.Config;
+import ulb.exceptions.BugemonNameUsedException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.utils.Log;
 
+import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -93,11 +95,12 @@ public class BugemonRepository {
      * @param attacks    selected attacks
      * @param sprite     sprite resource path
      * @param isStarter  starter flag
-     * @throws Exception when a bugemon with same name exists or write fails
+     * @throws IOException if writing the file fails
+     * @throws BugemonNameUsedException if a bugemon with this name already exists
      */
     public void save(String name, Type type, int hp, int attack,
                      int defence, int initiative,
-                     List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
+                     List<Attack> attacks, String sprite, boolean isStarter) throws IOException, BugemonNameUsedException {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(BUGEMONS_JSON_FILE));
         ArrayNode bugemons = (ArrayNode) root.get("bugemons");
@@ -117,7 +120,7 @@ public class BugemonRepository {
         return allAttacks;
     }
 
-    private JSONArray readBugemonArray() throws Exception {
+    private JSONArray readBugemonArray() throws IOException {
         String content = new String(Files.readAllBytes(Paths.get(BUGEMONS_JSON_FILE)));
         JSONObject root = new JSONObject(content);
         return root.getJSONArray("bugemons");
@@ -156,10 +159,10 @@ public class BugemonRepository {
         }
     }
 
-    private void ensureNameIsAvailable(String name, ArrayNode bugemons) throws Exception {
+    private void ensureNameIsAvailable(String name, ArrayNode bugemons) throws BugemonNameUsedException {
         for (JsonNode bugemon : bugemons) {
             if (bugemon.get("nom").asText().equalsIgnoreCase(name)) {
-                throw new Exception("Ce Bugemon existe deja");
+                throw new BugemonNameUsedException(name);
             }
         }
     }

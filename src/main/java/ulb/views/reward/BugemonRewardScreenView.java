@@ -35,11 +35,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
                 (observable, oldValue, newValue) ->
                         confirmButton.setDisable(newValue == null));
         confirmButton.setOnAction(e -> {
-            try {
-                onConfirm();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            onConfirm();
         });
     }
 
@@ -66,7 +62,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
         confirmButton.setDisable(true);
     }
 
-    private void onConfirm() throws Exception {
+    private void onConfirm() {
         Bugemon selectedBugemon = choiceBox.getSelectionModel().getSelectedItem();
         if (selectedBugemon != null && listener != null) {
             listener.onBugemonSelected(selectedBugemon);
@@ -83,6 +79,6 @@ public class BugemonRewardScreenView extends View implements Initializable {
 
         TargetedReward getReward();
 
-        void onBugemonSelected(Bugemon bugemon) throws Exception;
+        void onBugemonSelected(Bugemon bugemon);
     }
 }

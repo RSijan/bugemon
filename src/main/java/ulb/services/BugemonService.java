@@ -2,11 +2,13 @@ package ulb.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import ulb.exceptions.BugemonNameUsedException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.BugemonRepository;
 
+import java.io.IOException;
 import java.util.List;
 
 @Singleton
@@ -55,7 +57,7 @@ public class BugemonService {
      */
     public void saveBugemon(String name, Type type, int hp, int attack,
                             int defence, int initiative,
-                            List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
+                            List<Attack> attacks, String sprite, boolean isStarter) throws IOException, BugemonNameUsedException {
         bugemonRepository.save(name, type, hp, attack, defence, initiative, attacks, sprite, isStarter);
     }
 }

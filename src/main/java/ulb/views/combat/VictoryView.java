@@ -29,11 +29,7 @@ public class VictoryView extends View {
     public void setListener(VictoryController listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
-            try {
-                listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            listener.continueGame();
         });
     }
 

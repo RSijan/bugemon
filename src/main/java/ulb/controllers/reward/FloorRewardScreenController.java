@@ -28,12 +28,12 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setListener(this);
     }
 
-    public void setRewards(List<Reward> rewards) {
+    public void setRewards(List<Reward> rewards) throws IOException {
         this.rewards = rewards;
         view.setRewards(rewards);
     }
 
-    public void chooseReward(int rewardIndex) throws Exception {
+    public void chooseReward(int rewardIndex) {
         var reward = rewards.get(rewardIndex);
         if (reward instanceof GameObjectReward gameObjectReward) {
             playerState.getInventory().addGameObject(gameObjectReward.getObject());
@@ -42,7 +42,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
             bugemonRewardScreenController.setReward(targetedReward);
             metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
         } else {
-            throw new IllegalStateException("Reward is of unknown type");
+            throw new IllegalStateException("Unknown reward type: " + reward.getClass().getName());
         }
     }
 }

@@ -22,11 +22,7 @@ public class DefeatView extends View {
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
-            try {
-                listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            listener.continueGame();
         });
     }
 
@@ -37,6 +33,6 @@ public class DefeatView extends View {
 
     public interface Listener {
 
-        void continueGame() throws Exception;
+        void continueGame();
     }
 }

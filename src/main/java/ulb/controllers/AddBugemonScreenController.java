@@ -38,7 +38,6 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
         this.attackService = attackService;
         this.bugemonService = bugemonService;
         this.view.setListener(this);
-
     }
 
     /**

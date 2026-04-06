@@ -48,10 +48,8 @@ public abstract class Room {
      *     <li>Generating enemies (combat rooms)</li>
      *     <li>Generating rewards (compensation rooms)</li>
      * </ul>
-     *
-     * @throws Exception if the room activity fails
      */
-    public abstract void doRoomActivity() throws Exception;
+    public abstract void doRoomActivity();
 
     public Boolean getInBranch() {
         return isInBranch;

@@ -2,7 +2,7 @@ package ulb.models.bugemon;
 
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.MoveSetFullException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
@@ -77,7 +77,7 @@ public class Bugemon {
         return this.currentHP > 0;
     }
 
-    public void takeDamage(int damage) {
+    public void takeDamage(int damage) throws IllegalArgumentException {
         if (damage < 0) {
             throw new IllegalArgumentException("Damage cannot be negative");
         }
@@ -87,7 +87,7 @@ public class Bugemon {
         }
     }
 
-    public void heal(int amount) {
+    public void heal(int amount) throws IllegalArgumentException {
         if (amount < 0) {
             throw new IllegalArgumentException("Heal amount cannot be negative");
         }

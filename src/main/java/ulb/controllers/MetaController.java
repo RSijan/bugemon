@@ -53,7 +53,7 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public final void switchScene(@NonNull Scenes scene) {
+    public final void switchScene(@NonNull Scenes scene) throws IllegalArgumentException {
         switch (scene) {
             case Scenes.TITLE_SCREEN -> this.titleScreenController.show(this.stage);
             case Scenes.TOWER_FLOOR_SCREEN -> this.towerFloorController.show(this.stage);
@@ -69,7 +69,7 @@ public class MetaController implements IMetaController {
             }
             case Scenes.DEFEAT_SCREEN -> this.defeatController.show(this.stage);
             case Scenes.BUGEMON_LEVELUP_REWARD -> this.bugemonLevelUpRewardScreenController.show(this.stage);
-            default -> throw new IllegalArgumentException("Invalid scene");
+            default -> throw new IllegalArgumentException("Unknown scene: " + scene);
         }
     }
 
@@ -102,18 +102,18 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void nextStep() throws Exception {
+    public void nextStep() {
         towerFloorController.roomCompleted();
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
     @Override
-    public void onCombatFinished(boolean playerWon) throws Exception {
+    public void onCombatFinished(boolean playerWon) {
         towerFloorController.onCombatFinished(playerWon);
     }
 
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 

@@ -52,7 +52,7 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         this.view.displayStats(xpWon, bugemonLines);
     }
 
-    public void continueGame() throws Exception {
+    public void continueGame() {
         boolean hasABugemonLeveledUp = false;
         for (Bugemon bugemon : playerState.getPlayerTeam().getMembers()) {
             if (bugemon.hasLeveledUp()) {

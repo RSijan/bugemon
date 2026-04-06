@@ -8,7 +8,7 @@ import ulb.models.tower.Room;
 public interface IMetaController {
     void switchScene(Scenes scene);
 
-    void nextStep() throws Exception;
+    void nextStep();
 
     void startNewGame();
 
@@ -20,11 +20,11 @@ public interface IMetaController {
 
     void selectTeam();
 
-    void startCombat(Team playerTeam, Team enemyTeam) throws Exception;
+    void startCombat(Team playerTeam, Team enemyTeam);
 
     void resetCombatEngine();
 
-    void onCombatFinished(boolean playerWon) throws Exception;
+    void onCombatFinished(boolean playerWon);
 
     boolean playerWonLastCombat();
 

@@ -5,7 +5,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
-import ulb.models.attack.MoveSetFullException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 

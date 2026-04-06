@@ -6,7 +6,9 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import ulb.config.Config;
 
+import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.*;
 import java.util.ArrayList;
@@ -16,11 +18,11 @@ import java.util.Objects;
 
 public class SpriteUtils {
 
-    public static List<String> loadBugemonsSprites() throws Exception {
+    public static List<String> loadBugemonsSprites() throws URISyntaxException, IOException {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
 
-    public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
+    public static List<String> loadBugemonsSprites(URL resourcePath) throws URISyntaxException, IOException {
         Objects.requireNonNull(resourcePath);
 
         // needed in order to work when packaged as a jar file
@@ -54,15 +56,15 @@ public class SpriteUtils {
         return bugemons;
     }
 
-    public static List<String> getRandomBugemonsSprites(int count) throws Exception {
+    public static List<String> getRandomBugemonsSprites(int count) throws URISyntaxException, IOException {
         return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
 
-    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
+    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws URISyntaxException, IOException, IllegalArgumentException {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
 
         if (allBugemons.size() < count) {
-            throw new Exception("Not enough sprites found. Required: " + count + ", Found: " + allBugemons.size());
+            throw new IllegalArgumentException("Not enough sprites found. Required: " + count + ", Found: " + allBugemons.size());
         }
 
         Collections.shuffle(allBugemons);

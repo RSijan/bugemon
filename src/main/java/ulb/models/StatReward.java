@@ -56,13 +56,8 @@ public class StatReward extends TargetedReward {
     }
 
     @Override
-    public Image getImage() {
-        try {
-            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null; // swagever
-        }
+    public Image getImage() throws IOException {
+        return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
     }
 
     public enum Statistic {

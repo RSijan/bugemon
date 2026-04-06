@@ -46,7 +46,7 @@ public class Floor {
      * @param floorNumber the number of the floor (must be between 2 and 10)
      * @throws IllegalArgumentException if the floor number is out of bounds
      */
-    public Floor(int floorNumber) {
+    public Floor(int floorNumber) throws IllegalArgumentException {
         if (MIN_FLOOR > floorNumber || floorNumber > MAX_FLOOR) {
             throw new IllegalArgumentException("Floor number must be between 2 and 10");
         }

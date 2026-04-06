@@ -26,11 +26,9 @@ public class CombatRoom extends Room {
 
     /**
      * Executes the room activity by generating the enemy team.
-     *
-     * @throws Exception if the team generation fails
      */
     @Override
-    public void doRoomActivity() throws Exception {
+    public void doRoomActivity() {
         this.ennemyTeam = this.generateEnemyTeam();
     }
 

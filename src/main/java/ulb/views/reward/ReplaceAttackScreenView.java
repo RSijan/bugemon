@@ -34,11 +34,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         replaceButton.setOnAction(e -> {
             Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
             if (selectedAttack != null && listener != null) {
-                try {
-                    listener.onReplace(selectedAttack);
-                } catch (Exception ex) {
-                    throw new RuntimeException(ex);
-                }
+                listener.onReplace(selectedAttack);
             }
         });
     }
@@ -72,7 +68,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     public interface Listener {
 
-        void onReplace(Attack selectedAttack) throws Exception;
+        void onReplace(Attack selectedAttack);
 
         Bugemon getTargetedBugemon();
     }

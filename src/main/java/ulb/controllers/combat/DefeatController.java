@@ -16,7 +16,7 @@ public class DefeatController extends Controller<DefeatView> implements DefeatVi
         this.view.setListener(this);
     }
 
-    public void continueGame() throws Exception {
+    public void continueGame() {
         this.metaController.onCombatFinished(false);
     }
 }

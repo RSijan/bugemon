@@ -11,7 +11,7 @@ import org.junit.Test;
 
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
-import ulb.models.attack.MoveSetFullException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatResult;

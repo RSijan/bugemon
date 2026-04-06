@@ -70,11 +70,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
             this.chosenRewards = generateRewards();
             this.view.loadData(this.currentBugemon, this.chosenRewards);
         } else {
-            try {
-                continueGame();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            continueGame();
         }
     }
 
@@ -92,7 +88,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         return generatedRewards.subList(0, 3);
     }
 
-    public void continueGame() throws Exception {
+    public void continueGame() {
         this.metaController.onCombatFinished(true);
     }
 
