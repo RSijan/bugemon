@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+
 @Singleton
 public class CombatController extends Controller<CombatView> implements CombatView.Listener {
 
@@ -27,6 +28,14 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     private Team enemyTeam;
     private Inventory playerInventory;
 
+    /**
+     * Constructs a combat controller by injecting the necessary dependencies.
+     * Initializes the view, player state, and combat engine.
+     *
+     * @param metaController the meta controller for managing scene transitions
+     * @param playerState the player's state, including inventory and team
+     * @throws IOException if an error occurs during view initialization
+     */
     @Inject
     public CombatController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new CombatView());
