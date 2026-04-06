@@ -4,11 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.models.Type;
-import ulb.models.attack.Attack;
-import ulb.models.attack.AttackEffect;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.attack.*;
 import ulb.utils.Log;
 
 import java.io.IOException;

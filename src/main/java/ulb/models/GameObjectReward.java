@@ -21,7 +21,7 @@ public class GameObjectReward extends Reward {
         // this is what java wants me to do
         // FIXME: Consider caching the parsed full item list Somewhere at least
         List<GameObject> itemList = new java.util.ArrayList<>(
-            gameObjectService.getAllGameObjects(
+                gameObjectService.getAllGameObjects(
                                 Objects.requireNonNull(
                                         GameObjectReward.class.getResource(Config.OBJECT_LIST_PATH)))
                         .values()

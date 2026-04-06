@@ -1,15 +1,15 @@
 package ulb.models.bugemon;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 
 /**

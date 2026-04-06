@@ -42,15 +42,15 @@ public class BugemonService {
     /**
      * Persists a new bugemon to the underlying repository.
      *
-     * @param name bugemon name
-     * @param type bugemon elemental type
-     * @param hp health points
-     * @param attack attack stat value
-     * @param defence defense stat value
+     * @param name       bugemon name
+     * @param type       bugemon elemental type
+     * @param hp         health points
+     * @param attack     attack stat value
+     * @param defence    defense stat value
      * @param initiative initiative stat value
-     * @param attacks selected attacks
-     * @param sprite sprite resource path
-     * @param isStarter starter flag
+     * @param attacks    selected attacks
+     * @param sprite     sprite resource path
+     * @param isStarter  starter flag
      * @throws Exception when persistence fails or if a bugemon with same name already exists
      */
     public void saveBugemon(String name, Type type, int hp, int attack,

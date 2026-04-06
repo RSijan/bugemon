@@ -13,7 +13,7 @@ import ulb.views.reward.ReplaceAttackScreenView;
 import java.io.IOException;
 
 @Singleton
-public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> implements ReplaceAttackScreenView.Listener{
+public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> implements ReplaceAttackScreenView.Listener {
     TargetedReward reward;
     Bugemon targetedBugemon;
 
