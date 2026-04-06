@@ -51,8 +51,8 @@ public class BugemonRewardScreenView extends View implements Initializable {
         }
         listener.getBugemons().forEach(x -> choiceBox.getItems().add(x));
         if (listener.getReward() != null) {
-            rewardNameText.setText(listener.getReward().getName());
-            rewardDescText.setText(listener.getReward().getDesc());
+            rewardNameText.setText(listener.getRewardName());
+            rewardDescText.setText(listener.getRewardDesc());
         }
         confirmButton.setDisable(true);
     }
@@ -82,5 +82,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
         Stream<Bugemon> getBugemons();
         TargetedReward getReward();
         void onBugemonSelected(Bugemon bugemon) throws Exception;
+        String getRewardName();
+        String getRewardDesc();
     }
 }

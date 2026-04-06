@@ -11,6 +11,7 @@ import ulb.models.team.Team;
 import ulb.views.team.TeamManagementView;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Singleton
 public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener {
@@ -52,6 +53,10 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         return bugemonSelector.getCurrentTeamMembers();
     }
 
+    public Stream<Bugemon> getCurrentTeamStream(){
+        return getCurrentTeam().stream();
+
+    }
     public List<Bugemon> getBugedex() {
         return bugemonSelector.getAvailableBugemons();
     }

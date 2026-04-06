@@ -7,6 +7,9 @@ import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.services.BugemonService;
 import ulb.utils.Log;
+
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 @Singleton
@@ -54,7 +57,8 @@ public class BugemonSelector {
         return currentTeam;
     }
 
-    public List<Bugemon> getCurrentTeamMembers(){return this.currentTeam.getMembers();}
+    public List<Bugemon> getCurrentTeamMembers(){
+        return Collections.unmodifiableList(this.currentTeam.getMembers());}
 
     public boolean isSelected(Bugemon b) {
         return currentTeam.teamContains(b);

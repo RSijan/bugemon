@@ -48,6 +48,14 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
         return reward;
     }
 
+    public String getRewardName(){
+        return reward.getName();
+    }
+
+    public String getRewardDesc(){
+        return reward.getDesc();
+    }
+
     public void setReward(TargetedReward reward) {
         this.reward = reward;
     }

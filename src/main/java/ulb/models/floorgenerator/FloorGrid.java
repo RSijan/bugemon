@@ -68,10 +68,10 @@ public class FloorGrid {
         List<List<FloorGridCell>> copy = new ArrayList<>();
 
         for (List<FloorGridCell> row : grid) {
-            copy.add(List.copyOf(row)); // rend chaque ligne immuable
+            copy.add(List.copyOf(row));
         }
 
-        return List.copyOf(copy); // rend la grille immuable
+        return List.copyOf(copy);
     }
 
     /**

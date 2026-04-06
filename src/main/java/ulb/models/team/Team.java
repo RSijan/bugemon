@@ -122,7 +122,6 @@ public class Team {
         return Collections.unmodifiableList(this.members);
     }
 
-
     public Bugemon getActiveBugemon() {
         return this.activeBugemon;
     }
