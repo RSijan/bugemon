@@ -6,25 +6,16 @@ import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.BugemonRepository;
-
 import java.util.List;
 
 @Singleton
 public class BugemonService {
+
     private final BugemonRepository bugemonRepository;
 
     @Inject
     public BugemonService(BugemonRepository bugemonRepository) {
         this.bugemonRepository = bugemonRepository;
-    }
-
-    /**
-     * Retrieves the full bugedex loaded from persistence.
-     *
-     * @return list of all available bugemons
-     */
-    public List<Bugemon> getBugedex() {
-        return bugemonRepository.findAll();
     }
 
     /**
@@ -53,9 +44,16 @@ public class BugemonService {
      * @param isStarter  starter flag
      * @throws Exception when persistence fails or if a bugemon with same name already exists
      */
-    public void saveBugemon(String name, Type type, int hp, int attack,
-                            int defence, int initiative,
-                            List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
+    public void saveBugemon(String name, Type type, int hp, int attack, int defence, int initiative, List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
         bugemonRepository.save(name, type, hp, attack, defence, initiative, attacks, sprite, isStarter);
+    }
+
+    /**
+     * Retrieves the full bugedex loaded from persistence.
+     *
+     * @return list of all available bugemons
+     */
+    public List<Bugemon> getBugedex() {
+        return bugemonRepository.findAll();
     }
 }

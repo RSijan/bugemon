@@ -14,7 +14,6 @@ import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.views.combat.CombatView;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +73,6 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     // ── Player actions ──
-
     /**
      * Queues an attack for the current player turn.
      */
@@ -103,8 +101,28 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.useItem(object, target);
     }
 
-    // ── Combat state queries ──
+    /**
+     * Returns {@code true} if the player has won the combat.
+     */
+    public boolean hasPlayerWon() {
+        return controlledCombatEngine.hasPlayerWon();
+    }
 
+    // ── Private helpers ──
+    /**
+     * Resets combat-participation flags for the whole team and marks the active
+     * member.
+     */
+    private void preparePlayerTeam() {
+        playerTeam.getMembers().forEach(Bugemon::resetCombatParticipation);
+        Bugemon activeBugemon = playerTeam.getActiveBugemon();
+        if (activeBugemon == null)
+            return;
+        activeBugemon.markCombatParticipation();
+        Log.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
+    }
+
+    // ── Combat state queries ──
     /**
      * Advances the combat by one step, processing all queued player actions and enemy responses.
      *
@@ -165,35 +183,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     /**
-     * Returns {@code true} if the player has won the combat.
-     */
-    public boolean hasPlayerWon() {
-        return controlledCombatEngine.hasPlayerWon();
-    }
-
-    /**
      * Returns the display name of every Bugémon in the player's team.
      */
     public List<String> getPlayerTeamNames() {
-        return getPlayerTeamBugemon().stream()
-                .map(b -> b.getName() + " (Lv. " + b.getLevel() + ")")
-                .toList();
+        return getPlayerTeamBugemon().stream().map(b -> b.getName() + " (Lv. " + b.getLevel() + ")").toList();
     }
-
-    // ── Private helpers ──
-
-    /**
-     * Resets combat-participation flags for the whole team and marks the active
-     * member.
-     */
-    private void preparePlayerTeam() {
-        playerTeam.getMembers().forEach(Bugemon::resetCombatParticipation);
-        Bugemon activeBugemon = playerTeam.getActiveBugemon();
-        if (activeBugemon == null)
-            return;
-        activeBugemon.markCombatParticipation();
-        Log.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
-    }
-
-
 }

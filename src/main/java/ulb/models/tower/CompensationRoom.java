@@ -4,7 +4,6 @@ import ulb.models.AttackReward;
 import ulb.models.GameObjectReward;
 import ulb.models.Reward;
 import ulb.models.StatReward;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +14,7 @@ import java.util.List;
  * including stat upgrades, game objects, and attacks.
  */
 public class CompensationRoom extends Room {
+
     final List<Reward> rewards = new ArrayList<>();
 
     /**
@@ -43,4 +43,3 @@ public class CompensationRoom extends Room {
         return rewards;
     }
 }
-

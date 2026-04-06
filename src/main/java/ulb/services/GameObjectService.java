@@ -4,12 +4,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.models.GameObject;
 import ulb.repositories.GameObjectRepository;
-
 import java.net.URL;
 import java.util.Map;
 
 @Singleton
 public class GameObjectService {
+
     private final GameObjectRepository gameObjectRepository;
 
     @Inject

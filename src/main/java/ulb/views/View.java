@@ -6,7 +6,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import ulb.config.Config;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.Objects;
@@ -19,9 +18,7 @@ public abstract class View {
     public View(String fxmlPath) throws IOException {
         URL url = View.class.getResource(fxmlPath);
         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(url));
-
         //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
-
         // Casting `this` to get rid of the warning "Leaking `this` in constructor"
         loader.setController((Object) this);
         this.root = loader.load();
@@ -32,7 +29,6 @@ public abstract class View {
         stage.setScene(this.scene);
         stage.setTitle(this.getTitle());
         stage.show();
-
         stage.setMinWidth(stage.getWidth());
         stage.setMinHeight(stage.getHeight());
     }

@@ -12,6 +12,7 @@ import ulb.utils.Log;
 
 @Singleton
 public class PlayerState {
+
     private final GameObjectService gameObjectService;
     private Coordinates position;
     private Inventory inventory;
@@ -27,18 +28,6 @@ public class PlayerState {
 
     public void resetPosition() {
         position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
-    }
-
-    public int getX() {
-        return position.x;
-    }
-
-    public int getY() {
-        return position.y;
-    }
-
-    public Coordinates getPosition() {
-        return position;
     }
 
     /**
@@ -79,6 +68,18 @@ public class PlayerState {
         playerTeam = new Team("");
         playerTeam.reset();
         Log.log("Team reset");
+    }
+
+    public int getX() {
+        return position.x;
+    }
+
+    public int getY() {
+        return position.y;
+    }
+
+    public Coordinates getPosition() {
+        return position;
     }
 
     public Team getPlayerTeam() {

@@ -1,6 +1,5 @@
 package ulb.controllers;
 
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import javafx.application.Platform;
@@ -21,8 +20,8 @@ import ulb.models.tower.Room;
 
 @Singleton
 public class MetaController implements IMetaController {
-    private final Stage stage;
 
+    private final Stage stage;
     private final TowerFloorController towerFloorController;
     private final TitleScreenController titleScreenController;
     private final AddBugemonScreenController addBugemonScreenController;
@@ -35,13 +34,13 @@ public class MetaController implements IMetaController {
     private final VictoryController victoryController;
     private final DefeatController defeatController;
 
-
     @Inject
     public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
-        this.addBugemonScreenController = addBugemonScreenController;//todo reprendre ici
+        //todo reprendre ici
+        this.addBugemonScreenController = addBugemonScreenController;
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.floorRewardScreenController = floorRewardScreenController;
@@ -52,27 +51,42 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
     }
 
-    @Override
-    public final void switchScene(@NonNull Scenes scene) {
-        switch (scene) {
-            case Scenes.TITLE_SCREEN -> this.titleScreenController.show(this.stage);
-            case Scenes.TOWER_FLOOR_SCREEN -> this.towerFloorController.show(this.stage);
-            case Scenes.TEAM_MANAGEMENT_SCREEN -> this.teamManagementController.show(this.stage);
-            case ADD_BUGEMON_SCREEN -> this.addBugemonScreenController.show(this.stage);
-            case Scenes.COMBAT_SCREEN -> this.controlledCombatController.show(this.stage);
-            case Scenes.BUGEMON_REWARD_SCREEN -> this.bugemonRewardScreenController.show(this.stage);
-            case Scenes.FLOOR_REWARD_SCREEN -> this.floorRewardScreenController.show(this.stage);
-            case Scenes.REPLACE_ATTACK_SCREEN -> this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN -> {
-                this.victoryController.initVictoryScreen();
-                this.victoryController.show(this.stage);
-            }
-            case Scenes.DEFEAT_SCREEN -> this.defeatController.show(this.stage);
-            case Scenes.BUGEMON_LEVELUP_REWARD -> this.bugemonLevelUpRewardScreenController.show(this.stage);
-            default -> throw new IllegalArgumentException("Invalid scene");
-        }
+    public void resetTeam() {
+        this.teamManagementController.reset();
     }
 
+    @Override
+    public final void switchScene(@NonNull Scenes scene) {
+        switch(scene) {
+            case Scenes.TITLE_SCREEN ->
+                this.titleScreenController.show(this.stage);
+            case Scenes.TOWER_FLOOR_SCREEN ->
+                this.towerFloorController.show(this.stage);
+            case Scenes.TEAM_MANAGEMENT_SCREEN ->
+                this.teamManagementController.show(this.stage);
+            case ADD_BUGEMON_SCREEN ->
+                this.addBugemonScreenController.show(this.stage);
+            case Scenes.COMBAT_SCREEN ->
+                this.controlledCombatController.show(this.stage);
+            case Scenes.BUGEMON_REWARD_SCREEN ->
+                this.bugemonRewardScreenController.show(this.stage);
+            case Scenes.FLOOR_REWARD_SCREEN ->
+                this.floorRewardScreenController.show(this.stage);
+            case Scenes.REPLACE_ATTACK_SCREEN ->
+                this.replaceAttackScreenController.show(this.stage);
+            case Scenes.VICTORY_SCREEN ->
+                {
+                    this.victoryController.initVictoryScreen();
+                    this.victoryController.show(this.stage);
+                }
+            case Scenes.DEFEAT_SCREEN ->
+                this.defeatController.show(this.stage);
+            case Scenes.BUGEMON_LEVELUP_REWARD ->
+                this.bugemonLevelUpRewardScreenController.show(this.stage);
+            default ->
+                throw new IllegalArgumentException("Invalid scene");
+        }
+    }
 
     @Override
     public void selectTeam() {
@@ -154,10 +168,6 @@ public class MetaController implements IMetaController {
         return floorRewardScreenController;
     }
 
-    public void resetTeam() {
-        this.teamManagementController.reset();
-    }
-
     @Override
     public int getFloorNumber() {
         return this.towerFloorController.getFloorNumber();
@@ -167,5 +177,4 @@ public class MetaController implements IMetaController {
     public Room getRoom() {
         return this.towerFloorController.getRoom();
     }
-
 }

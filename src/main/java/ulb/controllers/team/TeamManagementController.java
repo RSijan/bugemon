@@ -9,7 +9,6 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.views.team.TeamManagementView;
-
 import java.io.IOException;
 import java.util.List;
 
@@ -20,8 +19,7 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     private final BugemonSelector bugemonSelector;
 
     @Inject
-    public TeamManagementController(IMetaController metaController, PlayerState playerState,
-                                    BugemonSelector bugemonSelector) throws IOException {
+    public TeamManagementController(IMetaController metaController, PlayerState playerState, BugemonSelector bugemonSelector) throws IOException {
         super(metaController, new TeamManagementView());
         this.playerState = playerState;
         this.bugemonSelector = bugemonSelector;
@@ -37,18 +35,6 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         }
     }
 
-    public List<Bugemon> getCurrentTeam() {
-        return bugemonSelector.getCurrentTeam().getMembers();
-    }
-
-    public List<Bugemon> getBugedex() {
-        return bugemonSelector.getAvailableBugemons();
-    }
-
-    public boolean isSelected(Bugemon b) {
-        return this.bugemonSelector.isSelected(b);
-    }
-
     public boolean addBugemon(Bugemon b) {
         return this.bugemonSelector.selectBugemon(b);
     }
@@ -60,5 +46,17 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     public void reset() {
         this.bugemonSelector.reset();
         this.view.reset();
+    }
+
+    public List<Bugemon> getCurrentTeam() {
+        return bugemonSelector.getCurrentTeam().getMembers();
+    }
+
+    public List<Bugemon> getBugedex() {
+        return bugemonSelector.getAvailableBugemons();
+    }
+
+    public boolean isSelected(Bugemon b) {
+        return this.bugemonSelector.isSelected(b);
     }
 }

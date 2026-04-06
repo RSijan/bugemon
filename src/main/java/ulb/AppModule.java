@@ -5,6 +5,7 @@ import com.google.inject.util.Providers;
 import javafx.stage.Stage;
 
 public class AppModule extends AbstractModule {
+
     private final Stage stage;
 
     public AppModule(Stage stage) {
