@@ -63,6 +63,8 @@ public class BugemonSelector {
         return currentTeam;
     }
 
+    public List<Bugemon> getCurrentTeamMembers(){return this.currentTeam.getMembers();}
+
     public boolean isSelected(Bugemon b) {
         return currentTeam.teamContains(b);
     }

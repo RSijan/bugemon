@@ -53,6 +53,6 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
     }
 
     public Stream<Bugemon> getBugemons() {
-        return playerState.getTeam().stream();
+        return playerState.streamBugemon();
     }
 }

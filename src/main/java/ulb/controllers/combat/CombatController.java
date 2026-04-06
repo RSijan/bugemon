@@ -114,7 +114,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * member.
      */
     private void preparePlayerTeam() {
-        playerTeam.getMembers().forEach(Bugemon::resetCombatParticipation);
+        playerTeam.resetCombatParticipationForAll();
         Bugemon activeBugemon = playerTeam.getActiveBugemon();
         if (activeBugemon == null)
             return;
@@ -157,7 +157,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Returns the move-set of the player's currently active Bugémon.
      */
     public List<Attack> getPlayerAttacks() {
-        return getActivePlayerBugemon().getMoveSet();
+        return playerTeam.getPlayerAttacks();
     }
 
     /**

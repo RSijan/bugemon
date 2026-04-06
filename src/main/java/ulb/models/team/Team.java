@@ -1,5 +1,6 @@
 package ulb.models.team;
 
+import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.utils.Log;
 import java.util.ArrayList;
@@ -108,6 +109,10 @@ public class Team {
         this.activeBugemon = null;
     }
 
+    public void resetCombatParticipationForAll(){
+        for(Bugemon b : members) b.resetCombatParticipation();
+    }
+
     public boolean teamContains(Bugemon b) {
         return this.members.contains(b);
     }
@@ -130,6 +135,10 @@ public class Team {
 
     public Bugemon getActiveBugemon() {
         return this.activeBugemon;
+    }
+
+    public List<Attack> getPlayerAttacks() {
+        return this.activeBugemon.getMoveSet();
     }
 
     public void setActiveBugemon(Bugemon bugemon) {

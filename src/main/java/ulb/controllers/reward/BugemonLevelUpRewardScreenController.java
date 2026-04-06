@@ -89,7 +89,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     @Override
     public void beforeShow() {
         this.pendingBugemons.clear();
-        for (Bugemon bugemon : playerState.getPlayerTeam().getMembers()) {
+        for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {
             if (bugemon.hasLeveledUp()) {
                 this.pendingBugemons.add(bugemon);
             }

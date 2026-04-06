@@ -167,4 +167,8 @@ public class Floor {
     public Room getRoom(Coordinates coords) {
         return rooms.get(coords);
     }
+
+    public RoomType getRoomType(Coordinates coords){
+        return this.grid.getCell(coords).getRoomType();
+    }
 }

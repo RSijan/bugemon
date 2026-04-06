@@ -95,12 +95,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
                 } else if (cursorPosition != null && cursorPosition.equals(coords)) {
                     // Keyboard / mouse cursor
-                    setCellTypeLabel(x, y, floor.getCell(coords).getRoomType());
+                    setCellTypeLabel(x, y, floor.getRoomType(coords));
                     view.setCellStyleClass(x, y, "room-selected");
 
                 } else {
                     // Normal cell
-                    RoomType type = floor.getCell(coords).getRoomType();
+                    RoomType type = floor.getRoomType(coords);
                     setCellTypeLabel(x, y, type);
 
                     boolean accessible = accessibleCells.contains(coords);
