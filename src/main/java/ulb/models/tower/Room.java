@@ -13,9 +13,23 @@ import ulb.models.team.Team;
  * the controller to interact with rooms in a generic way.
  */
 public abstract class Room {
+
     private Boolean isInBranch = false;
     private int branchNumber = 0;
     private boolean isCompleted = false;
+
+    /**
+     * Executes the main activity of the room.
+     *
+     * <p>This method defines the behavior of the room, such as:
+     * <ul>
+     *     <li>Generating enemies (combat rooms)</li>
+     *     <li>Generating rewards (compensation rooms)</li>
+     * </ul>
+     *
+     * @throws Exception if the room activity fails
+     */
+    public abstract void doRoomActivity() throws Exception;
 
     /**
      * Returns the enemy team associated with this room.
@@ -39,19 +53,6 @@ public abstract class Room {
      */
     public void setBugemonNumber(int size) {
     }
-
-    /**
-     * Executes the main activity of the room.
-     *
-     * <p>This method defines the behavior of the room, such as:
-     * <ul>
-     *     <li>Generating enemies (combat rooms)</li>
-     *     <li>Generating rewards (compensation rooms)</li>
-     * </ul>
-     *
-     * @throws Exception if the room activity fails
-     */
-    public abstract void doRoomActivity() throws Exception;
 
     public Boolean getInBranch() {
         return isInBranch;

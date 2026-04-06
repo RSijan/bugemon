@@ -6,6 +6,7 @@ import ulb.models.team.Team;
  * Stores the winning and losing teams at the end of a combat.
  */
 public class CombatResult {
+
     private Team winningTeam;
     private Team losingTeam;
 

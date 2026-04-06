@@ -1,11 +1,11 @@
 package ulb.models;
 
 import ulb.models.bugemon.Bugemon;
-
 import java.util.HashMap;
 import java.util.Map;
 
 public class Inventory {
+
     private Map<GameObject, Integer> inventory;
 
     /**
@@ -19,20 +19,6 @@ public class Inventory {
 
     public Inventory() {
         this.inventory = new HashMap<>();
-    }
-
-    /**
-     * @return a map containing game objects and their quantities
-     */
-    public Map<GameObject, Integer> getInventory() {
-        return inventory;
-    }
-
-    /**
-     * @return the quantity of an object on the inventory
-     */
-    public int getQuantity(GameObject object) {
-        return inventory.getOrDefault(object, 0);
     }
 
     /**
@@ -51,9 +37,7 @@ public class Inventory {
      * @param gameObject the object to add
      */
     public void addGameObject(GameObject gameObject) {
-
-        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + 1
-        );
+        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + 1);
     }
 
     /**
@@ -63,12 +47,9 @@ public class Inventory {
      * @param quantity   the number of objects to add
      */
     public void addGameObject(GameObject gameObject, int quantity) {
-
-        if (quantity <= 0) return;
-
-        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + quantity
-        );
-
+        if (quantity <= 0)
+            return;
+        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + quantity);
     }
 
     /**
@@ -77,17 +58,14 @@ public class Inventory {
      * @param gameObject the object to remove
      */
     public void removeGameObject(GameObject gameObject) {
-
-        if (!hasGameObject(gameObject)) return;
-
+        if (!hasGameObject(gameObject))
+            return;
         int current = getQuantity(gameObject);
-
         if (current <= 1) {
             inventory.remove(gameObject);
         } else {
             inventory.put(gameObject, current - 1);
         }
-
     }
 
     /**
@@ -98,12 +76,23 @@ public class Inventory {
      * @param enemy  the enemy Bugemon that may receive the effect
      */
     public void useGameObject(GameObject object, Bugemon ally, Bugemon enemy) {
-
-        if (!hasGameObject(object)) return;
-
+        if (!hasGameObject(object))
+            return;
         object.applyEffect(ally, enemy);
-
         removeGameObject(object);
     }
 
+    /**
+     * @return a map containing game objects and their quantities
+     */
+    public Map<GameObject, Integer> getInventory() {
+        return inventory;
+    }
+
+    /**
+     * @return the quantity of an object on the inventory
+     */
+    public int getQuantity(GameObject object) {
+        return inventory.getOrDefault(object, 0);
+    }
 }

@@ -4,11 +4,15 @@ package ulb.models.attack;
  * Represents the effect of an attack, which can target either the user, the enemy, or an area. The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long (in turns).
  */
 public class AttackEffect {
+
     private final TargetType targetType;
     private final EffectType effectType;
-    private final Stat affectedStat; // Only relevant for STAT_MODIFIER
-    private final int duration; // in turns, 0-> Permanent, >1 -> Temporary for that amoutn of turns
 
+    // Only relevant for STAT_MODIFIER
+    private final Stat affectedStat;
+
+    // in turns, 0-> Permanent, >1 -> Temporary for that amoutn of turns
+    private final int duration;
 
     /**
      * Creates a default effect:
@@ -41,14 +45,10 @@ public class AttackEffect {
         if (!(obj instanceof AttackEffect))
             return false;
         AttackEffect other = (AttackEffect) obj;
-        return this.targetType == other.targetType &&
-                this.effectType == other.effectType &&
-                this.affectedStat == other.affectedStat &&
-                this.duration == other.duration;
+        return this.targetType == other.targetType && this.effectType == other.effectType && this.affectedStat == other.affectedStat && this.duration == other.duration;
     }
 
     // Getters
-
     /**
      * Returns the target type of the attack effect.
      *

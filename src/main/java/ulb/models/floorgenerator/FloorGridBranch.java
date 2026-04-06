@@ -1,7 +1,6 @@
 package ulb.models.floorgenerator;
 
 import ulb.models.tower.RoomType;
-
 import java.util.ArrayList;
 import java.util.Optional;
 
@@ -13,6 +12,7 @@ import java.util.Optional;
  * </p>
  */
 public class FloorGridBranch {
+
     private final ArrayList<FloorGridCell> cells;
     private final int branchNumber;
     private int branchLength;
@@ -27,6 +27,19 @@ public class FloorGridBranch {
         this.branchNumber = branchNumber;
         this.branchLength = branchLength;
         cells = new ArrayList<>();
+    }
+
+    /**
+     * Appends a cell to this branch in traversal order.
+     *
+     * @param cell cell to add
+     */
+    public void addCell(FloorGridCell cell) {
+        cells.add(cell);
+    }
+
+    public boolean includes(Coordinates cell) {
+        return cells.stream().anyMatch(x -> x.getCoordinates().equals(cell));
     }
 
     /**
@@ -96,19 +109,6 @@ public class FloorGridBranch {
      */
     public Coordinates getLastCellCoordinates() {
         return getLastCell().getCoordinates();
-    }
-
-    /**
-     * Appends a cell to this branch in traversal order.
-     *
-     * @param cell cell to add
-     */
-    public void addCell(FloorGridCell cell) {
-        cells.add(cell);
-    }
-
-    public boolean includes(Coordinates cell) {
-        return cells.stream().anyMatch(x -> x.getCoordinates().equals(cell));
     }
 
     public Optional<Integer> getIndexOfCellAt(Coordinates cell) {

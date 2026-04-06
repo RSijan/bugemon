@@ -6,6 +6,7 @@ import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 
 public class GameObjectEffect {
+
     private final EffectType type;
     private final TargetType target;
     private final int value;
@@ -33,6 +34,39 @@ public class GameObjectEffect {
     }
 
     /**
+     * Applies the effect logic to the selected Bugemon.
+     *
+     * @param target the Bugemon receiving the effect
+     */
+    public void applyEffect(Bugemon target) {
+        if (target == null)
+            return;
+        switch(type) {
+            case HEAL ->
+                target.heal(value);
+            case STAT_MODIFIER ->
+                target.updateStat(stat, modifier);
+            case RESET_MALUS ->
+                target.resetMalus();
+        }
+    }
+
+    /**
+     * Applies the game object effect to the correct target.
+     *
+     * @param ally  the allied Bugemon
+     * @param enemy the enemy Bugemon
+     */
+    public void applyGameObjectEffect(Bugemon ally, Bugemon enemy) {
+        switch(target) {
+            case SELF ->
+                applyEffect(ally);
+            case ENEMY ->
+                applyEffect(enemy);
+        }
+    }
+
+    /**
      * @return the effect type
      */
     public EffectType getType() {
@@ -51,34 +85,5 @@ public class GameObjectEffect {
      */
     public int getModifier() {
         return this.modifier;
-    }
-
-    /**
-     * Applies the effect logic to the selected Bugemon.
-     *
-     * @param target the Bugemon receiving the effect
-     */
-    public void applyEffect(Bugemon target) {
-        if (target == null) return;
-
-        switch (type) {
-            case HEAL -> target.heal(value);
-            case STAT_MODIFIER -> target.updateStat(stat, modifier);
-            case RESET_MALUS -> target.resetMalus();
-        }
-    }
-
-    /**
-     * Applies the game object effect to the correct target.
-     *
-     * @param ally  the allied Bugemon
-     * @param enemy the enemy Bugemon
-     */
-
-    public void applyGameObjectEffect(Bugemon ally, Bugemon enemy) {
-        switch (target) {
-            case SELF -> applyEffect(ally);
-            case ENEMY -> applyEffect(enemy);
-        }
     }
 }

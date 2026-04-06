@@ -8,11 +8,9 @@ import javafx.scene.control.Label;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
-
 import static ulb.config.Config.REPLACE_ATTACK_SCREEN_FXML_PATH;
 
 public class ReplaceAttackScreenView extends View implements Initializable {
@@ -25,7 +23,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     @FXML
     private Label attackToReplaceLabel;
-
     private Listener listener;
 
     public ReplaceAttackScreenView() throws IOException {
@@ -47,8 +44,11 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         super(fxmlPath);
     }
 
-    public void setListener(Listener listener) {
-        this.listener = listener;
+    public void loadData() {
+        attackChoiceBox.getItems().clear();
+        if (listener != null && listener.getTargetedBugemon() != null) {
+            attackChoiceBox.getItems().addAll(listener.getTargetedBugemon().getMoveSet());
+        }
     }
 
     @Override
@@ -58,22 +58,18 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         });
     }
 
-    public void loadData() {
-        attackChoiceBox.getItems().clear();
-        if (listener != null && listener.getTargetedBugemon() != null) {
-            attackChoiceBox.getItems().addAll(listener.getTargetedBugemon().getMoveSet());
-        }
-    }
-
     @Override
     protected String getTitle() {
         return "Choisissez une attaque à remplacer.";
     }
 
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
     public interface Listener {
 
         void onReplace(Attack selectedAttack) throws Exception;
-
         Bugemon getTargetedBugemon();
     }
 }

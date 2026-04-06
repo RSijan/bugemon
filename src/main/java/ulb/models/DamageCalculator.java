@@ -2,10 +2,10 @@ package ulb.models;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
-
 import java.util.Random;
 
 public class DamageCalculator {
+
     private static final float BONUS_FACTOR_DAMAGE = 1.5f;
     private static final float DEFAULT_FACTOR_DAMAGE = 1f;
     private static final Random RANDOM = new Random();
@@ -29,7 +29,6 @@ public class DamageCalculator {
         this.attackFactor = attacker.getAttackFactor();
         this.reductionFactor = defender.getDefenseFactor();
     }
-
 
     /**
      * Calculates the final damage dealt by the attack using attack, defense,
@@ -65,6 +64,4 @@ public class DamageCalculator {
     public float getMultiplier() {
         return attack.effectivenessAgainst(defender);
     }
-
-
 }

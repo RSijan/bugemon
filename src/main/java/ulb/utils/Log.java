@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public final class Log {
+
     private static final Path LOG_FILE = Path.of("logs", "bugemon.log");
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -36,32 +37,12 @@ public final class Log {
     private static synchronized void write(String level, String message, Throwable error) {
         try {
             Files.createDirectories(LOG_FILE.getParent());
-
-            String line = String.format(
-                    "%s | %s | %s%n",
-                    LocalDateTime.now().format(TIMESTAMP),
-                    level,
-                    message
-            );
-
-            Files.writeString(
-                    LOG_FILE,
-                    line,
-                    StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND
-            );
-
+            String line = String.format("%s | %s | %s%n", LocalDateTime.now().format(TIMESTAMP), level, message);
+            Files.writeString(LOG_FILE, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             if (error != null) {
                 StringWriter stackTraceBuffer = new StringWriter();
                 error.printStackTrace(new PrintWriter(stackTraceBuffer));
-                Files.writeString(
-                        LOG_FILE,
-                        stackTraceBuffer + System.lineSeparator(),
-                        StandardCharsets.UTF_8,
-                        StandardOpenOption.CREATE,
-                        StandardOpenOption.APPEND
-                );
+                Files.writeString(LOG_FILE, stackTraceBuffer + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             }
         } catch (IOException ignored) {
             // Logging should never crash gameplay.

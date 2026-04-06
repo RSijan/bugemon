@@ -10,12 +10,12 @@ import ulb.models.AttackReward;
 import ulb.models.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.BugemonRewardScreenView;
-
 import java.io.IOException;
 import java.util.stream.Stream;
 
 @Singleton
 public class BugemonRewardScreenController extends Controller<BugemonRewardScreenView> implements BugemonRewardScreenView.Listener {
+
     final PlayerState playerState;
     final ReplaceAttackScreenController replaceAttackScreenController;
     TargetedReward reward;
@@ -26,14 +26,6 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
         this.playerState = playerState;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.view.setListener(this);
-    }
-
-    public TargetedReward getReward() {
-        return reward;
-    }
-
-    public void setReward(TargetedReward reward) {
-        this.reward = reward;
     }
 
     public void onBugemonSelected(Bugemon bugemon) throws Exception {
@@ -50,6 +42,14 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
     @Override
     public void beforeShow() {
         this.view.loadData();
+    }
+
+    public TargetedReward getReward() {
+        return reward;
+    }
+
+    public void setReward(TargetedReward reward) {
+        this.reward = reward;
     }
 
     public Stream<Bugemon> getBugemons() {
