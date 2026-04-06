@@ -7,6 +7,7 @@ import ulb.models.attack.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -224,7 +225,7 @@ public class Bugemon {
     }
 
     public List<Attack> getMoveSet() {
-        return this.moveSet;
+        return Collections.unmodifiableList(this.moveSet);
     }
 
     public float getAttackFactor() {

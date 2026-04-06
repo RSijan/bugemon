@@ -4,6 +4,7 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.utils.Log;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -125,13 +126,16 @@ public class Team {
         return this.name;
     }
 
+    public String getNameBugemon(){ return this.activeBugemon.getName();}
+
     public int getCurrentSize() {
         return this.members.size();
     }
 
     public List<Bugemon> getMembers() {
-        return this.members;
+        return Collections.unmodifiableList(this.members);
     }
+
 
     public Bugemon getActiveBugemon() {
         return this.activeBugemon;

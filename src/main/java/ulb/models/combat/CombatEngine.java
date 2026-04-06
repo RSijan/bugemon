@@ -69,7 +69,7 @@ public class CombatEngine {
     public CombatStep nextStep() {
         if (!combatStarted && enemyTeam.getActiveBugemon() != null) {
             combatStarted = true;
-            addCombatStep(StepType.START, "Un " + enemyTeam.getActiveBugemon().getName() + " sauvage apparaît !", null, enemyTeam.getActiveBugemon(), null);
+            addCombatStep(StepType.START, "Un " + enemyTeam.getNameBugemon() + " sauvage apparaît !", null, enemyTeam.getActiveBugemon(), null);
         }
         if (!pendingCombatSteps.isEmpty()) {
             // if something in queue handle that first
