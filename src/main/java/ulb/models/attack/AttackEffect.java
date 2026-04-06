@@ -20,6 +20,7 @@ public class AttackEffect {
 
     /**
      * Creates a new AttackEffect with the specified target type, effect type, affected stat, and duration.
+     *
      * @param targetType
      * @param effectType
      * @param affectedStat
@@ -50,6 +51,7 @@ public class AttackEffect {
 
     /**
      * Returns the target type of the attack effect.
+     *
      * @return the target type
      */
     public TargetType getTargetType() {
@@ -58,6 +60,7 @@ public class AttackEffect {
 
     /**
      * Returns the effect type of the attack effect.
+     *
      * @return the effect type
      */
     public EffectType getEffectType() {
@@ -66,6 +69,7 @@ public class AttackEffect {
 
     /**
      * Returns the stat affected by the attack effect, if the effect type is STAT_MODIFIER. Otherwise, returns null.
+     *
      * @return the affected stat, or null if not a stat modifier
      */
     public Stat getAffectedStat() {
@@ -74,6 +78,7 @@ public class AttackEffect {
 
     /**
      * Returns the duration of the attack effect in turns. A duration of 0 means the effect is permanent, while a duration greater than 0 means the effect lasts for that many turns.
+     *
      * @return the duration of the effect in turns
      */
     public int getDuration() {

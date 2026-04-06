@@ -2,9 +2,8 @@ package ulb.views.reward;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-
-import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import ulb.models.Reward;
 import ulb.views.View;
@@ -38,11 +37,6 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     private Label reward3Name;
     @FXML
     private Label reward3Desc;
-
-    public interface Listener {
-
-        void chooseReward(int i) throws Exception;
-    }
 
     public FloorRewardSelectionScreenView() throws IOException {
         super(REWARD_SELECTION_SCREEN_FXML_PATH);
@@ -94,7 +88,16 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         listener.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) throws Exception { listener.chooseReward(1); }
+    public void reward2Choosen(MouseEvent mouseEvent) throws Exception {
+        listener.chooseReward(1);
+    }
 
-    public void reward3Choosen(MouseEvent mouseEvent) throws Exception { listener.chooseReward(2); }
+    public void reward3Choosen(MouseEvent mouseEvent) throws Exception {
+        listener.chooseReward(2);
+    }
+
+    public interface Listener {
+
+        void chooseReward(int i) throws Exception;
+    }
 }

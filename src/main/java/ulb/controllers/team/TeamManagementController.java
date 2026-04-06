@@ -2,18 +2,19 @@ package ulb.controllers.team;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.PlayerState;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.views.team.TeamManagementView;
+
 import java.io.IOException;
 import java.util.List;
 
 @Singleton
-public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener{
+public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener {
 
     private final PlayerState playerState;
     private final BugemonSelector bugemonSelector;
@@ -40,12 +41,21 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         return bugemonSelector.getCurrentTeam().getMembers();
     }
 
-    public List<Bugemon> getBugedex()     { return bugemonSelector.getAvailableBugemons(); }
+    public List<Bugemon> getBugedex() {
+        return bugemonSelector.getAvailableBugemons();
+    }
 
-    public boolean isSelected(Bugemon b)    { return this.bugemonSelector.isSelected(b); }
+    public boolean isSelected(Bugemon b) {
+        return this.bugemonSelector.isSelected(b);
+    }
 
-    public boolean addBugemon(Bugemon b)    { return this.bugemonSelector.selectBugemon(b); }
-    public boolean removeBugemon(Bugemon b) { return this.bugemonSelector.unselectBugemon(b); }
+    public boolean addBugemon(Bugemon b) {
+        return this.bugemonSelector.selectBugemon(b);
+    }
+
+    public boolean removeBugemon(Bugemon b) {
+        return this.bugemonSelector.unselectBugemon(b);
+    }
 
     public void reset() {
         this.bugemonSelector.reset();

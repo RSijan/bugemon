@@ -17,11 +17,7 @@ import ulb.utils.Log;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 
@@ -88,15 +84,15 @@ public class BugemonRepository {
     /**
      * Saves a new bugemon in persistence.
      *
-     * @param name bugemon name
-     * @param type bugemon elemental type
-     * @param hp health points
-     * @param attack attack stat value
-     * @param defence defense stat value
+     * @param name       bugemon name
+     * @param type       bugemon elemental type
+     * @param hp         health points
+     * @param attack     attack stat value
+     * @param defence    defense stat value
      * @param initiative initiative stat value
-     * @param attacks selected attacks
-     * @param sprite sprite resource path
-     * @param isStarter starter flag
+     * @param attacks    selected attacks
+     * @param sprite     sprite resource path
+     * @param isStarter  starter flag
      * @throws Exception when a bugemon with same name exists or write fails
      */
     public void save(String name, Type type, int hp, int attack,

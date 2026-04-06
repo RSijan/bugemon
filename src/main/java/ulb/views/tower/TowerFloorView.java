@@ -1,5 +1,9 @@
 package ulb.views.tower;
 
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -11,14 +15,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Line;
-import javafx.animation.Interpolator;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
 import javafx.util.Duration;
-
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.models.floorgenerator.Coordinates;
@@ -42,7 +41,8 @@ public class TowerFloorView extends View implements Initializable {
     @FXML
     Label floorName;
 
-    @NonNull ArrayList<ArrayList<Button>> buttons;
+    @NonNull
+    ArrayList<ArrayList<Button>> buttons;
     private Circle playerIconCircle;
     private Timeline playerMoveTimeline;
 
@@ -52,7 +52,8 @@ public class TowerFloorView extends View implements Initializable {
     }
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {}
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+    }
 
     public void positionPlayerIcon(Coordinates coords) {
         ensurePlayerIcon();

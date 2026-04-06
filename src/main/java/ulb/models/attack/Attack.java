@@ -44,6 +44,7 @@ public class Attack {
 
 
     // Getters
+
     /**
      * Returns the id of the attack.
      *

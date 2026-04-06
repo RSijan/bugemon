@@ -1,13 +1,13 @@
 package ulb.models.tower;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
-import ulb.models.team.Team;
 import ulb.services.BugemonService;
 
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Represents a combat room in the tower.
@@ -52,7 +52,7 @@ public class CombatRoom extends Room {
         Collections.shuffle(allBugemons);
         Team enemyTeam = new Team("Enemy Team");
 
-        for (int i = 0; i < Math.min(6,bugemonNumber); i++) {
+        for (int i = 0; i < Math.min(6, bugemonNumber); i++) {
             Bugemon enemyBugemon = allBugemons.get(i);
             enemyTeam.addBugemon(enemyBugemon);
         }
@@ -65,7 +65,7 @@ public class CombatRoom extends Room {
      * @param size number of bugemons to generate
      */
     @Override
-    public void setBugemonNumber(int size){
+    public void setBugemonNumber(int size) {
         this.bugemonNumber = size;
     }
 

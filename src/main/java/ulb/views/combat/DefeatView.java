@@ -2,7 +2,6 @@ package ulb.views.combat;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import ulb.controllers.combat.DefeatController;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -15,11 +14,6 @@ public class DefeatView extends View {
 
     @FXML
     private Button continueButton;
-
-    public interface Listener {
-
-        void continueGame() throws Exception;
-    }
 
     public DefeatView() throws IOException {
         super(DEFEAT_SCREEN_FXML_PATH);
@@ -39,5 +33,10 @@ public class DefeatView extends View {
     @Override
     protected String getTitle() {
         return "Defeat";
+    }
+
+    public interface Listener {
+
+        void continueGame() throws Exception;
     }
 }

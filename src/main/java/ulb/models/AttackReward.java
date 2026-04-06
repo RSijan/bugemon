@@ -5,10 +5,10 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.services.AttackService;
+import ulb.utils.Log;
 
 import java.io.IOException;
 import java.util.Objects;
-import ulb.utils.Log;
 
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;

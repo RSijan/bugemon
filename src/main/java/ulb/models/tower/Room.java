@@ -37,7 +37,8 @@ public abstract class Room {
      *
      * @param size number of bugemons
      */
-    public void setBugemonNumber(int size){}
+    public void setBugemonNumber(int size) {
+    }
 
     /**
      * Executes the main activity of the room.
@@ -67,6 +68,12 @@ public abstract class Room {
     public void setBranchNumber(int branchNumber) {
         this.branchNumber = branchNumber;
     }
-    public boolean isCompleted(){return isCompleted;}
-    public void setIsCompleted(){this.isCompleted = true;}
+
+    public boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void setIsCompleted() {
+        this.isCompleted = true;
+    }
 }

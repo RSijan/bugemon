@@ -27,7 +27,34 @@ public class Floor {
     private boolean isTowerCompleted;
 
     private Map<Coordinates, Room> rooms = new HashMap<>();
-    @NonNull private FloorGrid grid;
+    @NonNull
+    private FloorGrid grid;
+
+    /**
+     * Creates a new floor starting at the minimum floor level.
+     */
+    public Floor() {
+        this.grid = new FloorGrid();
+        this.generateFloor();
+        this.floorNumber = MIN_FLOOR;
+        this.isCompleted = false;
+    }
+
+    /**
+     * Creates a floor with a specific floor number.
+     *
+     * @param floorNumber the number of the floor (must be between 2 and 10)
+     * @throws IllegalArgumentException if the floor number is out of bounds
+     */
+    public Floor(int floorNumber) {
+        if (MIN_FLOOR > floorNumber || floorNumber > MAX_FLOOR) {
+            throw new IllegalArgumentException("Floor number must be between 2 and 10");
+        }
+        this.floorNumber = floorNumber;
+        this.isCompleted = false;
+        this.grid = new FloorGrid();
+        this.generateFloor();
+    }
 
     /**
      * Generates a new floor using the grid generation algorithm, then populates
@@ -70,37 +97,11 @@ public class Floor {
     }
 
     /**
-     * Creates a new floor starting at the minimum floor level.
-     */
-    public Floor() {
-        this.grid = new FloorGrid();
-        this.generateFloor();
-        this.floorNumber = MIN_FLOOR;
-        this.isCompleted = false;
-    }
-
-    /**
-     * Creates a floor with a specific floor number.
-     *
-     * @param floorNumber the number of the floor (must be between 2 and 10)
-     * @throws IllegalArgumentException if the floor number is out of bounds
-     */
-    public Floor(int floorNumber) {
-        if (MIN_FLOOR > floorNumber || floorNumber > MAX_FLOOR) {
-            throw new IllegalArgumentException("Floor number must be between 2 and 10");
-        }
-        this.floorNumber = floorNumber;
-        this.isCompleted = false;
-        this.grid = new FloorGrid();
-        this.generateFloor();
-    }
-
-    /**
      * Marks the current floor as completed.
      */
     public void completeFloor() {
         this.isCompleted = true;
-        if(this.floorNumber == MAX_FLOOR) isTowerCompleted = true;
+        if (this.floorNumber == MAX_FLOOR) isTowerCompleted = true;
     }
 
     /**
@@ -108,7 +109,7 @@ public class Floor {
      *
      * @return "Final BOSS" for the last floor, otherwise a formatted floor number
      */
-    public String getFloorName(){
+    public String getFloorName() {
         if (this.floorNumber == MAX_FLOOR) {
             return "Final BOSS";
         } else {

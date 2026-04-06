@@ -6,17 +6,17 @@ import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.services.BugemonService;
+import ulb.utils.Log;
 
 import java.util.List;
 import java.util.Random;
-import ulb.utils.Log;
 
 
 @Singleton
 public class BugemonSelector {
+    private final BugemonService bugemonService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
-    private final BugemonService bugemonService;
 
     public BugemonSelector() {
         this(new BugemonService(new BugemonRepository(new AttackRepository())));
@@ -59,7 +59,15 @@ public class BugemonSelector {
 
     }
 
-    public List<Bugemon> getAvailableBugemons() { return availableBugemons; }
-    public Team          getCurrentTeam()       { return currentTeam; }
-    public boolean       isSelected(Bugemon b)  { return currentTeam.teamContains(b); }
+    public List<Bugemon> getAvailableBugemons() {
+        return availableBugemons;
+    }
+
+    public Team getCurrentTeam() {
+        return currentTeam;
+    }
+
+    public boolean isSelected(Bugemon b) {
+        return currentTeam.teamContains(b);
+    }
 }

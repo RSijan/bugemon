@@ -25,14 +25,15 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Constructor: initializes the controller with dependencies and view.
-     * @param metaController  main controller handling navigation
-        * @param attackService service used to fetch available attacks
-        * @param bugemonService service used for bugemon validation and persistence
+     *
+     * @param metaController main controller handling navigation
+     * @param attackService  service used to fetch available attacks
+     * @param bugemonService service used for bugemon validation and persistence
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-        public AddBugemonScreenController(IMetaController metaController,
-                                   AttackService attackService, BugemonService bugemonService) throws IOException {
+    public AddBugemonScreenController(IMetaController metaController,
+                                      AttackService attackService, BugemonService bugemonService) throws IOException {
         super(metaController, new AddBugemonScreenView());
         this.attackService = attackService;
         this.bugemonService = bugemonService;
@@ -50,6 +51,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Retrieves all available attacks from the JSON file.
+     *
      * @return list of Attack objects
      */
     public List<Attack> getAllAttacks() {
@@ -68,15 +70,16 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Creates a new Bugemon after validating all inputs.
-     * @param name Bugemon name
-     * @param type Bugemon type
-     * @param hp health points
-     * @param attack attack stat
-     * @param defence defense stat
+     *
+     * @param name       Bugemon name
+     * @param type       Bugemon type
+     * @param hp         health points
+     * @param attack     attack stat
+     * @param defence    defense stat
      * @param initiative initiative stat
-     * @param attacks list of selected attacks
+     * @param attacks    list of selected attacks
      * @param spritePath path to sprite image
-     * @param isStarter whether the Bugemon is a starter
+     * @param isStarter  whether the Bugemon is a starter
      */
     public void createBugemon(
             String name,
@@ -107,6 +110,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates the Bugemon name.
+     *
      * @param name input name
      * @return true if valid, false otherwise
      */
@@ -128,6 +132,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates the Bugemon type.
+     *
      * @param type selected type
      * @return true if valid, false otherwise
      */
@@ -141,9 +146,10 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates Bugemon stats.
-     * @param hp health points
-     * @param attack attack stat
-     * @param defence defense stat
+     *
+     * @param hp         health points
+     * @param attack     attack stat
+     * @param defence    defense stat
      * @param initiative initiative stat
      * @return true if all stats are > 0, false otherwise
      */
@@ -157,6 +163,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates selected attacks.
+     *
      * @param attacks list of attacks
      * @return true if at least one attack is selected
      */
@@ -170,6 +177,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates the sprite path.
+     *
      * @param spritePath path to sprite
      * @return true if valid, false otherwise
      */
@@ -183,6 +191,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Checks if a Bugemon with the given name already exists.
+     *
      * @param name Bugemon name
      * @return true if it exists, false otherwise
      */

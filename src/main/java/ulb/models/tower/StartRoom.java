@@ -8,7 +8,7 @@ package ulb.models.tower;
  *
  * <p>It does not contain any gameplay interaction (no combat or rewards).
  */
-public class StartRoom extends Room{
+public class StartRoom extends Room {
 
     /**
      * Executes the room activity.

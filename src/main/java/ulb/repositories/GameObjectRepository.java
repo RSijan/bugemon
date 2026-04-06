@@ -20,6 +20,39 @@ import java.util.Map;
 public class GameObjectRepository {
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    private static EffectType parseEffectType(String s) {
+        return switch (s) {
+            case "soin" -> EffectType.HEAL;
+            case "stat_modifier" -> EffectType.STAT_MODIFIER;
+            case "reset_malus" -> EffectType.RESET_MALUS;
+            default -> throw new IllegalArgumentException("Type inconnu: " + s);
+        };
+    }
+
+    private static TargetType parseTargetType(String s) {
+        return switch (s) {
+            case "lanceur" -> TargetType.SELF;
+            case "adversaire" -> TargetType.ENEMY;
+            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
+        };
+    }
+
+    private static Stat parseStat(String s) {
+        return switch (s) {
+            case "attaque" -> Stat.ATTACK;
+            case "defense" -> Stat.DEFENSE;
+            case "initiative" -> Stat.INITIATIVE;
+            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
+        };
+    }
+
+    private static EffectDuration parseEffectDuration(String s) {
+        return switch (s) {
+            case "permanent" -> EffectDuration.PERMANENT;
+            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
+        };
+    }
+
     /**
      * Reads all game objects from the provided JSON resource.
      *
@@ -49,7 +82,7 @@ public class GameObjectRepository {
     /**
      * Reads the starting inventory from JSON using a preloaded object registry.
      *
-     * @param filePath URL pointing to the inventory JSON file
+     * @param filePath   URL pointing to the inventory JSON file
      * @param allObjects map of all known game objects keyed by id
      * @return inventory map containing object quantities
      */
@@ -123,38 +156,5 @@ public class GameObjectRepository {
         } else {
             Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
         }
-    }
-
-    private static EffectType parseEffectType(String s) {
-        return switch (s) {
-            case "soin" -> EffectType.HEAL;
-            case "stat_modifier" -> EffectType.STAT_MODIFIER;
-            case "reset_malus" -> EffectType.RESET_MALUS;
-            default -> throw new IllegalArgumentException("Type inconnu: " + s);
-        };
-    }
-
-    private static TargetType parseTargetType(String s) {
-        return switch (s) {
-            case "lanceur" -> TargetType.SELF;
-            case "adversaire" -> TargetType.ENEMY;
-            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
-        };
-    }
-
-    private static Stat parseStat(String s) {
-        return switch (s) {
-            case "attaque" -> Stat.ATTACK;
-            case "defense" -> Stat.DEFENSE;
-            case "initiative" -> Stat.INITIATIVE;
-            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
-        };
-    }
-
-    private static EffectDuration parseEffectDuration(String s) {
-        return switch (s) {
-            case "permanent" -> EffectDuration.PERMANENT;
-            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
-        };
     }
 }

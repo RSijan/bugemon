@@ -2,16 +2,16 @@ package ulb.controllers.combat;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.PlayerState;
-import ulb.models.Inventory;
 import ulb.models.GameObject;
-import ulb.models.team.Team;
+import ulb.models.Inventory;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
+import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.views.combat.CombatView;
 
@@ -20,11 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 @Singleton
-public class CombatController extends Controller<CombatView> implements CombatView.Listener{
+public class CombatController extends Controller<CombatView> implements CombatView.Listener {
 
-    private CombatEngine controlledCombatEngine;
     private final PlayerState playerState;
-
+    private CombatEngine controlledCombatEngine;
     private Team playerTeam;
     private Team enemyTeam;
     private Inventory playerInventory;
@@ -43,7 +42,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * @param playerTeam the player's team
      * @param enemyTeam  the opposing team
      */
-    public void startCombat(Team playerTeam, Team enemyTeam){
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         this.playerTeam = playerTeam;
         this.enemyTeam = enemyTeam;
         this.playerInventory = playerState.getInventory();
@@ -53,7 +52,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.initializeInventory(playerInventory);
         view.initializeUI();
     }
-    
+
     /**
      * Ends the combat and delegates the outcome to the meta-controller.
      */
@@ -64,7 +63,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
             metaController.playerLostGame();
     }
 
-    /** Resets the combat engine, discarding any ongoing combat state. */
+    /**
+     * Resets the combat engine, discarding any ongoing combat state.
+     */
     public void resetCombatEngine() {
         controlledCombatEngine = new CombatEngine();
         playerTeam = null;
@@ -74,22 +75,30 @@ public class CombatController extends Controller<CombatView> implements CombatVi
 
     // ── Player actions ──
 
-    /** Queues an attack for the current player turn. */
+    /**
+     * Queues an attack for the current player turn.
+     */
     public void executeAttack(Attack attack) {
         controlledCombatEngine.queuePlayerAttack(attack);
     }
 
-    /** Queues a Bugémon switch for the current player turn. */
+    /**
+     * Queues a Bugémon switch for the current player turn.
+     */
     public void executeSwitch(Bugemon target) {
         controlledCombatEngine.queuePlayerBugemonSwitch(target);
     }
 
-    /** Queues a flee action for the current player turn. */
+    /**
+     * Queues a flee action for the current player turn.
+     */
     public void executeFlee() {
         controlledCombatEngine.queuePlayerFlee();
     }
 
-    /** Queues an item usage for the current player turn. */
+    /**
+     * Queues an item usage for the current player turn.
+     */
     public void useItem(GameObject object, Bugemon target) {
         controlledCombatEngine.useItem(object, target);
     }
@@ -98,6 +107,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
 
     /**
      * Advances the combat by one step, processing all queued player actions and enemy responses.
+     *
      * @return the resulting combat step containing all actions and outcomes of this turn
      */
     public CombatStep getNextStep() {
@@ -107,33 +117,41 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     /**
      * Retrieves the currently active Bugémon for the player.
      */
-    public Bugemon getActivePlayerBugemon(){
+    public Bugemon getActivePlayerBugemon() {
         return playerTeam.getActiveBugemon();
     }
 
     /**
      * Retrieves the currently active Bugémon for the enemy.
      */
-    public Bugemon getActiveEnemyBugemon(){
+    public Bugemon getActiveEnemyBugemon() {
         return enemyTeam.getActiveBugemon();
     }
 
-    /** Returns all members of the player's team. */
+    /**
+     * Returns all members of the player's team.
+     */
     public List<Bugemon> getPlayerTeamBugemon() {
         return playerTeam.getMembers();
     }
 
-    /** Returns the move-set of the player's currently active Bugémon. */
+    /**
+     * Returns the move-set of the player's currently active Bugémon.
+     */
     public List<Attack> getPlayerAttacks() {
         return getActivePlayerBugemon().getMoveSet();
     }
 
-    /** Returns the player's inventory as an item-to-quantity map. */
+    /**
+     * Returns the player's inventory as an item-to-quantity map.
+     */
     public Map<GameObject, Integer> getInventoryMap() {
         return playerInventory.getInventory();
     }
 
-    /** Returns {@code true} if the combat has finished. */
+    /**
+     * Returns {@code true} if the combat has finished.
+     */
     public boolean isCombatFinished() {
         return controlledCombatEngine.isCombatFinished();
     }
@@ -146,12 +164,16 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         return controlledCombatEngine.isWaitingForSwitch();
     }
 
-    /** Returns {@code true} if the player has won the combat. */
+    /**
+     * Returns {@code true} if the player has won the combat.
+     */
     public boolean hasPlayerWon() {
         return controlledCombatEngine.hasPlayerWon();
     }
 
-    /** Returns the display name of every Bugémon in the player's team. */
+    /**
+     * Returns the display name of every Bugémon in the player's team.
+     */
     public List<String> getPlayerTeamNames() {
         return getPlayerTeamBugemon().stream()
                 .map(b -> b.getName() + " (Lv. " + b.getLevel() + ")")

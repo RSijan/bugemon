@@ -19,6 +19,7 @@ public class SpriteUtils {
     public static List<String> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
+
     public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
 
@@ -56,6 +57,7 @@ public class SpriteUtils {
     public static List<String> getRandomBugemonsSprites(int count) throws Exception {
         return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
+
     public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
 

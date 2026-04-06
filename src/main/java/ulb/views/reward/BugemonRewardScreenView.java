@@ -28,18 +28,12 @@ public class BugemonRewardScreenView extends View implements Initializable {
     @FXML
     private Button confirmButton;
 
-    public interface Listener {
-        Stream<Bugemon> getBugemons();
-        TargetedReward getReward();
-        void onBugemonSelected(Bugemon bugemon) throws Exception;
-    }
-
     public BugemonRewardScreenView() throws IOException {
         super(BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) ->
-                confirmButton.setDisable(newValue == null));
+                        confirmButton.setDisable(newValue == null));
         confirmButton.setOnAction(e -> {
             try {
                 onConfirm();
@@ -50,7 +44,8 @@ public class BugemonRewardScreenView extends View implements Initializable {
     }
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {}
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+    }
 
     public void setListener(Listener listener) {
         this.listener = listener;
@@ -81,5 +76,13 @@ public class BugemonRewardScreenView extends View implements Initializable {
     @Override
     protected String getTitle() {
         return "Choisissez un Bugémon auquel attribuer la récompense.";
+    }
+
+    public interface Listener {
+        Stream<Bugemon> getBugemons();
+
+        TargetedReward getReward();
+
+        void onBugemonSelected(Bugemon bugemon) throws Exception;
     }
 }

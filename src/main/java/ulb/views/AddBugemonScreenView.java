@@ -4,20 +4,16 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-
-
-import ulb.models.Type;
-
 import javafx.stage.FileChooser;
+import ulb.models.Type;
 import ulb.models.attack.Attack;
 
 import java.io.File;
-
+import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
-import java.io.IOException;
-import java.net.URL;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
@@ -68,15 +64,9 @@ public class AddBugemonScreenView extends View implements Initializable {
     @FXML
     private Button saveBugemonButton;
 
-    public interface Listener {
-
-        void showTitleScreen();
-
-        void createBugemon(String name, Type type, int hp, int attack, int defense, int initiative, List<Attack> attacks, String sprite, boolean isStarter);
-    }
-
     /**
      * Constructor: loads the FXML view and initializes back button and save button actions.
+     *
      * @throws IOException if the FXML file cannot be loaded
      */
     public AddBugemonScreenView() throws IOException {
@@ -96,10 +86,10 @@ public class AddBugemonScreenView extends View implements Initializable {
         return "Ajouter un Bugemon";
     }
 
-
     /**
      * Initializes UI components after FXML loading.
-     * @param url location used to resolve relative paths
+     *
+     * @param url            location used to resolve relative paths
      * @param resourceBundle resources for localization
      */
     @Override
@@ -111,6 +101,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Sets the controller associated with this view.
+     *
      * @param listener the AddBugemonScreenController instance
      */
     public void setListener(Listener listener) {
@@ -119,6 +110,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Populates all attack ComboBoxes with available attacks.
+     *
      * @param attacks list of available Attack objects
      */
     public void setAttacks(List<Attack> attacks) {
@@ -138,6 +130,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Adds a listener to a ComboBox to prevent duplicate attack selection.
+     *
      * @param comboBox the ComboBox to apply validation on
      */
     private void setupComboBox(ComboBox<Attack> comboBox) {
@@ -159,8 +152,9 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Checks if the selected attack is already chosen in another ComboBox.
+     *
      * @param selected the selected Attack
-     * @param source the ComboBox where the selection was made
+     * @param source   the ComboBox where the selection was made
      * @return true if duplicate found, false otherwise
      */
     private boolean isDuplicate(Attack selected, ComboBox<Attack> source) {
@@ -172,7 +166,6 @@ public class AddBugemonScreenView extends View implements Initializable {
 
         return false;
     }
-
 
     /**
      * Opens a file chooser to select a sprite image.
@@ -252,6 +245,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Displays an error alert dialog.
+     *
      * @param message the error message to display
      */
     public void showError(String message) {
@@ -264,6 +258,7 @@ public class AddBugemonScreenView extends View implements Initializable {
 
     /**
      * Displays a success alert dialog.
+     *
      * @param message the success message to display
      */
     public void showSuccess(String message) {
@@ -289,6 +284,13 @@ public class AddBugemonScreenView extends View implements Initializable {
         attack2ComboBox.setValue(null);
         attack3ComboBox.setValue(null);
         starterCheckBox.setSelected(false);
+    }
+
+    public interface Listener {
+
+        void showTitleScreen();
+
+        void createBugemon(String name, Type type, int hp, int attack, int defense, int initiative, List<Attack> attacks, String sprite, boolean isStarter);
     }
 }
 

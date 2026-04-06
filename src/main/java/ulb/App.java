@@ -18,7 +18,7 @@ public class App extends Application {
         stage.setResizable(false);
 
         Injector injector = Guice.createInjector(
-            new AppModule(stage)
+                new AppModule(stage)
         );
 
         injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);

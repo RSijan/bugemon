@@ -17,6 +17,7 @@ public class BugemonLevel {
      * This follows the linear progression formula: 50 + 50 * (n - 1),
      * where 'n' is the current level of the Bugemon.
      * </p>
+     *
      * @return The total XP threshold required to level up from the current level.
      */
     public int getLevelUpXpRequired() {
@@ -44,6 +45,7 @@ public class BugemonLevel {
      * for that specific level is subtracted from the total, and the threshold
      * is recalculated for the next level.
      * </p>
+     *
      * @see #getLevelUpXpRequired()
      */
     public void updateLevel() {
@@ -59,6 +61,7 @@ public class BugemonLevel {
     /**
      * Calculates the total experience points earned for completing a battle.
      * The formula scales linearly with the floor depth and the number of enemies.
+     *
      * @param floorNumber the current floor level in the dungeon (higher floors yield more XP)
      * @param enemyNumber the total count of enemies defeated during the encounter
      * @param isBossFight true if the encounter is a boss fight, false for standard encounters
@@ -84,16 +87,16 @@ public class BugemonLevel {
      * once the XP is added.
      * </p>
      *
-     * @param floorNumber  The current floor number where the battle took place.
-     * @param enemyNumber  The total number of opponents faced during the encounter.
-     * @param isBossFight  True if the battle was against a boss (doubles the XP),
-     * false for a normal encounter.
+     * @param floorNumber The current floor number where the battle took place.
+     * @param enemyNumber The total number of opponents faced during the encounter.
+     * @param isBossFight True if the battle was against a boss (doubles the XP),
+     *                    false for a normal encounter.
      * @see #getBattleTypeXpMultiplier(boolean)
      * @see #updateLevel()
      */
     public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
         int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
-        this.xp += xpTotal/totalParticipated;
+        this.xp += xpTotal / totalParticipated;
         this.updateLevel();
     }
 
