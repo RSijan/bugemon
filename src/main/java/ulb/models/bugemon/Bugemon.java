@@ -225,4 +225,8 @@ public class Bugemon {
     public int getXp() {
         return this.levelData.getXp();
     }
+
+    public int getIndexOfAttack(Attack attack){
+        return this.moveSet.indexOf(attack);
+    }
 }

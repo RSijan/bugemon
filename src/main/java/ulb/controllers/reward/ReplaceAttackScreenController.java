@@ -25,7 +25,7 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
 
     public void onReplace(Attack attackToReplace) throws Exception {
         if (reward instanceof AttackReward && targetedBugemon != null) {
-            int index = targetedBugemon.getMoveSet().indexOf(attackToReplace);
+            int index = targetedBugemon.getIndexOfAttack(attackToReplace);
             if (index != -1) {
                 ((AttackReward) reward).setIndexToReplace(index);
                 reward.apply(targetedBugemon);

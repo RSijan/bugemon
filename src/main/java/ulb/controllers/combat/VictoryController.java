@@ -29,7 +29,7 @@ public class VictoryController extends Controller<VictoryView> implements Victor
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();
-        List<Bugemon> playerTeamMembers = playerState.getPlayerTeam().getMembers();
+        List<Bugemon> playerTeamMembers = playerState.getPlayerTeamMembers();
         Team activeTeam = playerState.getPlayerTeam();
         int enemyTeamSize = playerTeamMembers.size();
         boolean isBossFight = this.metaController.getRoom() instanceof BossRoom;
@@ -48,7 +48,7 @@ public class VictoryController extends Controller<VictoryView> implements Victor
 
     public void continueGame() throws Exception {
         boolean hasABugemonLeveledUp = false;
-        for (Bugemon bugemon : playerState.getPlayerTeam().getMembers()) {
+        for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {
             if (bugemon.hasLeveledUp()) {
                 hasABugemonLeveledUp = true;
                 this.metaController.handleBugemonLevelUpRewards();

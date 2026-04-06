@@ -49,7 +49,7 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     }
 
     public List<Bugemon> getCurrentTeam() {
-        return bugemonSelector.getCurrentTeam().getMembers();
+        return bugemonSelector.getCurrentTeamMembers();
     }
 
     public List<Bugemon> getBugedex() {

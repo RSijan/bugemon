@@ -4,11 +4,15 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.models.Inventory;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
 import ulb.utils.Log;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 @Singleton
 public class PlayerState {
@@ -55,6 +59,10 @@ public class PlayerState {
         inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
+    public Stream<Bugemon> streamBugemon(){
+        return this.playerTeam.stream();
+    }
+
     public int getX() {
         return position.x;
     }
@@ -85,5 +93,9 @@ public class PlayerState {
 
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
+    }
+
+    public List<Bugemon> getPlayerTeamMembers(){
+        return this.playerTeam.getMembers();
     }
 }
