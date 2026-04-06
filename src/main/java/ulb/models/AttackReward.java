@@ -77,15 +77,8 @@ public class AttackReward extends TargetedReward {
      * @return The Image object for the reward, or null if the image fails to load.
      */
     @Override
-    public Image getImage() {
-        try {
-            // Placeholder given we do not have actual images for moves
-            return new Image(Objects.requireNonNull(getClass().getResource(Config.BOULDAX_SPRITE_PATH)).openStream());
-        } catch (IOException e) {
-            LOG.error("Unable to load reward image", e);
-            // swagever
-            return null;
-        }
+    public Image getImage() throws IOException {
+        return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
     }
 
     /**

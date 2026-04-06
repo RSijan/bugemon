@@ -46,11 +46,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         replaceButton.setOnAction(e -> {
             final Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
             if (selectedAttack != null && listener != null) {
-                try {
-                    listener.onReplace(selectedAttack);
-                } catch (Exception ex) {
-                    throw new RuntimeException(ex);
-                }
+                listener.onReplace(selectedAttack);
             }
         });
     }
@@ -101,9 +97,8 @@ public class ReplaceAttackScreenView extends View implements Initializable {
          * Triggered when the user confirms which attack they want to replace.
          *
          * @param selectedAttack the existing attack to be removed.
-         * @throws Exception if the replacement logic encounters an error.
          */
-        void onReplace(Attack selectedAttack) throws Exception;
+        void onReplace(Attack selectedAttack);
 
         /**
          * Retrieves the Bugemon that is currently undergoing the move replacement.

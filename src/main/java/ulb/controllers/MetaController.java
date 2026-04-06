@@ -86,35 +86,23 @@ public class MetaController implements IMetaController {
      * @throws IllegalArgumentException if the scene is invalid
      */
     @Override
-    public final void switchScene(@NonNull Scenes scene) {
-        switch(scene) {
-            case Scenes.TITLE_SCREEN ->
-                this.titleScreenController.show(this.stage);
-            case Scenes.TOWER_FLOOR_SCREEN ->
-                this.towerFloorController.show(this.stage);
-            case Scenes.TEAM_MANAGEMENT_SCREEN ->
-                this.teamManagementController.show(this.stage);
-            case ADD_BUGEMON_SCREEN ->
-                this.addBugemonScreenController.show(this.stage);
-            case Scenes.COMBAT_SCREEN ->
-                this.controlledCombatController.show(this.stage);
-            case Scenes.BUGEMON_REWARD_SCREEN ->
-                this.bugemonRewardScreenController.show(this.stage);
-            case Scenes.FLOOR_REWARD_SCREEN ->
-                this.floorRewardScreenController.show(this.stage);
-            case Scenes.REPLACE_ATTACK_SCREEN ->
-                this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN ->
-                {
-                    this.victoryController.initVictoryScreen();
-                    this.victoryController.show(this.stage);
-                }
-            case Scenes.DEFEAT_SCREEN ->
-                this.defeatController.show(this.stage);
-            case Scenes.BUGEMON_LEVELUP_REWARD ->
-                this.bugemonLevelUpRewardScreenController.show(this.stage);
-            default ->
-                throw new IllegalArgumentException("Invalid scene");
+    public final void switchScene(@NonNull Scenes scene) throws IllegalArgumentException {
+        switch (scene) {
+            case Scenes.TITLE_SCREEN -> this.titleScreenController.show(this.stage);
+            case Scenes.TOWER_FLOOR_SCREEN -> this.towerFloorController.show(this.stage);
+            case Scenes.TEAM_MANAGEMENT_SCREEN -> this.teamManagementController.show(this.stage);
+            case ADD_BUGEMON_SCREEN -> this.addBugemonScreenController.show(this.stage);
+            case Scenes.COMBAT_SCREEN -> this.controlledCombatController.show(this.stage);
+            case Scenes.BUGEMON_REWARD_SCREEN -> this.bugemonRewardScreenController.show(this.stage);
+            case Scenes.FLOOR_REWARD_SCREEN -> this.floorRewardScreenController.show(this.stage);
+            case Scenes.REPLACE_ATTACK_SCREEN -> this.replaceAttackScreenController.show(this.stage);
+            case Scenes.VICTORY_SCREEN -> {
+                this.victoryController.initVictoryScreen();
+                this.victoryController.show(this.stage);
+            }
+            case Scenes.DEFEAT_SCREEN -> this.defeatController.show(this.stage);
+            case Scenes.BUGEMON_LEVELUP_REWARD -> this.bugemonLevelUpRewardScreenController.show(this.stage);
+            default -> throw new IllegalArgumentException("Unknown scene: " + scene);
         }
     }
 
@@ -162,11 +150,9 @@ public class MetaController implements IMetaController {
 
     /**
      * Proceeds to the next step in the game, marking the current room as completed and switching back to the tower floor screen.
-     *
-     * @throws Exception if an error occurs during the next step
      */
     @Override
-    public void nextStep() throws Exception {
+    public void nextStep() {
         towerFloorController.roomCompleted();
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
@@ -175,10 +161,9 @@ public class MetaController implements IMetaController {
      * Handles the end of a combat by delegating to the tower floor controller.
      *
      * @param playerWon true if the player won the combat, false otherwise
-     * @throws Exception if an error occurs during combat finish handling
      */
     @Override
-    public void onCombatFinished(boolean playerWon) throws Exception {
+    public void onCombatFinished(boolean playerWon) {
         towerFloorController.onCombatFinished(playerWon);
     }
 
@@ -187,10 +172,9 @@ public class MetaController implements IMetaController {
      *
      * @param playerTeam the player's team
      * @param enemyTeam the enemy team
-     * @throws Exception if an error occurs during combat start
      */
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
+    public void startCombat(Team playerTeam, Team enemyTeam) {
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 

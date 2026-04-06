@@ -128,7 +128,7 @@ public class CombatEngine {
      * @return randomly selected attack from the attacker's move set
      * @throws IllegalStateException if attacker is null or has no moves
      */
-    public Attack pickRandomAttack(final Bugemon attacker) {
+    public Attack pickRandomAttack(final Bugemon attacker) throws IllegalStateException {
         if (attacker == null) {
             throw new IllegalStateException("Impossible de choisir une attaque : l'attaquant est null");
         }

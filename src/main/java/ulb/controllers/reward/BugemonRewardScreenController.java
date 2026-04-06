@@ -53,9 +53,8 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
      * otherwise applies the reward directly and proceeds to the next step.
      *
      * @param bugemon the selected Bugémon to receive the reward
-     * @throws Exception if an error occurs during reward application or scene transition
      */
-    public void onBugemonSelected(Bugemon bugemon) throws Exception {
+    public void onBugemonSelected(Bugemon bugemon) {
         if (reward instanceof AttackReward) {
             replaceAttackScreenController.setReward(reward);
             replaceAttackScreenController.setTargetedBugemon(bugemon);

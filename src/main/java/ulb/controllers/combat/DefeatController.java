@@ -33,10 +33,8 @@ public class DefeatController extends Controller<DefeatView> implements DefeatVi
     /**
      * Continues the game after a defeat by notifying the meta controller of the combat outcome.
      * This typically transitions back to the tower floor or another appropriate screen.
-     *
-     * @throws Exception if an error occurs during the continuation process
      */
-    public void continueGame() throws Exception {
+    public void continueGame() {
         this.metaController.onCombatFinished(false);
     }
 }

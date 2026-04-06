@@ -43,12 +43,24 @@ public class VictoryView extends View {
     }
 
     /**
+     * Sets the event listener for this view and initializes the button action.
+     *
+     * @param listener the listener that handles the post-victory logic.
+     */
+    public void setListener(Listener listener) {
+        this.listener = listener;
+        this.continueButton.setOnAction(e -> {
+            listener.continueGame();
+        });
+    }
+
+    /**
      * Updates the interface with the statistics and details from the completed battle.
      *
      * @param totalXp      the total amount of experience points earned.
      * @param bugemonLines a list of strings containing summary info for each Bugemon.
      */
-    public void displayStats(final int totalXp, final java.util.List<String> bugemonLines) {
+    public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
         bugemonListFighter.getChildren().clear();
         for (String line : bugemonLines) {
@@ -66,22 +78,6 @@ public class VictoryView extends View {
     @Override
     protected String getTitle() {
         return "Victoire";
-    }
-
-    /**
-     * Sets the event listener for this view and initializes the button action.
-     *
-     * @param listener the listener that handles the post-victory logic.
-     */
-    public void setListener(Listener listener) {
-        this.listener = listener;
-        this.continueButton.setOnAction(e -> {
-            try {
-                this.listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
-        });
     }
 
     /**

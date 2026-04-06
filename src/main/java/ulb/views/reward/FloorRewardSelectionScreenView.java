@@ -4,6 +4,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import ulb.models.Reward;
 import ulb.views.View;
 import java.io.IOException;
@@ -21,33 +22,23 @@ import ulb.config.Config;
  * </p>
  */
 public class FloorRewardSelectionScreenView extends View implements Initializable {
-
     private Listener listener;
-
     @FXML
     private ImageView rewardImage1;
-
     @FXML
     private ImageView rewardImage2;
-
     @FXML
     private ImageView rewardImage3;
-
     @FXML
     private Label reward1Name;
-
     @FXML
     private Label reward1Desc;
-
     @FXML
     private Label reward2Name;
-
     @FXML
     private Label reward2Desc;
-
     @FXML
     private Label reward3Name;
-
     @FXML
     private Label reward3Desc;
 
@@ -118,27 +109,38 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
      *
      * @param rewards A list containing exactly 3 {@link Reward} objects.
      */
-    public void setRewards(List<Reward> rewards) {
-        try {
-            if (rewards.size() != 3) {
-                throw new Exception("Reward count is not 3.");
-            }
-            rewardImage1.setImage(rewards.get(0).getImage());
-            rewardImage2.setImage(rewards.get(1).getImage());
-            rewardImage3.setImage(rewards.get(2).getImage());
-            reward1Name.setText(rewards.get(0).getName());
-            reward2Name.setText(rewards.get(1).getName());
-            reward3Name.setText(rewards.get(2).getName());
-            reward1Desc.setText(rewards.get(0).getDesc());
-            reward2Desc.setText(rewards.get(1).getDesc());
-            reward3Desc.setText(rewards.get(2).getDesc());
-        } catch (Exception e) {
-            e.printStackTrace();
+    public void setRewards(List<Reward> rewards) throws IOException {
+        if (rewards.size() != 3) {
+            throw new IllegalArgumentException("Reward count is not 3.");
         }
+
+        rewardImage1.setImage(rewards.get(0).getImage());
+        rewardImage2.setImage(rewards.get(1).getImage());
+        rewardImage3.setImage(rewards.get(2).getImage());
+
+        reward1Name.setText(rewards.get(0).getName());
+        reward2Name.setText(rewards.get(1).getName());
+        reward3Name.setText(rewards.get(2).getName());
+
+        reward1Desc.setText(rewards.get(0).getDesc());
+        reward2Desc.setText(rewards.get(1).getDesc());
+        reward3Desc.setText(rewards.get(2).getDesc());
+    }
+
+    public void reward1Choosen(MouseEvent mouseEvent) {
+        listener.chooseReward(0);
+    }
+
+    public void reward2Choosen(MouseEvent mouseEvent) {
+        listener.chooseReward(1);
+    }
+
+    public void reward3Choosen(MouseEvent mouseEvent) {
+        listener.chooseReward(2);
     }
 
     public interface Listener {
 
-        void chooseReward(int i) throws Exception;
+        void chooseReward(int i);
     }
 }
