@@ -4,13 +4,14 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+
 import static ulb.config.Config.REPLACE_ATTACK_SCREEN_FXML_PATH;
 
 public class ReplaceAttackScreenView extends View implements Initializable {
@@ -21,8 +22,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     @FXML
     private ChoiceBox<Attack> attackChoiceBox;
 
-    @FXML
-    private Label attackToReplaceLabel;
     private Listener listener;
 
     public ReplaceAttackScreenView() throws IOException {
@@ -38,10 +37,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
                 }
             }
         });
-    }
-
-    public ReplaceAttackScreenView(String fxmlPath) throws IOException {
-        super(fxmlPath);
     }
 
     public void loadData() {
@@ -70,6 +65,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     public interface Listener {
 
         void onReplace(Attack selectedAttack) throws Exception;
+
         Bugemon getTargetedBugemon();
     }
 }

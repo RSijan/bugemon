@@ -17,7 +17,6 @@ public interface IMetaController {
     void startCombat(Team playerTeam, Team enemyTeam) throws Exception;
     void resetCombatEngine();
     void onCombatFinished(boolean playerWon) throws Exception;
-    boolean playerWonLastCombat();
     void playerWonGame();
     void handleBugemonLevelUpRewards();
     void playerLostGame();

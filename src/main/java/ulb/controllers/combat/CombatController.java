@@ -88,24 +88,10 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     }
 
     /**
-     * Queues a flee action for the current player turn.
-     */
-    public void executeFlee() {
-        controlledCombatEngine.queuePlayerFlee();
-    }
-
-    /**
      * Queues an item usage for the current player turn.
      */
     public void useItem(GameObject object, Bugemon target) {
         controlledCombatEngine.useItem(object, target);
-    }
-
-    /**
-     * Returns {@code true} if the player has won the combat.
-     */
-    public boolean hasPlayerWon() {
-        return controlledCombatEngine.hasPlayerWon();
     }
 
     // ── Private helpers ──

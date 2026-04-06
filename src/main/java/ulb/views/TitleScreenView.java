@@ -36,14 +36,9 @@ public class TitleScreenView extends View implements Initializable {
     @FXML
     private Button quitButton;
 
-    @FXML
-    private Button rewardTestButton;
-
     public TitleScreenView() throws IOException {
         super(TITLE_SCREEN_FXML_PATH);
         this.listener = null;
-        //      uncomment if you need the button to debug the floor reward screen
-        //      this.rewardTestButton.setOnAction(e -> this.controller.rewardTest());
         this.newGameButton.setOnAction((e -> this.listener.selectTeam()));
         this.addBugemonButton.setOnAction((e -> this.listener.addBugemon()));
         this.quitButton.setOnAction((e -> this.listener.quitGame()));
@@ -68,7 +63,7 @@ public class TitleScreenView extends View implements Initializable {
 
     @Override
     protected String getTitle() {
-        return "";
+        return "Bugémon : Menu Principal";
     }
 
     private void setImageFromBugemon(ImageView imageView, String imagePath) {

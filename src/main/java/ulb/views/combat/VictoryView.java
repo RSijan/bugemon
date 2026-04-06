@@ -4,9 +4,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import ulb.controllers.combat.VictoryController;
 import ulb.views.View;
+
 import java.io.IOException;
+
 import static ulb.config.Config.VICTORY_SCREEN_FXML_PATH;
 
 public class VictoryView extends View {
@@ -42,11 +43,11 @@ public class VictoryView extends View {
         return "Victoire";
     }
 
-    public void setListener(VictoryController listener) {
+    public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                listener.continueGame();
+                this.listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
@@ -54,5 +55,6 @@ public class VictoryView extends View {
     }
 
     public interface Listener {
+            void continueGame() throws Exception;
     }
 }

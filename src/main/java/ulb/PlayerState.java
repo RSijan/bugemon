@@ -55,28 +55,12 @@ public class PlayerState {
         position = position.add(delta);
     }
 
-
-    /**
-     * Moves the player to the set coordinates
-     *
-     * @param target where to move the player
-     */
-    public void goTo(Coordinates target) {
-        position = target;
-    }
-
     public void resetStartingInventory() {
         inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
     }
 
     public Stream<Bugemon> streamBugemon(){
         return this.playerTeam.stream();
-    }
-
-    public void resetPlayerTeam() {
-        playerTeam = new Team("");
-        playerTeam.reset();
-        Log.log("Team reset");
     }
 
     public int getX() {

@@ -159,10 +159,6 @@ public class TowerFloorView extends View implements Initializable {
         buttons.get(x).get(y).setText(label);
     }
 
-    public void setCellAccessibility(int x, int y, boolean accessible) {
-        buttons.get(x).get(y).setDisable(!accessible);
-    }
-
     public void setCellStyleClass(int x, int y, String styleClass) {
         buttons.get(x).get(y).getStyleClass().removeIf(it -> it.startsWith("room-"));
         buttons.get(x).get(y).getStyleClass().add(styleClass);

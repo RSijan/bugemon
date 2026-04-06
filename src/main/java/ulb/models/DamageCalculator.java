@@ -9,7 +9,6 @@ public class DamageCalculator {
     private static final float BONUS_FACTOR_DAMAGE = 1.5f;
     private static final float DEFAULT_FACTOR_DAMAGE = 1f;
     private static final Random RANDOM = new Random();
-    private final Bugemon attacker;
     private final Bugemon defender;
     private final Attack attack;
     private final float attackFactor;
@@ -23,7 +22,6 @@ public class DamageCalculator {
      * @param attack   the attack used by the attacker
      */
     public DamageCalculator(Bugemon attacker, Bugemon defender, Attack attack) {
-        this.attacker = attacker;
         this.defender = defender;
         this.attack = attack;
         this.attackFactor = attacker.getAttackFactor();
