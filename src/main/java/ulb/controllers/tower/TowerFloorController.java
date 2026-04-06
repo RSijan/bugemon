@@ -49,6 +49,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      */
     private void resetFloor() {
         this.playerState.resetPosition();
+        this.playerState.resetStartingInventory();
         floor = new Floor();
         updateGrid();
         this.metaController.returnTitleScreen();
