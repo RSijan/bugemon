@@ -10,7 +10,7 @@ import ulb.models.bugemon.Bugemon;
 public class GameObjectEffectTest {
 
     @Test
-    public void healEffectRestoresHP() {
+    public void testHealEffectRestoresHP() {
         Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
@@ -31,7 +31,7 @@ public class GameObjectEffectTest {
     }
 
     @Test
-    public void statModifierEffectIncreasesAttack() {
+    public void testStatModifierEffectIncreasesAttack() {
         Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
@@ -52,7 +52,7 @@ public class GameObjectEffectTest {
     }
 
     @Test
-    public void statModifierEffectCanTargetEnemy() {
+    public void testStatModifierEffectCanTargetEnemy() {
         Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
@@ -73,7 +73,7 @@ public class GameObjectEffectTest {
     }
 
     @Test
-    public void resetMalusRestoresDefaultStats() {
+    public void testResetMalusRestoresDefaultStats() {
         Bugemon ally = new Bugemon("Ally",  100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 

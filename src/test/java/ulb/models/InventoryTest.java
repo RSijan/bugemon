@@ -31,7 +31,7 @@ public class InventoryTest {
     }
 
     @Test
-    public void addGameObjectAddsObjectToInventory() {
+    public void testAddGameObjectAddsObjectToInventory() {
 
         Map<GameObject, Integer> map = new HashMap<>();
         Inventory inventory = new Inventory(map);
@@ -45,7 +45,7 @@ public class InventoryTest {
     }
 
     @Test
-    public void addGameObjectWithQuantityAddsCorrectAmount() {
+    public void testAddGameObjectWithQuantityAddsCorrectAmount() {
 
         Map<GameObject, Integer> map = new HashMap<>();
         Inventory inventory = new Inventory(map);
@@ -58,7 +58,7 @@ public class InventoryTest {
     }
 
     @Test
-    public void removeGameObjectDecreasesQuantity() {
+    public void testRemoveGameObjectDecreasesQuantity() {
 
         Map<GameObject, Integer> map = new HashMap<>();
         GameObject potion = createPotion();
@@ -72,7 +72,7 @@ public class InventoryTest {
     }
 
     @Test
-    public void removeGameObjectRemovesEntryWhenQuantityIsOne() {
+    public void testRemoveGameObjectRemovesEntryWhenQuantityIsOne() {
 
         Map<GameObject, Integer> map = new HashMap<>();
         GameObject potion = createPotion();
@@ -86,7 +86,7 @@ public class InventoryTest {
     }
 
     @Test
-    public void useGameObjectAppliesEffectAndRemovesOneObject() {
+    public void testUseGameObjectAppliesEffectAndRemovesOneObject() {
 
         Map<GameObject, Integer> map = new HashMap<>();
         GameObject potion = createPotion();
