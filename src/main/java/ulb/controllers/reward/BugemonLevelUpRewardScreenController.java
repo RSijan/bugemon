@@ -21,6 +21,14 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     private Bugemon currentBugemon;
     private List<List<TargetedReward>> chosenRewards;
 
+    /**
+     * Constructs a bugemon level-up reward screen controller by injecting the necessary dependencies.
+     * Initializes the view, player state, and prepares the queue for pending Bugémons.
+     *
+     * @param metaController the meta controller for managing scene transitions and game flow
+     * @param playerState the player's state, including team information
+     * @throws IOException if an error occurs during view initialization
+     */
     @Inject
     public BugemonLevelUpRewardScreenController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new BugemonLevelUpRewardScreenView());
@@ -29,10 +37,23 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         this.pendingBugemons = new LinkedList<>();
     }
 
+
+    /**
+     * Continues the game after all Bugémon level-up rewards have been distributed.
+     * Notifies the meta controller that combat has finished successfully.
+     *
+     * @throws Exception if an error occurs during the continuation process
+     */
     public void continueGame() throws Exception {
         this.metaController.onCombatFinished(true);
     }
 
+    /**
+     * Generates a random combination of stat rewards totaling 10 points distributed across stats.
+     * HP and Initiative rewards are doubled (x2 multiplier), while Attack and Defense are single value.
+     *
+     * @return a list of randomly allocated stat rewards
+     */
     @NonNull
     private static List<TargetedReward> generateRandomComboReward() {
         Random random = new Random();
@@ -60,6 +81,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         return randomComboReward;
     }
 
+    /**
+     * Displays the reward selection for the next pending Bugémon in the queue.
+     * If no Bugémons are pending, continues the game.
+     */
     private void showNextBugemonReward() {
         if (!this.pendingBugemons.isEmpty()) {
             this.currentBugemon = this.pendingBugemons.poll();
@@ -74,6 +99,12 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         }
     }
 
+    /**
+     * Generates three randomly shuffled reward options for a leveled-up Bugémon.
+     * Includes predefined stat rewards and one random combo reward.
+     *
+     * @return a list of three reward option lists to display to the player
+     */
     private List<List<TargetedReward>> generateRewards() {
         List<List<TargetedReward>> generatedRewards = new ArrayList<>();
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.HP, 20)));
@@ -86,6 +117,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         return generatedRewards.subList(0, 3);
     }
 
+    /**
+     * Called before the view is displayed. Populates the pending Bugémons queue with all
+     * team members that have leveled up and displays the first reward screen.
+     */
     @Override
     public void beforeShow() {
         this.pendingBugemons.clear();
@@ -97,6 +132,12 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         showNextBugemonReward();
     }
 
+    /**
+     * Applies the selected reward to the current Bugémon and displays the next reward screen.
+     * Resets the level-up flag and restores full HP after applying the reward.
+     *
+     * @param i the index of the chosen reward option (0-2)
+     */
     public void setAndApplyReward(int i) {
         List<TargetedReward> chosenRewards = this.chosenRewards.get(i);
         this.currentBugemon.resetLeveledUp();
