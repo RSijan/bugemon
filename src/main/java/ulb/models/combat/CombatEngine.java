@@ -50,18 +50,6 @@ public class CombatEngine {
     }
 
     /**
-     * Creates a combat engine initialized with both teams.
-     *
-     * @param playerTeam player's team
-     * @param enemyTeam  enemy team
-     */
-    public CombatEngine(Team playerTeam, Team enemyTeam) {
-        this(new Random());
-        this.playerTeam = playerTeam;
-        this.enemyTeam = enemyTeam;
-    }
-
-    /**
      * Returns the next queued combat step, creating the initial start step if needed.
      *
      * @return next combat step, or {@code null} if no step is available

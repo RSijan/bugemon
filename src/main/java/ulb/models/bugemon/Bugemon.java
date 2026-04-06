@@ -50,23 +50,6 @@ public class Bugemon {
         this.hasFought = false;
     }
 
-    public Bugemon(String imagePath) {
-        this.imagePath = imagePath;
-        // Valeur par défaut pour le menu
-        this.name = "Inconnu";
-        this.maxHP = 100;
-        this.currentHP = 100;
-        this.attack = 10;
-        this.defense = 10;
-        this.initiative = 10;
-        this.type = null;
-        this.moveSet = new ArrayList<>();
-        this.defaultAttack = 50;
-        this.defaultDefense = 30;
-        this.defaultInitiative = 20;
-        this.levelData = new BugemonLevel();
-    }
-
     public void takeDamage(int damage) {
         if (damage < 0) {
             throw new IllegalArgumentException("Damage cannot be negative");

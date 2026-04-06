@@ -27,7 +27,4 @@ public class SwitchMenu {
         container.setVisible(true);
     }
 
-    public void hide() {
-        container.setVisible(false);
-    }
 }

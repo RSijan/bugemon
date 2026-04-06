@@ -51,10 +51,6 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
     }
 
-    public void resetTeam() {
-        this.teamManagementController.reset();
-    }
-
     @Override
     public final void switchScene(@NonNull Scenes scene) {
         switch(scene) {
@@ -134,11 +130,6 @@ public class MetaController implements IMetaController {
     @Override
     public void resetCombatEngine() {
         this.controlledCombatController.resetCombatEngine();
-    }
-
-    @Override
-    public boolean playerWonLastCombat() {
-        return this.controlledCombatController.hasPlayerWon();
     }
 
     @Override

@@ -3,7 +3,6 @@ package ulb.views;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import ulb.config.Config;
 import java.io.IOException;
@@ -35,11 +34,4 @@ public abstract class View {
 
     protected abstract String getTitle();
 
-    protected void setFieldValidity(TextField field, boolean isValid) {
-        if (isValid) {
-            field.getStyleClass().remove("error");
-        } else {
-            field.getStyleClass().add("error");
-        }
-    }
 }

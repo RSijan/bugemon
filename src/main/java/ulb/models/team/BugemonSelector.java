@@ -8,7 +8,6 @@ import ulb.repositories.BugemonRepository;
 import ulb.services.BugemonService;
 import ulb.utils.Log;
 import java.util.List;
-import java.util.Random;
 
 @Singleton
 public class BugemonSelector {
@@ -45,14 +44,6 @@ public class BugemonSelector {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
         this.availableBugemons = bugemonService.getBugedex();
-    }
-
-    void selectRandomBugemon() {
-        int availableBugemonsSize = availableBugemons.size();
-        Random random = new Random();
-        int randomBugemonIndex = random.nextInt(availableBugemonsSize);
-        Bugemon randomBugemon = availableBugemons.get(randomBugemonIndex);
-        selectBugemon(randomBugemon);
     }
 
     public List<Bugemon> getAvailableBugemons() {
