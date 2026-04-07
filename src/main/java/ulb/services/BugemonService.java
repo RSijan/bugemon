@@ -13,6 +13,15 @@ public class BugemonService {
 
     private final BugemonRepository bugemonRepository;
 
+    /**
+     * Constructs a new BugemonService with the required repository.
+     * <p>
+     * This constructor is annotated with {@code @Inject} to allow the dependency
+     * injection framework to provide the necessary {@link BugemonRepository} instance.
+     * </p>
+     *
+     * @param bugemonRepository the repository used for Bugemon data access and persistence
+     */
     @Inject
     public BugemonService(BugemonRepository bugemonRepository) {
         this.bugemonRepository = bugemonRepository;
