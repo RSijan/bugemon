@@ -20,7 +20,7 @@ public class SwitchMenu {
      * @param container the pane that wraps the switch menu
      * @param buttons   the ordered list of buttons mapped to team slots
      */
-    public SwitchMenu(Pane container, List<Button> buttons) {
+    public SwitchMenu(final Pane container, final List<Button> buttons) {
         this.container = container;
         this.buttons = List.copyOf(buttons);
     }
@@ -31,7 +31,7 @@ public class SwitchMenu {
      *
      * @param names the ordered list of Bugemon names to display
      */
-    public void show(List<String> names) {
+    public void show(final List<String> names) {
         for (int i = 0; i < buttons.size(); i++) {
             Button button = buttons.get(i);
             if (i < names.size()) {

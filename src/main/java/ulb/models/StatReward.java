@@ -21,7 +21,7 @@ public class StatReward extends TargetedReward {
      * @param stat     the statistic type to be increased.
      * @param modifier the amount by which the statistic will be increased.
      */
-    public StatReward(Statistic stat, int modifier) {
+    public StatReward(final Statistic stat, final int modifier) {
         this.stat = stat;
         this.modifier = modifier;
     }
@@ -32,7 +32,7 @@ public class StatReward extends TargetedReward {
      * @param bugemon the Bugemon receiving the statistic upgrade.
      */
     @Override
-    public void apply(Bugemon bugemon) {
+    public void apply(final Bugemon bugemon) {
         switch(stat) {
             case HP ->
                 bugemon.increaseMaxHP(modifier);
@@ -53,8 +53,8 @@ public class StatReward extends TargetedReward {
      */
     public Reward getRandom() {
         Random random = new Random();
-        Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
-        int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
+        final Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
+        final int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
         return new StatReward(statistic, modifier);
     }
 

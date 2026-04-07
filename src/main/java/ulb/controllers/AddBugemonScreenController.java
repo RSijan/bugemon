@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 @Singleton
 public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
@@ -28,7 +29,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-    public AddBugemonScreenController(IMetaController metaController, AttackService attackService, BugemonService bugemonService) throws IOException {
+    public AddBugemonScreenController(final IMetaController metaController, final AttackService attackService, final BugemonService bugemonService) throws IOException {
         super(metaController, new AddBugemonScreenView());
         this.attackService = attackService;
         this.bugemonService = bugemonService;
@@ -56,8 +57,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param spritePath path to sprite image
      * @param isStarter  whether the Bugemon is a starter
      */
-    public void createBugemon(String name, Type type, int hp, int attack, int defence, int initiative, List<Attack> attacks, String spritePath, boolean isStarter) {
-        // Checking of inputs
+    public void createBugemon(final String name, final Type type, final int hp, final int attack, final int defence, final int initiative, final List<Attack> attacks, final String spritePath, final boolean isStarter) {
         if (!isvalidateName(name))
             return;
         if (!isvalidateType(type))
@@ -83,7 +83,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param name Bugemon name
      * @return true if it exists, false otherwise
      */
-    public boolean bugemonExists(String name) {
+    public boolean bugemonExists(final String name) {
         return bugemonService.existsByName(name);
     }
 
@@ -93,7 +93,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param name input name
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateName(String name) {
+    private boolean isvalidateName(final String name) {
         if (name == null || name.isBlank()) {
             view.showError("Le nom est vide");
             return false;
@@ -115,7 +115,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param type selected type
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateType(Type type) {
+    private boolean isvalidateType(final Type type) {
         if (type == null) {
             view.showError("Le type est vide");
             return false;
@@ -132,7 +132,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param initiative initiative stat
      * @return true if all stats are > 0, false otherwise
      */
-    private boolean isvalidateStats(int hp, int attack, int defence, int initiative) {
+    private boolean isvalidateStats(final int hp, final int attack, final int defence, final int initiative) {
         if (hp <= 0 || attack <= 0 || defence <= 0 || initiative <= 0) {
             view.showError("Les stats doivent être des entiers supérieurs à 0");
             return false;
@@ -146,7 +146,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param attacks list of attacks
      * @return true if at least one attack is selected
      */
-    private boolean validateAttacks(List<Attack> attacks) {
+    private boolean validateAttacks(final List<Attack> attacks) {
         if (attacks == null || attacks.isEmpty()) {
             view.showError("Choisis au moins une attaque");
             return false;
@@ -160,7 +160,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param spritePath path to sprite
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateSprite(String spritePath) {
+    private boolean isvalidateSprite(final String spritePath) {
         if (spritePath == null || spritePath.isBlank() || spritePath.equals("Sprite")) {
             view.showError("Le sprite est vide");
             return false;
@@ -183,7 +183,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @return list of Attack objects
      */
     public List<Attack> getAllAttacks() {
-        URL url = getClass().getResource(Config.ATTACKS_JSON_PATH);
+        final URL url = getClass().getResource(Config.ATTACKS_JSON_PATH);
         return new ArrayList<>(attackService.getAllAttacks(url));
     }
 }

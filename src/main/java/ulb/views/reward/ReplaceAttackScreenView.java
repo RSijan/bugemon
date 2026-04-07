@@ -28,7 +28,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         super(Config.REPLACE_ATTACK_SCREEN_FXML_PATH);
         this.listener = null;
         replaceButton.setOnAction(e -> {
-            Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
+            final Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
             if (selectedAttack != null && listener != null) {
                 try {
                     listener.onReplace(selectedAttack);

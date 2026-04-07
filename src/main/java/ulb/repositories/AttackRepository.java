@@ -23,14 +23,14 @@ public class AttackRepository {
      * @param filePath URL pointing to the attacks JSON file
      * @return all parsed attacks, or an empty list if parsing fails
      */
-    public List<Attack> findAll(URL filePath) {
-        List<Attack> attacks = new ArrayList<>();
+    public List<Attack> findAll(final URL filePath) {
+        final List<Attack> attacks = new ArrayList<>();
 
         try {
-            JsonNode root = mapper.readTree(filePath.openStream());
-            JsonNode attacksNode = root.get("attaques");
+            final JsonNode root = mapper.readTree(filePath.openStream());
+            final JsonNode attacksNode = root.get("attaques");
 
-            for (JsonNode node : attacksNode) {
+            for (final JsonNode node : attacksNode) {
                 attacks.add(parseAttack(node));
             }
 
@@ -47,12 +47,12 @@ public class AttackRepository {
      * @param node the JSON node containing attack data
      * @return a new {@code Attack} instance with properties mapped from the JSON fields
      */
-    private Attack parseAttack(JsonNode node) {
-        String id = node.get("id").asText();
-        String name = node.get("nom").asText();
-        Type type = Type.valueOf(node.get("type").asText().toUpperCase());
-        int power = node.get("puissance").asInt();
-        AttackEffect effect = parseEffect(node);
+    private Attack parseAttack(final JsonNode node) {
+        final String id = node.get("id").asText();
+        final String name = node.get("nom").asText();
+        final Type type = Type.valueOf(node.get("type").asText().toUpperCase());
+        final int power = node.get("puissance").asInt();
+        final AttackEffect effect = parseEffect(node);
         return new Attack(id, name, power, type, effect);
     }
 
@@ -65,16 +65,16 @@ public class AttackRepository {
      * @param node the JSON node representing the attack
      * @return an {@code AttackEffect} object containing target, type, stat, and duration data
      */
-    private AttackEffect parseEffect(JsonNode node) {
+    private AttackEffect parseEffect(final JsonNode node) {
         if (!node.has("effets") || !node.get("effets").isArray() || node.get("effets").isEmpty()) {
             return new AttackEffect();
         }
 
-        JsonNode effectNode = node.get("effets").get(0);
-        TargetType targetType = parseTargetType(effectNode.get("cible").asText());
-        EffectType effectType = parseEffectType(effectNode.get("type").asText());
-        Stat stat = parseStat(effectNode);
-        int duration = parseDuration(effectNode);
+        final JsonNode effectNode = node.get("effets").get(0);
+        final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
+        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
+        final Stat stat = parseStat(effectNode);
+        final int duration = parseDuration(effectNode);
 
         return new AttackEffect(targetType, effectType, stat, duration);
     }
@@ -85,7 +85,7 @@ public class AttackRepository {
      * @param targetStr the raw target string (e.g., "adversaire", "lanceur")
      * @return the corresponding {@code TargetType}, defaulting to {@code ENEMY} if unknown
      */
-    private TargetType parseTargetType(String targetStr) {
+    private TargetType parseTargetType(final String targetStr) {
         return switch (targetStr) {
             case "adversaire" -> TargetType.ENEMY;
             case "lanceur" -> TargetType.SELF;
@@ -100,7 +100,7 @@ public class AttackRepository {
      * @param effectTypeStr the raw effect type string (e.g., "stat_modifier", "soin")
      * @return the corresponding {@code EffectType}, defaulting to {@code STAT_MODIFIER}
      */
-    private EffectType parseEffectType(String effectTypeStr) {
+    private EffectType parseEffectType(final String effectTypeStr) {
         return switch (effectTypeStr) {
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
             case "soin" -> EffectType.HEAL;
@@ -114,7 +114,7 @@ public class AttackRepository {
      * @param effectNode the JSON node containing effect details
      * @return the corresponding {@link Stat} enum, or {@code null} if the field is missing
      */
-    private Stat parseStat(JsonNode effectNode) {
+    private Stat parseStat(final JsonNode effectNode) {
         if (!effectNode.has("stat")) {
             return null;
         }
@@ -136,12 +136,12 @@ public class AttackRepository {
      * @param effectNode the JSON node containing the duration field
      * @return the duration in turns as an integer, or 1 as a fallback for invalid formats
      */
-    private int parseDuration(JsonNode effectNode) {
+    private int parseDuration(final JsonNode effectNode) {
         if (!effectNode.has("duree")) {
             return 0;
         }
 
-        String durationText = effectNode.get("duree").asText();
+        final String durationText = effectNode.get("duree").asText();
         if ("permanent".equals(durationText)) {
             return 0;
         }

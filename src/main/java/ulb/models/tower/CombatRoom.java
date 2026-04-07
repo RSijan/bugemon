@@ -38,7 +38,7 @@ public class CombatRoom extends Room {
      * @return the generated enemy team
      */
     public Team generateEnemyTeam() {
-        List<Bugemon> allBugemons = bugemonService.getBugedex();
+        final List<Bugemon> allBugemons = bugemonService.getBugedex();
         Collections.shuffle(allBugemons);
         Team enemyTeam = new Team("Enemy Team");
         for (int i = 0; i < Math.min(6, bugemonNumber); i++) {
@@ -64,7 +64,7 @@ public class CombatRoom extends Room {
      * @param size number of bugemons to generate
      */
     @Override
-    public void setBugemonNumber(int size) {
+    public void setBugemonNumber(final int size) {
         this.bugemonNumber = size;
     }
 

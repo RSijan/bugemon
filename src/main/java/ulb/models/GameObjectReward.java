@@ -18,7 +18,7 @@ public class GameObjectReward extends Reward {
      *
      * @param object the game object to be awarded.
      */
-    public GameObjectReward(GameObject object) {
+    public GameObjectReward(final GameObject object) {
         this.object = object;
     }
 

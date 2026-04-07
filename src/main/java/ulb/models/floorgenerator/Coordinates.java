@@ -24,7 +24,7 @@ public class Coordinates {
      * @param x horizontal position
      * @param y vertical position
      */
-    public Coordinates(int x, int y) {
+    public Coordinates(final int x, final int y) {
         this.x = x;
         this.y = y;
     }
@@ -35,7 +35,7 @@ public class Coordinates {
      * @param other coordinate delta to add
      * @return new coordinate containing component-wise sum
      */
-    public Coordinates add(Coordinates other) {
+    public Coordinates add(final Coordinates other) {
         return new Coordinates(this.x + other.x, this.y + other.y);
     }
 

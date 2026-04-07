@@ -34,7 +34,7 @@ public class BugemonSelector {
      * @param bugemonService the service for managing Bugémons
      */
     @Inject
-    public BugemonSelector(BugemonService bugemonService) {
+    public BugemonSelector(final BugemonService bugemonService) {
         this.bugemonService = bugemonService;
         this.currentTeam = new Team("");
         // Contient tout les bugemons, temporaire en attendant le vrai bugedex
@@ -48,7 +48,7 @@ public class BugemonSelector {
      * @param b the Bugémon to select
      * @return true if the Bugémon was successfully added, false otherwise
      */
-    public boolean selectBugemon(Bugemon b) {
+    public boolean selectBugemon(final Bugemon b) {
         if (!availableBugemons.contains(b)) {
             LOG.warn("The selected bugemon is not available");
             return false;
@@ -62,7 +62,7 @@ public class BugemonSelector {
      * @param b the Bugémon to unselect
      * @return true if the Bugémon was successfully removed, false otherwise
      */
-    public boolean unselectBugemon(Bugemon b) {
+    public boolean unselectBugemon(final Bugemon b) {
         return currentTeam.removeBugemon(b);
     }
 
@@ -107,7 +107,7 @@ public class BugemonSelector {
      * @param b the Bugémon to check
      * @return true if the Bugémon is selected, false otherwise
      */
-    public boolean isSelected(Bugemon b) {
+    public boolean isSelected(final Bugemon b) {
         return currentTeam.teamContains(b);
     }
 }

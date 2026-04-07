@@ -93,7 +93,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      * @param bugemon the Bugemon that leveled up.
      * @param rewards the list of reward choices (each choice being a list of rewards).
      */
-    public void loadData(Bugemon bugemon, List<List<TargetedReward>> rewards) {
+    public void loadData(final Bugemon bugemon, final List<List<TargetedReward>> rewards) {
         bugemonInfoLabel.setText(bugemon.getName() + " a atteint le niveau " + bugemon.getLevel() + " !");
         bugemonSprite.setImage(new Image(bugemon.getImagePath()));
 
@@ -108,8 +108,8 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      * @param rewards the list of rewards to format.
      * @return a concatenated string describing the rewards.
      */
-    private String formatRewardText(List<TargetedReward> rewards) {
-        StringBuilder stringBuilder = new StringBuilder();
+    private String formatRewardText(final List<TargetedReward> rewards) {
+        final StringBuilder stringBuilder = new StringBuilder();
         for (TargetedReward reward : rewards) {
             if (reward instanceof StatReward statReward) {
                 if (!stringBuilder.isEmpty()) {
