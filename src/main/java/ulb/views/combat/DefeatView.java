@@ -13,15 +13,30 @@ public class DefeatView extends View {
     @FXML
     private Button continueButton;
 
+    /**
+     * Constructs a new DefeatView by loading the corresponding FXML layout.
+     *
+     * @throws IOException if the FXML file for the defeat screen cannot be loaded.
+     */
     public DefeatView() throws IOException {
         super(DEFEAT_SCREEN_FXML_PATH);
     }
 
+    /**
+     * Retrieves the window title for this view.
+     *
+     * @return the string "Defeat".
+     */
     @Override
     protected String getTitle() {
         return "Defeat";
     }
 
+    /**
+     * Sets the event listener for this view and initializes the continue button's action.
+     *
+     * @param listener the listener that handles the transition after defeat.
+     */
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
@@ -33,8 +48,16 @@ public class DefeatView extends View {
         });
     }
 
+    /**
+     * Interface defining the actions to be handled when interacting with the DefeatView.
+     */
     public interface Listener {
 
+        /**
+         * Triggered when the player chooses to continue after a defeat.
+         *
+         * @throws Exception if an error occurs during the transition logic.
+         */
         void continueGame() throws Exception;
     }
 }
