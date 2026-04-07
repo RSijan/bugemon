@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class CombatRoom extends Room {
 
-    private static final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
+    private final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
     private int bugemonNumber = 0;
     private Team ennemyTeam;
 

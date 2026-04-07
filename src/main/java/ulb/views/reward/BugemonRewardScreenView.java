@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
-import static ulb.config.Config.BUGEMON_REWARD_SCREEN_FXML_PATH;
+import ulb.config.Config;
 
 public class BugemonRewardScreenView extends View implements Initializable {
 
@@ -31,7 +31,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
     private Button confirmButton;
 
     public BugemonRewardScreenView() throws IOException {
-        super(BUGEMON_REWARD_SCREEN_FXML_PATH);
+        super(Config.BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
         confirmButton.setOnAction(e -> {
