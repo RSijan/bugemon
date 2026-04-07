@@ -40,6 +40,12 @@ public class AttackRepository {
         return attacks;
     }
 
+    /**
+     * Parses a single JSON node into an {@link Attack} object.
+     *
+     * @param node the JSON node containing attack data
+     * @return a new {@code Attack} instance with properties mapped from the JSON fields
+     */
     private Attack parseAttack(JsonNode node) {
         String id = node.get("id").asText();
         String name = node.get("nom").asText();
@@ -49,6 +55,15 @@ public class AttackRepository {
         return new Attack(id, name, power, type, effect);
     }
 
+    /**
+     * Extracts and parses the primary effect from an attack node.
+     * <p>
+     * If no effects are present or the array is empty, returns a default {@link AttackEffect}.
+     * </p>
+     *
+     * @param node the JSON node representing the attack
+     * @return an {@code AttackEffect} object containing target, type, stat, and duration data
+     */
     private AttackEffect parseEffect(JsonNode node) {
         if (!node.has("effets") || !node.get("effets").isArray() || node.get("effets").isEmpty()) {
             return new AttackEffect();
@@ -63,6 +78,12 @@ public class AttackRepository {
         return new AttackEffect(targetType, effectType, stat, duration);
     }
 
+    /**
+     * Maps a target string from the JSON (in French) to a {@link TargetType} enum.
+     *
+     * @param targetStr the raw target string (e.g., "adversaire", "lanceur")
+     * @return the corresponding {@code TargetType}, defaulting to {@code ENEMY} if unknown
+     */
     private TargetType parseTargetType(String targetStr) {
         return switch (targetStr) {
             case "adversaire" -> TargetType.ENEMY;
@@ -72,6 +93,12 @@ public class AttackRepository {
         };
     }
 
+    /**
+     * Maps an effect type string from the JSON to an {@link EffectType} enum.
+     *
+     * @param effectTypeStr the raw effect type string (e.g., "stat_modifier", "soin")
+     * @return the corresponding {@code EffectType}, defaulting to {@code STAT_MODIFIER}
+     */
     private EffectType parseEffectType(String effectTypeStr) {
         return switch (effectTypeStr) {
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
@@ -80,6 +107,12 @@ public class AttackRepository {
         };
     }
 
+    /**
+     * Parses the statistic affected by an attack from the JSON node.
+     *
+     * @param effectNode the JSON node containing effect details
+     * @return the corresponding {@link Stat} enum, or {@code null} if the field is missing
+     */
     private Stat parseStat(JsonNode effectNode) {
         if (!effectNode.has("stat")) {
             return null;
@@ -93,6 +126,15 @@ public class AttackRepository {
         };
     }
 
+    /**
+     * Parses the duration of an effect from the JSON node.
+     * <p>
+     * Handles "permanent" (returns 0) and strings formatted as "N_tours" (returns N).
+     * </p>
+     *
+     * @param effectNode the JSON node containing the duration field
+     * @return the duration in turns as an integer, or 1 as a fallback for invalid formats
+     */
     private int parseDuration(JsonNode effectNode) {
         if (!effectNode.has("duree")) {
             return 0;
