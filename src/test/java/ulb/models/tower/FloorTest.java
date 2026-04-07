@@ -6,7 +6,9 @@ import ulb.models.floorgenerator.Coordinates;
 
 import org.junit.Assert.*;
 
-public class TestFloor {
+import static org.junit.Assert.assertTrue;
+
+public class FloorTest {
 
     @Test
     public void testConstructorWithInvalidFloorNumber() {
@@ -44,7 +46,35 @@ public class TestFloor {
         Assert.assertFalse(f.isCompleted());
 
         f.completeFloor();
-        Assert.assertTrue(f.isCompleted());
+        assertTrue(f.isCompleted());
+    }
+
+    @Test
+    public void testCompleteFloorSetsTowerCompletedOnLastFloor() {
+        Floor f = new Floor(10);
+
+        f.completeFloor();
+
+        assertTrue(f.isCompleted());
+        assertTrue("Tower should be completed on last floor", f.isTowerCompleted());
+    }
+
+    @Test
+    public void testGeneratedRoomsContainNonNullRooms() {
+        Floor f = new Floor();
+
+        boolean foundRoom = false;
+
+        for (int x = 0; x < 5; x++) {
+            for (int y = 0; y < 5; y++) {
+                Coordinates c = new Coordinates(x, y);
+                if (f.getRoom(c) != null) {
+                    foundRoom = true;
+                }
+            }
+        }
+
+        assertTrue("There should be at least one room generated", foundRoom);
     }
 
     @Test

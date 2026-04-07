@@ -1,15 +1,17 @@
-package ulb.models;
+package ulb.repositories;
 
 import org.junit.Test;
+import ulb.models.GameObject;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
-import ulb.repositories.GameObjectRepository;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.util.Map;
 
 import org.junit.Assert;
+
+import static org.junit.Assert.assertTrue;
 
 
 public class GameObjectRepositoryTest {
@@ -23,9 +25,15 @@ public class GameObjectRepositoryTest {
         return tempFile;
     }
 
-    // ------------------------
-    // Tests parseGameObjects
-    // ------------------------
+    @Test
+    public void testInvalidJsonReturnsEmptyMap() throws Exception {
+        File file = createTempJson("invalid json");
+
+        Map<String, GameObject> objects =
+                gameObjectRepository.findAll(file.toURI().toURL());
+
+        assertTrue(objects.isEmpty());
+    }
 
     @Test
     public void testParseGameObjects_basicObject() throws Exception {
@@ -50,7 +58,7 @@ public class GameObjectRepositoryTest {
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
         Assert.assertEquals(1, objects.size());
-        Assert.assertTrue(objects.containsKey("baie_revigorante"));
+        assertTrue(objects.containsKey("baie_revigorante"));
 
         GameObject obj = objects.get("baie_revigorante");
 
@@ -124,10 +132,6 @@ public class GameObjectRepositoryTest {
 
        Assert.assertEquals(2, objects.size());
     }
-
-    // ------------------------
-    // Tests parseStartingInventory
-    // ------------------------
 
     @Test
     public void testParseStartingInventory_basic() throws Exception {

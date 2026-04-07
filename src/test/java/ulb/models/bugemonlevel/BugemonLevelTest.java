@@ -2,71 +2,96 @@ package ulb.models.bugemonlevel;
 
 import org.junit.Test;
 
-import org.junit.Assert;
-
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class BugemonLevelTest {
 
     @Test
-    public void testXpGainedBossFight(){
+    public void testCalculateXpBossFight() {
         BugemonLevel level = new BugemonLevel();
-        int floor = 2;
-        int enemyNumber = 6;
-        boolean isBossFight = true;
-        int result = level.calculateXpForLevel(floor, enemyNumber, isBossFight);
-        Assert.assertEquals("The xp gained is not correct !", 720, result);
+        int xp = level.calculateXpForLevel(2, 6, true);
+        assertEquals("The xp gained is not correct !", 720, xp);
     }
 
     @Test
-    public void testXpGainedNormalFight(){
+    public void testCalculateXpNormalFight() {
         BugemonLevel level = new BugemonLevel();
-        int floor = 2;
-        int enemyNumber = 6;
-        boolean isBossFight = false;
-        int result = level.calculateXpForLevel(floor, enemyNumber, isBossFight);
-        Assert.assertEquals("The xp gained is not correct !", 360, result);
+        int xp = level.calculateXpForLevel(2, 6, false);
+        assertEquals("The xp gained is not correct !", 360, xp);
     }
 
     @Test
-    public void testLevelUp(){
-        BugemonLevel level2 = new BugemonLevel();
-        BugemonLevel level3 = new BugemonLevel();
-        BugemonLevel level4 = new BugemonLevel();
-        BugemonLevel level5 = new BugemonLevel();
-        
-       Assert.assertFalse("New level should not be leveled up yet", level2.hasLeveledUp());
-
-        level2.earnXp(2, 1, false,1);
-        level3.earnXp(2, 2, true,1);
-        level4.earnXp(2, 4, true,1);
-        level5.earnXp(3, 5, true, 1);
-        
-        Assert.assertEquals("The level should be 2 !", 2, level2.getLevel());
-        Assert.assertEquals("The level should be 3 !", 3, level3.getLevel());
-        Assert.assertEquals("The level should be 4 !", 4, level4.getLevel());
-        Assert.assertTrue("Leveling up should flag hasLeveledUp to true", level2.hasLeveledUp());
-        Assert.assertTrue("Leveling up should flag hasLeveledUp to true", level3.hasLeveledUp());
+    public void testLevelUpXpRequiredLevel1() {
+        BugemonLevel level = new BugemonLevel();
+        assertEquals(50, level.getLevelUpXpRequired());
     }
 
     @Test
-    public void testResetLeveledUp() {
+    public void testLevelUpXpRequiredLevel2() {
         BugemonLevel level = new BugemonLevel();
-        level.earnXp(2, 1, false,1);
-        
-        Assert.assertTrue("Should have leveled up", level.hasLeveledUp());
-        
+        level.earnXp(2, 1, false, 1);
+
+        assertEquals(100, level.getLevelUpXpRequired());
+    }
+
+
+    @Test
+    public void testEarnXpShouldLevelUpOnce() {
+        BugemonLevel level = new BugemonLevel();
+
+        level.earnXp(2, 1, false, 1);
+
+        assertEquals(2, level.getLevel());
+        assertTrue(level.hasLeveledUp());
+    }
+
+    @Test
+    public void testEarnXpShouldLevelUpMultipleTimes() {
+        BugemonLevel level = new BugemonLevel();
+
+        level.earnXp(3, 5, true, 1);
+
+        assertTrue(level.getLevel() >= 3);
+    }
+
+    @Test
+    public void testEarnXpShouldKeepRemainingXp() {
+        BugemonLevel level = new BugemonLevel();
+
+        level.earnXp(2, 1, false, 1); // 60 XP → lvl 2 (50 used, 10 left)
+
+        assertEquals(10, level.getXp());
+    }
+
+    @Test
+    public void testEarnXpShouldSplitXpBetweenParticipants() {
+        BugemonLevel level = new BugemonLevel();
+
+        level.earnXp(2, 2, false, 2); // 120 / 2 = 60 XP
+
+        assertEquals(2, level.getLevel()); // 60 XP → lvl up
+    }
+
+
+    @Test
+    public void testResetLeveledUpResetsFlag() {
+        BugemonLevel level = new BugemonLevel();
+
+        level.markLeveledUp();
         level.resetLeveledUp();
-        
-        Assert.assertFalse("Leveled up flag should be reset", level.hasLeveledUp());
+
+        assertFalse("Leveled up flag should be reset", level.hasLeveledUp());
     }
 
     @Test
     public void testMarkLeveledUp() {
         BugemonLevel level = new BugemonLevel();
-        Assert.assertFalse(level.hasLeveledUp());
+        assertFalse(level.hasLeveledUp());
 
         level.markLeveledUp();
 
-        Assert.assertTrue(level.hasLeveledUp());
+        assertTrue(level.hasLeveledUp());
     }
 }

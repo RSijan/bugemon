@@ -32,6 +32,7 @@ public class StatRewardTest {
         Assert.assertEquals("Attack should be increased by 10", initialAttack + 10, bugemon.getAttack());
     }
 
+
     @Test
     public void testApplyDefenseReward() {
         Bugemon bugemon = createBugemon();
