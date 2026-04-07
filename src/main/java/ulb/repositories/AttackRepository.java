@@ -14,7 +14,8 @@ import java.util.List;
 
 @Singleton
 public class AttackRepository {
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private static final Log LOG = new Log(AttackRepository.class);
+    private final ObjectMapper mapper = new ObjectMapper();
 
     /**
      * Reads all attacks from the provided JSON resource.
@@ -34,7 +35,7 @@ public class AttackRepository {
             }
 
         } catch (IOException e) {
-            Log.error("Error while reading attacks from " + filePath, e);
+            LOG.error("Error while reading attacks from " + filePath, e);
         }
 
         return attacks;
