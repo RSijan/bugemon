@@ -6,6 +6,7 @@ import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 
 public class GameObjectEffect {
+
     private final EffectType type;
     private final TargetType target;
     private final int value;
@@ -15,20 +16,54 @@ public class GameObjectEffect {
 
     /**
      * Creates a new game object effect with its characteristics.
-     * @param type the type of effect (heal, stat modifier, reset malus)
-     * @param target the target of the effect (self or enemy)
-     * @param value the value used for effects like healing
-     * @param stat the stat affected by the modifier
+     *
+     * @param type     the type of effect (heal, stat modifier, reset malus)
+     * @param target   the target of the effect (self or enemy)
+     * @param value    the value used for effects like healing
+     * @param stat     the stat affected by the modifier
      * @param modifier the amount added or removed from the stat
      * @param duration the duration of the effect
      */
-    public GameObjectEffect(EffectType type, TargetType target, int value, Stat stat, int modifier, EffectDuration duration){
+    public GameObjectEffect(EffectType type, TargetType target, int value, Stat stat, int modifier, EffectDuration duration) {
         this.type = type;
         this.target = target;
         this.value = value;
         this.stat = stat;
         this.modifier = modifier;
         this.duration = duration;
+    }
+
+    /**
+     * Applies the effect logic to the selected Bugemon.
+     *
+     * @param target the Bugemon receiving the effect
+     */
+    public void applyEffect(Bugemon target) {
+        if (target == null)
+            return;
+        switch(type) {
+            case HEAL ->
+                target.heal(value);
+            case STAT_MODIFIER ->
+                target.updateStat(stat, modifier);
+            case RESET_MALUS ->
+                target.resetMalus();
+        }
+    }
+
+    /**
+     * Applies the game object effect to the correct target.
+     *
+     * @param ally  the allied Bugemon
+     * @param enemy the enemy Bugemon
+     */
+    public void applyGameObjectEffect(Bugemon ally, Bugemon enemy) {
+        switch(target) {
+            case SELF ->
+                applyEffect(ally);
+            case ENEMY ->
+                applyEffect(enemy);
+        }
     }
 
     /**
@@ -50,32 +85,5 @@ public class GameObjectEffect {
      */
     public int getModifier() {
         return this.modifier;
-    }
-
-    /**
-     * Applies the effect logic to the selected Bugemon.
-     * @param target the Bugemon receiving the effect
-     */
-    public void applyEffect(Bugemon target) {
-        if (target == null) return;
-
-        switch(type) {
-            case HEAL -> target.heal(value);
-            case STAT_MODIFIER -> target.updateStat(stat, modifier);
-            case RESET_MALUS -> target.resetMalus();
-        }
-    }
-
-    /**
-     * Applies the game object effect to the correct target.
-     * @param ally the allied Bugemon
-     * @param enemy the enemy Bugemon
-     */
-
-    public void applyGameObjectEffect(Bugemon ally, Bugemon enemy){
-        switch(target) {
-            case SELF -> applyEffect(ally);
-            case ENEMY -> applyEffect(enemy);
-        }
     }
 }

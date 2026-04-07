@@ -1,6 +1,5 @@
 package ulb.models.attack;
 
-
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 
@@ -8,6 +7,7 @@ import ulb.models.bugemon.Bugemon;
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
  */
 public class Attack {
+
     private final String id;
     private final String name;
     private final int power;
@@ -32,6 +32,14 @@ public class Attack {
     }
 
     /**
+     * @param defender the bugemon who takes the attack
+     * @return the effectiveness damage factor
+     */
+    public float effectivenessAgainst(Bugemon defender) {
+        return this.type.effectivenessAgainst(defender.getType());
+    }
+
+    /**
      * Checks if this attack is equal to another object. Two attacks are considered equal if they have the same id.
      */
     @Override
@@ -42,6 +50,10 @@ public class Attack {
         return this.id.equals(other.id);
     }
 
+    @Override
+    public String toString() {
+        return name + " (" + type + ", " + power + " de puissance)";
+    }
 
     // Getters
     /**
@@ -80,11 +92,6 @@ public class Attack {
         return type;
     }
 
-    @Override
-    public String toString() {
-        return name + " (" + type + ", " + power + " de puissance)";
-    }
-
     /**
      * Returns the effect of the attack.
      *
@@ -93,14 +100,4 @@ public class Attack {
     public AttackEffect getEffect() {
         return effect;
     }
-
-    /**
-     * @param defender the bugemon who takes the attack
-     * @return the effectiveness damage factor
-     */
-    public float effectivenessAgainst(Bugemon defender) {
-        return this.type.effectivenessAgainst(defender.getType());
-    }
-
 }
-

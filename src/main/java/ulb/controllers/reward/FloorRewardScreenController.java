@@ -15,17 +15,20 @@ import java.io.IOException;
 import java.util.List;
 
 @Singleton
-public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> implements FloorRewardSelectionScreenView.Listener{
+public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> implements FloorRewardSelectionScreenView.Listener {
     final PlayerState playerState;
     final BugemonRewardScreenController bugemonRewardScreenController;
-
-    public void setRewards(List<Reward> rewards) {
-        this.rewards = rewards;
-        view.setRewards(rewards);
-    }
-
     List<Reward> rewards;
 
+    /**
+     * Constructs a floor reward screen controller by injecting the necessary dependencies.
+     * Initializes the view, player state, and the bugemon reward screen controller.
+     *
+     * @param metaController the meta controller for managing scene transitions and game flow
+     * @param playerState the player's state, including inventory and team information
+     * @param bugemonRewardScreenController the controller for handling bugemon reward screens
+     * @throws IOException if an error occurs during view initialization
+     */
     @Inject
     public FloorRewardScreenController(IMetaController metaController, PlayerState playerState, BugemonRewardScreenController bugemonRewardScreenController) throws IOException {
         super(metaController, new FloorRewardSelectionScreenView());
@@ -34,6 +37,25 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setListener(this);
     }
 
+    /**
+     * Sets the list of available rewards and updates the view with the reward choices.
+     *
+     * @param rewards the list of rewards to display
+     */
+    public void setRewards(List<Reward> rewards) {
+        this.rewards = rewards;
+        view.setRewards(rewards);
+    }
+
+    /**
+     * Handles the selection of a reward from the available options.
+     * If the reward is a game object, adds it to the inventory and proceeds to the next step.
+     * If the reward is targeted (for a Bugémon), transitions to the bugemon reward screen.
+     *
+     * @param rewardIndex the index of the chosen reward in the rewards list
+     * @throws Exception if an error occurs during reward application or scene transition
+     * @throws IllegalStateException if the reward is of an unknown type
+     */
     public void chooseReward(int rewardIndex) throws Exception {
         var reward = rewards.get(rewardIndex);
         if (reward instanceof GameObjectReward gameObjectReward) {

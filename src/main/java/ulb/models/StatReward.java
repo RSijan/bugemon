@@ -1,73 +1,120 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import org.checkerframework.checker.units.qual.C;
 import ulb.config.Config;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
-
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Random;
-
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
 public class StatReward extends TargetedReward {
+
     Statistic stat;
     int modifier;
+
+    /**
+     * Constructs a StatReward with a specific statistic and its increment value.
+     *
+     * @param stat     the statistic type to be increased.
+     * @param modifier the amount by which the statistic will be increased.
+     */
     public StatReward(Statistic stat, int modifier) {
         this.stat = stat;
         this.modifier = modifier;
     }
 
-    public static Reward getRandom() {
+    /**
+     * Applies the statistic bonus to the given Bugemon.
+     *
+     * @param bugemon the Bugemon receiving the statistic upgrade.
+     */
+    @Override
+    public void apply(Bugemon bugemon) {
+        switch(stat) {
+            case HP ->
+                bugemon.increaseMaxHP(modifier);
+            case ATTACK ->
+                bugemon.updateStat(Stat.ATTACK, modifier);
+            case DEFENSE ->
+                bugemon.updateStat(Stat.DEFENSE, modifier);
+            case INITIATIVE ->
+                bugemon.updateStat(Stat.INITIATIVE, modifier);
+        }
+    }
+
+    /**
+     * Generates a random StatReward with a random statistic and a random modifier
+     * within the configured limits.
+     *
+     * @return a new randomized StatReward instance.
+     */
+    public Reward getRandom() {
         Random random = new Random();
         Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
-        int modifier = random.nextInt(0, Config.MAX_STAT_UPGRADE);
+        int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
         return new StatReward(statistic, modifier);
     }
 
+    /**
+     * Returns the type of statistic that this reward modifies.
+     *
+     * @return the {@code Statistic} enum value.
+     */
     public Statistic getStat() {
         return stat;
     }
 
+    /**
+     * Returns the value of the modifier applied by this reward.
+     *
+     * @return the integer bonus value.
+     */
     public int getModifier() {
         return modifier;
     }
 
-    @Override
-    public void apply(Bugemon bugemon) {
-        switch (stat) {
-            case HP -> bugemon.increaseMaxHP(modifier);
-            case ATTACK -> bugemon.updateStat(Stat.ATTACK, modifier);
-            case DEFENSE -> bugemon.updateStat(Stat.DEFENSE, modifier);
-            case INITIATIVE -> bugemon.updateStat(Stat.INITIATIVE, modifier);
-        }
-    }
-
+    /**
+     * Gets the display name of the stat reward.
+     *
+     * @return a formatted string showing the bonus amount and the stat name.
+     */
     @Override
     public String getName() {
         return "Bonus de stat : +" + modifier + " " + stat.toString();
     }
 
+    /**
+     * Gets a detailed description of the reward's effect.
+     *
+     * @return a string describing which stat is increased and by how much.
+     */
     @Override
     public String getDesc() {
         return "Augmente la stat " + stat.toString() + " d'un Bugemon choisi de " + modifier + " points.";
     }
 
+    /**
+     * Retrieves the visual representation of the reward.
+     *
+     * @return an {@code Image} object, or {@code null} if the resource cannot be loaded.
+     */
     @Override
     public Image getImage() {
         try {
-            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
+            // Placeholder given we do not have actual images for moves
+            return new Image(Objects.requireNonNull(getClass().getResource(Config.BUGZILLA_SPRITE_PATH)).openStream());
         } catch (IOException e) {
             e.printStackTrace();
-            return null; // swagever
+            // swagever
+            return null;
         }
     }
 
     public enum Statistic {
-        HP,
-        ATTACK,
-        DEFENSE,
-        INITIATIVE
+
+        HP, ATTACK, DEFENSE, INITIATIVE
     }
 }

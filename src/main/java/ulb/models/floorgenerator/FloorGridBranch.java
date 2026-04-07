@@ -1,9 +1,7 @@
 package ulb.models.floorgenerator;
 
 import ulb.models.tower.RoomType;
-
 import java.util.ArrayList;
-import java.util.Optional;
 
 /**
  * Represents one generated branch in a floor grid.
@@ -13,6 +11,7 @@ import java.util.Optional;
  * </p>
  */
 public class FloorGridBranch {
+
     private final ArrayList<FloorGridCell> cells;
     private final int branchNumber;
     private int branchLength;
@@ -27,6 +26,15 @@ public class FloorGridBranch {
         this.branchNumber = branchNumber;
         this.branchLength = branchLength;
         cells = new ArrayList<>();
+    }
+
+    /**
+     * Appends a cell to this branch in traversal order.
+     *
+     * @param cell cell to add
+     */
+    public void addCell(FloorGridCell cell) {
+        cells.add(cell);
     }
 
     /**
@@ -58,13 +66,22 @@ public class FloorGridBranch {
     }
 
     /**
+     * Updates the branch length value.
+     *
+     * @param branchLength new branch length
+     */
+    public void setBranchLength(int branchLength) {
+        this.branchLength = branchLength;
+    }
+
+    /**
      * Finds the first index containing a combat room in this branch.
      *
      * @return index of the earliest combat room, or -1 if none exists
      */
-    public int getEarliestCombatIndex(){
+    public int getEarliestCombatIndex() {
         for (int i = 0; i < cells.size(); i++) {
-            if (cells.get(i).getRoomType() == RoomType.COMBAT){
+            if (cells.get(i).getRoomType() == RoomType.COMBAT) {
                 return i;
             }
         }
@@ -76,7 +93,7 @@ public class FloorGridBranch {
      *
      * @return last cell of the branch
      */
-    public FloorGridCell getLastCell(){
+    public FloorGridCell getLastCell() {
         return cells.getLast();
     }
 
@@ -85,38 +102,8 @@ public class FloorGridBranch {
      *
      * @return coordinates of the last cell
      */
-    public Coordinates getLastCellCoordinates(){
+    public Coordinates getLastCellCoordinates() {
         return getLastCell().getCoordinates();
     }
 
-    /**
-     * Updates the branch length value.
-     *
-     * @param branchLength new branch length
-     */
-    public void setBranchLength(int branchLength) {
-        this.branchLength = branchLength;
-    }
-
-    /**
-     * Appends a cell to this branch in traversal order.
-     *
-     * @param cell cell to add
-     */
-    public void addCell(FloorGridCell cell) {
-        cells.add(cell);
-    }
-
-    public boolean includes(Coordinates cell) {
-        return cells.stream().anyMatch(x -> x.getCoordinates().equals(cell));
-    }
-
-    public Optional<Integer> getIndexOfCellAt(Coordinates cell) {
-        for (int i = 0; i < getBranchLength(); i++) {
-            if (getCellCoordinates(i) == cell) {
-                return Optional.of(i);
-            }
-        }
-        return Optional.empty();
-    }
 }

@@ -4,13 +4,19 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-
+import ulb.config.Config;
 import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
 import ulb.models.Type;
@@ -20,41 +26,65 @@ import ulb.models.combat.CombatStep;
 import ulb.models.combat.StepType;
 import ulb.views.View;
 import ulb.views.combat.components.SwitchMenu;
-import ulb.config.Config;
 
 import java.io.IOException;
-import java.util.Map;
+import java.net.URL;
 import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
 
-/** Main view for the combat screen */
-public class CombatView extends View {
+/**
+ * Main view for the combat screen
+ */
+public class CombatView extends View implements Initializable {
+    private static final String ROW_DEFAULT_STYLE = "-fx-border-color:#ccc;-fx-border-width:0 0 1 0;" +
+            "-fx-padding:5;-fx-cursor:hand;-fx-background-color:transparent;";
+    private static final String ROW_SELECTED_STYLE = "-fx-border-color:#4a86b8;-fx-border-width:2;" +
+            "-fx-padding:4;-fx-cursor:hand;-fx-background-color:#e6f2ff;";
     // ── Player FXML nodes ──────────────────────────────────────────────────────
-    @FXML private ImageView playerSprite;
-    @FXML private Label playerNameLabel;
-    @FXML private ImageView playerTypeIcon;
-    @FXML private ProgressBar playerHpBar;
-    @FXML private Label playerHpLabel;
-
+    @FXML
+    private ImageView playerSprite;
+    @FXML
+    private Label playerNameLabel;
+    @FXML
+    private ImageView playerTypeIcon;
+    @FXML
+    private ProgressBar playerHpBar;
+    @FXML
+    private Label playerHpLabel;
     // ── Enemy FXML nodes ───────────────────────────────────────────────────────
-    @FXML private ImageView enemySprite;
-    @FXML private Label enemyNameLabel;
-    @FXML private ImageView enemyTypeIcon;
-    @FXML private ProgressBar enemyHpBar;
-    @FXML private Label enemyHpLabel;
-
+    @FXML
+    private ImageView enemySprite;
+    @FXML
+    private Label enemyNameLabel;
+    @FXML
+    private ImageView enemyTypeIcon;
+    @FXML
+    private ProgressBar enemyHpBar;
+    @FXML
+    private Label enemyHpLabel;
     // ── Menus & log ────────────────────────────────────────────────────────────
-    @FXML private TextArea combatLogArea;
-    @FXML private GridPane mainMenu;
-    @FXML private GridPane attackMenu;
-    @FXML private Button btnAtk1, btnAtk2, btnAtk3;
-    @FXML private Label effectivenessLabel;
-    @FXML private GridPane switchMenuPane;
-    @FXML private Button btnSwitch1, btnSwitch2, btnSwitch3,
-                         btnSwitch4, btnSwitch5, btnSwitch6;
-    @FXML private VBox itemMenu;
-    @FXML private VBox itemContainer;
-    @FXML private Button useItemButton;
-
+    @FXML
+    private TextArea combatLogArea;
+    @FXML
+    private GridPane mainMenu;
+    @FXML
+    private GridPane attackMenu;
+    @FXML
+    private Button btnAtk1, btnAtk2, btnAtk3;
+    @FXML
+    private Label effectivenessLabel;
+    @FXML
+    private GridPane switchMenuPane;
+    @FXML
+    private Button btnSwitch1, btnSwitch2, btnSwitch3,
+            btnSwitch4, btnSwitch5, btnSwitch6;
+    @FXML
+    private VBox itemMenu;
+    @FXML
+    private VBox itemContainer;
+    @FXML
+    private Button useItemButton;
     // ── Internal state ───────────────────────────────────────────────────────────
     private Listener listener;
     private SwitchMenu switchMenu;
@@ -66,10 +96,497 @@ public class CombatView extends View {
     private HBox selectedRow;
     private boolean isProcessingSteps;
 
-    private static final String ROW_DEFAULT_STYLE = "-fx-border-color:#ccc;-fx-border-width:0 0 1 0;" +
-            "-fx-padding:5;-fx-cursor:hand;-fx-background-color:transparent;";
-    private static final String ROW_SELECTED_STYLE = "-fx-border-color:#4a86b8;-fx-border-width:2;" +
-            "-fx-padding:4;-fx-cursor:hand;-fx-background-color:#e6f2ff;";
+    /**
+     * Loads the FXML layout.
+     */
+    public CombatView() throws IOException {
+        super(Config.COMBAT_FXML_PATH);
+    }
+
+    /**
+     * Injects the controller; must be called before {@link #initializeUI()}.
+     */
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
+    /**
+     * Returns the window title displayed for this view.
+     */
+    @Override
+    protected String getTitle() {
+        return "Combat Contrôlé";
+    }
+
+    /**
+     * Builds UI groups and button lists after FXML injection.
+     */
+    @FXML
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
+                playerSprite, playerTypeIcon);
+        enemyUI = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel,
+                enemySprite, enemyTypeIcon);
+        attackButtons = List.of(btnAtk1, btnAtk2, btnAtk3);
+        switchButtons = List.of(btnSwitch1, btnSwitch2, btnSwitch3,
+                btnSwitch4, btnSwitch5, btnSwitch6);
+        switchMenu = new SwitchMenu(switchMenuPane, switchButtons);
+    }
+
+    /**
+     * Resets the screen and starts animating the first combat steps.
+     */
+    public void initializeUI() {
+        reset();
+        updateUI();
+        processNextStepWithDelay();
+    }
+
+    // ── FXML lifecycle ─────────────────────────────────────────────────────────
+
+    /**
+     * Refreshes both sides of the combat display from the current game state.
+     */
+    public void updateUI() {
+        updateSide(listener.getActivePlayerBugemon(), playerUI);
+        updateSide(listener.getActiveEnemyBugemon(), enemyUI);
+    }
+
+    // ── Public API ─────────────────────────────────────────────────────────────
+
+    /**
+     * Restores the combat screen to its default idle state.
+     */
+    private void reset() {
+        clearUI(playerUI);
+        clearUI(enemyUI);
+        combatLogArea.clear();
+        showMainMenu();
+        isProcessingSteps = false;
+    }
+
+    /**
+     * Clears the combat display for one side, used both for initial reset and to
+     */
+    private void clearUI(BugemonUI ui) {
+        ui.nameLabel().setText("");
+        ui.hpBar().setProgress(0.0);
+        ui.hpLabel().setText("");
+        ui.sprite().setImage(null);
+        ui.typeIcon().setImage(null);
+    }
+
+    // ── Reset & update helpers ─────────────────────────────────────────────────
+
+    /**
+     * Updates one side of the UI depending on whether a Bugémon is active.
+     */
+    private void updateSide(Bugemon bugemon, BugemonUI ui) {
+        if (bugemon != null)
+            updateActiveSide(bugemon, ui);
+        else
+            showInactiveSide(ui);
+    }
+
+    /**
+     * Fills UI fields for an active Bugémon.
+     */
+    private void updateActiveSide(Bugemon b, BugemonUI ui) {
+        ui.nameLabel().setText(b.getName() + " (Lv. " + b.getLevel() + ") ");
+        ui.hpBar().setProgress((double) b.getCurrentHP() / b.getMaxHP());
+        ui.hpLabel().setText("HP: " + b.getCurrentHP() + "/" + b.getMaxHP());
+        updateSprite(b.getImagePath(), ui.sprite());
+        updateTypeIcon(b.getType(), ui.typeIcon());
+    }
+
+    /**
+     * Updates a sprite image from a direct image path.
+     */
+    private void updateSprite(String path, ImageView sprite) {
+        sprite.setImage(path != null && !path.isEmpty() ? new Image(path) : null);
+    }
+
+    /**
+     * Updates the type icon for a Bugémon or attack type.
+     */
+    private void updateTypeIcon(Type type, ImageView typeIcon) {
+        String path = getTypeImagePath(type);
+        typeIcon.setImage(path != null
+                ? new Image(getClass().getResource(path).toExternalForm())
+                : null);
+    }
+
+    /**
+     * Displays placeholder values when no Bugémon is active on that side.
+     */
+    private void showInactiveSide(BugemonUI ui) {
+        ui.nameLabel().setText("Aucun Bugémon actif");
+        ui.hpBar().setProgress(0.0);
+        ui.hpLabel().setText("HP: 0/0");
+        ui.sprite().setImage(null);
+        ui.typeIcon().setImage(null);
+    }
+
+    /**
+     * Returns the classpath image path for {@code type}, or {@code null} if
+     * unknown.
+     */
+    private String getTypeImagePath(Type type) {
+        if (type == null)
+            return null;
+        return switch (type) {
+            case PYRO -> Config.TYPE_PYRO_PATH;
+            case FLORA -> Config.TYPE_FLORA_PATH;
+            case AQUA -> Config.TYPE_AQUA_PATH;
+            case LITHO -> Config.TYPE_LITHO_PATH;
+            default -> null;
+        };
+    }
+
+    /**
+     * Configures {@code button} for {@code attack}, or hides it if {@code null}.
+     */
+    private void setAttackButton(Button button, Attack attack) {
+        if (attack == null) {
+            button.setVisible(false);
+            return;
+        }
+        button.setText(attack.getName());
+        applyTypeIcon(button, attack.getType());
+        button.setVisible(true);
+    }
+
+    /**
+     * Adds a small type icon to an attack button when available.
+     */
+    private void applyTypeIcon(Button button, Type type) {
+        String path = getTypeImagePath(type);
+        if (path == null) return;
+        ImageView icon = new ImageView(new Image(getClass().getResource(path).toExternalForm()));
+        icon.setFitWidth(16);
+        icon.setFitHeight(16);
+        button.setGraphic(icon);
+    }
+
+    // ── Attack helpers ─────────────────────────────────────────────────────────
+
+    /**
+     * Wires hover handlers that display effectiveness hints for each attack button.
+     */
+    private void setupAttackHover() {
+        List<Attack> attacks = listener.getPlayerAttacks();
+        for (int i = 0; i < attackButtons.size(); i++) {
+            Button btn = attackButtons.get(i);
+            Attack atk = i < attacks.size() ? attacks.get(i) : null;
+            btn.setOnMouseEntered(e -> showEffectiveness(atk));
+            btn.setOnMouseExited(e -> effectivenessLabel.setText(""));
+        }
+    }
+
+    /**
+     * Displays a type-effectiveness hint for {@code attack} against the current
+     * enemy.
+     */
+    private void showEffectiveness(Attack attack) {
+        if (attack == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+        Bugemon enemy = listener.getActiveEnemyBugemon();
+        if (enemy == null) {
+            effectivenessLabel.setText("");
+            return;
+        }
+        float multiplier = new DamageCalculator(
+                listener.getActivePlayerBugemon(), enemy, attack).getMultiplier();
+        applyEffectivenessStyle(multiplier);
+    }
+
+    /**
+     * Sets hint text and color based on type effectiveness multiplier.
+     */
+    private void applyEffectivenessStyle(float multiplier) {
+        if (multiplier == 1.5f) {
+            effectivenessLabel.setText("Cette attaque est super efficace !");
+            effectivenessLabel.setStyle("-fx-text-fill:green;-fx-font-weight:bold;-fx-font-size:16px;");
+        } else if (multiplier == 0.75f) {
+            effectivenessLabel.setText("Ce n'est pas très efficace...");
+            effectivenessLabel.setStyle("-fx-text-fill:red;-fx-font-weight:bold;-fx-font-size:16px;");
+        } else {
+            effectivenessLabel.setText("...");
+            effectivenessLabel.setStyle("-fx-text-fill:grey;-fx-font-weight:bold;-fx-font-size:16px;");
+        }
+    }
+
+    /**
+     * Starts a timed loop that processes and displays combat steps one by one.
+     */
+    private void processNextStepWithDelay() {
+        if (isProcessingSteps)
+            return;
+        isProcessingSteps = true;
+        hideAllMenus();
+        Timeline timeline = new Timeline();
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.getKeyFrames().add(
+                new KeyFrame(Duration.seconds(0.5), e -> processSingleStep(timeline)));
+        timeline.play();
+    }
+
+    /**
+     * Processes one queued combat step, or finishes the step loop.
+     */
+    private void processSingleStep(Timeline timeline) {
+        CombatStep step = listener.getNextStep();
+        if (step != null)
+            handleStep(step, timeline);
+        else
+            handleNoMoreSteps(timeline);
+    }
+
+    // ── Step processing ────────────────────────────────────────────────────────
+
+    /**
+     * Renders a combat step in the log and handles end-of-combat steps.
+     */
+    private void handleStep(CombatStep step, Timeline timeline) {
+        combatLogArea.appendText(step.getMessage() + "\n");
+        updateUI();
+        if (step.getStepType() == StepType.END)
+            handleCombatEnd(step, timeline);
+    }
+
+    /**
+     * Stops the timeline and triggers combat cleanup in the controller.
+     */
+    private void handleCombatEnd(CombatStep step, Timeline timeline) {
+        timeline.stop();
+        combatLogArea.appendText("Combat terminé ! " + step.getMessage() + "\n");
+        try {
+            listener.endCombat();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Restores player controls after all queued steps have been processed.
+     */
+    private void handleNoMoreSteps(Timeline timeline) {
+        timeline.stop();
+        isProcessingSteps = false;
+        if (listener.isForcedSwitch())
+            onSwitchBugemonClicked();
+        else if (!listener.isCombatFinished())
+            showMainMenu();
+    }
+
+    /**
+     * Shows the main action menu and hides submenus.
+     */
+    private void showMainMenu() {
+        attackMenu.setVisible(false);
+        switchMenuPane.setVisible(false);
+        itemMenu.setVisible(false);
+        mainMenu.setVisible(true);
+    }
+
+    /**
+     * Hides every combat menu panel.
+     */
+    private void hideAllMenus() {
+        mainMenu.setVisible(false);
+        attackMenu.setVisible(false);
+        itemMenu.setVisible(false);
+        switchMenuPane.setVisible(false);
+    }
+
+    // ── Menu helpers ───────────────────────────────────────────────────────────
+
+    /**
+     * Clears selection state before showing inventory items.
+     */
+    private void initItemMenu() {
+        itemContainer.getChildren().clear();
+        useItemButton.setVisible(false);
+        selectedItem = null;
+        selectedRow = null;
+    }
+
+    /**
+     * Populates the item list from the inventory map.
+     */
+    private void populateInventory(Map<GameObject, Integer> items) {
+        if (items == null || items.isEmpty()) {
+            itemContainer.getChildren().add(new Label("Votre inventaire est vide"));
+            return;
+        }
+        items.forEach((item, qty) -> itemContainer.getChildren().add(buildInventoryRow(item, qty)));
+    }
+
+    // ── Inventory helpers ──────────────────────────────────────────────────────
+
+    /**
+     * Builds a selectable row for one inventory slot.
+     */
+    private HBox buildInventoryRow(GameObject item, int quantity) {
+        HBox row = new HBox(15);
+        row.setStyle(ROW_DEFAULT_STYLE);
+        row.setAlignment(Pos.CENTER_LEFT);
+        ImageView icon = new ImageView(new Image(item.getSpritePath()));
+        icon.setFitWidth(40);
+        icon.setFitHeight(40);
+        Label nameLabel = new Label(item.getName() + " (x" + quantity + ")");
+        nameLabel.setStyle("-fx-font-size:14px;");
+        row.getChildren().addAll(icon, nameLabel);
+        row.setOnMouseClicked(e -> selectItem(row, item));
+        return row;
+    }
+
+    /**
+     * Marks an inventory row as selected and enables item usage.
+     */
+    private void selectItem(HBox row, GameObject item) {
+        if (selectedRow != null)
+            selectedRow.setStyle(ROW_DEFAULT_STYLE);
+        selectedRow = row;
+        selectedRow.setStyle(ROW_SELECTED_STYLE);
+        selectedItem = item;
+        useItemButton.setVisible(true);
+        useItemButton.setText("Utiliser " + item.getName());
+    }
+
+    /**
+     * Opens the attack selection menu.
+     */
+    @FXML
+    public void onAttackClicked() {
+        if (isProcessingSteps)
+            return;
+        mainMenu.setVisible(false);
+        List<Attack> attacks = listener.getPlayerAttacks();
+        for (int i = 0; i < attackButtons.size(); i++) {
+            setAttackButton(attackButtons.get(i), i < attacks.size() ? attacks.get(i) : null);
+        }
+        attackMenu.setVisible(true);
+        setupAttackHover();
+    }
+
+    /**
+     * Opens the item bag menu.
+     */
+    @FXML
+    public void onItemClicked() {
+        if (isProcessingSteps)
+            return;
+        mainMenu.setVisible(false);
+        initItemMenu();
+        populateInventory(listener.getInventoryMap());
+        itemMenu.setVisible(true);
+    }
+
+    // ── FXML action handlers ───────────────────────────────────────────────────
+
+    /**
+     * Uses the currently selected item on the active player Bugémon.
+     */
+    @FXML
+    public void onUseItemClicked() {
+        if (selectedItem == null)
+            return;
+        onBackClicked();
+        listener.useItem(selectedItem, listener.getActivePlayerBugemon());
+        processNextStepWithDelay();
+    }
+
+    /**
+     * Opens the Bugémon switch menu.
+     */
+    @FXML
+    public void onSwitchBugemonClicked() {
+        if (isProcessingSteps && !listener.isForcedSwitch())
+            return;
+        mainMenu.setVisible(false);
+        switchMenu.show(listener.getPlayerTeamNames());
+        updateSwitchButtonStates();
+    }
+
+    /**
+     * Disables switching to the currently active Bugemon.
+     */
+    private void updateSwitchButtonStates() {
+        List<Bugemon> team = listener.getPlayerTeamBugemon();
+        Bugemon active = listener.getActivePlayerBugemon();
+        for (int i = 0; i < switchButtons.size(); i++) {
+            Button button = switchButtons.get(i);
+            if (i < team.size()) {
+                Bugemon bugemon = team.get(i);
+                boolean isActive = bugemon == active;
+                boolean isAlive = bugemon.isAlive();
+                button.setDisable(isActive);
+                if (!isAlive) { // Mark fainted Bugemon with red text and "(KO)" suffix
+                    button.setStyle("-fx-text-fill:#b71c1c;-fx-font-weight:bold;");
+                    if (!button.getText().endsWith(" (KO)")) {
+                        button.setText(button.getText() + " (KO)");
+                    }
+                } else {
+                    button.setStyle("");
+                }
+            } else {
+                button.setDisable(false);
+                button.setStyle("");
+            }
+        }
+    }
+
+    /**
+     * Ends the combat immediately (flee).
+     */
+    @FXML
+    public void onFleeClicked() {
+        if (isProcessingSteps)
+            return;
+        listener.endCombat();
+    }
+
+    /**
+     * Executes the attack bound to the clicked button.
+     */
+    @FXML
+    public void onAttackButtonClicked(ActionEvent event) {
+        int index = attackButtons.indexOf((Button) event.getSource());
+        List<Attack> attacks = listener.getPlayerAttacks();
+        if (index < 0 || index >= attacks.size())
+            return;
+        onBackClicked();
+        listener.executeAttack(attacks.get(index));
+        processNextStepWithDelay();
+    }
+
+    /**
+     * Returns to the main combat menu.
+     */
+    @FXML
+    public void onBackClicked() {
+        showMainMenu();
+    }
+
+    /**
+     * Switches the active Bugémon to the one bound to the clicked button.
+     */
+    @FXML
+    public void onSwitchButtonClicked(ActionEvent event) {
+        int index = switchButtons.indexOf((Button) event.getSource());
+        List<Bugemon> team = listener.getPlayerTeamBugemon();
+        if (index < 0 || index >= team.size()) return;
+        Bugemon active = listener.getActivePlayerBugemon();
+        Bugemon selected = team.get(index);
+        if (selected == active) return;
+        if (!selected.isAlive()) return;
+        onBackClicked();
+        listener.executeSwitch(selected);
+        processNextStepWithDelay();
+    }
 
     public interface Listener {
 
@@ -105,433 +622,6 @@ public class CombatView extends View {
      * eliminating parallel parameter lists across helper methods.
      */
     private record BugemonUI(Label nameLabel, ProgressBar hpBar,
-            Label hpLabel, ImageView sprite, ImageView typeIcon) {
-    }
-
-    /** Loads the FXML layout. */
-    public CombatView() throws IOException {
-        super(Config.COMBAT_FXML_PATH);
-    }
-
-    /** Injects the controller; must be called before {@link #initializeUI()}. */
-    public void setListener(Listener listener) {
-        this.listener = listener;
-    }
-
-    /** Returns the window title displayed for this view. */
-    @Override
-    protected String getTitle() {
-        return "Combat Contrôlé";
-    }
-
-    // ── FXML lifecycle ─────────────────────────────────────────────────────────
-
-
-    /** Builds UI groups and button lists after FXML injection. */
-    @FXML
-    public void initialize() {
-        playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
-                playerSprite, playerTypeIcon);
-        enemyUI = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel,
-                enemySprite, enemyTypeIcon);
-        attackButtons = List.of(btnAtk1, btnAtk2, btnAtk3);
-        switchButtons = List.of(btnSwitch1, btnSwitch2, btnSwitch3,
-                btnSwitch4, btnSwitch5, btnSwitch6);
-        switchMenu = new SwitchMenu(switchMenuPane, switchButtons);
-    }
-
-    // ── Public API ─────────────────────────────────────────────────────────────
-
-    /** Resets the screen and starts animating the first combat steps. */
-    public void initializeUI() {
-        reset();
-        updateUI();
-        processNextStepWithDelay();
-    }
-
-    /** Refreshes both sides of the combat display from the current game state. */
-    public void updateUI() {
-        updateSide(listener.getActivePlayerBugemon(), playerUI);
-        updateSide(listener.getActiveEnemyBugemon(), enemyUI);
-    }
-
-    // ── Reset & update helpers ─────────────────────────────────────────────────
-
-    /** Restores the combat screen to its default idle state. */
-    private void reset() {
-        clearUI(playerUI);
-        clearUI(enemyUI);
-        combatLogArea.clear();
-        showMainMenu();
-        isProcessingSteps = false;
-    }
-
-    /**
-     * Clears the combat display for one side, used both for initial reset and to
-     */
-    private void clearUI(BugemonUI ui) {
-        ui.nameLabel().setText("");
-        ui.hpBar().setProgress(0.0);
-        ui.hpLabel().setText("");
-        ui.sprite().setImage(null);
-        ui.typeIcon().setImage(null);
-    }
-
-    /** Updates one side of the UI depending on whether a Bugémon is active. */
-    private void updateSide(Bugemon bugemon, BugemonUI ui) {
-        if (bugemon != null)
-            updateActiveSide(bugemon, ui);
-        else
-            showInactiveSide(ui);
-    }
-
-
-    /** Fills UI fields for an active Bugémon. */
-    private void updateActiveSide(Bugemon b, BugemonUI ui) {
-        ui.nameLabel().setText(b.getName() + " (Lv. " + b.getLevel() + ") ");
-        ui.hpBar().setProgress((double) b.getCurrentHP() / b.getMaxHP());
-        ui.hpLabel().setText("HP: " + b.getCurrentHP() + "/" + b.getMaxHP());
-        updateSprite(b.getImagePath(), ui.sprite());
-        updateTypeIcon(b.getType(), ui.typeIcon());
-    }
-
-    /** Updates a sprite image from a direct image path. */
-    private void updateSprite(String path, ImageView sprite) {
-        sprite.setImage(path != null && !path.isEmpty() ? new Image(path) : null);
-    }
-
-    /** Updates the type icon for a Bugémon or attack type. */
-    private void updateTypeIcon(Type type, ImageView typeIcon) {
-        String path = getTypeImagePath(type);
-        typeIcon.setImage(path != null
-                ? new Image(getClass().getResource(path).toExternalForm())
-                : null);
-    }
-
-    /** Displays placeholder values when no Bugémon is active on that side. */
-    private void showInactiveSide(BugemonUI ui) {
-        ui.nameLabel().setText("Aucun Bugémon actif");
-        ui.hpBar().setProgress(0.0);
-        ui.hpLabel().setText("HP: 0/0");
-        ui.sprite().setImage(null);
-        ui.typeIcon().setImage(null);
-    }
-
-    /**
-     * Returns the classpath image path for {@code type}, or {@code null} if
-     * unknown.
-     */
-    private String getTypeImagePath(Type type) {
-        if (type == null)
-            return null;
-        return switch (type) {
-            case PYRO -> Config.TYPE_PYRO_PATH;
-            case FLORA -> Config.TYPE_FLORA_PATH;
-            case AQUA -> Config.TYPE_AQUA_PATH;
-            case LITHO -> Config.TYPE_LITHO_PATH;
-            default -> null;
-        };
-    }
-
-    // ── Attack helpers ─────────────────────────────────────────────────────────
-
-    /**
-     * Configures {@code button} for {@code attack}, or hides it if {@code null}.
-     */
-    private void setAttackButton(Button button, Attack attack) {
-        if (attack == null) {
-            button.setVisible(false);
-            return;
-        }
-        button.setText(attack.getName());
-        applyTypeIcon(button, attack.getType());
-        button.setVisible(true);
-    }
-
-    /** Adds a small type icon to an attack button when available. */
-    private void applyTypeIcon(Button button, Type type) {
-        String path = getTypeImagePath(type);
-        if (path == null) return;
-        ImageView icon = new ImageView(new Image(getClass().getResource(path).toExternalForm()));
-        icon.setFitWidth(16);
-        icon.setFitHeight(16);
-        button.setGraphic(icon);
-    }
-
-    /**
-     * Wires hover handlers that display effectiveness hints for each attack button.
-     */
-    private void setupAttackHover() {
-        List<Attack> attacks = listener.getPlayerAttacks();
-        for (int i = 0; i < attackButtons.size(); i++) {
-            Button btn = attackButtons.get(i);
-            Attack atk = i < attacks.size() ? attacks.get(i) : null;
-            btn.setOnMouseEntered(e -> showEffectiveness(atk));
-            btn.setOnMouseExited(e -> effectivenessLabel.setText(""));
-        }
-    }
-    
-    /**
-     * Displays a type-effectiveness hint for {@code attack} against the current
-     * enemy.
-     */
-    private void showEffectiveness(Attack attack) {
-        if (attack == null) {
-            effectivenessLabel.setText("");
-            return;
-        }
-        Bugemon enemy = listener.getActiveEnemyBugemon();
-        if (enemy == null) {
-            effectivenessLabel.setText("");
-            return;
-        }
-        float multiplier = new DamageCalculator(
-                listener.getActivePlayerBugemon(), enemy, attack).getMultiplier();
-        applyEffectivenessStyle(multiplier);
-    }
-
-    /** Sets hint text and color based on type effectiveness multiplier. */
-    private void applyEffectivenessStyle(float multiplier) {
-        if (multiplier == 1.5f) {
-            effectivenessLabel.setText("Cette attaque est super efficace !");
-            effectivenessLabel.setStyle("-fx-text-fill:green;-fx-font-weight:bold;-fx-font-size:16px;");
-        } else if (multiplier == 0.75f) {
-            effectivenessLabel.setText("Ce n'est pas très efficace...");
-            effectivenessLabel.setStyle("-fx-text-fill:red;-fx-font-weight:bold;-fx-font-size:16px;");
-        } else {
-            effectivenessLabel.setText("...");
-            effectivenessLabel.setStyle("-fx-text-fill:grey;-fx-font-weight:bold;-fx-font-size:16px;");
-        }
-    }
-
-    // ── Step processing ────────────────────────────────────────────────────────
-
-
-    /** Starts a timed loop that processes and displays combat steps one by one. */
-    private void processNextStepWithDelay() {
-        if (isProcessingSteps)
-            return;
-        isProcessingSteps = true;
-        hideAllMenus();
-        Timeline timeline = new Timeline();
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.getKeyFrames().add(
-                new KeyFrame(Duration.seconds(0.5), e -> processSingleStep(timeline)));
-        timeline.play();
-    }
-
-    /** Processes one queued combat step, or finishes the step loop. */
-    private void processSingleStep(Timeline timeline) {
-        CombatStep step = listener.getNextStep();
-        if (step != null)
-            handleStep(step, timeline);
-        else
-            handleNoMoreSteps(timeline);
-    }
-
-    /** Renders a combat step in the log and handles end-of-combat steps. */
-    private void handleStep(CombatStep step, Timeline timeline) {
-        combatLogArea.appendText(step.getMessage() + "\n");
-        updateUI();
-        if (step.getStepType() == StepType.END)
-            handleCombatEnd(step, timeline);
-    }
-
-    /** Stops the timeline and triggers combat cleanup in the controller. */
-    private void handleCombatEnd(CombatStep step, Timeline timeline) {
-        timeline.stop();
-        combatLogArea.appendText("Combat terminé ! " + step.getMessage() + "\n");
-        try {
-            listener.endCombat();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /** Restores player controls after all queued steps have been processed. */
-    private void handleNoMoreSteps(Timeline timeline) {
-        timeline.stop();
-        isProcessingSteps = false;
-        if (listener.isForcedSwitch())
-            onSwitchBugemonClicked();
-        else if (!listener.isCombatFinished())
-            showMainMenu();
-    }
-
-    // ── Menu helpers ───────────────────────────────────────────────────────────
-
-    /** Shows the main action menu and hides submenus. */
-    private void showMainMenu() {
-        attackMenu.setVisible(false);
-        switchMenuPane.setVisible(false);
-        itemMenu.setVisible(false);
-        mainMenu.setVisible(true);
-    }
-
-    /** Hides every combat menu panel. */
-    private void hideAllMenus() {
-        mainMenu.setVisible(false);
-        attackMenu.setVisible(false);
-        itemMenu.setVisible(false);
-        switchMenuPane.setVisible(false);
-    }
-
-    // ── Inventory helpers ──────────────────────────────────────────────────────
-
-    /** Clears selection state before showing inventory items. */
-    private void initItemMenu() {
-        itemContainer.getChildren().clear();
-        useItemButton.setVisible(false);
-        selectedItem = null;
-        selectedRow = null;
-    }
-
-    /** Populates the item list from the inventory map. */
-    private void populateInventory(Map<GameObject, Integer> items) {
-        if (items == null || items.isEmpty()) {
-            itemContainer.getChildren().add(new Label("Votre inventaire est vide"));
-            return;
-        }
-        items.forEach((item, qty) -> itemContainer.getChildren().add(buildInventoryRow(item, qty)));
-    }
-
-    /** Builds a selectable row for one inventory slot. */
-    private HBox buildInventoryRow(GameObject item, int quantity) {
-        HBox row = new HBox(15);
-        row.setStyle(ROW_DEFAULT_STYLE);
-        row.setAlignment(Pos.CENTER_LEFT);
-        ImageView icon = new ImageView(new Image(item.getSpritePath()));
-        icon.setFitWidth(40);
-        icon.setFitHeight(40);
-        Label nameLabel = new Label(item.getName() + " (x" + quantity + ")");
-        nameLabel.setStyle("-fx-font-size:14px;");
-        row.getChildren().addAll(icon, nameLabel);
-        row.setOnMouseClicked(e -> selectItem(row, item));
-        return row;
-    }
-
-    /** Marks an inventory row as selected and enables item usage. */
-    private void selectItem(HBox row, GameObject item) {
-        if (selectedRow != null)
-            selectedRow.setStyle(ROW_DEFAULT_STYLE);
-        selectedRow = row;
-        selectedRow.setStyle(ROW_SELECTED_STYLE);
-        selectedItem = item;
-        useItemButton.setVisible(true);
-        useItemButton.setText("Utiliser " + item.getName());
-    }
-
-    // ── FXML action handlers ───────────────────────────────────────────────────
-
-    /** Opens the attack selection menu. */
-    @FXML
-    public void onAttackClicked() {
-        if (isProcessingSteps)
-            return;
-        mainMenu.setVisible(false);
-        List<Attack> attacks = listener.getPlayerAttacks();
-        for (int i = 0; i < attackButtons.size(); i++) {
-            setAttackButton(attackButtons.get(i), i < attacks.size() ? attacks.get(i) : null);
-        }
-        attackMenu.setVisible(true);
-        setupAttackHover();
-    }
-
-    /** Opens the item bag menu. */
-    @FXML
-    public void onItemClicked() {
-        if (isProcessingSteps)
-            return;
-        mainMenu.setVisible(false);
-        initItemMenu();
-        populateInventory(listener.getInventoryMap());
-        itemMenu.setVisible(true);
-    }
-
-    /** Uses the currently selected item on the active player Bugémon. */
-    @FXML
-    public void onUseItemClicked(){
-        if (selectedItem == null)
-            return;
-        onBackClicked();
-        listener.useItem(selectedItem, listener.getActivePlayerBugemon());
-        processNextStepWithDelay();
-    }
-
-    /** Opens the Bugémon switch menu. */
-    @FXML
-    public void onSwitchBugemonClicked() {
-        if (isProcessingSteps && !listener.isForcedSwitch())
-            return;
-        mainMenu.setVisible(false);
-        switchMenu.show(listener.getPlayerTeamNames());
-        updateSwitchButtonStates();
-    }
-
-    /** Disables switching to the currently active Bugemon. */
-    private void updateSwitchButtonStates() {
-        List<Bugemon> team = listener.getPlayerTeamBugemon();
-        Bugemon active = listener.getActivePlayerBugemon();
-        for (int i = 0; i < switchButtons.size(); i++) {
-            Button button = switchButtons.get(i);
-            if (i < team.size()) {
-                Bugemon bugemon = team.get(i);
-                boolean isActive = bugemon == active;
-                boolean isAlive = bugemon.isAlive();
-                button.setDisable(isActive);
-                if (!isAlive) { // Mark fainted Bugemon with red text and "(KO)" suffix
-                    button.setStyle("-fx-text-fill:#b71c1c;-fx-font-weight:bold;");
-                    if (!button.getText().endsWith(" (KO)")) {
-                        button.setText(button.getText() + " (KO)");
-                    }
-                } else {
-                    button.setStyle("");
-                }
-            } else {
-                button.setDisable(false);
-                button.setStyle("");
-            }
-        }
-    }
-
-    /** Ends the combat immediately (flee). */
-    @FXML
-    public void onFleeClicked(){
-        if (isProcessingSteps)
-            return;
-        listener.endCombat();
-    }
-
-    /** Executes the attack bound to the clicked button. */
-    @FXML
-    public void onAttackButtonClicked(ActionEvent event) {
-        int index = attackButtons.indexOf((Button) event.getSource());
-        List<Attack> attacks = listener.getPlayerAttacks();
-        if (index < 0 || index >= attacks.size())
-            return;
-        onBackClicked();
-        listener.executeAttack(attacks.get(index));
-        processNextStepWithDelay();
-    }
-
-    /** Returns to the main combat menu. */
-    @FXML
-    public void onBackClicked() {
-        showMainMenu();
-    }
-
-    /** Switches the active Bugémon to the one bound to the clicked button. */
-    @FXML
-    public void onSwitchButtonClicked(ActionEvent event) {
-        int index = switchButtons.indexOf((Button) event.getSource());
-        List<Bugemon> team = listener.getPlayerTeamBugemon();
-        if (index < 0 || index >= team.size()) return;
-        Bugemon active = listener.getActivePlayerBugemon();
-        Bugemon selected = team.get(index);
-        if (selected == active) return;
-        if (!selected.isAlive()) return;
-        onBackClicked();
-        listener.executeSwitch(selected);
-        processNextStepWithDelay();
+                             Label hpLabel, ImageView sprite, ImageView typeIcon) {
     }
 }

@@ -9,7 +9,7 @@ package ulb.models.tower;
  * <p>The difficulty of the encounter depends on the number of bugemons
  * set before entering the room.
  */
-public class BossRoom extends CombatRoom{
+public class BossRoom extends CombatRoom {
 
 }
 

@@ -4,12 +4,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.models.GameObject;
 import ulb.repositories.GameObjectRepository;
-
 import java.net.URL;
 import java.util.Map;
 
 @Singleton
 public class GameObjectService {
+
     private final GameObjectRepository gameObjectRepository;
 
     @Inject
@@ -37,14 +37,4 @@ public class GameObjectService {
         return gameObjectRepository.findStartingInventory(filePath);
     }
 
-    /**
-     * Returns the starting inventory using a preloaded object map.
-     *
-     * @param filePath URL pointing to the inventory JSON file
-     * @param allObjects map keyed by object id containing known game objects
-     * @return map of game objects to starting quantities
-     */
-    public Map<GameObject, Integer> getStartingInventory(URL filePath, Map<String, GameObject> allObjects) {
-        return gameObjectRepository.findStartingInventory(filePath, allObjects);
-    }
 }

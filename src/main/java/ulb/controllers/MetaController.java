@@ -1,28 +1,27 @@
 package ulb.controllers;
 
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import ulb.controllers.combat.CombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
-import ulb.controllers.combat.CombatController;
 import ulb.controllers.reward.BugemonLevelUpRewardScreenController;
-import ulb.models.team.Team;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
+import ulb.models.team.Team;
 import ulb.models.tower.Room;
 
 @Singleton
 public class MetaController implements IMetaController {
-    private final Stage stage;
 
+    private final Stage stage;
     private final TowerFloorController towerFloorController;
     private final TitleScreenController titleScreenController;
     private final AddBugemonScreenController addBugemonScreenController;
@@ -35,13 +34,30 @@ public class MetaController implements IMetaController {
     private final VictoryController victoryController;
     private final DefeatController defeatController;
 
-
+    /**
+     * Constructs a meta controller by injecting the necessary dependencies.
+     * Initializes all sub-controllers for managing different scenes and game states.
+     *
+     * @param stage the JavaFX stage for displaying scenes
+     * @param towerFloorController the controller for tower floor scenes
+     * @param titleScreenController the controller for the title screen
+     * @param bugemonRewardScreenController the controller for bugemon reward screens
+     * @param replaceAttackScreenController the controller for attack replacement screens
+     * @param floorRewardScreenController the controller for floor reward screens
+     * @param controlledCombatController the controller for combat scenes
+     * @param teamManagementController the controller for team management
+     * @param victoryController the controller for victory screens
+     * @param defeatController the controller for defeat screens
+     * @param addBugemonScreenController the controller for adding bugemons
+     * @param bugemonLevelUpRewardScreenController the controller for level-up reward screens
+     */
     @Inject
     public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
-        this.addBugemonScreenController = addBugemonScreenController;//todo reprendre ici
+        //todo reprendre ici
+        this.addBugemonScreenController = addBugemonScreenController;
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.floorRewardScreenController = floorRewardScreenController;
@@ -52,129 +68,197 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
     }
 
+    /**
+     * Switches to the specified scene by showing the corresponding controller's view.
+     *
+     * @param scene the scene to switch to
+     * @throws IllegalArgumentException if the scene is invalid
+     */
     @Override
     public final void switchScene(@NonNull Scenes scene) {
-        switch (scene) {
+        switch(scene) {
             case Scenes.TITLE_SCREEN ->
-            this.titleScreenController.show(this.stage);
+                this.titleScreenController.show(this.stage);
             case Scenes.TOWER_FLOOR_SCREEN ->
-                    this.towerFloorController.show(this.stage);
+                this.towerFloorController.show(this.stage);
             case Scenes.TEAM_MANAGEMENT_SCREEN ->
-                    this.teamManagementController.show(this.stage);
+                this.teamManagementController.show(this.stage);
             case ADD_BUGEMON_SCREEN ->
-                    this.addBugemonScreenController.show(this.stage);
+                this.addBugemonScreenController.show(this.stage);
             case Scenes.COMBAT_SCREEN ->
-                    this.controlledCombatController.show(this.stage);
+                this.controlledCombatController.show(this.stage);
             case Scenes.BUGEMON_REWARD_SCREEN ->
-                    this.bugemonRewardScreenController.show(this.stage);
+                this.bugemonRewardScreenController.show(this.stage);
             case Scenes.FLOOR_REWARD_SCREEN ->
-                    this.floorRewardScreenController.show(this.stage);
+                this.floorRewardScreenController.show(this.stage);
             case Scenes.REPLACE_ATTACK_SCREEN ->
-                    this.replaceAttackScreenController.show(this.stage);
-            case Scenes.VICTORY_SCREEN -> {
-                this.victoryController.initVictoryScreen();
-                this.victoryController.show(this.stage);
-            }
+                this.replaceAttackScreenController.show(this.stage);
+            case Scenes.VICTORY_SCREEN ->
+                {
+                    this.victoryController.initVictoryScreen();
+                    this.victoryController.show(this.stage);
+                }
             case Scenes.DEFEAT_SCREEN ->
-                    this.defeatController.show(this.stage);
+                this.defeatController.show(this.stage);
             case Scenes.BUGEMON_LEVELUP_REWARD ->
                 this.bugemonLevelUpRewardScreenController.show(this.stage);
             default ->
-                    throw new IllegalArgumentException("Invalid scene");
+                throw new IllegalArgumentException("Invalid scene");
         }
     }
 
-
+    /**
+     * Initiates team selection by resetting the team management controller and switching to the team management screen.
+     */
     @Override
-    public void selectTeam(){
+    public void selectTeam() {
         this.teamManagementController.reset();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
 
+    /**
+     * Starts a new game by switching to the tower floor screen.
+     */
     @Override
     public void startNewGame() {
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
+    /**
+     * Switches to the add bugemon screen.
+     */
     @Override
     public void addBugemon() {
         this.switchScene(Scenes.ADD_BUGEMON_SCREEN);
     }
 
+    /**
+     * Returns to the title screen.
+     */
     @Override
     public void returnTitleScreen() {
         this.switchScene(Scenes.TITLE_SCREEN);
     }
 
+    /**
+     * Quits the application.
+     */
     @Override
     public void quit() {
         Platform.exit();
         System.exit(0);
     }
 
+    /**
+     * Proceeds to the next step in the game, marking the current room as completed and switching back to the tower floor screen.
+     *
+     * @throws Exception if an error occurs during the next step
+     */
     @Override
     public void nextStep() throws Exception {
         towerFloorController.roomCompleted();
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
+    /**
+     * Handles the end of a combat by delegating to the tower floor controller.
+     *
+     * @param playerWon true if the player won the combat, false otherwise
+     * @throws Exception if an error occurs during combat finish handling
+     */
     @Override
     public void onCombatFinished(boolean playerWon) throws Exception {
         towerFloorController.onCombatFinished(playerWon);
     }
 
+    /**
+     * Starts a combat with the given teams by delegating to the combat controller.
+     *
+     * @param playerTeam the player's team
+     * @param enemyTeam the enemy team
+     * @throws Exception if an error occurs during combat start
+     */
     @Override
     public void startCombat(Team playerTeam, Team enemyTeam) throws Exception {
         controlledCombatController.startCombat(playerTeam, enemyTeam);
     }
 
+    /**
+     * Resets the combat engine by delegating to the combat controller.
+     */
     @Override
     public void resetCombatEngine() {
         this.controlledCombatController.resetCombatEngine();
     }
 
+    /**
+     * Handles the player winning the game by switching to the victory screen.
+     */
     @Override
-    public boolean playerWonLastCombat() {
-        return this.controlledCombatController.hasPlayerWon();
-    }
-
-    @Override
-    public void playerWonGame(){
+    public void playerWonGame() {
         this.switchScene(Scenes.VICTORY_SCREEN);
     }
 
+    /**
+     * Handles bugemon level-up rewards by switching to the level-up reward screen.
+     */
     @Override
-    public void handleBugemonLevelUpRewards(){
+    public void handleBugemonLevelUpRewards() {
         this.switchScene(Scenes.BUGEMON_LEVELUP_REWARD);
     }
 
+    /**
+     * Handles the player losing the game by switching to the defeat screen.
+     */
     @Override
-    public void playerLostGame(){
+    public void playerLostGame() {
         this.switchScene(Scenes.DEFEAT_SCREEN);
     }
 
+    /**
+     * Retrieves the replace attack screen controller.
+     *
+     * @return the replace attack screen controller
+     */
     public ReplaceAttackScreenController getReplaceAttackScreenController() {
         return replaceAttackScreenController;
     }
 
+    /**
+     * Retrieves the bugemon reward screen controller.
+     *
+     * @return the bugemon reward screen controller
+     */
     public BugemonRewardScreenController getBugemonRewardScreenController() {
         return bugemonRewardScreenController;
     }
 
+    /**
+     * Retrieves the floor reward screen controller.
+     *
+     * @return the floor reward screen controller
+     */
     public FloorRewardScreenController getFloorRewardScreenController() {
         return floorRewardScreenController;
     }
 
-    public void resetTeam(){
-        this.teamManagementController.reset();
+    /**
+     * Retrieves the current floor number from the tower floor controller.
+     *
+     * @return the floor number
+     */
+    @Override
+    public int getFloorNumber() {
+        return this.towerFloorController.getFloorNumber();
     }
 
+    /**
+     * Retrieves the current room from the tower floor controller.
+     *
+     * @return the current room
+     */
     @Override
-    public int getFloorNumber(){return this.towerFloorController.getFloorNumber();}
-
-    @Override
-    public Room getRoom(){
+    public Room getRoom() {
         return this.towerFloorController.getRoom();
     }
-
 }

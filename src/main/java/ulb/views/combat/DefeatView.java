@@ -2,12 +2,9 @@ package ulb.views.combat;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import ulb.controllers.combat.DefeatController;
 import ulb.views.View;
-
 import java.io.IOException;
-
-import static ulb.config.Config.DEFEAT_SCREEN_FXML_PATH;
+import ulb.config.Config;
 
 public class DefeatView extends View {
 
@@ -16,28 +13,51 @@ public class DefeatView extends View {
     @FXML
     private Button continueButton;
 
-    public interface Listener {
-
-        void continueGame() throws Exception;
-    }
-
+    /**
+     * Constructs a new DefeatView by loading the corresponding FXML layout.
+     *
+     * @throws IOException if the FXML file for the defeat screen cannot be loaded.
+     */
     public DefeatView() throws IOException {
-        super(DEFEAT_SCREEN_FXML_PATH);
+        super(Config.DEFEAT_SCREEN_FXML_PATH);
     }
 
+    /**
+     * Retrieves the window title for this view.
+     *
+     * @return the string "Defeat".
+     */
+    @Override
+    protected String getTitle() {
+        return "Defeat";
+    }
+
+    /**
+     * Sets the event listener for this view and initializes the continue button's action.
+     *
+     * @param listener the listener that handles the transition after defeat.
+     */
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
             try {
-                listener.continueGame();
+                this.listener.continueGame();
             } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
         });
     }
 
-    @Override
-    protected String getTitle() {
-        return "Defeat";
+    /**
+     * Interface defining the actions to be handled when interacting with the DefeatView.
+     */
+    public interface Listener {
+
+        /**
+         * Triggered when the player chooses to continue after a defeat.
+         *
+         * @throws Exception if an error occurs during the transition logic.
+         */
+        void continueGame() throws Exception;
     }
 }

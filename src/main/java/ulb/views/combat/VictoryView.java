@@ -4,12 +4,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import ulb.controllers.combat.VictoryController;
 import ulb.views.View;
 
 import java.io.IOException;
 
-import static ulb.config.Config.VICTORY_SCREEN_FXML_PATH;
+import ulb.config.Config;
 
 public class VictoryView extends View {
 
@@ -17,34 +16,31 @@ public class VictoryView extends View {
 
     @FXML
     private Button continueButton;
+
     @FXML
     private Label totalXpLabel;
+
     @FXML
     private VBox bugemonListFighter;
 
-    public interface Listener {
-
-    }
-
+    /**
+     * Constructs a new VictoryView by loading the corresponding FXML layout.
+     *
+     * @throws IOException if the FXML file for the victory screen cannot be loaded.
+     */
     public VictoryView() throws IOException {
-        super(VICTORY_SCREEN_FXML_PATH);
+        super(Config.VICTORY_SCREEN_FXML_PATH);
     }
 
-    public void setListener(VictoryController listener) {
-        this.listener = listener;
-        this.continueButton.setOnAction(e -> {
-            try {
-                listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
-        });
-    }
-    // Fonction pour remplir l'interface avec les données reçues du contrôleur
+    /**
+     * Updates the interface with the statistics and details from the completed battle.
+     *
+     * @param totalXp      the total amount of experience points earned.
+     * @param bugemonLines a list of strings containing summary info for each Bugemon.
+     */
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
         bugemonListFighter.getChildren().clear();
-
         for (String line : bugemonLines) {
             Label lbl = new Label(line);
             lbl.setStyle("-fx-font-size: 18;");
@@ -52,8 +48,41 @@ public class VictoryView extends View {
         }
     }
 
+    /**
+     * Retrieves the window title for this view.
+     *
+     * @return the localized string for "Victory".
+     */
     @Override
     protected String getTitle() {
         return "Victoire";
+    }
+
+    /**
+     * Sets the event listener for this view and initializes the button action.
+     *
+     * @param listener the listener that handles the post-victory logic.
+     */
+    public void setListener(Listener listener) {
+        this.listener = listener;
+        this.continueButton.setOnAction(e -> {
+            try {
+                this.listener.continueGame();
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+    }
+
+    /**
+     * Interface defining the actions to be handled when interacting with the VictoryView.
+     */
+    public interface Listener {
+            /**
+             * Triggered when the player chooses to continue after viewing the victory results.
+             *
+             * @throws Exception if an error occurs during the transition logic.
+             */
+            void continueGame() throws Exception;
     }
 }

@@ -1,9 +1,6 @@
 package ulb.models.tower;
 
-import ulb.models.AttackReward;
-import ulb.models.GameObjectReward;
-import ulb.models.Reward;
-import ulb.models.StatReward;
+import ulb.models.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +12,7 @@ import java.util.List;
  * including stat upgrades, game objects, and attacks.
  */
 public class CompensationRoom extends Room {
+
     final List<Reward> rewards = new ArrayList<>();
 
     /**
@@ -29,9 +27,14 @@ public class CompensationRoom extends Room {
      */
     @Override
     public void doRoomActivity() {
-        rewards.add(StatReward.getRandom());
-        rewards.add(GameObjectReward.getRandom());
-        rewards.add(AttackReward.getRandom());
+        // Dummies objects to remove static keyword in used classes, can't do otherwise
+        StatReward statReward = new StatReward(null, 0);
+        GameObjectReward gameObjectReward = new GameObjectReward(null);
+        AttackReward attackReward = new AttackReward(null);
+
+        rewards.add(statReward.getRandom());
+        rewards.add(gameObjectReward.getRandom());
+        rewards.add(attackReward.getRandom());
     }
 
     /**
@@ -43,4 +46,3 @@ public class CompensationRoom extends Room {
         return rewards;
     }
 }
-

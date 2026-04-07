@@ -15,14 +15,15 @@ public class GameObject {
 
     /**
      * Creates a game object with its properties and associated effect.
-     * @param id the unique identifier of the object
-     * @param name the name of the object
+     *
+     * @param id          the unique identifier of the object
+     * @param name        the name of the object
      * @param description the description of the object
-     * @param category the category of the object
-     * @param effect the effect applied when the object is used
-     * @param sprite the sprite representing the object
+     * @param category    the category of the object
+     * @param effect      the effect applied when the object is used
+     * @param sprite      the sprite representing the object
      */
-    public GameObject(String id, String name, String description, String category, GameObjectEffect effect , String sprite){
+    public GameObject(String id, String name, String description, String category, GameObjectEffect effect, String sprite) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -31,10 +32,23 @@ public class GameObject {
         this.sprite = sprite;
     }
 
+    /**
+     * Retrieves the description of the game object.
+     *
+     * @return a string representing the object's description.
+     */
     public String getDescription() {
         return this.description;
     }
 
+    /**
+     * Returns the file path for the object's visual sprite.
+     * <p>
+     * Note: Currently defaults to a placeholder path due to missing assets.
+     * </p>
+     *
+     * @return the string representation of the sprite's resource URL.
+     */
     public String getSpritePath() {
         // The assets folder we were actually given DOES NOT INCLUDE THE SPRITES FOR ITEMS!!
         return Objects.requireNonNull(getClass().getResource(Config.CRASHEON_SPRITE_PATH)).toString();
@@ -54,22 +68,34 @@ public class GameObject {
         return this.effect;
     }
 
+    /**
+     * Compares this object with the specified object for equality based on their unique identifier.
+     *
+     * @param o the object to be compared for equality with this instance.
+     * @return {@code true} if the specified object is a GameObject with the same ID;
+     * {@code false} otherwise.
+     */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof GameObject that)) return false;
         return Objects.equals(id, that.id);
     }
 
+    /**
+     * Returns a hash code value for the object, derived from its unique identifier.
+     *
+     * @return a hash code value for this object.
+     */
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
     }
 
 
-
     /**
      * Applies the effect of this attack to the given Bugemons.
-     * @param ally the Bugemon using the attack
+     *
+     * @param ally  the Bugemon using the attack
      * @param enemy the target Bugemon
      */
     public void applyEffect(Bugemon ally, Bugemon enemy) {

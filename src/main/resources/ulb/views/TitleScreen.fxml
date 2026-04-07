@@ -3,13 +3,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.image.ImageView?>
-
+<?import javafx.scene.layout.*?>
 <AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
             xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1">
     <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
@@ -47,11 +42,11 @@
             </Label>
             <VBox alignment="CENTER" spacing="6">
                 <Button fx:id="newGameButton" alignment="CENTER" maxWidth="Infinity" text="Nouvelle Partie"/>
-<!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
-<!--                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>-->
-<!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
+                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
+                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>-->
+                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
                 <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
-<!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
+                <!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>

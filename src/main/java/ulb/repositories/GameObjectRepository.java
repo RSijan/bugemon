@@ -18,7 +18,65 @@ import java.util.Map;
 
 @Singleton
 public class GameObjectRepository {
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private final static Log LOG = new Log(GameObjectRepository.class);
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    /**
+     * Maps an effect type string from the JSON (in French) to an {@link EffectType} enum.
+     *
+     * @param s the raw effect type string (e.g., "soin", "stat_modifier")
+     * @return the corresponding {@code EffectType}
+     */
+    private EffectType parseEffectType(String s) {
+        return switch (s) {
+            case "soin" -> EffectType.HEAL;
+            case "stat_modifier" -> EffectType.STAT_MODIFIER;
+            case "reset_malus" -> EffectType.RESET_MALUS;
+            default -> throw new IllegalArgumentException("Type inconnu: " + s);
+        };
+    }
+
+    /**
+     * Maps a target type string from the JSON (in French) to a {@link TargetType} enum.
+     *
+     * @param s the raw target string (e.g., "lanceur", "adversaire")
+     * @return the corresponding {@code TargetType}
+     */
+    private TargetType parseTargetType(String s) {
+        return switch (s) {
+            case "lanceur" -> TargetType.SELF;
+            case "adversaire" -> TargetType.ENEMY;
+            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
+        };
+    }
+
+    /**
+     * Maps a statistic name string from the JSON (in French) to a {@link Stat} enum.
+     *
+     * @param s the raw stat string (e.g., "attaque", "defense")
+     * @return the corresponding {@code Stat}
+     */
+    private Stat parseStat(String s) {
+        return switch (s) {
+            case "attaque" -> Stat.ATTACK;
+            case "defense" -> Stat.DEFENSE;
+            case "initiative" -> Stat.INITIATIVE;
+            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
+        };
+    }
+
+    /**
+     * Maps a duration string from the JSON (in French) to an {@link EffectDuration} enum.
+     *
+     * @param s the raw duration string (e.g., "permanent")
+     * @return the corresponding {@code EffectDuration}
+     */
+    private EffectDuration parseEffectDuration(String s) {
+        return switch (s) {
+            case "permanent" -> EffectDuration.PERMANENT;
+            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
+        };
+    }
 
     /**
      * Reads all game objects from the provided JSON resource.
@@ -40,7 +98,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            Log.error("Unable to parse game objects from " + filePath, e);
+            LOG.error("Unable to parse game objects from " + filePath, e);
         }
 
         return objects;
@@ -49,7 +107,7 @@ public class GameObjectRepository {
     /**
      * Reads the starting inventory from JSON using a preloaded object registry.
      *
-     * @param filePath URL pointing to the inventory JSON file
+     * @param filePath   URL pointing to the inventory JSON file
      * @param allObjects map of all known game objects keyed by id
      * @return inventory map containing object quantities
      */
@@ -68,7 +126,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            Log.error("Impossible de parser l'inventaire : " + filePath, e);
+            LOG.error("Impossible de parser l'inventaire : " + filePath, e);
         }
 
         return inventory;
@@ -84,6 +142,13 @@ public class GameObjectRepository {
         return findStartingInventory(filePath, findAll(filePath));
     }
 
+    /**
+     * Parses a single JSON node into a {@link GameObject}.
+     *
+     * @param node the JSON node representing a game object
+     * @return a new {@code GameObject} instance with initialized properties and effects
+     * @throws IllegalArgumentException if the node is missing a required effect definition
+     */
     private GameObject parseGameObject(JsonNode node) {
         String id = node.get("id").asText();
         String name = node.get("nom").asText();
@@ -100,6 +165,12 @@ public class GameObjectRepository {
         return new GameObject(id, name, description, category, effect, sprite);
     }
 
+    /**
+     * Parses the effect-specific details from a JSON node into a {@link GameObjectEffect}.
+     *
+     * @param effectNode the JSON node containing effect parameters like value, stat, and duration
+     * @return a populated {@code GameObjectEffect} instance
+     */
     private GameObjectEffect parseGameObjectEffect(JsonNode effectNode) {
         EffectType effectType = parseEffectType(effectNode.get("type").asText());
         TargetType targetType = parseTargetType(effectNode.get("cible").asText());
@@ -111,6 +182,13 @@ public class GameObjectRepository {
         return new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
     }
 
+    /**
+     * Resolves a single inventory entry and adds it to the inventory map.
+     *
+     * @param entry      the JSON property entry consisting of an object ID and its quantity
+     * @param allObjects the registry of all known game objects to resolve the ID against
+     * @param inventory  the target map where the resolved object and quantity will be stored
+     */
     private void addInventoryEntry(Map.Entry<String, JsonNode> entry,
                                    Map<String, GameObject> allObjects,
                                    Map<GameObject, Integer> inventory) {
@@ -121,40 +199,7 @@ public class GameObjectRepository {
         if (gameObject != null) {
             inventory.put(gameObject, quantity);
         } else {
-            Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
+            LOG.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
         }
-    }
-
-    private static EffectType parseEffectType(String s) {
-        return switch (s) {
-            case "soin" -> EffectType.HEAL;
-            case "stat_modifier" -> EffectType.STAT_MODIFIER;
-            case "reset_malus" -> EffectType.RESET_MALUS;
-            default -> throw new IllegalArgumentException("Type inconnu: " + s);
-        };
-    }
-
-    private static TargetType parseTargetType(String s) {
-        return switch (s) {
-            case "lanceur" -> TargetType.SELF;
-            case "adversaire" -> TargetType.ENEMY;
-            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
-        };
-    }
-
-    private static Stat parseStat(String s) {
-        return switch (s) {
-            case "attaque" -> Stat.ATTACK;
-            case "defense" -> Stat.DEFENSE;
-            case "initiative" -> Stat.INITIATIVE;
-            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
-        };
-    }
-
-    private static EffectDuration parseEffectDuration(String s) {
-        return switch (s) {
-            case "permanent" -> EffectDuration.PERMANENT;
-            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
-        };
     }
 }
