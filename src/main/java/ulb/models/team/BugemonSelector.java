@@ -11,7 +11,7 @@ import java.util.List;
 
 @Singleton
 public class BugemonSelector {
-
+    private final static Log LOG = new Log(BugemonSelector.class);
     private final BugemonService bugemonService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
@@ -30,7 +30,7 @@ public class BugemonSelector {
 
     public boolean selectBugemon(Bugemon b) {
         if (!availableBugemons.contains(b)) {
-            Log.warn("The selected bugemon is not available");
+            LOG.warn("The selected bugemon is not available");
             return false;
         }
         return currentTeam.addBugemon(b);

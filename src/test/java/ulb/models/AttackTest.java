@@ -1,7 +1,7 @@
 package ulb.models;
 
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
@@ -12,22 +12,22 @@ public class AttackTest {
 
     @Test
     public void testGetName() {
-        assertEquals("AttackgetName should return the correct attack name!", "Test Attack", testAttack.getName());
+        Assert.assertEquals("AttackgetName should return the correct attack name!", "Test Attack", testAttack.getName());
     }
 
     @Test
     public void testGetPower() {
-        assertEquals("Attack getPower should return the correct attack power!", 50, testAttack.getPower());
+        Assert.assertEquals("Attack getPower should return the correct attack power!", 50, testAttack.getPower());
     }
 
     @Test
     public void testGetType() {
-        assertEquals("Attack getType should return the correct attack type!", Type.PYRO, testAttack.getType());
+        Assert.assertEquals("Attack getType should return the correct attack type!", Type.PYRO, testAttack.getType());
     }
 
     @Test
     public void testGetEffect() {
-        assertEquals("Attack getEffect should return the correct attack effect!", new AttackEffect(), testAttack.getEffect());
+        Assert.assertEquals("Attack getEffect should return the correct attack effect!", new AttackEffect(), testAttack.getEffect());
     }
 
 }

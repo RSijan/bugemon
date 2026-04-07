@@ -20,7 +20,7 @@ import java.util.Map;
 
 @Singleton
 public class CombatController extends Controller<CombatView> implements CombatView.Listener {
-
+    private final static Log LOG = new Log(CombatController.class);
     private final PlayerState playerState;
     private CombatEngine controlledCombatEngine;
     private Team playerTeam;
@@ -105,7 +105,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         if (activeBugemon == null)
             return;
         activeBugemon.markCombatParticipation();
-        Log.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
+        LOG.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
     }
 
     // ── Combat state queries ──

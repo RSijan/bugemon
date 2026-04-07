@@ -1,6 +1,6 @@
 package ulb.models.team;
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert;
 
 import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
@@ -20,7 +20,7 @@ public class BugemonSelectorTest {
 
         selector.selectBugemon(testBugemon);
 
-        assertEquals("An unavailable bugemon can not be selected!", selector.getCurrentTeam().getCurrentSize(), 0);
+        Assert.assertEquals("An unavailable bugemon can not be selected!", selector.getCurrentTeam().getCurrentSize(), 0);
     }
 
 }
