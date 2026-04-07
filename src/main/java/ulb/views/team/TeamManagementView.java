@@ -16,9 +16,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import java.util.stream.Stream;
-
-import static ulb.config.Config.TEAM_MANAGEMENT_FXML_PATH;
+import ulb.config.Config;
 
 public class TeamManagementView extends View implements Initializable {
 
@@ -34,7 +32,7 @@ public class TeamManagementView extends View implements Initializable {
     private Button continueButton;
 
     public TeamManagementView() throws IOException {
-        super(TEAM_MANAGEMENT_FXML_PATH);
+        super(Config.TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
             if (listener != null)
                 listener.confirmTeam();
@@ -146,7 +144,7 @@ public class TeamManagementView extends View implements Initializable {
     }
 
     private boolean isThisSpecificInstanceInTeam(Bugemon b) {
-        return this.listener.getCurrentTeamStream().anyMatch(member -> member == b);
+        return this.listener.getCurrentTeam().stream().anyMatch(member -> member == b);
     }
 
     @Override
@@ -166,7 +164,6 @@ public class TeamManagementView extends View implements Initializable {
 
         void confirmTeam();
         List<Bugemon> getCurrentTeam();
-        Stream<Bugemon> getCurrentTeamStream();
         List<Bugemon> getBugedex();
         boolean isSelected(Bugemon b);
         boolean removeBugemon(Bugemon b);

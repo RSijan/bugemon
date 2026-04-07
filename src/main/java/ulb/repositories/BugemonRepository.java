@@ -17,12 +17,11 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
-import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 @Singleton
 public class BugemonRepository {
-
-    private static final String BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/bugemons.json";
+    private final static Log LOG = new Log(BugemonRepository.class);
+    private final String BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/bugemons.json";
     private final AttackRepository attackRepository;
 
     @Inject
@@ -52,7 +51,7 @@ public class BugemonRepository {
                 }
             }
         } catch (Exception e) {
-            Log.error("Error while reading bugemons.json", e);
+            LOG.error("Error while reading bugemons.json", e);
         }
         return bugedex;
     }
@@ -97,7 +96,7 @@ public class BugemonRepository {
     }
 
     private Map<String, Attack> loadAttacksById() {
-        URL attacksUrl = BugemonRepository.class.getResource(ATTACKS_JSON_PATH);
+        URL attacksUrl = BugemonRepository.class.getResource(Config.ATTACKS_JSON_PATH);
         List<Attack> attacks = attackRepository.findAll(attacksUrl);
         Map<String, Attack> allAttacks = new HashMap<>();
         for (Attack attack : attacks) {
@@ -123,13 +122,13 @@ public class BugemonRepository {
             String attackId = attacksJson.getString(j);
             Attack attack = allAttacks.get(attackId);
             if (attack == null) {
-                Log.warn("Attaque inconnue dans le JSON : " + attackId);
+                LOG.warn("Attaque inconnue dans le JSON : " + attackId);
                 continue;
             }
             try {
                 bugemon.learnAttack(attack);
             } catch (Exception e) {
-                Log.error("Impossible d'apprendre l'attaque", e);
+                LOG.error("Impossible d'apprendre l'attaque", e);
             }
         }
     }
