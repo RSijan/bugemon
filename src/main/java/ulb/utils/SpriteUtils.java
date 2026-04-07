@@ -11,11 +11,11 @@ import java.util.Objects;
 
 public class SpriteUtils {
 
-    public List<String> loadBugemonsSprites() throws Exception {
+    public static List<String> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
 
-    public List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
+    public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
         // needed in order to work when packaged as a jar file
         // https://stackoverflow.com/a/37730853/28911258
@@ -45,11 +45,11 @@ public class SpriteUtils {
         return bugemons;
     }
 
-    public List<String> getRandomBugemonsSprites(int count) throws Exception {
+    public static List<String> getRandomBugemonsSprites(int count) throws Exception {
         return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
 
-    public List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
+    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
         if (allBugemons.size() < count) {
             throw new Exception("Not enough sprites found. Required: " + count + ", Found: " + allBugemons.size());

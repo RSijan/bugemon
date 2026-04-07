@@ -18,10 +18,9 @@ import java.util.Map;
  * or a boss fight.
  */
 public class Floor {
-    private final static Log LOG = new Log(Floor.class);
 
-    private final int MAX_FLOOR = 10;
-    private final int MIN_FLOOR = 2;
+    private static final int MAX_FLOOR = 10;
+    private static final int MIN_FLOOR = 2;
     private int floorNumber;
     private boolean isCompleted;
     private boolean isTowerCompleted;
@@ -87,7 +86,7 @@ public class Floor {
                     case COMBAT ->
                         {
                             room = new CombatRoom();
-                            LOG.log("Combat room at " + x + ", " + y);
+                            Log.log("Combat room at " + x + ", " + y);
                         }
                     case REWARD ->
                         room = new CompensationRoom();

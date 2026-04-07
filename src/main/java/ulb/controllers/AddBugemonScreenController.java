@@ -2,7 +2,6 @@ package ulb.controllers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import ulb.config.Config;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.services.AttackService;
@@ -12,6 +11,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 @Singleton
 public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
@@ -183,7 +183,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @return list of Attack objects
      */
     public List<Attack> getAllAttacks() {
-        URL url = getClass().getResource(Config.ATTACKS_JSON_PATH);
+        URL url = getClass().getResource(ATTACKS_JSON_PATH);
         return new ArrayList<>(attackService.getAllAttacks(url));
     }
 }

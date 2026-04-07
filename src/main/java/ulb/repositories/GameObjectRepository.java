@@ -18,10 +18,9 @@ import java.util.Map;
 
 @Singleton
 public class GameObjectRepository {
-    private final static Log LOG = new Log(GameObjectRepository.class);
-    private final ObjectMapper mapper = new ObjectMapper();
+    private static final ObjectMapper mapper = new ObjectMapper();
 
-    private EffectType parseEffectType(String s) {
+    private static EffectType parseEffectType(String s) {
         return switch (s) {
             case "soin" -> EffectType.HEAL;
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
@@ -30,7 +29,7 @@ public class GameObjectRepository {
         };
     }
 
-    private TargetType parseTargetType(String s) {
+    private static TargetType parseTargetType(String s) {
         return switch (s) {
             case "lanceur" -> TargetType.SELF;
             case "adversaire" -> TargetType.ENEMY;
@@ -38,7 +37,7 @@ public class GameObjectRepository {
         };
     }
 
-    private Stat parseStat(String s) {
+    private static Stat parseStat(String s) {
         return switch (s) {
             case "attaque" -> Stat.ATTACK;
             case "defense" -> Stat.DEFENSE;
@@ -47,7 +46,7 @@ public class GameObjectRepository {
         };
     }
 
-    private EffectDuration parseEffectDuration(String s) {
+    private static EffectDuration parseEffectDuration(String s) {
         return switch (s) {
             case "permanent" -> EffectDuration.PERMANENT;
             default -> throw new IllegalArgumentException("Duree inconnue: " + s);
@@ -74,7 +73,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            LOG.error("Unable to parse game objects from " + filePath, e);
+            Log.error("Unable to parse game objects from " + filePath, e);
         }
 
         return objects;
@@ -102,7 +101,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            LOG.error("Impossible de parser l'inventaire : " + filePath, e);
+            Log.error("Impossible de parser l'inventaire : " + filePath, e);
         }
 
         return inventory;
@@ -155,7 +154,7 @@ public class GameObjectRepository {
         if (gameObject != null) {
             inventory.put(gameObject, quantity);
         } else {
-            LOG.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
+            Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
         }
     }
 }

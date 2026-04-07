@@ -8,7 +8,7 @@ import ulb.views.View;
 
 import java.io.IOException;
 
-import ulb.config.Config;
+import static ulb.config.Config.VICTORY_SCREEN_FXML_PATH;
 
 public class VictoryView extends View {
 
@@ -24,7 +24,7 @@ public class VictoryView extends View {
     private VBox bugemonListFighter;
 
     public VictoryView() throws IOException {
-        super(Config.VICTORY_SCREEN_FXML_PATH);
+        super(VICTORY_SCREEN_FXML_PATH);
     }
 
     // Fonction pour remplir l'interface avec les données reçues du contrôleur

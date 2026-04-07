@@ -11,35 +11,33 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public final class Log {
-    private final String className;
+
     private static final Path LOG_FILE = Path.of("logs", "bugemon.log");
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public Log(Class<?> clazz) {
-        this.className = clazz.getSimpleName();
+    private Log() {
     }
 
-    public void log(String message) {
+    public static void log(String message) {
         write("INFO", message, null);
     }
 
-    public void warn(String message) {
+    public static void warn(String message) {
         write("WARN", message, null);
     }
 
-    public void error(String message, Throwable error) {
+    public static void error(String message) {
+        write("ERROR", message, null);
+    }
+
+    public static void error(String message, Throwable error) {
         write("ERROR", message, error);
     }
 
-    private synchronized void write(String level, String message, Throwable error) {
+    private static synchronized void write(String level, String message, Throwable error) {
         try {
             Files.createDirectories(LOG_FILE.getParent());
-            String line = String.format("%s | %s | [%s] | %s%n",
-                    LocalDateTime.now().format(TIMESTAMP),
-                    level,
-                    className,
-                    message
-            );
+            String line = String.format("%s | %s | %s%n", LocalDateTime.now().format(TIMESTAMP), level, message);
             Files.writeString(LOG_FILE, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             if (error != null) {
                 StringWriter stackTraceBuffer = new StringWriter();

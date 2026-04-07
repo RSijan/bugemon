@@ -14,7 +14,6 @@ import java.util.Objects;
  * Represents a Bugemon. Each Bugemon has a name, HP, attack, defense, speed, type, and a set of attacks it can use in battle.
  */
 public class Bugemon {
-    private static final Log LOG = new Log(Bugemon.class);
 
     private final String imagePath;
     private final int defaultAttack;
@@ -127,7 +126,7 @@ public class Bugemon {
     }
 
     public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
-        LOG.log(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
+        Log.log(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
         this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
     }
 

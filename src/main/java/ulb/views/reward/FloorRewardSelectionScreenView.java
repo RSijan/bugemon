@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
-import ulb.config.Config;
+import static ulb.config.Config.REWARD_SELECTION_SCREEN_FXML_PATH;
 
 // Set les labels selon les rewards
 // Set les images qui vont avec
@@ -46,7 +46,7 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     private Label reward3Desc;
 
     public FloorRewardSelectionScreenView() throws IOException {
-        super(Config.REWARD_SELECTION_SCREEN_FXML_PATH);
+        super(REWARD_SELECTION_SCREEN_FXML_PATH);
         this.listener = null;
     }
 

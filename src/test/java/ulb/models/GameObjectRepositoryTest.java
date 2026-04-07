@@ -9,8 +9,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.util.Map;
 
-import org.junit.Assert;
-
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class GameObjectRepositoryTest {
         private final GameObjectRepository gameObjectRepository = new GameObjectRepository();
@@ -49,13 +49,13 @@ public class GameObjectRepositoryTest {
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
-        Assert.assertEquals(1, objects.size());
-        Assert.assertTrue(objects.containsKey("baie_revigorante"));
+        assertEquals(1, objects.size());
+        assertTrue(objects.containsKey("baie_revigorante"));
 
         GameObject obj = objects.get("baie_revigorante");
 
-        Assert.assertEquals("Baie Revigorante", obj.getName());
-        Assert.assertEquals(EffectType.HEAL, obj.getEffect().getType());
+        assertEquals("Baie Revigorante", obj.getName());
+        assertEquals(EffectType.HEAL, obj.getEffect().getType());
     }
 
     @Test
@@ -84,9 +84,9 @@ public class GameObjectRepositoryTest {
 
         GameObject obj = objects.get("serum_offensif");
 
-        Assert.assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getType());
-        Assert.assertEquals(Stat.ATTACK, obj.getEffect().getStat());
-        Assert.assertEquals(10, obj.getEffect().getModifier());
+        assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getType());
+        assertEquals(Stat.ATTACK, obj.getEffect().getStat());
+        assertEquals(10, obj.getEffect().getModifier());
     }
 
     @Test
@@ -122,7 +122,7 @@ public class GameObjectRepositoryTest {
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
-       Assert.assertEquals(2, objects.size());
+        assertEquals(2, objects.size());
     }
 
     // ------------------------
@@ -160,11 +160,11 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        Assert.assertEquals(1, inventory.size());
+        assertEquals(1, inventory.size());
 
         GameObject potion = objects.get("baume_reparateur");
         // Utilisation de .intValue() pour éviter l'ambiguïté assertEquals(Object, Object) vs assertEquals(long, long)
-        Assert.assertEquals(3, inventory.get(potion).intValue());
+        assertEquals(3, inventory.get(potion).intValue());
     }
 
     @Test
@@ -199,7 +199,7 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        Assert.assertEquals(5, inventory.values().iterator().next().intValue());
+        assertEquals(5, inventory.values().iterator().next().intValue());
     }
 
     @Test
@@ -219,6 +219,6 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        Assert.assertEquals(0, inventory.size());
+        assertEquals(0, inventory.size());
     }
 }

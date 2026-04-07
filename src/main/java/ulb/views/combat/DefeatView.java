@@ -4,7 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import ulb.views.View;
 import java.io.IOException;
-import ulb.config.Config;
+import static ulb.config.Config.DEFEAT_SCREEN_FXML_PATH;
 
 public class DefeatView extends View {
 
@@ -14,7 +14,7 @@ public class DefeatView extends View {
     private Button continueButton;
 
     public DefeatView() throws IOException {
-        super(Config.DEFEAT_SCREEN_FXML_PATH);
+        super(DEFEAT_SCREEN_FXML_PATH);
     }
 
     @Override
