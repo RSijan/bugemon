@@ -18,9 +18,10 @@ import java.util.Map;
  * or a boss fight.
  */
 public class Floor {
+    private final static Log LOG = new Log(Floor.class);
 
-    private static final int MAX_FLOOR = 10;
-    private static final int MIN_FLOOR = 2;
+    private final int MAX_FLOOR = 10;
+    private final int MIN_FLOOR = 2;
     private int floorNumber;
     private boolean isCompleted;
     private boolean isTowerCompleted;
@@ -75,6 +76,11 @@ public class Floor {
             isTowerCompleted = true;
     }
 
+    /**
+     * Generates all rooms for the current floor based on the grid cells.
+     * Clears existing rooms and creates appropriate room objects for each cell based on its type
+     * (COMBAT, REWARD, BOSS, START, or EMPTY).
+     */
     private void generateRooms() {
         rooms.clear();
         for (int x = 0; x < FloorGrid.WIDTH; x++) {
@@ -86,7 +92,7 @@ public class Floor {
                     case COMBAT ->
                         {
                             room = new CombatRoom();
-                            Log.log("Combat room at " + x + ", " + y);
+                            LOG.log("Combat room at " + x + ", " + y);
                         }
                     case REWARD ->
                         room = new CompensationRoom();
@@ -168,6 +174,12 @@ public class Floor {
         return rooms.get(coords);
     }
 
+    /**
+     * Retrieves the room type at the given coordinates on this floor.
+     *
+     * @param coords the coordinates to query
+     * @return the room type at that position
+     */
     public RoomType getRoomType(Coordinates coords){
         return this.grid.getCell(coords).getRoomType();
     }

@@ -4,6 +4,7 @@ import ulb.models.tower.RoomType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Generates and stores a procedural floor as a fixed-size grid of cells containing rooms.
@@ -14,11 +15,12 @@ import java.util.Collections;
  * </p>
  */
 public class FloorGrid {
+
     public static final int HEIGHT = 5;
     public static final int WIDTH = 5;
     public static final int START_ROOM_X = WIDTH / 2;
     public static final int START_ROOM_Y = HEIGHT / 2;
-    public static final Coordinates START_ROOM_COORDINATES = new Coordinates(START_ROOM_X, START_ROOM_Y);
+
     public static final int MIN_BONUS_ROOM_COUNT = 2;
     public static final int MAX_BONUS_ROOM_COUNT = 3;
     public static final int MIN_COMBAT_ROOM_COUNT = 4;
@@ -27,12 +29,12 @@ public class FloorGrid {
     public static final int MAX_BRANCH_COUNT = 4;
     public static final int MAX_ROOM_COUNT = 6;
 
+    public static final Coordinates START_ROOM_COORDINATES = new Coordinates(START_ROOM_X, START_ROOM_Y);
 
     ArrayList<ArrayList<FloorGridCell>> grid;
     ArrayList<FloorGridBranch> branches = new ArrayList<>();
     int combatRoomCount = 0;
     int bonusRoomCount = 0;
-
 
     public FloorGrid() {
         initGrid();
@@ -61,8 +63,16 @@ public class FloorGrid {
      *
      * @return the floor grid as rows of {@link FloorGridCell}
      */
-    public ArrayList<ArrayList<FloorGridCell>> getInternalGrid() {
-        return grid;
+
+
+    public List<List<FloorGridCell>> getInternalGrid() {
+        List<List<FloorGridCell>> copy = new ArrayList<>();
+
+        for (List<FloorGridCell> row : grid) {
+            copy.add(List.copyOf(row));
+        }
+
+        return List.copyOf(copy);
     }
 
     /**
@@ -193,6 +203,26 @@ public class FloorGrid {
     }
 
     /**
+     * Resets generation state before attempting a new floor.
+     */
+    private void reset() {
+        grid = new ArrayList<>();
+        branches = new ArrayList<>();
+        combatRoomCount = 0;
+        bonusRoomCount = 0;
+        initGrid();
+    }
+
+    /**
+     * Places the boss room at the end of the longest branch.
+     */
+    private void placeBoss() {
+        FloorGridBranch longestBranch = getLongestBranch();
+        FloorGridCell bossCell = longestBranch.getLastCell();
+        bossCell.setRoomType(RoomType.BOSS);
+    }
+
+    /**
      * Finds the branch with the greatest length.
      *
      * @return longest generated branch
@@ -205,15 +235,6 @@ public class FloorGrid {
             }
         }
         return longestBranch;
-    }
-
-    /**
-     * Places the boss room at the end of the longest branch.
-     */
-    private void placeBoss() {
-        FloorGridBranch longestBranch = getLongestBranch();
-        FloorGridCell bossCell = longestBranch.getLastCell();
-        bossCell.setRoomType(RoomType.BOSS);
     }
 
     /**
@@ -364,14 +385,19 @@ public class FloorGrid {
         }
     }
 
-    /**
-     * Resets generation state before attempting a new floor.
-     */
-    private void reset() {
-        grid = new ArrayList<>();
-        branches = new ArrayList<>();
-        combatRoomCount = 0;
-        bonusRoomCount = 0;
-        initGrid();
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    public int getStartRoomX() {
+        return START_ROOM_X;
+    }
+
+    public int getStartRoomY() {
+        return START_ROOM_Y;
     }
 }

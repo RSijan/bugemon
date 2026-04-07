@@ -16,7 +16,7 @@ public class CombatResult {
      * @param winningTeam team that won the combat
      * @param losingTeam  team that lost the combat
      */
-    public CombatResult(Team winningTeam, Team losingTeam) {
+    public CombatResult(final Team winningTeam, final Team losingTeam) {
         this.winningTeam = winningTeam;
         this.losingTeam = losingTeam;
     }
@@ -27,7 +27,7 @@ public class CombatResult {
      * @param playerTeam team to check
      * @return {@code true} if the given team is the winning team
      */
-    public boolean hasPlayerWon(Team playerTeam) {
+    public boolean hasPlayerWon(final Team playerTeam) {
         return playerTeam.equals(winningTeam);
     }
 
@@ -45,7 +45,7 @@ public class CombatResult {
      *
      * @param winningTeam team that won
      */
-    public void setWinningTeam(Team winningTeam) {
+    public void setWinningTeam(final Team winningTeam) {
         this.winningTeam = winningTeam;
     }
 
@@ -63,7 +63,7 @@ public class CombatResult {
      *
      * @param losingTeam team that lost
      */
-    public void setLosingTeam(Team losingTeam) {
+    public void setLosingTeam(final Team losingTeam) {
         this.losingTeam = losingTeam;
     }
 }

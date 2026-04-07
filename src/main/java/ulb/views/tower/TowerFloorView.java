@@ -62,7 +62,7 @@ public class TowerFloorView extends View implements Initializable {
         playerIconCircle.toFront();
     }
 
-    public void animatePlayerMove(Coordinates from, Coordinates to, Runnable onFinished) {
+    public void animatePlayerMove(final Coordinates from, final Coordinates to, Runnable onFinished) {
         ensurePlayerIcon();
         if (playerMoveTimeline != null) {
             playerMoveTimeline.stop();

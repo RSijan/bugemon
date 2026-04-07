@@ -168,7 +168,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Clears the combat display for one side, used both for initial reset and to
      */
-    private void clearUI(BugemonUI ui) {
+    private void clearUI(final BugemonUI ui) {
         ui.nameLabel().setText("");
         ui.hpBar().setProgress(0.0);
         ui.hpLabel().setText("");
@@ -181,7 +181,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Updates one side of the UI depending on whether a Bugémon is active.
      */
-    private void updateSide(Bugemon bugemon, BugemonUI ui) {
+    private void updateSide(final Bugemon bugemon, final BugemonUI ui) {
         if (bugemon != null)
             updateActiveSide(bugemon, ui);
         else
@@ -191,7 +191,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Fills UI fields for an active Bugémon.
      */
-    private void updateActiveSide(Bugemon b, BugemonUI ui) {
+    private void updateActiveSide(final Bugemon b, final BugemonUI ui) {
         ui.nameLabel().setText(b.getName() + " (Lv. " + b.getLevel() + ") ");
         ui.hpBar().setProgress((double) b.getCurrentHP() / b.getMaxHP());
         ui.hpLabel().setText("HP: " + b.getCurrentHP() + "/" + b.getMaxHP());
@@ -231,7 +231,7 @@ public class CombatView extends View implements Initializable {
      * Returns the classpath image path for {@code type}, or {@code null} if
      * unknown.
      */
-    private String getTypeImagePath(Type type) {
+    private String getTypeImagePath(final Type type) {
         if (type == null)
             return null;
         return switch (type) {
@@ -246,7 +246,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Configures {@code button} for {@code attack}, or hides it if {@code null}.
      */
-    private void setAttackButton(Button button, Attack attack) {
+    private void setAttackButton(Button button, final Attack attack) {
         if (attack == null) {
             button.setVisible(false);
             return;
@@ -259,7 +259,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Adds a small type icon to an attack button when available.
      */
-    private void applyTypeIcon(Button button, Type type) {
+    private void applyTypeIcon(Button button, final Type type) {
         String path = getTypeImagePath(type);
         if (path == null) return;
         ImageView icon = new ImageView(new Image(getClass().getResource(path).toExternalForm()));
@@ -274,7 +274,7 @@ public class CombatView extends View implements Initializable {
      * Wires hover handlers that display effectiveness hints for each attack button.
      */
     private void setupAttackHover() {
-        List<Attack> attacks = listener.getPlayerAttacks();
+        final List<Attack> attacks = listener.getPlayerAttacks();
         for (int i = 0; i < attackButtons.size(); i++) {
             Button btn = attackButtons.get(i);
             Attack atk = i < attacks.size() ? attacks.get(i) : null;
@@ -287,17 +287,17 @@ public class CombatView extends View implements Initializable {
      * Displays a type-effectiveness hint for {@code attack} against the current
      * enemy.
      */
-    private void showEffectiveness(Attack attack) {
+    private void showEffectiveness(final Attack attack) {
         if (attack == null) {
             effectivenessLabel.setText("");
             return;
         }
-        Bugemon enemy = listener.getActiveEnemyBugemon();
+        final Bugemon enemy = listener.getActiveEnemyBugemon();
         if (enemy == null) {
             effectivenessLabel.setText("");
             return;
         }
-        float multiplier = new DamageCalculator(
+        final float multiplier = new DamageCalculator(
                 listener.getActivePlayerBugemon(), enemy, attack).getMultiplier();
         applyEffectivenessStyle(multiplier);
     }
@@ -305,7 +305,7 @@ public class CombatView extends View implements Initializable {
     /**
      * Sets hint text and color based on type effectiveness multiplier.
      */
-    private void applyEffectivenessStyle(float multiplier) {
+    private void applyEffectivenessStyle(final float multiplier) {
         if (multiplier == 1.5f) {
             effectivenessLabel.setText("Cette attaque est super efficace !");
             effectivenessLabel.setStyle("-fx-text-fill:green;-fx-font-weight:bold;-fx-font-size:16px;");

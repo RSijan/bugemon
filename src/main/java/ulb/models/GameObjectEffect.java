@@ -24,7 +24,7 @@ public class GameObjectEffect {
      * @param modifier the amount added or removed from the stat
      * @param duration the duration of the effect
      */
-    public GameObjectEffect(EffectType type, TargetType target, int value, Stat stat, int modifier, EffectDuration duration) {
+    public GameObjectEffect(final EffectType type, final TargetType target, final int value, final Stat stat, final int modifier, final EffectDuration duration) {
         this.type = type;
         this.target = target;
         this.value = value;
@@ -38,7 +38,7 @@ public class GameObjectEffect {
      *
      * @param target the Bugemon receiving the effect
      */
-    public void applyEffect(Bugemon target) {
+    public void applyEffect(final Bugemon target) {
         if (target == null)
             return;
         switch(type) {
@@ -57,7 +57,7 @@ public class GameObjectEffect {
      * @param ally  the allied Bugemon
      * @param enemy the enemy Bugemon
      */
-    public void applyGameObjectEffect(Bugemon ally, Bugemon enemy) {
+    public void applyGameObjectEffect(final Bugemon ally, final Bugemon enemy) {
         switch(target) {
             case SELF ->
                 applyEffect(ally);

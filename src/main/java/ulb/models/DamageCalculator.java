@@ -6,9 +6,9 @@ import java.util.Random;
 
 public class DamageCalculator {
 
-    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
-    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
-    private static final Random RANDOM = new Random();
+    private final float BONUS_FACTOR_DAMAGE = 1.5f;
+    private final float DEFAULT_FACTOR_DAMAGE = 1f;
+    private final Random RANDOM = new Random();
     private final Bugemon defender;
     private final Attack attack;
     private final float attackFactor;
@@ -21,7 +21,7 @@ public class DamageCalculator {
      * @param defender the Bugemon receiving the attack
      * @param attack   the attack used by the attacker
      */
-    public DamageCalculator(Bugemon attacker, Bugemon defender, Attack attack) {
+    public DamageCalculator(final Bugemon attacker, final Bugemon defender, final Attack attack) {
         this.defender = defender;
         this.attack = attack;
         this.attackFactor = attacker.getAttackFactor();
@@ -35,9 +35,9 @@ public class DamageCalculator {
      * @return the computed damage value
      */
     public float calculateDamage() {
-        float baseDamage = attack.getPower();
-        float multiplier = getMultiplier();
-        float criticalHit = criticalHitCalculation();
+        final float baseDamage = attack.getPower();
+        final float multiplier = getMultiplier();
+        final float criticalHit = criticalHitCalculation();
         return baseDamage * attackFactor * reductionFactor * multiplier * criticalHit;
     }
 
@@ -47,7 +47,7 @@ public class DamageCalculator {
      * @return the critical hit multiplier (1.5 for critical hit, 1.0 otherwise)
      */
     public float criticalHitCalculation() {
-        int criticalChance = RANDOM.nextInt(10);
+        final int criticalChance = RANDOM.nextInt(10);
         if (criticalChance == 0) {
             return BONUS_FACTOR_DAMAGE;
         }

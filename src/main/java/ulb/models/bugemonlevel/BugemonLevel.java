@@ -6,20 +6,34 @@ public class BugemonLevel {
     private int xp;
     private boolean hasLeveledUp;
 
+    /**
+     * Constructs a BugemonLevel with default values: level 1, 0 XP, and not leveled up.
+     */
     public BugemonLevel() {
         this.level = 1;
         this.xp = 0;
         this.hasLeveledUp = false;
     }
 
+    /**
+     * Checks if the Bugemon has leveled up.
+     *
+     * @return true if the Bugemon has leveled up, false otherwise
+     */
     public boolean hasLeveledUp() {
         return hasLeveledUp;
     }
 
+    /**
+     * Resets the leveled-up flag to false.
+     */
     public void resetLeveledUp() {
         this.hasLeveledUp = false;
     }
 
+    /**
+     * Marks the Bugemon as having leveled up.
+     */
     public void markLeveledUp() {
         this.hasLeveledUp = true;
     }
@@ -73,8 +87,8 @@ public class BugemonLevel {
      * @see #getBattleTypeXpMultiplier(boolean)
      * @see #updateLevel()
      */
-    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
-        int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
+    public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight, final int totalParticipated) {
+        final int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
         this.xp += xpTotal / totalParticipated;
         this.updateLevel();
     }
@@ -100,10 +114,20 @@ public class BugemonLevel {
         return isBossFight ? 2 : 1;
     }
 
+    /**
+     * Retrieves the current level of the Bugemon.
+     *
+     * @return the current level
+     */
     public int getLevel() {
         return level;
     }
 
+    /**
+     * Retrieves the current XP of the Bugemon.
+     *
+     * @return the current XP
+     */
     public int getXp() {
         return xp;
     }
