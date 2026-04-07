@@ -11,6 +11,8 @@ import java.util.Map;
 
 import org.junit.Assert;
 
+import static org.junit.Assert.assertTrue;
+
 
 public class GameObjectRepositoryTest {
         private final GameObjectRepository gameObjectRepository = new GameObjectRepository();
@@ -56,7 +58,7 @@ public class GameObjectRepositoryTest {
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
         Assert.assertEquals(1, objects.size());
-        Assert.assertTrue(objects.containsKey("baie_revigorante"));
+        assertTrue(objects.containsKey("baie_revigorante"));
 
         GameObject obj = objects.get("baie_revigorante");
 

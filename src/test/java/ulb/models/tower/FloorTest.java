@@ -6,6 +6,8 @@ import ulb.models.floorgenerator.Coordinates;
 
 import org.junit.Assert.*;
 
+import static org.junit.Assert.assertTrue;
+
 public class FloorTest {
 
     @Test
@@ -44,7 +46,7 @@ public class FloorTest {
         Assert.assertFalse(f.isCompleted());
 
         f.completeFloor();
-        Assert.assertTrue(f.isCompleted());
+        assertTrue(f.isCompleted());
     }
 
     @Test
