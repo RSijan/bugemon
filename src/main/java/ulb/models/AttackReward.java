@@ -17,10 +17,18 @@ public class AttackReward extends TargetedReward {
     private final Attack attack;
     private int indexToReplace = -1;
 
+    /**
+     * Represents a reward that allows a Bugemon to learn a new attack by replacing an existing one.
+     */
     public AttackReward(Attack attack) {
         this.attack = attack;
     }
 
+    /**
+     * Applies the reward to the specified Bugemon by replacing an attack at the pre-set index.
+     *
+     * @param bugemon The Bugemon receiving the new attack.
+     */
     @Override
     public void apply(Bugemon bugemon) {
         if (indexToReplace != -1) {
@@ -30,16 +38,31 @@ public class AttackReward extends TargetedReward {
         }
     }
 
+    /**
+     * Gets the display name of the reward.
+     *
+     * @return A string containing the reward type and the attack name.
+     */
     @Override
     public String getName() {
         return "Nouvelle attaque: " + attack.getName();
     }
 
+    /**
+     * Gets a detailed description of the reward, including the attack's type and power.
+     *
+     * @return A formatted string describing the attack's effects.
+     */
     @Override
     public String getDesc() {
         return "Apprend '" + attack.getName() + "' a un Bugemon de votre choix. C'est une attaque type " + attack.getType() + " de puissance " + attack.getPower();
     }
 
+    /**
+     * Loads and returns the visual representation of the reward.
+     *
+     * @return The Image object for the reward, or null if the image fails to load.
+     */
     @Override
     public Image getImage() {
         try {
@@ -52,15 +75,30 @@ public class AttackReward extends TargetedReward {
         }
     }
 
+    /**
+     * Generates a random AttackReward by fetching a random attack from the data service.
+     *
+     * @return A new instance of AttackReward with a randomized attack.
+     */
     public static Reward getRandom() {
         Attack randomAttack = attackService.getRandomAttack(Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH)));
         return new AttackReward(randomAttack);
     }
 
+    /**
+     * Sets the index of the attack slot to be replaced on the target Bugemon.
+     *
+     * @param index The index (0-3) of the attack to overwrite.
+     */
     public void setIndexToReplace(int index) {
         this.indexToReplace = index;
     }
 
+    /**
+     * Retrieves the attack associated with this reward.
+     *
+     * @return The attack object.
+     */
     public Attack getAttack() {
         return attack;
     }
