@@ -11,10 +11,28 @@ import java.util.Objects;
 
 public class SpriteUtils {
 
+    /**
+     * Loads all Bugemon sprites from the default resource path defined in the configuration.
+     *
+     * @return a {@code List} of strings representing the URI of each found sprite.
+     * @throws Exception if the resource path is invalid or the directory cannot be read.
+     */
     public static List<String> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
 
+    /**
+     * Loads all Bugemon sprites from a specified resource URL.
+     * <p>
+     * This method handles URI resolution for both IDE/filesystem environments and
+     * packaged JAR environments by initializing a {@link FileSystem} if necessary.
+     * It filters for files ending with the {@code .png} extension.
+     * </p>
+     *
+     * @param resourcePath the URL pointing to the directory containing sprites.
+     * @return a {@code List} of strings representing the URI of each found {@code .png} file.
+     * @throws Exception if the path cannot be converted to a URI or the directory stream fails.
+     */
     public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
         // needed in order to work when packaged as a jar file
@@ -45,10 +63,27 @@ public class SpriteUtils {
         return bugemons;
     }
 
+    /**
+     * Retrieves a specified number of unique Bugemon sprites chosen at random
+     * from the default sprite directory.
+     *
+     * @param count the number of random sprites to retrieve.
+     * @return a {@code List} of sprite URIs.
+     * @throws Exception if the number of requested sprites exceeds the total available.
+     */
     public static List<String> getRandomBugemonsSprites(int count) throws Exception {
         return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
 
+    /**
+     * Retrieves a specified number of unique Bugemon sprites chosen at random
+     * from a specific resource path.
+     *
+     * @param resourcePath the URL pointing to the directory containing sprites.
+     * @param count        the number of random sprites to retrieve.
+     * @return a {@code List} of sprite URIs.
+     * @throws Exception if the required count is greater than the number of sprites found.
+     */
     public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
         if (allBugemons.size() < count) {
