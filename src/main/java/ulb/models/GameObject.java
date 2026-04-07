@@ -23,7 +23,7 @@ public class GameObject {
      * @param effect      the effect applied when the object is used
      * @param sprite      the sprite representing the object
      */
-    public GameObject(String id, String name, String description, String category, GameObjectEffect effect, String sprite) {
+    public GameObject(final String id, final String name, final String description, final String category, final GameObjectEffect effect, final String sprite) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -98,7 +98,7 @@ public class GameObject {
      * @param ally  the Bugemon using the attack
      * @param enemy the target Bugemon
      */
-    public void applyEffect(Bugemon ally, Bugemon enemy) {
+    public void applyEffect(final Bugemon ally, final Bugemon enemy) {
         if (effect == null) return;
         effect.applyGameObjectEffect(ally, enemy);
     }

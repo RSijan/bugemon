@@ -22,7 +22,7 @@ public class Team {
      *
      * @param name the name of the team
      */
-    public Team(String name) {
+    public Team(final String name) {
         this.name = name;
         this.members = new ArrayList<>();
         this.activeBugemon = null;
@@ -35,7 +35,7 @@ public class Team {
      * @param b the Bugémon to add
      * @return true if the Bugémon was successfully added, false otherwise
      */
-    public boolean addBugemon(Bugemon b) {
+    public boolean addBugemon(final Bugemon b) {
         /**
          * @param A bugemon
          * Adds a bugemon to the team
@@ -63,7 +63,7 @@ public class Team {
      * @param b the Bugémon to remove
      * @return true if the Bugémon was successfully removed, false otherwise
      */
-    public boolean removeBugemon(Bugemon b) {
+    public boolean removeBugemon(final Bugemon b) {
         /**
          * @param A bugemon
          * Removes a bugemon from the team
@@ -144,7 +144,7 @@ public class Team {
      * @param b the Bugémon to check
      * @return true if the Bugémon is in the team, false otherwise
      */
-    public boolean teamContains(Bugemon b) {
+    public boolean teamContains(final Bugemon b) {
         return this.members.contains(b);
     }
 
@@ -215,7 +215,7 @@ public class Team {
      *
      * @param bugemon the Bugémon to set as active
      */
-    public void setActiveBugemon(Bugemon bugemon) {
+    public void setActiveBugemon(final Bugemon bugemon) {
         if (bugemon != null && bugemon.isAlive() && members.contains(bugemon)) {
             activeBugemon = bugemon;
         }

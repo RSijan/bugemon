@@ -39,7 +39,7 @@ public class CombatEngine {
      *
      * @param random random source used for enemy attack and switch choices
      */
-    public CombatEngine(Random random) {
+    public CombatEngine(final Random random) {
         this.random = random;
         this.playerTeam = new Team("playerTeam");
         this.enemyTeam = new Team("enemyTeam");
@@ -75,7 +75,7 @@ public class CombatEngine {
      *
      * @param attack attack chosen by the player
      */
-    public void queuePlayerAttack(Attack attack) {
+    public void queuePlayerAttack(final Attack attack) {
         if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
         currentState = CombatState.PROCESSING;
@@ -91,12 +91,12 @@ public class CombatEngine {
      *
      * @param newActiveBugemon Bugemon to send in
      */
-    public void queuePlayerBugemonSwitch(Bugemon newActiveBugemon) {
+    public void queuePlayerBugemonSwitch(final Bugemon newActiveBugemon) {
         if (currentState != CombatState.WAITING_FOR_INPUT && currentState != CombatState.WAITING_FOR_SWITCH)
             return;
-        boolean isForced = (currentState == CombatState.WAITING_FOR_SWITCH);
+        final boolean isForced = (currentState == CombatState.WAITING_FOR_SWITCH);
         currentState = CombatState.PROCESSING;
-        Bugemon oldActiveBugemon = playerTeam.getActiveBugemon();
+        final Bugemon oldActiveBugemon = playerTeam.getActiveBugemon();
         playerTeam.setActiveBugemon(newActiveBugemon);
         oldActiveBugemon.markCombatParticipation();
         newActiveBugemon.markCombatParticipation();
@@ -128,15 +128,15 @@ public class CombatEngine {
      * @return randomly selected attack from the attacker's move set
      * @throws IllegalStateException if attacker is null or has no moves
      */
-    public Attack pickRandomAttack(Bugemon attacker) {
+    public Attack pickRandomAttack(final Bugemon attacker) {
         if (attacker == null) {
             throw new IllegalStateException("Impossible de choisir une attaque : l'attaquant est null");
         }
-        List<Attack> moveSet = attacker.getMoveSet();
+        final List<Attack> moveSet = attacker.getMoveSet();
         if (moveSet == null || moveSet.isEmpty()) {
             throw new IllegalStateException("Impossible de choisir une attaque : l'attaquant n'a pas de capacités.");
         }
-        int randomIndex = random.nextInt(moveSet.size());
+        final int randomIndex = random.nextInt(moveSet.size());
         return moveSet.get(randomIndex);
     }
 
@@ -150,8 +150,8 @@ public class CombatEngine {
         if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
         currentState = CombatState.PROCESSING;
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        final Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
         playerInventory.useGameObject(object, playerBugemon, enemyBugemon);
         addCombatStep(StepType.ITEM, "Vous utilisez " + object.getName() + " sur " + target.getName(), null, target, null);
         queueEnemyTurn();
@@ -174,7 +174,7 @@ public class CombatEngine {
      *
      * @param inventory inventory to use for the player
      */
-    public void initializeInventory(Inventory inventory) {
+    public void initializeInventory(final Inventory inventory) {
         this.playerInventory = inventory;
     }
 
@@ -184,12 +184,12 @@ public class CombatEngine {
      * @param playerAttack attack selected by the player
      */
     private void processTurn(Attack playerAttack) {
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        final Bugemon playerBugemon = playerTeam.getActiveBugemon();
         playerBugemon.markCombatParticipation();
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-        Attack enemyAttack = pickRandomAttack(enemyBugemon);
+        final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        final Attack enemyAttack = pickRandomAttack(enemyBugemon);
         // Determine who attacks first using initiative
-        Bugemon first = getFirstToHit(playerBugemon, enemyBugemon);
+        final Bugemon first = getFirstToHit(playerBugemon, enemyBugemon);
         if (first == playerBugemon) {
             executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
             if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
@@ -213,7 +213,7 @@ public class CombatEngine {
      * @param defenderIsPlayerTeam whether defender belongs to player team
      */
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-        float multiplier = applyDamage(attacker, defender, attack);
+        final float multiplier = applyDamage(attacker, defender, attack);
         logEffectiveness(multiplier, attacker, defender, attack);
         if (!defender.isAlive()) {
             resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
@@ -229,10 +229,10 @@ public class CombatEngine {
      * @return type-effectiveness multiplier used by damage calculator
      */
     private float applyDamage(Bugemon attacker, Bugemon defender, Attack attack) {
-        DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
-        int damage = (int) damageCalculator.calculateDamage();
+        final DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
+        final int damage = (int) damageCalculator.calculateDamage();
         defender.takeDamage(damage);
-        String message = String.format("%s utilise %s ! %s perd %d PV.", attacker.getName(), attack.getName(), defender.getName(), damage);
+        final String message = String.format("%s utilise %s ! %s perd %d PV.", attacker.getName(), attack.getName(), defender.getName(), damage);
         addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
         return damageCalculator.getMultiplier();
     }
@@ -263,8 +263,8 @@ public class CombatEngine {
      */
     private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         addCombatStep(StepType.KO, defender.getName() + " est K.O. !", attacker, defender, attack);
-        Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
-        Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
+        final Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
+        final Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
         handleKnockout(winningTeam, losingTeam);
     }
 
@@ -277,7 +277,7 @@ public class CombatEngine {
     private void handleKnockout(Team winningTeam, Team losingTeam) {
         if (losingTeam.hasAliveBugemon()) {
             if (losingTeam == enemyTeam) {
-                Bugemon newBugemon = losingTeam.switchToRandomAlive();
+                final Bugemon newBugemon = losingTeam.switchToRandomAlive();
                 addCombatStep(StepType.SWITCH, losingTeam.getName() + " envoie " + newBugemon.getName(), newBugemon, null, null);
             } else {
                 currentState = CombatState.WAITING_FOR_SWITCH;
@@ -298,7 +298,7 @@ public class CombatEngine {
         currentState = CombatState.FINISHED;
         combatResult.setWinningTeam(winningTeam);
         combatResult.setLosingTeam(losingTeam);
-        String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
+        final String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
         addCombatStep(StepType.END, winMsg, null, null, null);
     }
 
@@ -308,9 +308,9 @@ public class CombatEngine {
     private void queueEnemyTurn() {
         if (currentState == CombatState.FINISHED)
             return;
-        Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-        Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        Attack attack = pickRandomAttack(enemyBugemon);
+        final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+        final Bugemon playerBugemon = playerTeam.getActiveBugemon();
+        final Attack attack = pickRandomAttack(enemyBugemon);
         executeAttackLogic(enemyBugemon, playerBugemon, attack, true);
     }
 
@@ -417,7 +417,7 @@ public class CombatEngine {
      * @param enemyBug  active enemy Bugemon
      * @return the Bugemon that hits first
      */
-    public Bugemon getFirstToHit(Bugemon playerBug, Bugemon enemyBug) {
+    public Bugemon getFirstToHit(final Bugemon playerBug, final Bugemon enemyBug) {
         return (playerBug.getInitiative() >= enemyBug.getInitiative()) ? playerBug : enemyBug;
     }
 

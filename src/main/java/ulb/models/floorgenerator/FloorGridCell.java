@@ -22,7 +22,7 @@ public class FloorGridCell {
      * @param branchNumber   branch identifier owning the cell
      * @param branchPosition position index of the cell inside its branch
      */
-    public FloorGridCell(RoomType roomType, int branchNumber, int branchPosition) {
+    public FloorGridCell(final RoomType roomType, final int branchNumber, final int branchPosition) {
         this.roomType = roomType;
         this.branchNumber = branchNumber;
         this.branchPosition = branchPosition;
@@ -49,7 +49,7 @@ public class FloorGridCell {
      *
      * @param branchPosition new branch position
      */
-    public void setBranchPosition(int branchPosition) {
+    public void setBranchPosition(final int branchPosition) {
         this.branchPosition = branchPosition;
     }
 
@@ -67,7 +67,7 @@ public class FloorGridCell {
      *
      * @param branchNumber new branch identifier
      */
-    public void setBranchNumber(int branchNumber) {
+    public void setBranchNumber(final int branchNumber) {
         this.branchNumber = branchNumber;
     }
 

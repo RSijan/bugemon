@@ -6,14 +6,14 @@ import java.util.Map;
 
 public class Inventory {
 
-    private Map<GameObject, Integer> inventory;
+    private final Map<GameObject, Integer> inventory;
 
     /**
      * Creates an inventory with an initial set of game objects and quantities.
      *
      * @param inventory the map containing game objects and their quantities
      */
-    public Inventory(Map<GameObject, Integer> inventory) {
+    public Inventory(final Map<GameObject, Integer> inventory) {
         this.inventory = inventory;
     }
 
@@ -27,7 +27,7 @@ public class Inventory {
      * @param gameObject the object to check
      * @return true if the object exists in the inventory, false otherwise
      */
-    public boolean hasGameObject(GameObject gameObject) {
+    public boolean hasGameObject(final GameObject gameObject) {
         return inventory.containsKey(gameObject);
     }
 
@@ -36,7 +36,7 @@ public class Inventory {
      *
      * @param gameObject the object to add
      */
-    public void addGameObject(GameObject gameObject) {
+    public void addGameObject(final GameObject gameObject) {
         inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + 1);
     }
 
@@ -46,7 +46,7 @@ public class Inventory {
      * @param gameObject the object to add
      * @param quantity   the number of objects to add
      */
-    public void addGameObject(GameObject gameObject, int quantity) {
+    public void addGameObject(final GameObject gameObject, final int quantity) {
         if (quantity <= 0)
             return;
         inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + quantity);
@@ -57,7 +57,7 @@ public class Inventory {
      *
      * @param gameObject the object to remove
      */
-    public void removeGameObject(GameObject gameObject) {
+    public void removeGameObject(final GameObject gameObject) {
         if (!hasGameObject(gameObject))
             return;
         int current = getQuantity(gameObject);
@@ -75,7 +75,7 @@ public class Inventory {
      * @param ally   the allied Bugemon that may receive the effect
      * @param enemy  the enemy Bugemon that may receive the effect
      */
-    public void useGameObject(GameObject object, Bugemon ally, Bugemon enemy) {
+    public void useGameObject(final GameObject object, final Bugemon ally, final Bugemon enemy) {
         if (!hasGameObject(object))
             return;
         object.applyEffect(ally, enemy);
@@ -92,7 +92,7 @@ public class Inventory {
     /**
      * @return the quantity of an object on the inventory
      */
-    public int getQuantity(GameObject object) {
+    public int getQuantity(final GameObject object) {
         return inventory.getOrDefault(object, 0);
     }
 }

@@ -22,7 +22,7 @@ public class AttackReward extends TargetedReward {
     /**
      * Represents a reward that allows a Bugemon to learn a new attack by replacing an existing one.
      */
-    public AttackReward(Attack attack) {
+    public AttackReward(final Attack attack) {
         this.attack = attack;
     }
 
@@ -32,7 +32,7 @@ public class AttackReward extends TargetedReward {
      * @param bugemon The Bugemon receiving the new attack.
      */
     @Override
-    public void apply(Bugemon bugemon) {
+    public void apply(final Bugemon bugemon) {
         if (indexToReplace != -1) {
             bugemon.replaceAttack(indexToReplace, attack);
         } else {
@@ -95,7 +95,7 @@ public class AttackReward extends TargetedReward {
      *
      * @param index The index (0-3) of the attack to overwrite.
      */
-    public void setIndexToReplace(int index) {
+    public void setIndexToReplace(final int index) {
         this.indexToReplace = index;
     }
 

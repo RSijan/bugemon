@@ -27,7 +27,7 @@ public class GameObjectRepository {
      * @param s the raw effect type string (e.g., "soin", "stat_modifier")
      * @return the corresponding {@code EffectType}
      */
-    private EffectType parseEffectType(String s) {
+    private static EffectType parseEffectType(final String s) {
         return switch (s) {
             case "soin" -> EffectType.HEAL;
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
@@ -42,7 +42,7 @@ public class GameObjectRepository {
      * @param s the raw target string (e.g., "lanceur", "adversaire")
      * @return the corresponding {@code TargetType}
      */
-    private TargetType parseTargetType(String s) {
+    private TargetType parseTargetType(final String s) {
         return switch (s) {
             case "lanceur" -> TargetType.SELF;
             case "adversaire" -> TargetType.ENEMY;
@@ -56,7 +56,7 @@ public class GameObjectRepository {
      * @param s the raw stat string (e.g., "attaque", "defense")
      * @return the corresponding {@code Stat}
      */
-    private Stat parseStat(String s) {
+    private Stat parseStat(final String s) {
         return switch (s) {
             case "attaque" -> Stat.ATTACK;
             case "defense" -> Stat.DEFENSE;
@@ -71,7 +71,7 @@ public class GameObjectRepository {
      * @param s the raw duration string (e.g., "permanent")
      * @return the corresponding {@code EffectDuration}
      */
-    private EffectDuration parseEffectDuration(String s) {
+    private EffectDuration parseEffectDuration(final String s) {
         return switch (s) {
             case "permanent" -> EffectDuration.PERMANENT;
             default -> throw new IllegalArgumentException("Duree inconnue: " + s);
@@ -86,11 +86,11 @@ public class GameObjectRepository {
      */
     public Map<String, GameObject> findAll(URL filePath) {
 
-        Map<String, GameObject> objects = new HashMap<>();
+        final Map<String, GameObject> objects = new HashMap<>();
 
         try {
-            JsonNode root = mapper.readTree(filePath.openStream());
-            JsonNode objetsNode = root.get("objets");
+            final JsonNode root = mapper.readTree(filePath.openStream());
+            final JsonNode objetsNode = root.get("objets");
 
             for (JsonNode node : objetsNode) {
                 GameObject gameObject = parseGameObject(node);
@@ -113,11 +113,11 @@ public class GameObjectRepository {
      */
     public Map<GameObject, Integer> findStartingInventory(URL filePath, Map<String, GameObject> allObjects) {
 
-        Map<GameObject, Integer> inventory = new HashMap<>();
+        final Map<GameObject, Integer> inventory = new HashMap<>();
 
         try {
-            JsonNode root = mapper.readTree(filePath.openStream());
-            JsonNode inventoryNode = root.get("inventaire_depart");
+            final JsonNode root = mapper.readTree(filePath.openStream());
+            final JsonNode inventoryNode = root.get("inventaire_depart");
 
             if (inventoryNode != null && inventoryNode.isObject()) {
                 for (Map.Entry<String, JsonNode> entry : inventoryNode.properties()) {
@@ -150,18 +150,18 @@ public class GameObjectRepository {
      * @throws IllegalArgumentException if the node is missing a required effect definition
      */
     private GameObject parseGameObject(JsonNode node) {
-        String id = node.get("id").asText();
-        String name = node.get("nom").asText();
-        String description = node.get("description").asText();
-        String category = node.get("categorie").asText();
-        String sprite = node.get("sprite").asText();
+        final String id = node.get("id").asText();
+        final String name = node.get("nom").asText();
+        final String description = node.get("description").asText();
+        final String category = node.get("categorie").asText();
+        final String sprite = node.get("sprite").asText();
 
         JsonNode effectNode = node.get("effet");
         if (effectNode == null) {
             throw new IllegalArgumentException("Objet sans effet: " + id);
         }
 
-        GameObjectEffect effect = parseGameObjectEffect(effectNode);
+        final GameObjectEffect effect = parseGameObjectEffect(effectNode);
         return new GameObject(id, name, description, category, effect, sprite);
     }
 
@@ -171,13 +171,13 @@ public class GameObjectRepository {
      * @param effectNode the JSON node containing effect parameters like value, stat, and duration
      * @return a populated {@code GameObjectEffect} instance
      */
-    private GameObjectEffect parseGameObjectEffect(JsonNode effectNode) {
-        EffectType effectType = parseEffectType(effectNode.get("type").asText());
-        TargetType targetType = parseTargetType(effectNode.get("cible").asText());
-        int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
-        int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
+    private GameObjectEffect parseGameObjectEffect(final JsonNode effectNode) {
+        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
+        final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
+        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
+        final Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
+        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
+        final EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
 
         return new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
     }
@@ -189,13 +189,13 @@ public class GameObjectRepository {
      * @param allObjects the registry of all known game objects to resolve the ID against
      * @param inventory  the target map where the resolved object and quantity will be stored
      */
-    private void addInventoryEntry(Map.Entry<String, JsonNode> entry,
-                                   Map<String, GameObject> allObjects,
-                                   Map<GameObject, Integer> inventory) {
-        String gameObjectId = entry.getKey();
-        int quantity = entry.getValue().asInt();
+    private void addInventoryEntry(final Map.Entry<String, JsonNode> entry,
+                                   final Map<String, GameObject> allObjects,
+                                   final Map<GameObject, Integer> inventory) {
+        final String gameObjectId = entry.getKey();
+        final int quantity = entry.getValue().asInt();
 
-        GameObject gameObject = allObjects.get(gameObjectId);
+        final GameObject gameObject = allObjects.get(gameObjectId);
         if (gameObject != null) {
             inventory.put(gameObject, quantity);
         } else {

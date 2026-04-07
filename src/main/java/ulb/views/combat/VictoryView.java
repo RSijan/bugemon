@@ -38,7 +38,7 @@ public class VictoryView extends View {
      * @param totalXp      the total amount of experience points earned.
      * @param bugemonLines a list of strings containing summary info for each Bugemon.
      */
-    public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
+    public void displayStats(final int totalXp, final java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
         bugemonListFighter.getChildren().clear();
         for (String line : bugemonLines) {

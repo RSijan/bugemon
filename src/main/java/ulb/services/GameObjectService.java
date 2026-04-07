@@ -13,7 +13,7 @@ public class GameObjectService {
     private final GameObjectRepository gameObjectRepository;
 
     @Inject
-    public GameObjectService(GameObjectRepository gameObjectRepository) {
+    public GameObjectService(final GameObjectRepository gameObjectRepository) {
         this.gameObjectRepository = gameObjectRepository;
     }
 
@@ -23,7 +23,7 @@ public class GameObjectService {
      * @param filePath URL pointing to the game objects JSON file
      * @return map keyed by object id containing parsed game objects
      */
-    public Map<String, GameObject> getAllGameObjects(URL filePath) {
+    public Map<String, GameObject> getAllGameObjects(final URL filePath) {
         return gameObjectRepository.findAll(filePath);
     }
 
@@ -33,7 +33,7 @@ public class GameObjectService {
      * @param filePath URL pointing to the objects/inventory JSON file
      * @return map of game objects to starting quantities
      */
-    public Map<GameObject, Integer> getStartingInventory(URL filePath) {
+    public Map<GameObject, Integer> getStartingInventory(final URL filePath) {
         return gameObjectRepository.findStartingInventory(filePath);
     }
 
