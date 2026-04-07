@@ -15,7 +15,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import ulb.config.Config;
+import static ulb.config.Config.ADD_BUGEMON_FXML_PATH;
+import static ulb.config.Config.BUGEMON_SPRITES_PATH;
 
 public class AddBugemonScreenView extends View implements Initializable {
 
@@ -67,7 +68,7 @@ public class AddBugemonScreenView extends View implements Initializable {
      * @throws IOException if the FXML file cannot be loaded
      */
     public AddBugemonScreenView() throws IOException {
-        super(Config.ADD_BUGEMON_FXML_PATH);
+        super(ADD_BUGEMON_FXML_PATH);
         this.listener = null;
         this.backButton.setOnAction((e -> this.listener.showTitleScreen()));
         this.saveBugemonButton.setOnAction((e -> {
@@ -193,7 +194,7 @@ public class AddBugemonScreenView extends View implements Initializable {
             return;
         }
         Path relativePath = pngPath.relativize(filePath);
-        spriteField.setText(Config.BUGEMON_SPRITES_PATH + relativePath.toString().replace("\\", "/"));
+        spriteField.setText(BUGEMON_SPRITES_PATH + relativePath.toString().replace("\\", "/"));
     }
 
     /**

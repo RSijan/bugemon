@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-import ulb.config.Config;
+import static ulb.config.Config.REPLACE_ATTACK_SCREEN_FXML_PATH;
 
 public class ReplaceAttackScreenView extends View implements Initializable {
 
@@ -25,7 +25,7 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     private Listener listener;
 
     public ReplaceAttackScreenView() throws IOException {
-        super(Config.REPLACE_ATTACK_SCREEN_FXML_PATH);
+        super(REPLACE_ATTACK_SCREEN_FXML_PATH);
         this.listener = null;
         replaceButton.setOnAction(e -> {
             Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();

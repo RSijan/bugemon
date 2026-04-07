@@ -34,7 +34,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     }
 
     @NonNull
-    private List<TargetedReward> generateRandomComboReward() {
+    private static List<TargetedReward> generateRandomComboReward() {
         Random random = new Random();
         int hpPointsAllocated = 0, attackPointsAllocated = 0, defensePointsAllocated = 0, initiativePointsAllocated = 0;
         for (int i = 0; i < 10; i++) {

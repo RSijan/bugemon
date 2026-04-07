@@ -16,7 +16,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import ulb.config.Config;
+import static ulb.config.Config.TEAM_MANAGEMENT_FXML_PATH;
 
 public class TeamManagementView extends View implements Initializable {
 
@@ -32,7 +32,7 @@ public class TeamManagementView extends View implements Initializable {
     private Button continueButton;
 
     public TeamManagementView() throws IOException {
-        super(Config.TEAM_MANAGEMENT_FXML_PATH);
+        super(TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
             if (listener != null)
                 listener.confirmTeam();

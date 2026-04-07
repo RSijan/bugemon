@@ -9,7 +9,8 @@ import ulb.models.attack.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 
-import org.junit.Assert.*;
+import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 public class BugemonTest {
 
@@ -75,7 +76,7 @@ public class BugemonTest {
         Bugemon bugemon = createBugemon();
 
         bugemon.takeDamage(100);
-        Assert.assertFalse("The Bugemon should be dead",bugemon.isAlive());
+        assertFalse("The Bugemon should be dead",bugemon.isAlive());
     }
 
     @Test
@@ -83,7 +84,7 @@ public class BugemonTest {
         Bugemon bugemon = createBugemon();
 
         bugemon.takeDamage(50);
-        Assert.assertTrue("The Bugemon should be alive",bugemon.isAlive());
+        assertTrue("The Bugemon should be alive",bugemon.isAlive());
     }
 
     @Test
@@ -93,9 +94,9 @@ public class BugemonTest {
         Attack testAttack = new Attack("testAttack","testAttack", 10, Type.PYRO, testAttackEffect);
 
         bugemon.learnAttack(testAttack);
-        Assert.assertEquals("The learned attack's name should be testAttack", "testAttack", testAttack.getName());
-        Assert.assertEquals("The learned attack's power should be 10", 10, testAttack.getPower());
-        Assert.assertEquals("The learned attack's bugemontype should be PYRO", Type.PYRO, testAttack.getType());
+        assertEquals("The learned attack's name should be testAttack", "testAttack", testAttack.getName());
+        assertEquals("The learned attack's power should be 10", 10, testAttack.getPower());
+        assertEquals("The learned attack's bugemontype should be PYRO", Type.PYRO, testAttack.getType());
 
     }
 

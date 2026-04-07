@@ -15,8 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
-import org.junit.Assert;
-
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class AddBugemonTest {
 
@@ -47,7 +47,7 @@ public class AddBugemonTest {
 
         List<Bugemon> bugedex = bugemonService.getBugedex();
         boolean found = bugedex.stream().anyMatch(b -> b.getName().equals("TestStarter"));
-        Assert.assertTrue(found);
+        assertTrue(found);
     }
 
     /**
@@ -65,9 +65,9 @@ public class AddBugemonTest {
                 "src/main/resources/ulb/assets/png/florachu.png", false);
 
         String content = new String(Files.readAllBytes(Paths.get(FILE_PATH)));
-        Assert.assertTrue(content.contains("\"attaque_1\""));
-        Assert.assertTrue(content.contains("\"attaque_2\""));
-        Assert.assertTrue(content.contains("\"attaque_3\""));
+        assertTrue(content.contains("\"attaque_1\""));
+        assertTrue(content.contains("\"attaque_2\""));
+        assertTrue(content.contains("\"attaque_3\""));
     }
 
     /**
@@ -85,7 +85,7 @@ public class AddBugemonTest {
 
         int sizeAfter = bugemonService.getBugedex().size();
 
-        Assert.assertEquals(sizeAfter, sizeBefore + 1);
+        assertEquals(sizeAfter, sizeBefore + 1);
     }
 
     /**
@@ -107,8 +107,8 @@ public class AddBugemonTest {
         boolean foundA = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonA"));
         boolean foundB = bugedex.stream().anyMatch(b -> b.getName().equals("TestMonB"));
 
-        Assert.assertTrue(foundA);
-        Assert.assertTrue(foundB);
+        assertTrue(foundA);
+        assertTrue(foundB);
     }
 
     /**
