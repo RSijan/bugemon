@@ -14,11 +14,22 @@ public class StatReward extends TargetedReward {
     Statistic stat;
     int modifier;
 
+    /**
+     * Constructs a StatReward with a specific statistic and its increment value.
+     *
+     * @param stat     the statistic type to be increased.
+     * @param modifier the amount by which the statistic will be increased.
+     */
     public StatReward(Statistic stat, int modifier) {
         this.stat = stat;
         this.modifier = modifier;
     }
 
+    /**
+     * Applies the statistic bonus to the given Bugemon.
+     *
+     * @param bugemon the Bugemon receiving the statistic upgrade.
+     */
     @Override
     public void apply(Bugemon bugemon) {
         switch(stat) {
@@ -33,6 +44,12 @@ public class StatReward extends TargetedReward {
         }
     }
 
+    /**
+     * Generates a random StatReward with a random statistic and a random modifier
+     * within the configured limits.
+     *
+     * @return a new randomized StatReward instance.
+     */
     public static Reward getRandom() {
         Random random = new Random();
         Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
@@ -40,24 +57,49 @@ public class StatReward extends TargetedReward {
         return new StatReward(statistic, modifier);
     }
 
+    /**
+     * Returns the type of statistic that this reward modifies.
+     *
+     * @return the {@code Statistic} enum value.
+     */
     public Statistic getStat() {
         return stat;
     }
 
+    /**
+     * Returns the value of the modifier applied by this reward.
+     *
+     * @return the integer bonus value.
+     */
     public int getModifier() {
         return modifier;
     }
 
+    /**
+     * Gets the display name of the stat reward.
+     *
+     * @return a formatted string showing the bonus amount and the stat name.
+     */
     @Override
     public String getName() {
         return "Bonus de stat : +" + modifier + " " + stat.toString();
     }
 
+    /**
+     * Gets a detailed description of the reward's effect.
+     *
+     * @return a string describing which stat is increased and by how much.
+     */
     @Override
     public String getDesc() {
         return "Augmente la stat " + stat.toString() + " d'un Bugemon choisi de " + modifier + " points.";
     }
 
+    /**
+     * Retrieves the visual representation of the reward.
+     *
+     * @return an {@code Image} object, or {@code null} if the resource cannot be loaded.
+     */
     @Override
     public Image getImage() {
         try {
