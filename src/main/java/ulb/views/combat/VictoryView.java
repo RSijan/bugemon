@@ -23,11 +23,21 @@ public class VictoryView extends View {
     @FXML
     private VBox bugemonListFighter;
 
+    /**
+     * Constructs a new VictoryView by loading the corresponding FXML layout.
+     *
+     * @throws IOException if the FXML file for the victory screen cannot be loaded.
+     */
     public VictoryView() throws IOException {
         super(VICTORY_SCREEN_FXML_PATH);
     }
 
-    // Fonction pour remplir l'interface avec les données reçues du contrôleur
+    /**
+     * Updates the interface with the statistics and details from the completed battle.
+     *
+     * @param totalXp      the total amount of experience points earned.
+     * @param bugemonLines a list of strings containing summary info for each Bugemon.
+     */
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {
         totalXpLabel.setText("XP gagnée : +" + totalXp);
         bugemonListFighter.getChildren().clear();
@@ -38,11 +48,21 @@ public class VictoryView extends View {
         }
     }
 
+    /**
+     * Retrieves the window title for this view.
+     *
+     * @return the localized string for "Victory".
+     */
     @Override
     protected String getTitle() {
         return "Victoire";
     }
 
+    /**
+     * Sets the event listener for this view and initializes the button action.
+     *
+     * @param listener the listener that handles the post-victory logic.
+     */
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
@@ -54,7 +74,15 @@ public class VictoryView extends View {
         });
     }
 
+    /**
+     * Interface defining the actions to be handled when interacting with the VictoryView.
+     */
     public interface Listener {
+            /**
+             * Triggered when the player chooses to continue after viewing the victory results.
+             *
+             * @throws Exception if an error occurs during the transition logic.
+             */
             void continueGame() throws Exception;
     }
 }
