@@ -13,8 +13,17 @@ public class BugemonService {
 
     private final BugemonRepository bugemonRepository;
 
+    /**
+     * Constructs a new BugemonService with the required repository.
+     * <p>
+     * This constructor is annotated with {@code @Inject} to allow the dependency
+     * injection framework to provide the necessary {@link BugemonRepository} instance.
+     * </p>
+     *
+     * @param bugemonRepository the repository used for Bugemon data access and persistence
+     */
     @Inject
-    public BugemonService(BugemonRepository bugemonRepository) {
+    public BugemonService(final BugemonRepository bugemonRepository) {
         this.bugemonRepository = bugemonRepository;
     }
 
@@ -26,7 +35,7 @@ public class BugemonService {
      * @param name candidate bugemon name
      * @return true if a bugemon with that name already exists, false otherwise
      */
-    public boolean existsByName(String name) {
+    public boolean existsByName(final String name) {
         return bugemonRepository.existsByName(name);
     }
 
@@ -44,7 +53,7 @@ public class BugemonService {
      * @param isStarter  starter flag
      * @throws Exception when persistence fails or if a bugemon with same name already exists
      */
-    public void saveBugemon(String name, Type type, int hp, int attack, int defence, int initiative, List<Attack> attacks, String sprite, boolean isStarter) throws Exception {
+    public void saveBugemon(final String name, final Type type, final int hp, final int attack, final int defence, final int initiative, final List<Attack> attacks, final String sprite, final boolean isStarter) throws Exception {
         bugemonRepository.save(name, type, hp, attack, defence, initiative, attacks, sprite, isStarter);
     }
 

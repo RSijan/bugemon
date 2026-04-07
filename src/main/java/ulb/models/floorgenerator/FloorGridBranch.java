@@ -33,7 +33,7 @@ public class FloorGridBranch {
      *
      * @param cell cell to add
      */
-    public void addCell(FloorGridCell cell) {
+    public void addCell(final FloorGridCell cell) {
         cells.add(cell);
     }
 
@@ -43,7 +43,7 @@ public class FloorGridBranch {
      * @param index position in the branch cell list
      * @return coordinates of the cell at the requested index
      */
-    public Coordinates getCellCoordinates(int index) {
+    public Coordinates getCellCoordinates(final int index) {
         return cells.get(index).getCoordinates();
     }
 
@@ -70,7 +70,7 @@ public class FloorGridBranch {
      *
      * @param branchLength new branch length
      */
-    public void setBranchLength(int branchLength) {
+    public void setBranchLength(final int branchLength) {
         this.branchLength = branchLength;
     }
 

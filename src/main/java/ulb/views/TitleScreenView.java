@@ -12,10 +12,10 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
-import static ulb.config.Config.TITLE_SCREEN_FXML_PATH;
+
 
 public class TitleScreenView extends View implements Initializable {
-
+    private static final Log LOG = new Log(TitleScreenView.class);
     private Listener listener;
 
     @FXML
@@ -37,7 +37,7 @@ public class TitleScreenView extends View implements Initializable {
     private Button quitButton;
 
     public TitleScreenView() throws IOException {
-        super(TITLE_SCREEN_FXML_PATH);
+        super(Config.TITLE_SCREEN_FXML_PATH);
         this.listener = null;
         this.newGameButton.setOnAction((e -> this.listener.selectTeam()));
         this.addBugemonButton.setOnAction((e -> this.listener.addBugemon()));
@@ -47,12 +47,13 @@ public class TitleScreenView extends View implements Initializable {
     private void loadThreeRandomBugemonSprites() {
         try {
             URL resourcePath = getClass().getResource(Config.BUGEMON_SPRITES_PATH);
-            List<String> bugemons = SpriteUtils.getRandomBugemonsSprites(resourcePath, 3);
+            SpriteUtils spriteUtils = new SpriteUtils();
+            List<String> bugemons = spriteUtils.getRandomBugemonsSprites(resourcePath, 3);
             setImageFromBugemon(randomBugemonImage1, bugemons.get(0));
             setImageFromBugemon(randomBugemonImage2, bugemons.get(1));
             setImageFromBugemon(randomBugemonImage3, bugemons.get(2));
         } catch (Exception e) {
-            Log.error("Error loading random Bugemon images", e);
+            LOG.error("Error loading random Bugemon images", e);
         }
     }
 
@@ -71,7 +72,7 @@ public class TitleScreenView extends View implements Initializable {
             Image image = new Image(imagePath);
             imageView.setImage(image);
         } catch (Exception e) {
-            Log.error("Error setting image for " + imagePath, e);
+            LOG.error("Error setting image for " + imagePath, e);
         }
     }
 

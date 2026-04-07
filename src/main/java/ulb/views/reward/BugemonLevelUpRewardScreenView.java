@@ -17,7 +17,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import static ulb.config.Config.BUGEMON_LEVELUP_REWARDS_FXML_PATH;
+import ulb.config.Config;
 
 public class BugemonLevelUpRewardScreenView extends View implements Initializable {
 
@@ -38,21 +38,42 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
     @FXML
     private ImageView bugemonSprite;
 
+    /**
+     * Constructs the level-up reward view by loading the FXML layout.
+     *
+     * @throws IOException if the FXML resource cannot be loaded.
+     */
     @Inject
     public BugemonLevelUpRewardScreenView() throws IOException {
-        super(BUGEMON_LEVELUP_REWARDS_FXML_PATH);
+        super(Config.BUGEMON_LEVELUP_REWARDS_FXML_PATH);
         this.listener = null;
     }
 
+    /**
+     * Retrieves the window title for this view.
+     *
+     * @return the localized string "Choisissez une récompense".
+     */
     @Override
     protected String getTitle() {
         return "Choisissez une récompense";
     }
 
+    /**
+     * Called to initialize the controller after its root element has been processed.
+     *
+     * @param url            the location used to resolve relative paths for the root object.
+     * @param resourceBundle the resources used to localize the root object.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
     }
 
+    /**
+     * Sets the event listener and binds the UI buttons to the reward selection logic.
+     *
+     * @param listener the listener that handles the reward application.
+     */
     public void setListener(Listener listener) {
         this.listener = listener;
         this.firstRewardButton.setOnAction(e -> {
@@ -66,7 +87,13 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
         });
     }
 
-    public void loadData(Bugemon bugemon, List<List<TargetedReward>> rewards) {
+    /**
+     * Populates the UI with the Bugemon's information and the available rewards.
+     *
+     * @param bugemon the Bugemon that leveled up.
+     * @param rewards the list of reward choices (each choice being a list of rewards).
+     */
+    public void loadData(final Bugemon bugemon, final List<List<TargetedReward>> rewards) {
         bugemonInfoLabel.setText(bugemon.getName() + " a atteint le niveau " + bugemon.getLevel() + " !");
         bugemonSprite.setImage(new Image(bugemon.getImagePath()));
 
@@ -75,8 +102,14 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
         thirdRewardButton.setText(formatRewardText(rewards.get(2)));
     }
 
-    private String formatRewardText(List<TargetedReward> rewards) {
-        StringBuilder stringBuilder = new StringBuilder();
+    /**
+     * Formats a list of rewards into a human-readable string for display on buttons.
+     *
+     * @param rewards the list of rewards to format.
+     * @return a concatenated string describing the rewards.
+     */
+    private String formatRewardText(final List<TargetedReward> rewards) {
+        final StringBuilder stringBuilder = new StringBuilder();
         for (TargetedReward reward : rewards) {
             if (reward instanceof StatReward statReward) {
                 if (!stringBuilder.isEmpty()) {
@@ -99,8 +132,16 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
         return stringBuilder.toString();
     }
 
+    /**
+     * Interface defining the callback for when a reward is selected.
+     */
     public interface Listener {
 
+        /**
+         * Applies the selected reward based on its index.
+         *
+         * @param i the index (0-2) of the chosen reward.
+         */
         void setAndApplyReward(int i);
     }
 }

@@ -54,26 +54,49 @@ public abstract class Room {
     public void setBugemonNumber(int size) {
     }
 
+    /**
+     * Checks whether the item is currently associated with a branch.
+     * @return {@code true} if in a branch, {@code false} otherwise.
+     */
     public Boolean getInBranch() {
         return isInBranch;
     }
 
+    /**
+     * Sets the branch association status.
+     * @param inBranch {@code true} to mark as in a branch, {@code false} otherwise.
+     */
     public void setInBranch(Boolean inBranch) {
         isInBranch = inBranch;
     }
 
+    /**
+     * Gets the specific branch number.
+     * @return the integer identifier of the branch.
+     */
     public int getBranchNumber() {
         return branchNumber;
     }
 
+    /**
+     * Sets the specific branch number.
+     * @param branchNumber the integer identifier to assign.
+     */
     public void setBranchNumber(int branchNumber) {
         this.branchNumber = branchNumber;
     }
 
+    /**
+     * Indicates whether the process or task has been completed.
+     * @return {@code true} if completed, {@code false} otherwise.
+     */
     public boolean isCompleted() {
         return isCompleted;
     }
 
+    /**
+     * Marks the status as completed.
+     */
     public void setIsCompleted() {
         this.isCompleted = true;
     }

@@ -19,6 +19,14 @@ public class VictoryController extends Controller<VictoryView> implements Victor
 
     private final PlayerState playerState;
 
+    /**
+     * Constructs a victory controller by injecting the necessary dependencies.
+     * Initializes the view and sets up the listener for handling victory screen interactions.
+     *
+     * @param metaController the meta controller for managing scene transitions and game flow
+     * @param playerState the player's state, including team and inventory
+     * @throws IOException if an error occurs during view initialization
+     */
     @Inject
     public VictoryController(IMetaController metaController, PlayerState playerState) throws IOException {
         super(metaController, new VictoryView());
@@ -26,6 +34,10 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         this.view.setListener(this);
     }
 
+    /**
+     * Initializes the victory screen by calculating XP rewards and updating Bugémon stats.
+     * Displays the earned XP and participation details for each Bugémon that fought.
+     */
     public void initVictoryScreen() {
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();
@@ -46,6 +58,12 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         this.view.displayStats(xpWon, bugemonLines);
     }
 
+    /**
+     * Continues the game after a victory by checking for level-ups and transitioning accordingly.
+     * If any Bugémon leveled up, handles level-up rewards; otherwise, proceeds with the game flow.
+     *
+     * @throws Exception if an error occurs during the continuation process
+     */
     public void continueGame() throws Exception {
         boolean hasABugemonLeveledUp = false;
         for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {

@@ -14,7 +14,7 @@ public class AttackService {
     private final AttackRepository attackRepository;
 
     @Inject
-    public AttackService(AttackRepository attackRepository) {
+    public AttackService(final AttackRepository attackRepository) {
         this.attackRepository = attackRepository;
     }
 
@@ -24,7 +24,7 @@ public class AttackService {
      * @param filePath URL pointing to the attacks JSON file
      * @return list of parsed attacks
      */
-    public List<Attack> getAllAttacks(URL filePath) {
+    public List<Attack> getAllAttacks(final URL filePath) {
         return attackRepository.findAll(filePath);
     }
 
@@ -34,7 +34,7 @@ public class AttackService {
      * @param filePath URL pointing to the attacks JSON file
      * @return randomly selected attack
      */
-    public Attack getRandomAttack(URL filePath) {
+    public Attack getRandomAttack(final URL filePath) {
         List<Attack> allAttacks = attackRepository.findAll(filePath);
         Random random = new Random();
         return allAttacks.get(random.nextInt(allAttacks.size()));
