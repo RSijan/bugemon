@@ -58,6 +58,17 @@ public class InventoryTest {
     }
 
     @Test
+    public void testAddGameObjectWithZeroOrNegativeDoesNothing() {
+        Inventory inventory = new Inventory();
+        GameObject potion = createPotion();
+
+        inventory.addGameObject(potion, 0);
+        inventory.addGameObject(potion, -5);
+
+        Assert.assertFalse(inventory.hasGameObject(potion));
+    }
+
+    @Test
     public void testRemoveGameObjectDecreasesQuantity() {
 
         Map<GameObject, Integer> map = new HashMap<>();
@@ -103,5 +114,31 @@ public class InventoryTest {
 
         Assert.assertFalse(inventory.hasGameObject(potion));
         //Assert.assertTrue(ally.getCurrentHP() > 70);
+    }
+
+    @Test
+    public void testUseGameObjectNotInInventoryDoesNothing() {
+        Inventory inventory = new Inventory();
+        GameObject potion = createPotion();
+
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+
+        ally.takeDamage(30);
+
+        inventory.useGameObject(potion, ally, null);
+
+        // pas de heal
+        Assert.assertEquals(70, ally.getCurrentHP());
+    }
+
+    @Test
+    public void testHasGameObjectAfterAddAndRemove() {
+        Inventory inventory = new Inventory();
+        GameObject potion = createPotion();
+
+        inventory.addGameObject(potion);
+        inventory.removeGameObject(potion);
+
+        Assert.assertFalse(inventory.hasGameObject(potion));
     }
 }

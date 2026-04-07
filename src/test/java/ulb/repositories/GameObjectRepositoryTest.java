@@ -28,6 +28,16 @@ public class GameObjectRepositoryTest {
     // ------------------------
 
     @Test
+    public void testInvalidJsonReturnsEmptyMap() throws Exception {
+        File file = createTempJson("invalid json");
+
+        Map<String, GameObject> objects =
+                gameObjectRepository.findAll(file.toURI().toURL());
+
+        assertTrue(objects.isEmpty());
+    }
+
+    @Test
     public void testParseGameObjects_basicObject() throws Exception {
         String json = "{\n" +
                 "  \"objets\": [\n" +
