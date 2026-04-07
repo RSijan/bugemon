@@ -17,7 +17,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import static ulb.config.Config.BUGEMON_LEVELUP_REWARDS_FXML_PATH;
+import ulb.config.Config;
 
 public class BugemonLevelUpRewardScreenView extends View implements Initializable {
 
@@ -45,7 +45,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      */
     @Inject
     public BugemonLevelUpRewardScreenView() throws IOException {
-        super(BUGEMON_LEVELUP_REWARDS_FXML_PATH);
+        super(Config.BUGEMON_LEVELUP_REWARDS_FXML_PATH);
         this.listener = null;
     }
 

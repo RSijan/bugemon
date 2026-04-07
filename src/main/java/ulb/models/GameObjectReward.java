@@ -10,7 +10,7 @@ import java.util.Objects;
 
 public class GameObjectReward extends Reward {
 
-    private static final GameObjectService gameObjectService = new GameObjectService(new GameObjectRepository());
+    private final GameObjectService gameObjectService = new GameObjectService(new GameObjectRepository());
     final GameObject object;
 
     /**
@@ -28,7 +28,7 @@ public class GameObjectReward extends Reward {
      *
      * @return a new Reward instance containing a random game object.
      */
-    public static Reward getRandom() {
+    public Reward getRandom() {
         // this is what java wants me to do
         // FIXME: Consider caching the parsed full item list Somewhere at least
         List<GameObject> itemList = new java.util.ArrayList<>(gameObjectService.getAllGameObjects(Objects.requireNonNull(GameObjectReward.class.getResource(Config.OBJECT_LIST_PATH))).values().stream().toList());

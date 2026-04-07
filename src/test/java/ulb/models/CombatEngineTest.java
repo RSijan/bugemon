@@ -1,11 +1,4 @@
 package ulb.models;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertEquals;
-
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -22,33 +15,32 @@ public class CombatEngineTest {
 
     @Test
     public void testIsCombatFinishedInitially(){
-        assertFalse("The combat should not be finished at start", testAutoCombat.isCombatFinished());
+        Assert.assertFalse("The combat should not be finished at start", testAutoCombat.isCombatFinished());
     }
-
 
     @Test
     public void testGetCombatResult(){
         CombatResult result = testAutoCombat.getCombatResult();
-        assertNull("Winning team should be null before combat ends", result.getWinningTeam());
-        assertNull("Losing team should be null before combat ends", result.getLosingTeam());
+        Assert.assertNull("Winning team should be null before combat ends", result.getWinningTeam());
+        Assert.assertNull("Losing team should be null before combat ends", result.getLosingTeam());
     }
 
     @Test
     public void testPickRandomAttackNullAttackerThrows() {
-        IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
+        IllegalStateException e = Assert.assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(null);
         });
-        assertTrue(e.getMessage().contains("l'attaquant est null"));
+        Assert.assertTrue(e.getMessage().contains("l'attaquant est null"));
     }
 
     @Test
     public void testPickRandomAttackNoMovesThrows() {
         Bugemon attacker = new Bugemon("NoMovesMon", 100, 20, 20, 20, Type.PYRO, "test_path.png");
 
-        IllegalStateException e = assertThrows(IllegalStateException.class, () -> {
+        IllegalStateException e = Assert.assertThrows(IllegalStateException.class, () -> {
             testAutoCombat.pickRandomAttack(attacker);
         });
-        assertTrue(e.getMessage().contains("n'a pas de capacités"));
+        Assert.assertTrue(e.getMessage().contains("n'a pas de capacités"));
     }
 
     @Test
@@ -58,10 +50,10 @@ public class CombatEngineTest {
         attacker.learnAttack(new Attack("attack2","Attack2", 20, Type.LITHO, new AttackEffect()));
         attacker.learnAttack(new Attack("attack3","Attack3", 30, Type.LITHO, new AttackEffect()));
 
-        MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> {
+        MoveSetFullException e = Assert.assertThrows(MoveSetFullException.class, () -> {
             attacker.learnAttack(new Attack("attack4","Attack4", 40, Type.LITHO, new AttackEffect()));
         });
-        assertTrue(e.getMessage().contains("has reached the limit of moves."));
+        Assert.assertTrue(e.getMessage().contains("has reached the limit of moves."));
     }
 
     @Test
@@ -72,9 +64,9 @@ public class CombatEngineTest {
 
         Attack picked = testAutoCombat.pickRandomAttack(attacker);
 
-        assertEquals("With one move only, pickRandomAttack should return it", "Splash", picked.getName());
-        assertEquals(1, picked.getPower());
-        assertEquals("Both attacks should be the same", onlyAttack, picked);
+        Assert.assertEquals("With one move only, pickRandomAttack should return it", "Splash", picked.getName());
+        Assert.assertEquals(1, picked.getPower());
+        Assert.assertEquals("Both attacks should be the same", onlyAttack, picked);
     }
 
     @Test
@@ -85,8 +77,8 @@ public class CombatEngineTest {
         testAutoCombat.setPlayerTeam(player);
         testAutoCombat.setEnemyTeam(enemy);
 
-        assertSame("Player team should be updated", player, testAutoCombat.getPlayerTeam());
-        assertSame("Enemy team should be updated", enemy, testAutoCombat.getEnemyTeam());
+        Assert.assertSame("Player team should be updated", player, testAutoCombat.getPlayerTeam());
+        Assert.assertSame("Enemy team should be updated", enemy, testAutoCombat.getEnemyTeam());
     }
 
     @Test

@@ -17,7 +17,7 @@ public class SpriteUtils {
      * @return a {@code List} of strings representing the URI of each found sprite.
      * @throws Exception if the resource path is invalid or the directory cannot be read.
      */
-    public static List<String> loadBugemonsSprites() throws Exception {
+    public List<String> loadBugemonsSprites() throws Exception {
         return loadBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH));
     }
 
@@ -33,7 +33,7 @@ public class SpriteUtils {
      * @return a {@code List} of strings representing the URI of each found {@code .png} file.
      * @throws Exception if the path cannot be converted to a URI or the directory stream fails.
      */
-    public static List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
+    public List<String> loadBugemonsSprites(URL resourcePath) throws Exception {
         Objects.requireNonNull(resourcePath);
         // needed in order to work when packaged as a jar file
         // https://stackoverflow.com/a/37730853/28911258
@@ -71,7 +71,7 @@ public class SpriteUtils {
      * @return a {@code List} of sprite URIs.
      * @throws Exception if the number of requested sprites exceeds the total available.
      */
-    public static List<String> getRandomBugemonsSprites(int count) throws Exception {
+    public List<String> getRandomBugemonsSprites(int count) throws Exception {
         return getRandomBugemonsSprites(SpriteUtils.class.getResource(Config.BUGEMON_SPRITES_PATH), count);
     }
 
@@ -84,7 +84,7 @@ public class SpriteUtils {
      * @return a {@code List} of sprite URIs.
      * @throws Exception if the required count is greater than the number of sprites found.
      */
-    public static List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
+    public List<String> getRandomBugemonsSprites(URL resourcePath, int count) throws Exception {
         List<String> allBugemons = loadBugemonsSprites(resourcePath);
         if (allBugemons.size() < count) {
             throw new Exception("Not enough sprites found. Required: " + count + ", Found: " + allBugemons.size());

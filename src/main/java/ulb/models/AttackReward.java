@@ -12,8 +12,9 @@ import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;
 
 public class AttackReward extends TargetedReward {
+    private static final Log LOG = new Log(AttackReward.class);
+    private final AttackService attackService = new AttackService(new AttackRepository());
 
-    private static final AttackService attackService = new AttackService(new AttackRepository());
     private final Attack attack;
     private int indexToReplace = -1;
 
@@ -34,7 +35,7 @@ public class AttackReward extends TargetedReward {
         if (indexToReplace != -1) {
             bugemon.replaceAttack(indexToReplace, attack);
         } else {
-            Log.warn("Index to replace not set in AttackReward");
+            LOG.warn("Index to replace not set in AttackReward");
         }
     }
 
@@ -55,7 +56,8 @@ public class AttackReward extends TargetedReward {
      */
     @Override
     public String getDesc() {
-        return "Apprend '" + attack.getName() + "' a un Bugemon de votre choix. C'est une attaque type " + attack.getType() + " de puissance " + attack.getPower();
+        return "Apprend '" + attack.getName() + "' a un Bugemon de votre choix. C'est une attaque type "
+                + attack.getType() + " de puissance " + attack.getPower();
     }
 
     /**
@@ -67,9 +69,9 @@ public class AttackReward extends TargetedReward {
     public Image getImage() {
         try {
             // Placeholder given we do not have actual images for moves
-            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream());
+            return new Image(Objects.requireNonNull(getClass().getResource(Config.BOULDAX_SPRITE_PATH)).openStream());
         } catch (IOException e) {
-            Log.error("Unable to load reward image", e);
+            LOG.error("Unable to load reward image", e);
             // swagever
             return null;
         }
@@ -80,10 +82,12 @@ public class AttackReward extends TargetedReward {
      *
      * @return A new instance of AttackReward with a randomized attack.
      */
-    public static Reward getRandom() {
-        Attack randomAttack = attackService.getRandomAttack(Objects.requireNonNull(AttackReward.class.getResource(ATTACKS_JSON_PATH)));
+    public Reward getRandom() {
+        Attack randomAttack = this.attackService.getRandomAttack(
+                Objects.requireNonNull(AttackReward.class.getResource(Config.ATTACKS_JSON_PATH)));
         return new AttackReward(randomAttack);
     }
+
 
     /**
      * Sets the index of the attack slot to be replaced on the target Bugemon.

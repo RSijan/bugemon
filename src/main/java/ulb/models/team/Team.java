@@ -10,8 +10,8 @@ import java.util.Random;
 import java.util.stream.Stream;
 
 public class Team {
-
-    private static final int CAPACITY = 6;
+    private static final Log LOG = new Log(Team.class);
+    private final int CAPACITY = 6;
     private String name;
     private List<Bugemon> members;
     private Bugemon activeBugemon;
@@ -36,12 +36,17 @@ public class Team {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean addBugemon(Bugemon b) {
+        /**
+         * @param A bugemon
+         * Adds a bugemon to the team
+         * @returns A boolean indicating if the bugemon has been successfully added or not
+         */
         if (members.size() >= CAPACITY) {
-            Log.warn("The team has reached max capacity!");
+            LOG.warn("The team has reached max capacity!");
             return false;
         }
         if (members.contains(b)) {
-            Log.warn("The same Bugemon can not be added twice!");
+            LOG.warn("The same Bugemon can not be added twice!");
             return false;
         }
         if (activeBugemon == null) {
@@ -59,8 +64,13 @@ public class Team {
      * @return true if the Bugémon was successfully removed, false otherwise
      */
     public boolean removeBugemon(Bugemon b) {
+        /**
+         * @param A bugemon
+         * Removes a bugemon from the team
+         * @returns A boolean indicating if the bugemon has been successfully removed or not
+         */
         if (!members.contains(b)) {
-            Log.warn("This Bugemon is not in the team!");
+            LOG.warn("This Bugemon is not in the team!");
             return false;
         }
         members.remove(b);
@@ -92,6 +102,11 @@ public class Team {
      * @return the new active Bugémon, or null if no alive Bugémons are available
      */
     public Bugemon switchToRandomAlive() {
+        /**
+         * @param A random seed
+         * Switch to a random bugemon alive upon the death of the active bugemon
+         * @returns A random alive bugemon, or null if all bugemons are dead
+         */
         if (!hasAliveBugemon()) {
             return null;
         }
@@ -175,6 +190,7 @@ public class Team {
     public List<Bugemon> getMembers() {
         return Collections.unmodifiableList(this.members);
     }
+
 
     /**
      * Retrieves the currently active Bugémon.

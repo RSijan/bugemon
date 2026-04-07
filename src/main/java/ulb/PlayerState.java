@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 @Singleton
 public class PlayerState {
-
+    private final static Log LOG = new Log(PlayerState.class);
     private final GameObjectService gameObjectService;
     private Coordinates position;
     private Inventory inventory;
@@ -41,7 +41,7 @@ public class PlayerState {
      * @param dy how many tiles the player should move down
      */
     public void move(int dx, int dy) {
-        Log.log("Player moved to : (" + dx + ", " + dy + ")");
+        LOG.log("Player moved to : (" + dx + ", " + dy + ")");
         move(new Coordinates(dx, dy));
     }
 
@@ -51,7 +51,7 @@ public class PlayerState {
      * @param delta motion vector
      */
     public void move(Coordinates delta) {
-        Log.log("Player moved to : (" + delta.x + ", " + delta.y + ")");
+        LOG.log("Player moved to : (" + delta.x + ", " + delta.y + ")");
         position = position.add(delta);
     }
 

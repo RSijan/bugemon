@@ -4,7 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import ulb.views.View;
 import java.io.IOException;
-import static ulb.config.Config.DEFEAT_SCREEN_FXML_PATH;
+import ulb.config.Config;
 
 public class DefeatView extends View {
 
@@ -19,7 +19,7 @@ public class DefeatView extends View {
      * @throws IOException if the FXML file for the defeat screen cannot be loaded.
      */
     public DefeatView() throws IOException {
-        super(DEFEAT_SCREEN_FXML_PATH);
+        super(Config.DEFEAT_SCREEN_FXML_PATH);
     }
 
     /**

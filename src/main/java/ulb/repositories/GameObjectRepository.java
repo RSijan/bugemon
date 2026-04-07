@@ -18,16 +18,16 @@ import java.util.Map;
 
 @Singleton
 public class GameObjectRepository {
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private final static Log LOG = new Log(GameObjectRepository.class);
+    private final ObjectMapper mapper = new ObjectMapper();
 
     /**
      * Maps an effect type string from the JSON (in French) to an {@link EffectType} enum.
      *
      * @param s the raw effect type string (e.g., "soin", "stat_modifier")
      * @return the corresponding {@code EffectType}
-     * @throws IllegalArgumentException if the provided string does not match a known type
      */
-    private static EffectType parseEffectType(String s) {
+    private EffectType parseEffectType(String s) {
         return switch (s) {
             case "soin" -> EffectType.HEAL;
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
@@ -41,9 +41,8 @@ public class GameObjectRepository {
      *
      * @param s the raw target string (e.g., "lanceur", "adversaire")
      * @return the corresponding {@code TargetType}
-     * @throws IllegalArgumentException if the provided string does not match a known target
      */
-    private static TargetType parseTargetType(String s) {
+    private TargetType parseTargetType(String s) {
         return switch (s) {
             case "lanceur" -> TargetType.SELF;
             case "adversaire" -> TargetType.ENEMY;
@@ -56,9 +55,8 @@ public class GameObjectRepository {
      *
      * @param s the raw stat string (e.g., "attaque", "defense")
      * @return the corresponding {@code Stat}
-     * @throws IllegalArgumentException if the provided string does not match a known statistic
      */
-    private static Stat parseStat(String s) {
+    private Stat parseStat(String s) {
         return switch (s) {
             case "attaque" -> Stat.ATTACK;
             case "defense" -> Stat.DEFENSE;
@@ -72,9 +70,8 @@ public class GameObjectRepository {
      *
      * @param s the raw duration string (e.g., "permanent")
      * @return the corresponding {@code EffectDuration}
-     * @throws IllegalArgumentException if the provided string does not match a known duration
      */
-    private static EffectDuration parseEffectDuration(String s) {
+    private EffectDuration parseEffectDuration(String s) {
         return switch (s) {
             case "permanent" -> EffectDuration.PERMANENT;
             default -> throw new IllegalArgumentException("Duree inconnue: " + s);
@@ -101,7 +98,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            Log.error("Unable to parse game objects from " + filePath, e);
+            LOG.error("Unable to parse game objects from " + filePath, e);
         }
 
         return objects;
@@ -129,7 +126,7 @@ public class GameObjectRepository {
             }
 
         } catch (IOException e) {
-            Log.error("Impossible de parser l'inventaire : " + filePath, e);
+            LOG.error("Impossible de parser l'inventaire : " + filePath, e);
         }
 
         return inventory;
@@ -202,7 +199,7 @@ public class GameObjectRepository {
         if (gameObject != null) {
             inventory.put(gameObject, quantity);
         } else {
-            Log.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
+            LOG.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
         }
     }
 }

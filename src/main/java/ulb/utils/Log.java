@@ -11,14 +11,12 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public final class Log {
-
+    private final String className;
     private static final Path LOG_FILE = Path.of("logs", "bugemon.log");
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    /**
-     * Private constructor to prevent instantiation of this utility class.
-     */
-    private Log() {
+    public Log(Class<?> clazz) {
+        this.className = clazz.getSimpleName();
     }
 
     /**
@@ -26,7 +24,7 @@ public final class Log {
      *
      * @param message the message to log
      */
-    public static void log(String message) {
+    public void log(String message) {
         write("INFO", message, null);
     }
 
@@ -35,17 +33,8 @@ public final class Log {
      *
      * @param message the warning details
      */
-    public static void warn(String message) {
+    public void warn(String message) {
         write("WARN", message, null);
-    }
-
-    /**
-     * Logs an error message.
-     *
-     * @param message the error description
-     */
-    public static void error(String message) {
-        write("ERROR", message, null);
     }
 
     /**
@@ -54,7 +43,7 @@ public final class Log {
      * @param message the error description
      * @param error   the exception or throwable to log
      */
-    public static void error(String message, Throwable error) {
+    public void error(String message, Throwable error) {
         write("ERROR", message, error);
     }
 
@@ -69,10 +58,15 @@ public final class Log {
      * @param message the message to record
      * @param error   an optional throwable whose stack trace will be appended if provided
      */
-    private static synchronized void write(String level, String message, Throwable error) {
+    private synchronized void write(String level, String message, Throwable error) {
         try {
             Files.createDirectories(LOG_FILE.getParent());
-            String line = String.format("%s | %s | %s%n", LocalDateTime.now().format(TIMESTAMP), level, message);
+            String line = String.format("%s | %s | [%s] | %s%n",
+                    LocalDateTime.now().format(TIMESTAMP),
+                    level,
+                    className,
+                    message
+            );
             Files.writeString(LOG_FILE, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             if (error != null) {
                 StringWriter stackTraceBuffer = new StringWriter();
