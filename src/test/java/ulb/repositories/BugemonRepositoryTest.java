@@ -1,5 +1,6 @@
 package ulb.repositories;
 
+import org.junit.Before;
 import org.junit.Test;
 import ulb.models.bugemon.Bugemon;
 
@@ -10,6 +11,12 @@ import static org.junit.Assert.*;
 public class BugemonRepositoryTest {
 
     private BugemonRepository repository;
+
+    @Before
+    public void setUp() {
+        AttackRepository attackRepository = new AttackRepository();
+        repository = new BugemonRepository(attackRepository);
+    }
 
     @Test
     public void testFindAllReturnsNonEmptyList() {

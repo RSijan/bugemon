@@ -23,10 +23,6 @@ public class GameObjectRepositoryTest {
         return tempFile;
     }
 
-    // ------------------------
-    // Tests parseGameObjects
-    // ------------------------
-
     @Test
     public void testInvalidJsonReturnsEmptyMap() throws Exception {
         File file = createTempJson("invalid json");
@@ -134,10 +130,6 @@ public class GameObjectRepositoryTest {
 
         assertEquals(2, objects.size());
     }
-
-    // ------------------------
-    // Tests parseStartingInventory
-    // ------------------------
 
     @Test
     public void testParseStartingInventory_basic() throws Exception {
