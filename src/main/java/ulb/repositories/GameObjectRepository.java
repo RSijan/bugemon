@@ -50,7 +50,7 @@ public class GameObjectRepository {
     /**
      * Maps a target type string from the JSON (in French) to a {@link TargetType} enum.
      *
-     * @param s the raw target string (e.g., "lanceur", "adversaire")
+     * @param s the raw target string ("lanceur", "adversaire")
      * @return the corresponding {@code TargetType}
      */
     private TargetType parseTargetType(final String s) {
@@ -64,7 +64,7 @@ public class GameObjectRepository {
     /**
      * Maps a statistic name string from the JSON (in French) to a {@link Stat} enum.
      *
-     * @param s the raw stat string (e.g., "attaque", "defense")
+     * @param s the raw stat string ("attaque", "defense")
      * @return the corresponding {@code Stat}
      */
     private Stat parseStat(final String s) {
@@ -77,9 +77,9 @@ public class GameObjectRepository {
     }
 
     /**
-     * Maps a duration string from the JSON (in French) to an {@link EffectDuration} enum.
+     * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
      *
-     * @param s the raw duration string (e.g., "permanent")
+     * @param s the raw duration string ("permanent")
      * @return the corresponding {@code EffectDuration}
      */
     private EffectDuration parseEffectDuration(final String s) {

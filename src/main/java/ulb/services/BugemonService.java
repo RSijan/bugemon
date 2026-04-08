@@ -8,6 +8,17 @@ import ulb.models.bugemon.Bugemon;
 import ulb.repositories.BugemonRepository;
 import java.util.List;
 
+/**
+ * Service class providing the business logic for managing Bugémons and their lifecycle.
+ * <p>
+ * This class acts as an intermediary between the application controllers and the
+ * {@link BugemonRepository}. It exposes methods to retrieve the complete "Bugedex"
+ * list, perform validation checks for unique Bugémon names, and handle the
+ * registration of new, custom Bugémons into the game's persistence layer.
+ * As a {@link Singleton}, it ensures a consistent point of access for Bugémon
+ * data throughout the application.
+ * </p>
+ */
 @Singleton
 public class BugemonService {
 

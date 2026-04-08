@@ -7,6 +7,16 @@ import ulb.repositories.GameObjectRepository;
 import java.net.URL;
 import java.util.Map;
 
+/**
+ * Service class that handles the business logic for items and player resource initialization.
+ * <p>
+ * This class coordinates access to item data by interfacing with the {@link GameObjectRepository}.
+ * It provides high-level methods to fetch the complete registry of {@link GameObject} instances
+ * and facilitates the setup of the player's initial inventory. By acting as a service layer,
+ * it abstracts the underlying data parsing and retrieval logic, offering a clean interface
+ * for the application to manage consumable assets and their starting distributions.
+ * </p>
+ */
 @Singleton
 public class GameObjectService {
 

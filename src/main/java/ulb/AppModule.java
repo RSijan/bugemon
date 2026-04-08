@@ -31,7 +31,7 @@ public class AppModule extends AbstractModule {
      * This logic separates two cases:
      * <ul>
      * <li>If stage is not null, we are running as a normal application with a stage to draw to.</li>
-     * <li>If stage is null, we are running headless (e.g., for tests) and will provide null.</li>
+     * <li>If stage is null, we are running headless (for tests) and will provide null.</li>
      * </ul>
      * </p>
      */

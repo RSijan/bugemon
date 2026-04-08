@@ -9,6 +9,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Utility class responsible for discovering and loading visual assets from the application resources.
+ * <p>
+ * This class provides methods to scan the file system or the internal JAR structure for
+ * Bugémon sprites. It specifically handles the technical complexities of URI resolution
+ * when the application is packaged as an executable JAR, ensuring that asset discovery
+ * remains consistent across different environments. Additionally, it offers utility
+ * functions for selecting randomized subsets of sprites, which is useful for populating
+ * dynamic menus or generating diverse enemy appearances.
+ * </p>
+ */
 public class SpriteUtils {
 
     /**

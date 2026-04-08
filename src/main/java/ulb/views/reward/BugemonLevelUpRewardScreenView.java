@@ -19,6 +19,16 @@ import java.util.ResourceBundle;
 
 import ulb.config.Config;
 
+/**
+ * View class responsible for displaying the reward selection interface when a Bugémon levels up.
+ * <p>
+ * This class serves as the UI controller for the level-up bonus screen, presenting the
+ * player with three distinct reward options (such as stat boosts or new moves).
+ * It handles the dynamic formatting of reward data into human-readable text, displays
+ * the leveling Bugémon's visual asset, and utilizes a listener pattern to relay
+ * the player's choice back to the reward application logic.
+ * </p>
+ */
 public class BugemonLevelUpRewardScreenView extends View implements Initializable {
 
     private Listener listener;

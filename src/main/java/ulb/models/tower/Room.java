@@ -6,7 +6,7 @@ import ulb.models.team.Team;
  * Abstract representation of a room in the tower.
  *
  * <p>A room defines a step in the player's progression through a floor.
- * Each specific type of room (e.g., combat, reward, boss) implements
+ * Each specific type of room (combat, reward, boss) implements
  * its own behavior through {@link #doRoomActivity()}.
  *
  * <p>This class provides a common interface for all room types, allowing

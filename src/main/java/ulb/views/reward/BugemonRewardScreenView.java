@@ -14,6 +14,17 @@ import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import ulb.config.Config;
 
+/**
+ * View class responsible for the targeted assignment of rewards to specific Bugémons.
+ * <p>
+ * This class provides a selection interface (using a {@link javafx.scene.control.ChoiceBox})
+ * that allows players to choose which Bugémon in their possession should receive a
+ * particular {@link TargetedReward}. It manages the synchronization between the
+ * selection state and the UI's confirmation button, ensuring a valid target is
+ * chosen before proceeding. The class relies on a listener interface to bridge
+ * the UI selection with the underlying game state and persistence logic.
+ * </p>
+ */
 public class BugemonRewardScreenView extends View implements Initializable {
 
     private Listener listener;

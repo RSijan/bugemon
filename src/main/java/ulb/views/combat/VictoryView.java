@@ -10,6 +10,16 @@ import java.io.IOException;
 
 import ulb.config.Config;
 
+/**
+ * View class responsible for displaying the post-combat victory results and rewards.
+ * <p>
+ * This class serves as the UI controller for the victory screen, presenting summarized
+ * battle statistics such as total experience points earned and individual Bugémon
+ * performance. It dynamically populates the interface with data provided by the
+ * combat engine and utilizes a listener pattern to notify the application when
+ * the player is ready to transition back to the main game flow.
+ * </p>
+ */
 public class VictoryView extends View {
 
     private Listener listener;

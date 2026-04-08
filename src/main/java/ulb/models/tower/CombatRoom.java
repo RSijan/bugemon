@@ -16,7 +16,7 @@ import java.util.List;
  * before entering the room.
  *
  * <p>This class defines the default behavior for combat encounters.
- * Specialized rooms (e.g., boss rooms) may extend and customize this behavior.
+ * Specialized rooms (boss rooms) may extend and customize this behavior.
  */
 public class CombatRoom extends Room {
 

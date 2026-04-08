@@ -91,7 +91,7 @@ public class AttackRepository {
     /**
      * Maps a target string from the JSON (in French) to a {@link TargetType} enum.
      *
-     * @param targetStr the raw target string (e.g., "adversaire", "lanceur")
+     * @param targetStr the raw target string ("adversaire", "lanceur")
      * @return the corresponding {@code TargetType}, defaulting to {@code ENEMY} if unknown
      */
     private TargetType parseTargetType(final String targetStr) {
@@ -106,7 +106,7 @@ public class AttackRepository {
     /**
      * Maps an effect type string from the JSON to an {@link EffectType} enum.
      *
-     * @param effectTypeStr the raw effect type string (e.g., "stat_modifier", "soin")
+     * @param effectTypeStr the raw effect type string ("stat_modifier", "soin")
      * @return the corresponding {@code EffectType}, defaulting to {@code STAT_MODIFIER}
      */
     private EffectType parseEffectType(final String effectTypeStr) {
