@@ -47,14 +47,6 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
         this.view.setListener(this);
     }
 
-    public TargetedReward getReward() {
-        return reward;
-    }
-
-    public void setReward(TargetedReward reward) {
-        this.reward = reward;
-    }
-
     /**
      * Handles the selection of a Bugémon to apply the reward to.
      * If the reward is an attack, transitions to the replace attack screen;
