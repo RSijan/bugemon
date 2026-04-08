@@ -12,6 +12,16 @@ import java.util.Objects;
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;
 
+/**
+ * Model representing a reward that grants a new move to a specific Bugémon.
+ * <p>
+ * This class extends {@link TargetedReward} and encapsulates the logic for
+ * modifying a Bugémon's moveset. It stores a specific {@link Attack} and
+ * requires an index to be set (usually via a UI controller) before application
+ * to determine which existing move should be overwritten. It also utilizes
+ * {@link AttackService} to facilitate the generation of randomized rewards.
+ * </p>
+ */
 public class AttackReward extends TargetedReward {
     private static final Log LOG = new Log(AttackReward.class);
     private final AttackService attackService = new AttackService(new AttackRepository());
