@@ -5,6 +5,17 @@ import ulb.models.bugemon.Bugemon;
 
 import java.util.Objects;
 
+/**
+ * Model class representing a usable item or consumable within the game world.
+ * <p>
+ * This class encapsulates all metadata associated with an item, including its
+ * visual representation (sprite), descriptive text, and a unique identifier
+ * for inventory management. Most importantly, it links the object to a
+ * {@link GameObjectEffect}, allowing the item to modify the state of Bugémons
+ * (such as healing allies or debuffing enemies) when utilized during combat
+ * or exploration.
+ * </p>
+ */
 public class GameObject {
     private final String id;
     private final String name;
