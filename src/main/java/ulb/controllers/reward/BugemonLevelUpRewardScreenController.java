@@ -13,6 +13,15 @@ import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
 import java.util.*;
 
+/**
+ * Controller responsible for managing the level-up reward flow for Bugémons.
+ * <p>
+ * This class identifies all team members that have leveled up, queues them,
+ * and presents the player with a selection of randomized stat-based rewards
+ * for each Bugémon in sequence. It handles the logic for generating reward
+ * combinations and applying them to the Bugémon's permanent statistics.
+ * </p>
+ */
 @Singleton
 public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> implements BugemonLevelUpRewardScreenView.Listener {
 
