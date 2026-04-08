@@ -7,6 +7,13 @@ import ulb.controllers.IMetaController;
 import ulb.views.combat.DefeatView;
 import java.io.IOException;
 
+/**
+ * Controller responsible for managing the defeat screen after a combat loss.
+ * <p>
+ * This controller handles the user's decision to proceed after being defeated,
+ * triggering the necessary transitions through the {@link IMetaController}.
+ * </p>
+ */
 @Singleton
 public class DefeatController extends Controller<DefeatView> implements DefeatView.Listener {
 
