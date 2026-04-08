@@ -13,6 +13,16 @@ import ulb.views.reward.BugemonRewardScreenView;
 import java.io.IOException;
 import java.util.stream.Stream;
 
+/**
+ * Controller responsible for the screen where a player assigns a specific reward
+ * to a member of their team.
+ * <p>
+ * This controller manages the logic for "targeted" rewards—items or bonuses that
+ * require the player to choose a recipient Bugémon. It specifically handles the
+ * branch in logic where if a reward is an {@link AttackReward}, it delegates to the
+ * {@link ReplaceAttackScreenController} to manage the moveset replacement process.
+ * </p>
+ */
 @Singleton
 public class BugemonRewardScreenController extends Controller<BugemonRewardScreenView> implements BugemonRewardScreenView.Listener {
 
