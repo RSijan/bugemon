@@ -18,6 +18,16 @@ import ulb.views.tower.TowerFloorView;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller responsible for managing player navigation and interaction within a tower floor.
+ * <p>
+ * This class coordinates the exploration of the procedural dungeon grid. It handles
+ * movement logic based on branch accessibility, manages the "Fog of War" by toggling
+ * cell visibility, and triggers room-specific events such as combat encounters or
+ * reward distributions. It also maintains the visual state of the grid, including
+ * drawing connection lines between rooms and animating the player's progression.
+ * </p>
+ */
 public class TowerFloorController extends Controller<TowerFloorView> {
     private final PlayerState playerState;
     private final FloorRewardScreenController floorRewardScreenController;
