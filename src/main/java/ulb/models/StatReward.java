@@ -10,6 +10,17 @@ import java.util.Objects;
 import java.util.Random;
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
+/**
+ * Model representing a permanent attribute enhancement for a specific Bugémon.
+ * <p>
+ * This class extends {@link TargetedReward} and encapsulates the logic for
+ * boosting a Bugémon's base statistics, such as Health Points, Attack, Defense,
+ * or Initiative. It handles the mapping between the internal {@code Statistic}
+ * enum and the core {@link Bugemon} stat modification methods, while also
+ * providing functionality to generate randomized stat bonuses based on
+ * global configuration limits.
+ * </p>
+ */
 public class StatReward extends TargetedReward {
 
     Statistic stat;
