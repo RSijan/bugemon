@@ -13,6 +13,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * Controller responsible for managing the team selection process before starting a game.
+ * <p>
+ * It acts as the intermediary between the {@link TeamManagementView} and the
+ * {@link BugemonSelector} model. This controller handles the logic for adding or
+ * removing Bugémons from a temporary selection and eventually committing that
+ * selection to the {@link PlayerState} when the team is confirmed.
+ * </p>
+ */
 @Singleton
 public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener {
 
