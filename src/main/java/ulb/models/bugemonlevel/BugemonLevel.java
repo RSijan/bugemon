@@ -1,5 +1,14 @@
 package ulb.models.bugemonlevel;
 
+/**
+ * Model class responsible for managing the experience (XP) and level progression of a Bugémon.
+ * <p>
+ * This class handles the logic for calculating XP gains from battles, determining level-up
+ * thresholds, and maintaining the state of a Bugémon's current growth. It uses a linear
+ * progression formula for level requirements and supports scaling XP rewards based on
+ * dungeon depth, encounter difficulty (bosses), and team participation.
+ * </p>
+ */
 public class BugemonLevel {
 
     private int level;
