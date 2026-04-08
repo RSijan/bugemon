@@ -4,6 +4,17 @@ import ulb.models.bugemon.Bugemon;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Model class responsible for managing the player's collection of items.
+ * <p>
+ * This class uses a mapping system to track {@link GameObject} instances and
+ * their respective quantities, effectively functioning as a stackable item
+ * container. It provides the core logic for acquiring, consuming, and
+ * auditing resources, including the execution of item effects on combatants
+ * through the {@code useGameObject} method, which handles both effect
+ * application and subsequent inventory depletion.
+ * </p>
+ */
 public class Inventory {
 
     private final Map<GameObject, Integer> inventory;
