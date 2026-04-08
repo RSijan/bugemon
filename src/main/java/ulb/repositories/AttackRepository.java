@@ -158,7 +158,7 @@ public class AttackRepository {
         try {
             return Integer.parseInt(durationText.split("_")[0]);
         } catch (Exception e) {
-            Log.error("Error while parsing duration from " + effectNode.get("duree"), e);
+            LOG.error("Error while parsing duration from " + effectNode.get("duree"), e);
             return 1;
         }
     }

@@ -35,8 +35,6 @@ public interface IMetaController {
 
     void onCombatFinished(boolean playerWon);
 
-    boolean playerWonLastCombat();
-
     void playerWonGame();
 
     void handleBugemonLevelUpRewards();

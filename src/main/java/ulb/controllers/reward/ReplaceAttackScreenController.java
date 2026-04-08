@@ -101,15 +101,4 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
     public void setTargetedBugemon(Bugemon targetedBugemon) {
         this.targetedBugemon = targetedBugemon;
     }
-
-    public void onReplace(Attack attackToReplace) {
-        if (reward instanceof AttackReward && targetedBugemon != null) {
-            int index = targetedBugemon.getMoveSet().indexOf(attackToReplace);
-            if (index != -1) {
-                ((AttackReward) reward).setIndexToReplace(index);
-                reward.apply(targetedBugemon);
-                metaController.nextStep();
-            }
-        }
-    }
 }

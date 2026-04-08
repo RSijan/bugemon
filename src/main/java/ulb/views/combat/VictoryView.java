@@ -86,9 +86,7 @@ public class VictoryView extends View {
     public interface Listener {
             /**
              * Triggered when the player chooses to continue after viewing the victory results.
-             *
-             * @throws Exception if an error occurs during the transition logic.
              */
-            void continueGame() throws Exception;
+            void continueGame();
     }
 }
