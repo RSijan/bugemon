@@ -4,6 +4,16 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import java.util.Random;
 
+/**
+ * Utility class responsible for computing the numerical results of a combat encounter.
+ * <p>
+ * This class encapsulates the game's combat formula, aggregating variables from
+ * the attacker (attack stats), the defender (defense stats and elemental type),
+ * and the specific move used (base power). It calculates the final health point
+ * reduction by applying modifiers for type effectiveness and randomized
+ * critical hits.
+ * </p>
+ */
 public class DamageCalculator {
 
     private final float BONUS_FACTOR_DAMAGE = 1.5f;
