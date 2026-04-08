@@ -8,6 +8,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Model representing a reward that grants a specific item to the player's inventory.
+ * <p>
+ * This class extends the base {@link Reward} and wraps a {@link GameObject}
+ * (such as a potion or a buff item). It handles the logic for randomly selecting
+ * an item from the game's data files using {@link GameObjectService} and provides
+ * the necessary metadata for displaying the reward in the UI, including its
+ * descriptive text and visual icon.
+ * </p>
+ */
 public class GameObjectReward extends Reward {
 
     private final GameObjectService gameObjectService = new GameObjectService(new GameObjectRepository());
