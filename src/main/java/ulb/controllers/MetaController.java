@@ -18,6 +18,17 @@ import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
 import ulb.models.tower.Room;
 
+/**
+ * Concrete implementation of the {@link IMetaController} interface.
+ * <p>
+ * This class functions as the central navigation authority of the application,
+ * holding references to all specific scene controllers. It manages the lifecycle
+ * of the primary JavaFX Stage and orchestrates transitions between screens by
+ * mapping {@link Scenes} enums to their respective controller show methods.
+ * As a {@link Singleton}, it ensures a single point of control for the game's
+ * high-level flow and state transitions.
+ * </p>
+ */
 @Singleton
 public class MetaController implements IMetaController {
 
