@@ -12,6 +12,15 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Repository class responsible for loading and parsing attack data from external resources.
+ * <p>
+ * This class serves as the data access layer for {@link Attack} entities, using the Jackson
+ * library to deserialize JSON files into Java objects. It includes specialized parsing
+ * logic to translate French localized strings from the configuration files (targets,
+ * stats, and durations) into the application's internal enums and models.
+ * </p>
+ */
 @Singleton
 public class AttackRepository {
     private static final Log LOG = new Log(AttackRepository.class);
