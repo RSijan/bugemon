@@ -4,6 +4,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.config.Config;
 
 import java.io.IOException;
@@ -11,10 +13,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class SpriteUtils {
 
@@ -78,5 +77,9 @@ public class SpriteUtils {
         Color color = Color.color(254, 0, 220, 100);
         pixelWriter.setColor(0, 0, color);
         return writableImage;
+    }
+
+    public static @NonNull Image orPlaceholder(@Nullable Image image) {
+        return Objects.requireNonNullElseGet(image, SpriteUtils::generatePlaceholderSprite);
     }
 }

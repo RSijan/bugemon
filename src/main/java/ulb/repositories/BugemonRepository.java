@@ -10,6 +10,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import ulb.config.Config;
 import ulb.exceptions.BugemonNameUsedException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -141,7 +142,7 @@ public class BugemonRepository {
         );
     }
 
-    private void applyAttacks(Bugemon bugemon, JSONArray attacksJson, Map<String, Attack> allAttacks) {
+    private void applyAttacks(Bugemon bugemon, JSONArray attacksJson, Map<String, Attack> allAttacks) throws MoveSetFullException {
         for (int j = 0; j < attacksJson.length(); j++) {
             String attackId = attacksJson.getString(j);
             Attack attack = allAttacks.get(attackId);
@@ -151,11 +152,7 @@ public class BugemonRepository {
                 continue;
             }
 
-            try {
-                bugemon.learnAttack(attack);
-            } catch (Exception e) {
-                Log.error("Impossible d'apprendre l'attaque", e);
-            }
+            bugemon.learnAttack(attack);
         }
     }
 

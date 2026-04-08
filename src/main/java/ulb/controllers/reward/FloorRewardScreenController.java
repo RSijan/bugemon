@@ -28,7 +28,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         this.view.setListener(this);
     }
 
-    public void setRewards(List<Reward> rewards) throws IOException {
+    public void setRewards(List<Reward> rewards) {
         this.rewards = rewards;
         view.setRewards(rewards);
     }

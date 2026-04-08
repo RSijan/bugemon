@@ -224,16 +224,10 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             return;
 
         isMoving = true;
-        view.animatePlayerMove(from, target, () -> {
-            try {
-                finishMove(target);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        view.animatePlayerMove(from, target, () -> finishMove(target));
     }
 
-    private void finishMove(Coordinates target) throws IOException {
+    private void finishMove(Coordinates target) {
         FloorGridCell cell = floor.getCell(target);
 
         if (cell.getRoomType() != RoomType.START) {
@@ -250,7 +244,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         isMoving = false;
     }
 
-    private void handleRoomAfterArrival(Coordinates target) throws IOException {
+    private void handleRoomAfterArrival(Coordinates target) {
         Room room = floor.getRoom(target);
         if (room == null || room.isCompleted())
             return;

@@ -1,6 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
@@ -53,8 +54,13 @@ public class AttackReward extends TargetedReward {
     }
 
     @Override
-    public Image getImage() throws IOException {
-        return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
+    public @Nullable Image getImage() {
+        try {
+            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
+        } catch (IOException e) {
+            Log.error("Impossible de charger l'image: ", e);
+            return null;
+        }
     }
 
     public Attack getAttack() {
