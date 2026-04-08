@@ -24,6 +24,8 @@ public class Config {
 
     public static final String BUGEMON_LEVELUP_REWARDS_FXML_PATH = "/ulb/views/BugemonLevelUpRewards.fxml";
 
+    public static final String SKILL_TREE_SCREEN_FXML_PATH = "/ulb/views/SkillTreeScreen.fxml";
+
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
 

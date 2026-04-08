@@ -13,6 +13,7 @@ import ulb.controllers.reward.BugemonLevelUpRewardScreenController;
 import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
+import ulb.controllers.skilltree.SkillTreeController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
@@ -33,6 +34,7 @@ public class MetaController implements IMetaController {
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
     private final DefeatController defeatController;
+    private final SkillTreeController skillTreeController;
 
     /**
      * Constructs a meta controller by injecting the necessary dependencies.
@@ -52,7 +54,7 @@ public class MetaController implements IMetaController {
      * @param bugemonLevelUpRewardScreenController the controller for level-up reward screens
      */
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController, SkillTreeController skillTreeController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -66,6 +68,7 @@ public class MetaController implements IMetaController {
         this.victoryController = victoryController;
         this.defeatController = defeatController;
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
+        this.skillTreeController = skillTreeController;
     }
 
     /**
@@ -102,6 +105,8 @@ public class MetaController implements IMetaController {
                 this.defeatController.show(this.stage);
             case Scenes.BUGEMON_LEVELUP_REWARD ->
                 this.bugemonLevelUpRewardScreenController.show(this.stage);
+            case Scenes.SKILL_TREE_SCREEN ->
+                this.skillTreeController.show(this.stage);
             default ->
                 throw new IllegalArgumentException("Invalid scene");
         }
