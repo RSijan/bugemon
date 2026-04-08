@@ -12,8 +12,14 @@ import java.util.List;
 import java.util.ResourceBundle;
 import ulb.config.Config;
 
-// Set les labels selon les rewards
-// Set les images qui vont avec
+/**
+ * View responsible for displaying a selection of three potential rewards to the player
+ * after completing a floor.
+ * <p>
+ * This screen updates labels and images dynamically based on the provided rewards
+ * and notifies a listener when a choice is made.
+ * </p>
+ */
 public class FloorRewardSelectionScreenView extends View implements Initializable {
 
     private Listener listener;
@@ -45,36 +51,73 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     @FXML
     private Label reward3Desc;
 
+    /**
+     * Constructs the floor reward selection view by loading the FXML layout.
+     *
+     * @throws IOException if the FXML resource cannot be loaded.
+     */
     public FloorRewardSelectionScreenView() throws IOException {
         super(Config.REWARD_SELECTION_SCREEN_FXML_PATH);
         this.listener = null;
     }
 
+    /**
+     * Event handler triggered when the first reward option is chosen.
+     *
+     * @throws Exception if the listener fails to process the selection.
+     */
     public void reward1Choosen() throws Exception {
         listener.chooseReward(0);
     }
 
+    /**
+     * Event handler triggered when the second reward option is chosen.
+     *
+     * @throws Exception if the listener fails to process the selection.
+     */
     public void reward2Choosen() throws Exception {
         listener.chooseReward(1);
     }
 
+    /**
+     * Event handler triggered when the third reward option is chosen.
+     *
+     * @throws Exception if the listener fails to process the selection.
+     */
     public void reward3Choosen() throws Exception {
         listener.chooseReward(2);
     }
+
 
     @Override
     protected String getTitle() {
         return "Choisissez une récompense.";
     }
 
+    /**
+     * Initializes the controller class. Required by {@link Initializable}.
+     *
+     * @param url            The location used to resolve relative paths for the root object.
+     * @param resourceBundle The resources used to localize the root object.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
     }
+
 
     public void setListener(Listener listener) {
         this.listener = listener;
     }
 
+    /**
+     * Updates the UI components with the data from the provided list of rewards.
+     * <p>
+     * This method expects exactly three rewards. It populates the names,
+     * descriptions, and images for each option.
+     * </p>
+     *
+     * @param rewards A list containing exactly 3 {@link Reward} objects.
+     */
     public void setRewards(List<Reward> rewards) {
         try {
             if (rewards.size() != 3) {
