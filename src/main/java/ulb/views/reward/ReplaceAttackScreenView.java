@@ -14,6 +14,13 @@ import java.util.ResourceBundle;
 
 import ulb.config.Config;
 
+/**
+ * View responsible for the screen where a player chooses an existing attack to be replaced.
+ * <p>
+ * This view is typically used when a Bugemon learns a new attack but already has a full
+ * moveset. It provides a {@link ChoiceBox} to select the attack to discard.
+ * </p>
+ */
 public class ReplaceAttackScreenView extends View implements Initializable {
 
     @FXML
@@ -24,6 +31,15 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     private Listener listener;
 
+    /**
+     * Constructs the attack replacement view and initializes the button behavior.
+     * <p>
+     * The replace button triggers the {@code onReplace} callback of the listener
+     * using the currently selected attack from the choice box.
+     * </p>
+     *
+     * @throws IOException if the FXML resource for the replacement screen cannot be loaded.
+     */
     public ReplaceAttackScreenView() throws IOException {
         super(Config.REPLACE_ATTACK_SCREEN_FXML_PATH);
         this.listener = null;
@@ -39,6 +55,13 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         });
     }
 
+    /**
+     * Populates the choice box with the current moveset of the targeted Bugemon.
+     * <p>
+     * Clears existing items first and only adds new ones if a valid listener
+     * and Bugemon are available.
+     * </p>
+     */
     public void loadData() {
         attackChoiceBox.getItems().clear();
         if (listener != null && listener.getTargetedBugemon() != null) {
@@ -46,6 +69,16 @@ public class ReplaceAttackScreenView extends View implements Initializable {
         }
     }
 
+    /**
+     * Initializes the controller logic.
+     * <p>
+     * Adds a listener to the selection model to ensure the replacement button
+     * is only enabled when an attack is actually selected.
+     * </p>
+     *
+     * @param url            The location used to resolve relative paths for the root object.
+     * @param resourceBundle The resources used to localize the root object.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         attackChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
@@ -64,8 +97,19 @@ public class ReplaceAttackScreenView extends View implements Initializable {
 
     public interface Listener {
 
+        /**
+         * Triggered when the user confirms which attack they want to replace.
+         *
+         * @param selectedAttack the existing attack to be removed.
+         * @throws Exception if the replacement logic encounters an error.
+         */
         void onReplace(Attack selectedAttack) throws Exception;
 
+        /**
+         * Retrieves the Bugemon that is currently undergoing the move replacement.
+         *
+         * @return the {@link Bugemon} target.
+         */
         Bugemon getTargetedBugemon();
     }
 }
