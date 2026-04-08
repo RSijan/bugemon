@@ -18,6 +18,17 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 
+/**
+ * Repository class responsible for the persistence and retrieval of Bugémon data.
+ * <p>
+ * This class handles CRUD operations (specifically Read and Create) for {@link Bugemon} entities
+ * by interfacing with a JSON-based flat-file database. It manages the complex deserialization
+ * process, which includes rebuilding Bugémon stats and linking them to their respective
+ * {@link Attack} objects via the {@link AttackRepository}. Additionally, it ensures data
+ * integrity by validating name uniqueness before saving new custom-created Bugémons to
+ * the permanent storage.
+ * </p>
+ */
 @Singleton
 public class BugemonRepository {
     private final static Log LOG = new Log(BugemonRepository.class);
