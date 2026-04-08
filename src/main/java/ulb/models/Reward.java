@@ -1,8 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
-
-import java.io.IOException;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
  * Represents a generic reward that can be granted to a player.
@@ -13,5 +12,5 @@ public abstract class Reward {
     public abstract String getName();
     public abstract String getDesc();
 
-    public abstract Image getImage() throws IOException;
+    public abstract @Nullable Image getImage();
 }

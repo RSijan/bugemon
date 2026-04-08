@@ -10,6 +10,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import ulb.config.Config;
 import ulb.exceptions.BugemonNameUsedException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -159,7 +160,7 @@ public class BugemonRepository {
      * @param attacksJson a {@code JSONArray} of attack ID strings.
      * @param allAttacks  a map of all known attacks for looking up IDs.
      */
-    private void applyAttacks(final Bugemon bugemon, final JSONArray attacksJson, final Map<String, Attack> allAttacks) {
+    private void applyAttacks(final Bugemon bugemon, final JSONArray attacksJson, final Map<String, Attack> allAttacks) throws MoveSetFullException {
         for (int j = 0; j < attacksJson.length(); j++) {
             final String attackId = attacksJson.getString(j);
             final Attack attack = allAttacks.get(attackId);
@@ -167,11 +168,8 @@ public class BugemonRepository {
                 LOG.warn("Attaque inconnue dans le JSON : " + attackId);
                 continue;
             }
-            try {
-                bugemon.learnAttack(attack);
-            } catch (Exception e) {
-                LOG.error("Impossible d'apprendre l'attaque", e);
-            }
+
+            bugemon.learnAttack(attack);
         }
     }
 

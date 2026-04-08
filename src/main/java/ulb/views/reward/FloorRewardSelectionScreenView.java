@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import ulb.models.Reward;
+import ulb.utils.SpriteUtils;
 import ulb.views.View;
 import java.io.IOException;
 import java.net.URL;
@@ -109,14 +110,14 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
      *
      * @param rewards A list containing exactly 3 {@link Reward} objects.
      */
-    public void setRewards(List<Reward> rewards) throws IOException {
+    public void setRewards(List<Reward> rewards) {
         if (rewards.size() != 3) {
             throw new IllegalArgumentException("Reward count is not 3.");
         }
 
-        rewardImage1.setImage(rewards.get(0).getImage());
-        rewardImage2.setImage(rewards.get(1).getImage());
-        rewardImage3.setImage(rewards.get(2).getImage());
+        rewardImage1.setImage(SpriteUtils.orPlaceholder(rewards.get(0).getImage()));
+        rewardImage2.setImage(SpriteUtils.orPlaceholder(rewards.get(1).getImage()));
+        rewardImage3.setImage(SpriteUtils.orPlaceholder(rewards.get(2).getImage()));
 
         reward1Name.setText(rewards.get(0).getName());
         reward2Name.setText(rewards.get(1).getName());
@@ -140,7 +141,6 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
     }
 
     public interface Listener {
-
         void chooseReward(int i);
     }
 }

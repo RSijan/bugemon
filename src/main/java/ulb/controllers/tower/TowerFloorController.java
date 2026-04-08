@@ -273,17 +273,6 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             return;
 
         isMoving = true;
-        view.animatePlayerMove(from, target, () -> {
-            try {
-                finishMove(target);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
-    }
-
-    private void finishMove(Coordinates target) throws IOException {
-        FloorGridCell cell = floor.getCell(target);
         view.animatePlayerMove(from, target, () -> finishMove(target));
     }
 
@@ -310,12 +299,13 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         isMoving = false;
     }
 
+
     /**
      * Handles the activities that occur after arriving at a room, such as starting combat or displaying rewards.
      *
      * @param target the coordinates of the arrived room
      */
-    private void handleRoomAfterArrival(Coordinates target) throws IOException {
+    private void handleRoomAfterArrival(Coordinates target) {
         Room room = floor.getRoom(target);
         if (room == null || room.isCompleted())
             return;
