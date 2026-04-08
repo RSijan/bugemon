@@ -14,6 +14,16 @@ import ulb.views.reward.FloorRewardSelectionScreenView;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller responsible for the floor completion reward selection screen.
+ * <p>
+ * This class manages the logic for choosing between multiple rewards at the end of a floor.
+ * It determines whether a selected reward can be applied directly to the player's
+ * inventory (in the case of a {@link GameObjectReward}) or if it requires further
+ * interaction via the {@link BugemonRewardScreenController} (in the case of a
+ * {@link TargetedReward}).
+ * </p>
+ */
 @Singleton
 public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> implements FloorRewardSelectionScreenView.Listener {
     final PlayerState playerState;
