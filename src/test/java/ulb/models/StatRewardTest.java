@@ -2,6 +2,7 @@ package ulb.models;
 
 import org.junit.Assert;
 import org.junit.Test;
+import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 
 public class StatRewardTest {
@@ -14,7 +15,7 @@ public class StatRewardTest {
     public void testApplyHPReward() {
         Bugemon bugemon = createBugemon();
         int initialMaxHP = bugemon.getMaxHP();
-        StatReward reward = new StatReward(StatReward.Statistic.HP, 20);
+        StatReward reward = new StatReward(Stat.HP, 20);
 
         reward.apply(bugemon);
 
@@ -25,7 +26,7 @@ public class StatRewardTest {
     public void testApplyAttackReward() {
         Bugemon bugemon = createBugemon();
         int initialAttack = bugemon.getAttack();
-        StatReward reward = new StatReward(StatReward.Statistic.ATTACK, 10);
+        StatReward reward = new StatReward(Stat.ATTACK, 10);
 
         reward.apply(bugemon);
 
@@ -37,7 +38,7 @@ public class StatRewardTest {
     public void testApplyDefenseReward() {
         Bugemon bugemon = createBugemon();
         int initialDefense = bugemon.getDefense();
-        StatReward reward = new StatReward(StatReward.Statistic.DEFENSE, 5);
+        StatReward reward = new StatReward(Stat.DEFENSE, 5);
 
         reward.apply(bugemon);
 
@@ -48,7 +49,7 @@ public class StatRewardTest {
     public void testApplyInitiativeReward() {
         Bugemon bugemon = createBugemon();
         int initialInitiative = bugemon.getInitiative();
-        StatReward reward = new StatReward(StatReward.Statistic.INITIATIVE, 15);
+        StatReward reward = new StatReward(Stat.INITIATIVE, 15);
 
         reward.apply(bugemon);
 

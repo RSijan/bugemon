@@ -1,6 +1,7 @@
 package ulb.models.floorgenerator;
 
 import ulb.models.tower.RoomType;
+import ulb.utils.Coordinates;
 
 /**
  * Represents one cell in the generated floor grid.

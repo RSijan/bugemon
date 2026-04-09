@@ -106,3 +106,31 @@
     -fx-stroke-width: 2px;
     stroke-width: 2px;
 }
+
+.node-active {
+    -fx-background-color: green;
+    background-color: green;
+}
+
+.node-accessible {
+    -fx-background-color: yellow;
+    background-color: yellow;
+    -fx-opacity: 0.7; /* Légèrement transparent */
+    opacity: 0.7;
+}
+
+.node-inactive {
+    -fx-background-color: #e0e0e0; /* Fond gris clair */
+    background-color: #e0e0e0;
+    -fx-border-color: #b0b0b0; /* Bordure grise */
+    border-color: #b0b0b0;
+}
+
+.skill-tree-title {
+    -fx-font-size: 18px;
+}
+
+
+#pointLabel {
+    -fx-font-size: 15px;
+}

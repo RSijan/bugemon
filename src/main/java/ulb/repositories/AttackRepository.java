@@ -3,6 +3,7 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
+import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.*;
 import ulb.utils.Log;
@@ -59,10 +60,17 @@ public class AttackRepository {
     private Attack parseAttack(final JsonNode node) {
         final String id = node.get("id").asText();
         final String name = node.get("nom").asText();
-        final Type type = Type.valueOf(node.get("type").asText().toUpperCase());
+        final String description = node.get("description").asText();
+        final Type type = Type.fromString(node.get("type").asText());
         final int power = node.get("puissance").asInt();
-        final AttackEffect effect = parseEffect(node);
-        return new Attack(id, name, power, type, effect);
+
+        final JsonNode effectNode = node.get("effets");
+        if (effectNode == null || !effectNode.isArray() || effectNode.isEmpty()) {
+            return new Attack(id, name, type, description, power, null);
+        }
+
+        final AttackEffect effect = parseAttackEffect(effectNode.get(0));
+        return new Attack(id, name, type, description, power, effect);
     }
 
     /**
@@ -71,95 +79,19 @@ public class AttackRepository {
      * If no effects are present or the array is empty, returns a default {@link AttackEffect}.
      * </p>
      *
-     * @param node the JSON node representing the attack
+     * @param effectNode the JSON node representing the attack
      * @return an {@code AttackEffect} object containing target, type, stat, and duration data
      */
-    private AttackEffect parseEffect(final JsonNode node) {
-        if (!node.has("effets") || !node.get("effets").isArray() || node.get("effets").isEmpty()) {
-            return new AttackEffect();
-        }
+    private AttackEffect parseAttackEffect(final JsonNode effectNode) {
 
-        final JsonNode effectNode = node.get("effets").get(0);
-        final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
-        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
-        final Stat stat = parseStat(effectNode);
-        final int duration = parseDuration(effectNode);
+        final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
+        final TargetType targetType = TargetType.fromString(effectNode.get("cible").asText());
+        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
+        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
+        final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
+        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
 
-        return new AttackEffect(targetType, effectType, stat, duration);
+        return new AttackEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 
-    /**
-     * Maps a target string from the JSON (in French) to a {@link TargetType} enum.
-     *
-     * @param targetStr the raw target string ("adversaire", "lanceur")
-     * @return the corresponding {@code TargetType}, defaulting to {@code ENEMY} if unknown
-     */
-    private TargetType parseTargetType(final String targetStr) {
-        return switch (targetStr) {
-            case "adversaire" -> TargetType.ENEMY;
-            case "lanceur" -> TargetType.SELF;
-            case "equipe" -> TargetType.TEAM;
-            default -> TargetType.ENEMY;
-        };
-    }
-
-    /**
-     * Maps an effect type string from the JSON to an {@link EffectType} enum.
-     *
-     * @param effectTypeStr the raw effect type string ("stat_modifier", "soin")
-     * @return the corresponding {@code EffectType}, defaulting to {@code STAT_MODIFIER}
-     */
-    private EffectType parseEffectType(final String effectTypeStr) {
-        return switch (effectTypeStr) {
-            case "stat_modifier" -> EffectType.STAT_MODIFIER;
-            case "soin" -> EffectType.HEAL;
-            default -> EffectType.STAT_MODIFIER;
-        };
-    }
-
-    /**
-     * Parses the statistic affected by an attack from the JSON node.
-     *
-     * @param effectNode the JSON node containing effect details
-     * @return the corresponding {@link Stat} enum, or {@code null} if the field is missing
-     */
-    private Stat parseStat(final JsonNode effectNode) {
-        if (!effectNode.has("stat")) {
-            return null;
-        }
-
-        return switch (effectNode.get("stat").asText()) {
-            case "attaque" -> Stat.ATTACK;
-            case "defense" -> Stat.DEFENSE;
-            case "initiative" -> Stat.INITIATIVE;
-            default -> Stat.ATTACK;
-        };
-    }
-
-    /**
-     * Parses the duration of an effect from the JSON node.
-     * <p>
-     * Handles "permanent" (returns 0) and strings formatted as "N_tours" (returns N).
-     * </p>
-     *
-     * @param effectNode the JSON node containing the duration field
-     * @return the duration in turns as an integer, or 1 as a fallback for invalid formats
-     */
-    private int parseDuration(final JsonNode effectNode) {
-        if (!effectNode.has("duree")) {
-            return 0;
-        }
-
-        final String durationText = effectNode.get("duree").asText();
-        if ("permanent".equals(durationText)) {
-            return 0;
-        }
-
-        try {
-            return Integer.parseInt(durationText.split("_")[0]);
-        } catch (Exception e) {
-            LOG.error("Error while parsing duration from " + effectNode.get("duree"), e);
-            return 1;
-        }
-    }
 }

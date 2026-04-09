@@ -49,7 +49,7 @@ public class CombatEngineTest {
     @Test
     public void testPickRandomAttackSingleMoveReturnsThatMove() throws MoveSetFullException {
         Bugemon attacker = new Bugemon("Bugikarp",  100, 20, 20, 20, Type.AQUA, "BugiKarp.png");
-        Attack onlyAttack = new Attack("splash","Splash", 1, Type.AQUA, new AttackEffect());
+        Attack onlyAttack = new Attack("splash","Splash", Type.AQUA,null,1, null);
         attacker.learnAttack(onlyAttack);
 
         Attack picked = testAutoCombat.pickRandomAttack(attacker);

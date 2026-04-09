@@ -1,11 +1,12 @@
 package ulb.models.bugemon;
 
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.exceptions.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -177,6 +178,8 @@ public class Bugemon {
                 defense += value;
             case INITIATIVE ->
                 initiative += value;
+            case HP ->
+                increaseMaxHP(value);
         }
     }
 

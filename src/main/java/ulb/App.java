@@ -18,6 +18,6 @@ public class App extends Application {
         stage.setTitle("Bugémon");
         stage.setResizable(false);
         Injector injector = Guice.createInjector(new AppModule(stage));
-        injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);
+        injector.getInstance(MetaController.class).switchScene(Scenes.SKILL_TREE_SCREEN);
     }
 }

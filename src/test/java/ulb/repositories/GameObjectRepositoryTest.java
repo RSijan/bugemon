@@ -63,7 +63,7 @@ public class GameObjectRepositoryTest {
         GameObject obj = objects.get("baie_revigorante");
 
         Assert.assertEquals("Baie Revigorante", obj.getName());
-        Assert.assertEquals(EffectType.HEAL, obj.getEffect().getType());
+        Assert.assertEquals(EffectType.HEAL, obj.getEffect().getEffectType());
     }
 
     @Test
@@ -92,7 +92,7 @@ public class GameObjectRepositoryTest {
 
         GameObject obj = objects.get("serum_offensif");
 
-        Assert.assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getType());
+        Assert.assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getEffectType());
         Assert.assertEquals(Stat.ATTACK, obj.getEffect().getStat());
         Assert.assertEquals(10, obj.getEffect().getModifier());
     }

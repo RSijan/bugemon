@@ -8,6 +8,7 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.StatReward;
 import ulb.models.TargetedReward;
+import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
@@ -69,13 +70,13 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         }
         List<TargetedReward> randomComboReward = new ArrayList<>();
         if (hpPointsAllocated > 0)
-            randomComboReward.add(new StatReward(StatReward.Statistic.HP, hpPointsAllocated * 2));
+            randomComboReward.add(new StatReward(Stat.HP, hpPointsAllocated * 2));
         if (attackPointsAllocated > 0)
-            randomComboReward.add(new StatReward(StatReward.Statistic.ATTACK, attackPointsAllocated));
+            randomComboReward.add(new StatReward(Stat.ATTACK, attackPointsAllocated));
         if (defensePointsAllocated > 0)
-            randomComboReward.add(new StatReward(StatReward.Statistic.DEFENSE, defensePointsAllocated));
+            randomComboReward.add(new StatReward(Stat.DEFENSE, defensePointsAllocated));
         if (initiativePointsAllocated > 0)
-            randomComboReward.add(new StatReward(StatReward.Statistic.INITIATIVE, initiativePointsAllocated * 2));
+            randomComboReward.add(new StatReward(Stat.INITIATIVE, initiativePointsAllocated * 2));
         return randomComboReward;
     }
 
@@ -101,10 +102,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
      */
     private List<List<TargetedReward>> generateRewards() {
         List<List<TargetedReward>> generatedRewards = new ArrayList<>();
-        generatedRewards.add(List.of(new StatReward(StatReward.Statistic.HP, 20)));
-        generatedRewards.add(List.of(new StatReward(StatReward.Statistic.ATTACK, 10)));
-        generatedRewards.add(List.of(new StatReward(StatReward.Statistic.DEFENSE, 10)));
-        generatedRewards.add(List.of(new StatReward(StatReward.Statistic.INITIATIVE, 20)));
+        generatedRewards.add(List.of(new StatReward(Stat.HP, 20)));
+        generatedRewards.add(List.of(new StatReward(Stat.ATTACK, 10)));
+        generatedRewards.add(List.of(new StatReward(Stat.DEFENSE, 10)));
+        generatedRewards.add(List.of(new StatReward(Stat.INITIATIVE, 20)));
 
         List<TargetedReward> randomComboReward = generateRandomComboReward();
         generatedRewards.add(randomComboReward);

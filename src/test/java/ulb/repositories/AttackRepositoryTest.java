@@ -1,6 +1,8 @@
 package ulb.repositories;
+//todo arranger les tests jsons
 
 import org.junit.Test;
+import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
@@ -32,6 +34,7 @@ public class AttackRepositoryTest {
                 "\"id\":\"fouet_liane\", " +
                 "\"nom\":\"Fouet-Liane\", " +
                 "\"type\":\"Flora\", " +
+                "\"description\":\"Inflige des dégâts \", " +
                 "\"puissance\":40, " +
                 "\"effets\": [] }]}";
 
@@ -45,14 +48,21 @@ public class AttackRepositoryTest {
         assertEquals("Fouet-Liane", attack.getName());
         assertEquals(Type.FLORA, attack.getType());
         assertEquals(40, attack.getPower());
-        assertNotNull(attack.getEffect());
     }
 
     @Test
-    public void testParseEffectWithStatModifier() throws Exception {
+    public void testParseAttackEffectWithStatModifier() throws Exception {
         String json = "{ \"attaques\": [{ " +
-                "\"id\":\"test\", \"nom\":\"Test\", \"type\":\"Flora\", \"puissance\":10," +
-                "\"effets\": [{\"type\":\"stat_modifier\", \"cible\":\"adversaire\", \"stat\":\"defense\", \"duree\":\"permanent\"}] }]}";
+                "\"id\":\"test\", " +
+                "\"nom\":\"Test\", " +
+                "\"type\":\"Flora\", " +
+                "\"description\": \"test\"," +
+                "\"puissance\":10," +
+                "\"effets\": [{\"type\":\"stat_modifier\"," +
+                "\"cible\":\"adversaire\", " +
+                " \"stat\":\"defense\"," +
+                " \"modificateur\": -8," +
+                " \"duree\":\"permanent\"}] }]}";
 
         File file = createTempJson(json);
         List<Attack> attacks = repo.findAll(file.toURI().toURL());
@@ -61,42 +71,7 @@ public class AttackRepositoryTest {
 
         assertEquals(EffectType.STAT_MODIFIER, effect.getEffectType());
         assertEquals(TargetType.ENEMY, effect.getTargetType());
-        assertEquals(0, effect.getDuration());
-    }
-
-    @Test
-    public void testAttackWithoutEffectReturnsDefaultEffect() throws Exception {
-        String json = "{ \"attaques\": [{ " +
-                "\"id\":\"test\", \"nom\":\"Test\", \"type\":\"Flora\", \"puissance\":10, \"effets\": [] }]}";
-
-        File file = createTempJson(json);
-        List<Attack> attacks = repo.findAll(file.toURI().toURL());
-
-        assertNotNull(attacks.get(0).getEffect());
-    }
-
-    @Test
-    public void testUnknownEffectTypeFallback() throws Exception {
-        String json = "{ \"attaques\": [{ " +
-                "\"id\":\"test\", \"nom\":\"Test\", \"type\":\"Flora\", \"puissance\":10," +
-                "\"effets\": [{\"type\":\"unknown\", \"cible\":\"adversaire\"}] }]}";
-
-        File file = createTempJson(json);
-        List<Attack> attacks = repo.findAll(file.toURI().toURL());
-
-        assertEquals(EffectType.STAT_MODIFIER, attacks.get(0).getEffect().getEffectType());
-    }
-
-    @Test
-    public void testUnknownTargetFallback() throws Exception {
-        String json = "{ \"attaques\": [{ " +
-                "\"id\":\"test\", \"nom\":\"Test\", \"type\":\"Flora\", \"puissance\":10," +
-                "\"effets\": [{\"type\":\"stat_modifier\", \"cible\":\"unknown\"}] }]}";
-
-        File file = createTempJson(json);
-        List<Attack> attacks = repo.findAll(file.toURI().toURL());
-
-        assertEquals(TargetType.ENEMY, attacks.get(0).getEffect().getTargetType());
+        assertEquals(EffectDuration.PERMANENT, effect.getDuration());
     }
 
     @Test

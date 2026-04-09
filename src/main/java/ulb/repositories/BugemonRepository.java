@@ -150,7 +150,7 @@ public class BugemonRepository {
     private Bugemon createBugemonFromJson(JSONObject obj) {
         final JSONObject stats = obj.getJSONObject("stats");
         final String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString("sprite");
-        return new Bugemon(obj.getString("nom"), stats.getInt("pv"), stats.getInt("attaque"), stats.getInt("defense"), stats.getInt("initiative"), Type.valueOf(obj.getString("type").toUpperCase()), fullPath);
+        return new Bugemon(obj.getString("nom"), stats.getInt("pv"), stats.getInt("attaque"), stats.getInt("defense"), stats.getInt("initiative"), Type.fromString(obj.getString("type")), fullPath);
     }
 
     /**

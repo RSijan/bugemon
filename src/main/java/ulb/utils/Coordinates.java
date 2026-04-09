@@ -1,4 +1,4 @@
-package ulb.models.floorgenerator;
+package ulb.utils;
 
 import java.util.Objects;
 

@@ -214,6 +214,7 @@ public class CombatEngine {
      */
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         final float multiplier = applyDamage(attacker, defender, attack);
+        //todo applyattackeffect
         logEffectiveness(multiplier, attacker, defender, attack);
         if (!defender.isAlive()) {
             resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
@@ -236,6 +237,8 @@ public class CombatEngine {
         addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
         return damageCalculator.getMultiplier();
     }
+    //todo applyattackeffect
+
 
     /**
      * Adds effectiveness flavor text when multiplier is not neutral.

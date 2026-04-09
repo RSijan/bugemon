@@ -324,5 +324,18 @@
     "attaques" : [ "spore_collante", "explosion_ardente", "armure_minérale" ],
     "sprite" : "geodrift.png",
     "starter" : true
+  }, {
+    "id" : "qvevze",
+    "nom" : "qvevze",
+    "type" : "Pyro",
+    "stats" : {
+      "pv" : 62,
+      "attaque" : 56,
+      "defense" : 32,
+      "initiative" : 46
+    },
+    "attaques" : [ "feuille_tranchante", "racines_vives", "vieux_ronce" ],
+    "sprite" : "noname/fire-1815425303.png",
+    "starter" : false
   } ]
 }

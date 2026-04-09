@@ -5,10 +5,10 @@ import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.models.Inventory;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
+import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
 import java.util.List;

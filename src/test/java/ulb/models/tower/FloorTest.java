@@ -2,9 +2,7 @@ package ulb.models.tower;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.floorgenerator.Coordinates;
-
-import org.junit.Assert.*;
+import ulb.utils.Coordinates;
 
 import static org.junit.Assert.assertTrue;
 

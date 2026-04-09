@@ -20,7 +20,7 @@ import javafx.scene.shape.Line;
 import javafx.util.Duration;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
-import ulb.models.floorgenerator.Coordinates;
+import ulb.utils.Coordinates;
 import ulb.utils.Tuple;
 import ulb.views.View;
 import java.io.IOException;
@@ -135,7 +135,6 @@ public class TowerFloorView extends View implements Initializable {
 
     private void clear() {
         gridContainer.getChildren().clear();
-        //lineContainer.getChildren().clear();
         buttons.clear();
     }
 
