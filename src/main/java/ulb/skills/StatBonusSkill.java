@@ -1,5 +1,7 @@
 package ulb.skills;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import ulb.models.attack.Stat;
 
 public class StatBonusSkill extends Skill {
@@ -7,7 +9,8 @@ public class StatBonusSkill extends Skill {
     private int modifier;
 
 
-    public StatBonusSkill(Stat targetedStat, int modifier) {
+    @JsonCreator
+    public StatBonusSkill(@JsonProperty("stat") Stat targetedStat, @JsonProperty("valeur") int modifier) {
         super(SkillType.STAT_BONUS);
         this.targetedStat = targetedStat;
         this.modifier = modifier;

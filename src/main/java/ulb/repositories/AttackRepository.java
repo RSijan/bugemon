@@ -59,7 +59,7 @@ public class AttackRepository {
     private Attack parseAttack(final JsonNode node) {
         final String id = node.get("id").asText();
         final String name = node.get("nom").asText();
-        final Type type = Type.valueOf(node.get("type").asText().toUpperCase());
+        final Type type = Type.fromString(node.get("type").asText());
         final int power = node.get("puissance").asInt();
         final AttackEffect effect = parseEffect(node);
         return new Attack(id, name, power, type, effect);
@@ -82,7 +82,7 @@ public class AttackRepository {
         final JsonNode effectNode = node.get("effets").get(0);
         final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
         final EffectType effectType = parseEffectType(effectNode.get("type").asText());
-        final Stat stat = parseStat(effectNode);
+        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
         final int duration = parseDuration(effectNode);
 
         return new AttackEffect(targetType, effectType, stat, duration);
@@ -114,25 +114,6 @@ public class AttackRepository {
             case "stat_modifier" -> EffectType.STAT_MODIFIER;
             case "soin" -> EffectType.HEAL;
             default -> EffectType.STAT_MODIFIER;
-        };
-    }
-
-    /**
-     * Parses the statistic affected by an attack from the JSON node.
-     *
-     * @param effectNode the JSON node containing effect details
-     * @return the corresponding {@link Stat} enum, or {@code null} if the field is missing
-     */
-    private Stat parseStat(final JsonNode effectNode) {
-        if (!effectNode.has("stat")) {
-            return null;
-        }
-
-        return switch (effectNode.get("stat").asText()) {
-            case "attaque" -> Stat.ATTACK;
-            case "defense" -> Stat.DEFENSE;
-            case "initiative" -> Stat.INITIATIVE;
-            default -> Stat.ATTACK;
         };
     }
 

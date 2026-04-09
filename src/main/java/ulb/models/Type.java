@@ -1,11 +1,22 @@
 package ulb.models;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public enum Type {
 
     FLORA, PYRO, AQUA, LITHO;
     private final float BONUS_FACTOR_DAMAGE = 1.5f;
     private final float MALUS_FACTOR_DAMAGE = 0.75f;
     private final float DEFAULT_FACTOR_DAMAGE = 1f;
+
+    @JsonCreator
+    public static Type fromString(String key) {
+        if (key == null) return FLORA; //default
+        for (Type type : Type.values()) {
+            if (type.name().equalsIgnoreCase(key)) return type;
+        }
+        return FLORA;
+    }
 
     public float effectivenessAgainst(Type other) {
         switch(this) {

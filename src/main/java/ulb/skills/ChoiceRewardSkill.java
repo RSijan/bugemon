@@ -1,10 +1,14 @@
 package ulb.skills;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class ChoiceRewardSkill extends Skill {
 
     private int value;
 
-    public ChoiceRewardSkill(int value) {
+    @JsonCreator
+    public ChoiceRewardSkill(@JsonProperty("valeur") int value) {
         super(SkillType.CHOICE_REWARD);
         this.value = value;
     }

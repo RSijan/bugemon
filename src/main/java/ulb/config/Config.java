@@ -28,6 +28,7 @@ public class Config {
 
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
+    public static final String SKILL_TREE_JSON_PATH = "/ulb/assets/json/skill_tree.json";
 
     public static final String TYPE_PYRO_PATH = "/ulb/assets/png/typeImages/Pyro.png";
     public static final String TYPE_FLORA_PATH = "/ulb/assets/png/typeImages/Flora.png";

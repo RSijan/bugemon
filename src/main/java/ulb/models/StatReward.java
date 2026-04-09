@@ -2,7 +2,6 @@ package ulb.models;
 
 import javafx.scene.image.Image;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.checkerframework.checker.units.qual.C;
 import ulb.config.Config;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
@@ -11,6 +10,7 @@ import ulb.utils.Log;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Random;
+
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
 /**
@@ -18,7 +18,7 @@ import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
  * <p>
  * This class extends {@link TargetedReward} and encapsulates the logic for
  * boosting a Bugémon's base statistics, such as Health Points, Attack, Defense,
- * or Initiative. It handles the mapping between the internal {@code Statistic}
+ * or Initiative. It handles the mapping between the internal {@code Stat}
  * enum and the core {@link Bugemon} stat modification methods, while also
  * providing functionality to generate randomized stat bonuses based on
  * global configuration limits.
@@ -26,7 +26,7 @@ import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
  */
 public class StatReward extends TargetedReward {
     Log LOG = new Log(StatReward.class);
-    Statistic stat;
+    Stat stat;
     int modifier;
 
     /**
@@ -35,7 +35,7 @@ public class StatReward extends TargetedReward {
      * @param stat     the statistic type to be increased.
      * @param modifier the amount by which the statistic will be increased.
      */
-    public StatReward(final Statistic stat, final int modifier) {
+    public StatReward(final Stat stat, final int modifier) {
         this.stat = stat;
         this.modifier = modifier;
     }
@@ -47,16 +47,7 @@ public class StatReward extends TargetedReward {
      */
     @Override
     public void apply(final Bugemon bugemon) {
-        switch(stat) {
-            case HP ->
-                bugemon.increaseMaxHP(modifier);
-            case ATTACK ->
-                bugemon.updateStat(Stat.ATTACK, modifier);
-            case DEFENSE ->
-                bugemon.updateStat(Stat.DEFENSE, modifier);
-            case INITIATIVE ->
-                bugemon.updateStat(Stat.INITIATIVE, modifier);
-        }
+        bugemon.updateStat(stat, modifier);
     }
 
     /**
@@ -67,7 +58,7 @@ public class StatReward extends TargetedReward {
      */
     public Reward getRandom() {
         Random random = new Random();
-        final Statistic statistic = Statistic.values()[random.nextInt(0, Statistic.values().length)];
+        final Stat statistic = Stat.values()[random.nextInt(0, Stat.values().length)];
         final int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
         return new StatReward(statistic, modifier);
     }
@@ -75,9 +66,9 @@ public class StatReward extends TargetedReward {
     /**
      * Returns the type of statistic that this reward modifies.
      *
-     * @return the {@code Statistic} enum value.
+     * @return the {@code Stat} enum value.
      */
-    public Statistic getStat() {
+    public Stat getStat() {
         return stat;
     }
 
@@ -123,10 +114,5 @@ public class StatReward extends TargetedReward {
             LOG.warn("Impossible de charger l'image: " + e);
             return null;
         }
-    }
-
-    public enum Statistic {
-
-        HP, ATTACK, DEFENSE, INITIATIVE
     }
 }

@@ -62,21 +62,6 @@ public class GameObjectRepository {
     }
 
     /**
-     * Maps a statistic name string from the JSON (in French) to a {@link Stat} enum.
-     *
-     * @param s the raw stat string ("attaque", "defense")
-     * @return the corresponding {@code Stat}
-     */
-    private Stat parseStat(final String s) {
-        return switch (s) {
-            case "attaque" -> Stat.ATTACK;
-            case "defense" -> Stat.DEFENSE;
-            case "initiative" -> Stat.INITIATIVE;
-            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
-        };
-    }
-
-    /**
      * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
      *
      * @param s the raw duration string ("permanent")
@@ -186,7 +171,7 @@ public class GameObjectRepository {
         final EffectType effectType = parseEffectType(effectNode.get("type").asText());
         final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
         final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        final Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
+        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
         final EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
 
