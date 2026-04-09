@@ -1,5 +1,6 @@
 package ulb.models;
 
 public enum EffectDuration {
-    PERMANENT;
+    PERMANENT,
+    ONE_TURN;
 }

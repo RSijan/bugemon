@@ -49,7 +49,7 @@ public class AttackRepositoryTest {
     }
 
     @Test
-    public void testParseEffectWithStatModifier() throws Exception {
+    public void testParseAttackEffectWithStatModifier() throws Exception {
         String json = "{ \"attaques\": [{ " +
                 "\"id\":\"test\", \"nom\":\"Test\", \"type\":\"Flora\", \"puissance\":10," +
                 "\"effets\": [{\"type\":\"stat_modifier\", \"cible\":\"adversaire\", \"stat\":\"defense\", \"duree\":\"permanent\"}] }]}";

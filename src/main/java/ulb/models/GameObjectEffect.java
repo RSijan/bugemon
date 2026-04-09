@@ -18,8 +18,8 @@ import ulb.models.bugemon.Bugemon;
  */
 public class GameObjectEffect {
 
-    private final EffectType type;
-    private final TargetType target;
+    private final EffectType effectType;
+    private final TargetType targetType;
     private final int value;
     private final Stat stat;
     private final int modifier;
@@ -28,16 +28,16 @@ public class GameObjectEffect {
     /**
      * Creates a new game object effect with its characteristics.
      *
-     * @param type     the type of effect (heal, stat modifier, reset malus)
+     * @param effectType     the type of effect (heal, stat modifier, reset malus)
      * @param target   the target of the effect (self or enemy)
      * @param value    the value used for effects like healing
      * @param stat     the stat affected by the modifier
      * @param modifier the amount added or removed from the stat
      * @param duration the duration of the effect
      */
-    public GameObjectEffect(final EffectType type, final TargetType target, final int value, final Stat stat, final int modifier, final EffectDuration duration) {
-        this.type = type;
-        this.target = target;
+    public GameObjectEffect(final EffectType effectType, final TargetType target, final int value, final Stat stat, final int modifier, final EffectDuration duration) {
+        this.effectType = effectType;
+        this.targetType = target;
         this.value = value;
         this.stat = stat;
         this.modifier = modifier;
@@ -52,7 +52,7 @@ public class GameObjectEffect {
     public void applyEffect(final Bugemon target) {
         if (target == null)
             return;
-        switch(type) {
+        switch(effectType) {
             case HEAL ->
                 target.heal(value);
             case STAT_MODIFIER ->
@@ -69,7 +69,7 @@ public class GameObjectEffect {
      * @param enemy the enemy Bugemon
      */
     public void applyGameObjectEffect(final Bugemon ally, final Bugemon enemy) {
-        switch(target) {
+        switch(targetType) {
             case SELF ->
                 applyEffect(ally);
             case ENEMY ->
@@ -80,8 +80,8 @@ public class GameObjectEffect {
     /**
      * @return the effect type
      */
-    public EffectType getType() {
-        return this.type;
+    public EffectType getEffectType() {
+        return this.effectType;
     }
 
     /**

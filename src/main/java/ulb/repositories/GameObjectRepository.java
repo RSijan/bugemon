@@ -64,28 +64,34 @@ public class GameObjectRepository {
     /**
      * Maps a statistic name string from the JSON (in French) to a {@link Stat} enum.
      *
-     * @param s the raw stat string ("attaque", "defense")
+     * @param effectNode the JSON node containing effect details
      * @return the corresponding {@code Stat}
      */
-    private Stat parseStat(final String s) {
-        return switch (s) {
+    private Stat parseStat(final JsonNode effectNode) {
+        if (!effectNode.has("stat")) {
+            return null;
+        }
+        return switch (effectNode.get("stat").asText()) {
             case "attaque" -> Stat.ATTACK;
             case "defense" -> Stat.DEFENSE;
             case "initiative" -> Stat.INITIATIVE;
-            default -> throw new IllegalArgumentException("Stat inconnue: " + s);
+            default -> throw new IllegalArgumentException("Stat inconnue: " + effectNode.get("stat").asText()); //todo clean ici
         };
     }
 
     /**
      * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
      *
-     * @param s the raw duration string ("permanent")
+     * @param effectNode the JSON node containing the duration field
      * @return the corresponding {@code EffectDuration}
      */
-    private EffectDuration parseEffectDuration(final String s) {
-        return switch (s) {
+    private EffectDuration parseEffectDuration(JsonNode effectNode) {
+        if (!effectNode.has("duree")) {
+            return null;
+        }
+        return switch (effectNode.get("duree").asText()) {
             case "permanent" -> EffectDuration.PERMANENT;
-            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
+            default -> throw new IllegalArgumentException("Duree inconnue: " + effectNode.get("duree").asText()); //todo clean ici
         };
     }
 
@@ -186,9 +192,9 @@ public class GameObjectRepository {
         final EffectType effectType = parseEffectType(effectNode.get("type").asText());
         final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
         final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        final Stat stat = effectNode.has("stat") ? parseStat(effectNode.get("stat").asText()) : null;
+        final Stat stat = parseStat(effectNode);
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
+        final EffectDuration effectDuration = parseEffectDuration(effectNode);
 
         return new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
     }
