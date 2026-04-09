@@ -1,6 +1,7 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.config.Config;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -77,13 +78,11 @@ public class AttackReward extends TargetedReward {
      * @return The Image object for the reward, or null if the image fails to load.
      */
     @Override
-    public Image getImage() {
+    public @Nullable Image getImage() {
         try {
-            // Placeholder given we do not have actual images for moves
-            return new Image(Objects.requireNonNull(getClass().getResource(Config.BOULDAX_SPRITE_PATH)).openStream());
+            return new Image(Objects.requireNonNull(getClass().getResource(BOULDAX_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
         } catch (IOException e) {
-            LOG.error("Unable to load reward image", e);
-            // swagever
+            LOG.error("Impossible de charger l'image: ", e);
             return null;
         }
     }

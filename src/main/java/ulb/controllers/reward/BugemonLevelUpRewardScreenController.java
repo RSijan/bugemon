@@ -46,17 +46,6 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         this.pendingBugemons = new LinkedList<>();
     }
 
-
-    /**
-     * Continues the game after all Bugémon level-up rewards have been distributed.
-     * Notifies the meta controller that combat has finished successfully.
-     *
-     * @throws Exception if an error occurs during the continuation process
-     */
-    public void continueGame() throws Exception {
-        this.metaController.onCombatFinished(true);
-    }
-
     /**
      * Generates a random combination of stat rewards totaling 10 points distributed across stats.
      * HP and Initiative rewards are doubled (x2 multiplier), while Attack and Defense are single value.
@@ -100,11 +89,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
             this.chosenRewards = generateRewards();
             this.view.loadData(this.currentBugemon, this.chosenRewards);
         } else {
-            try {
-                continueGame();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            continueGame();
         }
     }
 
@@ -120,10 +105,20 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.ATTACK, 10)));
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.DEFENSE, 10)));
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.INITIATIVE, 20)));
+
         List<TargetedReward> randomComboReward = generateRandomComboReward();
         generatedRewards.add(randomComboReward);
+
         Collections.shuffle(generatedRewards);
         return generatedRewards.subList(0, 3);
+    }
+
+    /**
+     * Continues the game after all Bugémon level-up rewards have been distributed.
+     * Notifies the meta controller that combat has finished successfully.
+     */
+    public void continueGame() {
+        this.metaController.onCombatFinished(true);
     }
 
     /**

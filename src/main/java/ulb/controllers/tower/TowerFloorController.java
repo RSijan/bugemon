@@ -15,6 +15,7 @@ import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.*;
 import ulb.views.tower.TowerFloorView;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -282,35 +283,29 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * @param target the coordinates where the player has moved
      */
     private void finishMove(Coordinates target) {
-        try {
             FloorGridCell cell = floor.getCell(target);
 
-            if (cell.getRoomType() != RoomType.START) {
-                cell.setRoomType(RoomType.VISITED);
-            }
-
-            playerState.move(
-                    target.x - playerState.getX(),
-                    target.y - playerState.getY());
-
-            cursorPosition = null;
-            updateCellTypes();
-            handleRoomAfterArrival(target);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            isMoving = false;
+        if (cell.getRoomType() != RoomType.START) {
+            cell.setRoomType(RoomType.VISITED);
         }
+
+        playerState.move(
+                target.x - playerState.getX(),
+                target.y - playerState.getY());
+
+        cursorPosition = null;
+        updateCellTypes();
+        handleRoomAfterArrival(target);
+        isMoving = false;
     }
+
 
     /**
      * Handles the activities that occur after arriving at a room, such as starting combat or displaying rewards.
      *
      * @param target the coordinates of the arrived room
-     * @throws Exception if an error occurs during room activity processing
      */
-    private void handleRoomAfterArrival(Coordinates target) throws Exception {
+    private void handleRoomAfterArrival(Coordinates target) {
         Room room = floor.getRoom(target);
         if (room == null || room.isCompleted())
             return;
@@ -421,10 +416,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      *
      * <p>If the player lost, the floor is reset.
      * Otherwise, continues to the next room.
-     *
-     * @throws Exception if processing the next step fails
      */
-    public void onCombatFinished(boolean playerWon) throws Exception {
+    public void onCombatFinished(boolean playerWon) {
         metaController.resetCombatEngine();
         if (!playerWon) {
             resetFloor();

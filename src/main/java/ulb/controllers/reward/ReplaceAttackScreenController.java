@@ -45,9 +45,8 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
      * Replaces the specified attack with the reward attack and applies the reward.
      *
      * @param attackToReplace the attack to be replaced by the reward
-     * @throws Exception if an error occurs during reward application or scene transition
      */
-    public void onReplace(Attack attackToReplace) throws Exception {
+    public void onReplace(Attack attackToReplace) {
         if (reward instanceof AttackReward && targetedBugemon != null) {
             int index = targetedBugemon.getIndexOfAttack(attackToReplace);
             if (index != -1) {

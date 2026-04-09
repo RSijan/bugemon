@@ -50,11 +50,7 @@ public class DefeatView extends View {
     public void setListener(Listener listener) {
         this.listener = listener;
         this.continueButton.setOnAction(e -> {
-            try {
-                this.listener.continueGame();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            listener.continueGame();
         });
     }
 
@@ -62,12 +58,9 @@ public class DefeatView extends View {
      * Interface defining the actions to be handled when interacting with the DefeatView.
      */
     public interface Listener {
-
         /**
          * Triggered when the player chooses to continue after a defeat.
-         *
-         * @throws Exception if an error occurs during the transition logic.
          */
-        void continueGame() throws Exception;
+        void continueGame();
     }
 }

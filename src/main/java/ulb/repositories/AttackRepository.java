@@ -157,7 +157,8 @@ public class AttackRepository {
 
         try {
             return Integer.parseInt(durationText.split("_")[0]);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.error("Error while parsing duration from " + effectNode.get("duree"), e);
             return 1;
         }
     }

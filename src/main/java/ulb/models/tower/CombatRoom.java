@@ -19,7 +19,6 @@ import java.util.List;
  * Specialized rooms (boss rooms) may extend and customize this behavior.
  */
 public class CombatRoom extends Room {
-
     private final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
     private int bugemonNumber = 0;
     private Team ennemyTeam;
@@ -50,11 +49,9 @@ public class CombatRoom extends Room {
 
     /**
      * Executes the room activity by generating the enemy team.
-     *
-     * @throws Exception if the team generation fails
      */
     @Override
-    public void doRoomActivity() throws Exception {
+    public void doRoomActivity() {
         this.ennemyTeam = this.generateEnemyTeam();
     }
 

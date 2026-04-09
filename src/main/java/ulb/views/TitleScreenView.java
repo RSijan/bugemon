@@ -98,6 +98,7 @@ public class TitleScreenView extends View implements Initializable {
             Image image = new Image(imagePath);
             imageView.setImage(image);
         } catch (Exception e) {
+            imageView.setImage(SpriteUtils.generatePlaceholderSprite());
             LOG.error("Error setting image for " + imagePath, e);
         }
     }

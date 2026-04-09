@@ -55,11 +55,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
         this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
         confirmButton.setOnAction(e -> {
-            try {
-                onConfirm();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
+            onConfirm();
         });
     }
 
@@ -88,10 +84,8 @@ public class BugemonRewardScreenView extends View implements Initializable {
      * <p>
      * Retrieves the selected Bugemon and notifies the listener to process the selection.
      * </p>
-     *
-     * @throws Exception if the listener fails to process the selected Bugemon.
      */
-    private void onConfirm() throws Exception {
+    private void onConfirm() {
         Bugemon selectedBugemon = choiceBox.getSelectionModel().getSelectedItem();
         if (selectedBugemon != null && listener != null) {
             listener.onBugemonSelected(selectedBugemon);
@@ -149,9 +143,8 @@ public class BugemonRewardScreenView extends View implements Initializable {
          * Callback triggered when a Bugemon is chosen to receive the reward.
          *
          * @param bugemon the Bugemon selected by the user.
-         * @throws Exception if the reward application logic fails.
          */
-        void onBugemonSelected(Bugemon bugemon) throws Exception;
+        void onBugemonSelected(Bugemon bugemon);
 
         /**
          * Returns the display name of the reward.
