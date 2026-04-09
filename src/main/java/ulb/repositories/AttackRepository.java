@@ -12,6 +12,15 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Repository class responsible for loading and parsing attack data from external resources.
+ * <p>
+ * This class serves as the data access layer for {@link Attack} entities, using the Jackson
+ * library to deserialize JSON files into Java objects. It includes specialized parsing
+ * logic to translate French localized strings from the configuration files (targets,
+ * stats, and durations) into the application's internal enums and models.
+ * </p>
+ */
 @Singleton
 public class AttackRepository {
     private static final Log LOG = new Log(AttackRepository.class);
@@ -82,7 +91,7 @@ public class AttackRepository {
     /**
      * Maps a target string from the JSON (in French) to a {@link TargetType} enum.
      *
-     * @param targetStr the raw target string (e.g., "adversaire", "lanceur")
+     * @param targetStr the raw target string ("adversaire", "lanceur")
      * @return the corresponding {@code TargetType}, defaulting to {@code ENEMY} if unknown
      */
     private TargetType parseTargetType(final String targetStr) {
@@ -97,7 +106,7 @@ public class AttackRepository {
     /**
      * Maps an effect type string from the JSON to an {@link EffectType} enum.
      *
-     * @param effectTypeStr the raw effect type string (e.g., "stat_modifier", "soin")
+     * @param effectTypeStr the raw effect type string ("stat_modifier", "soin")
      * @return the corresponding {@code EffectType}, defaulting to {@code STAT_MODIFIER}
      */
     private EffectType parseEffectType(final String effectTypeStr) {
@@ -148,7 +157,8 @@ public class AttackRepository {
 
         try {
             return Integer.parseInt(durationText.split("_")[0]);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.error("Error while parsing duration from " + effectNode.get("duree"), e);
             return 1;
         }
     }

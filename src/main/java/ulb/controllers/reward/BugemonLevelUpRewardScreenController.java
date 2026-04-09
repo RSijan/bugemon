@@ -13,6 +13,15 @@ import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
 import java.util.*;
 
+/**
+ * Controller responsible for managing the level-up reward flow for Bugémons.
+ * <p>
+ * This class identifies all team members that have leveled up, queues them,
+ * and presents the player with a selection of randomized stat-based rewards
+ * for each Bugémon in sequence. It handles the logic for generating reward
+ * combinations and applying them to the Bugémon's permanent statistics.
+ * </p>
+ */
 @Singleton
 public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> implements BugemonLevelUpRewardScreenView.Listener {
 
@@ -35,17 +44,6 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         this.playerState = playerState;
         this.view.setListener(this);
         this.pendingBugemons = new LinkedList<>();
-    }
-
-
-    /**
-     * Continues the game after all Bugémon level-up rewards have been distributed.
-     * Notifies the meta controller that combat has finished successfully.
-     *
-     * @throws Exception if an error occurs during the continuation process
-     */
-    public void continueGame() throws Exception {
-        this.metaController.onCombatFinished(true);
     }
 
     /**
@@ -91,11 +89,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
             this.chosenRewards = generateRewards();
             this.view.loadData(this.currentBugemon, this.chosenRewards);
         } else {
-            try {
-                continueGame();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            continueGame();
         }
     }
 
@@ -111,10 +105,20 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.ATTACK, 10)));
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.DEFENSE, 10)));
         generatedRewards.add(List.of(new StatReward(StatReward.Statistic.INITIATIVE, 20)));
+
         List<TargetedReward> randomComboReward = generateRandomComboReward();
         generatedRewards.add(randomComboReward);
+
         Collections.shuffle(generatedRewards);
         return generatedRewards.subList(0, 3);
+    }
+
+    /**
+     * Continues the game after all Bugémon level-up rewards have been distributed.
+     * Notifies the meta controller that combat has finished successfully.
+     */
+    public void continueGame() {
+        this.metaController.onCombatFinished(true);
     }
 
     /**

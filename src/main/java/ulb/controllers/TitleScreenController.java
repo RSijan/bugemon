@@ -5,6 +5,15 @@ import com.google.inject.Singleton;
 import ulb.views.TitleScreenView;
 import java.io.IOException;
 
+/**
+ * Controller responsible for the main entry point of the application.
+ * <p>
+ * This class manages the initial user interface displayed upon launching the game.
+ * It serves as a simple navigation hub, delegating user actions—such as starting
+ * the team selection process, opening the Bugémon creator, or exiting the
+ * application—to the {@link IMetaController}.
+ * </p>
+ */
 @Singleton
 public class TitleScreenController extends Controller<TitleScreenView> implements TitleScreenView.Listener {
 

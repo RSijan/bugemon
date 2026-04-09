@@ -14,6 +14,16 @@ import java.util.ArrayList;
 import java.util.List;
 import static ulb.config.Config.ATTACKS_JSON_PATH;
 
+/**
+ * Controller responsible for the Bugémon creation interface.
+ * <p>
+ * This class facilitates the creation of custom Bugémons by providing a
+ * bridge between the creation form ({@link AddBugemonScreenView}) and the
+ * underlying persistence layer ({@link BugemonService}). It handles complex
+ * input validation for names, statistics, types, and movesets to ensure that
+ * only valid entities are saved to the game configuration.
+ * </p>
+ */
 @Singleton
 public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
 

@@ -12,6 +12,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Model class responsible for managing the selection and composition of a player's team.
+ * <p>
+ * This class serves as a draft manager for the "Bugedex," allowing players to pick
+ * from a list of available Bugémons to build their current {@link Team}. It enforces
+ * selection rules, such as ensuring only existing Bugémons from the repository are
+ * added, and provides a clean state management through its reset functionality to
+ * ensure team health and composition are handled correctly between game sessions.
+ * </p>
+ */
 @Singleton
 public class BugemonSelector {
     private final static Log LOG = new Log(BugemonSelector.class);

@@ -1,17 +1,31 @@
 package ulb.models;
 
 import javafx.scene.image.Image;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.units.qual.C;
 import ulb.config.Config;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
+import ulb.utils.Log;
+
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Random;
 import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
 
+/**
+ * Model representing a permanent attribute enhancement for a specific Bugémon.
+ * <p>
+ * This class extends {@link TargetedReward} and encapsulates the logic for
+ * boosting a Bugémon's base statistics, such as Health Points, Attack, Defense,
+ * or Initiative. It handles the mapping between the internal {@code Statistic}
+ * enum and the core {@link Bugemon} stat modification methods, while also
+ * providing functionality to generate randomized stat bonuses based on
+ * global configuration limits.
+ * </p>
+ */
 public class StatReward extends TargetedReward {
-
+    Log LOG = new Log(StatReward.class);
     Statistic stat;
     int modifier;
 
@@ -102,13 +116,11 @@ public class StatReward extends TargetedReward {
      * @return an {@code Image} object, or {@code null} if the resource cannot be loaded.
      */
     @Override
-    public Image getImage() {
+    public @Nullable Image getImage() {
         try {
-            // Placeholder given we do not have actual images for moves
-            return new Image(Objects.requireNonNull(getClass().getResource(Config.BUGZILLA_SPRITE_PATH)).openStream());
+            return new Image(Objects.requireNonNull(getClass().getResource(BUGZILLA_SPRITE_PATH)).openStream()); // Placeholder given we do not have actual images for moves
         } catch (IOException e) {
-            e.printStackTrace();
-            // swagever
+            LOG.warn("Impossible de charger l'image: " + e);
             return null;
         }
     }

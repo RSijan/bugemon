@@ -14,6 +14,16 @@ import ulb.views.reward.FloorRewardSelectionScreenView;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller responsible for the floor completion reward selection screen.
+ * <p>
+ * This class manages the logic for choosing between multiple rewards at the end of a floor.
+ * It determines whether a selected reward can be applied directly to the player's
+ * inventory (in the case of a {@link GameObjectReward}) or if it requires further
+ * interaction via the {@link BugemonRewardScreenController} (in the case of a
+ * {@link TargetedReward}).
+ * </p>
+ */
 @Singleton
 public class FloorRewardScreenController extends Controller<FloorRewardSelectionScreenView> implements FloorRewardSelectionScreenView.Listener {
     final PlayerState playerState;
@@ -53,10 +63,9 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
      * If the reward is targeted (for a Bugémon), transitions to the bugemon reward screen.
      *
      * @param rewardIndex the index of the chosen reward in the rewards list
-     * @throws Exception if an error occurs during reward application or scene transition
      * @throws IllegalStateException if the reward is of an unknown type
      */
-    public void chooseReward(int rewardIndex) throws Exception {
+    public void chooseReward(int rewardIndex) {
         var reward = rewards.get(rewardIndex);
         if (reward instanceof GameObjectReward gameObjectReward) {
             playerState.getInventory().addGameObject(gameObjectReward.getObject());
@@ -65,7 +74,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
             bugemonRewardScreenController.setReward(targetedReward);
             metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
         } else {
-            throw new IllegalStateException("Reward is of unknown type");
+            throw new IllegalStateException("Unknown reward type: " + reward.getClass().getName());
         }
     }
 }

@@ -18,7 +18,13 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-
+/**
+ * Controller responsible for managing the logic and flow of combat.
+ * <p>
+ * It acts as a mediator between the {@link CombatEngine} and the {@link CombatView},
+ * handling user inputs, processing turns, and reporting outcomes to the {@link IMetaController}.
+ * </p>
+ */
 @Singleton
 public class CombatController extends Controller<CombatView> implements CombatView.Listener {
     private final static Log LOG = new Log(CombatController.class);

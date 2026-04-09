@@ -17,6 +17,17 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import ulb.config.Config;
 
+/**
+ * View class providing a graphical interface for creating and registering new Bugémons.
+ * <p>
+ * This class serves as the UI controller for the Bugémon creation screen, managing a
+ * complex form that includes text inputs for stats, dropdowns for elemental types
+ * and attacks, and a file picker for visual assets. It features real-time validation
+ * logic to prevent duplicate attack selection and strictly enforces asset file-path
+ * requirements. Through its listener interface, it facilitates the communication
+ * between the user's input and the persistence layer managed by the controller.
+ * </p>
+ */
 public class AddBugemonScreenView extends View implements Initializable {
 
     private Listener listener;

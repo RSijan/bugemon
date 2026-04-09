@@ -9,6 +9,16 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
+/**
+ * Model class representing a collection of Bugémons belonging to a player or an opponent.
+ * <p>
+ * This class manages a list of {@link Bugemon} members with a fixed maximum capacity.
+ * It handles the core logic for combat state transitions, such as designating the
+ * "active" fighter, swapping members when one is defeated (fainted), and restoring
+ * the health of the entire group. It also tracks combat participation metrics used
+ * for calculating experience point distribution after battles.
+ * </p>
+ */
 public class Team {
     private static final Log LOG = new Log(Team.class);
     private final int CAPACITY = 6;

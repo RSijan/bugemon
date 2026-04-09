@@ -14,6 +14,13 @@ import ulb.utils.Log;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * Singleton class that maintains the current state of the player.
+ * <p>
+ * This class tracks the player's world coordinates, their inventory,
+ * and their Bugemon team across different screens and floors.
+ * </p>
+ */
 @Singleton
 public class PlayerState {
     private final static Log LOG = new Log(PlayerState.class);
