@@ -20,8 +20,8 @@ public class GameObjectEffect {
 
     private final EffectType effectType;
     private final TargetType targetType;
-    private final int value;
     private final Stat stat;
+    private final int value;
     private final int modifier;
     private final EffectDuration duration;
 
@@ -35,11 +35,11 @@ public class GameObjectEffect {
      * @param modifier the amount added or removed from the stat
      * @param duration the duration of the effect
      */
-    public GameObjectEffect(final EffectType effectType, final TargetType target, final int value, final Stat stat, final int modifier, final EffectDuration duration) {
+    public GameObjectEffect(final EffectType effectType, final TargetType target, final Stat stat, final int value, final int modifier, final EffectDuration duration) {
         this.effectType = effectType;
         this.targetType = target;
-        this.value = value;
         this.stat = stat;
+        this.value = value;
         this.modifier = modifier;
         this.duration = duration;
     }

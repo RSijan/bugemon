@@ -11,32 +11,27 @@ public class AttackEffect {
 
     private final EffectType effectType;
     private final TargetType targetType;
-
-    // Only relevant for STAT_MODIFIER
-    private final Stat affectedStat;
-
+    private final Stat stat;
+    private final int value;
+    private final int modifier;
     private final EffectDuration duration;
-
-    /**
-     * Creates a default effect:
-     * target = SELF, effect = STAT_MODIFIER, stat = ATTACK, duration = PERMANENT.
-     */
-    public AttackEffect() {
-        this(TargetType.SELF, EffectType.STAT_MODIFIER, Stat.ATTACK, EffectDuration.PERMANENT);
-    }
 
     /**
      * Creates a new AttackEffect with the specified target type, effect type, affected stat, and duration.
      *
-     * @param targetType
      * @param effectType
-     * @param affectedStat
+     * @param targetType
+     * @param stat
+     * @param value
+     * @param modifier
      * @param duration
-     */ //todo arranger l'ordre dans le constructeur
-    public AttackEffect(TargetType targetType, EffectType effectType, Stat affectedStat, EffectDuration duration) {
-        this.targetType = targetType;
+     */
+    public AttackEffect(final EffectType effectType, final TargetType targetType, final Stat stat, final int value, final int modifier, EffectDuration duration) {
         this.effectType = effectType;
-        this.affectedStat = affectedStat;
+        this.targetType = targetType;
+        this.stat = stat;
+        this.value = value;
+        this.modifier = modifier;
         this.duration = duration;
     }
 
@@ -48,11 +43,9 @@ public class AttackEffect {
     public void applyEffect(final Bugemon target) {
         if (target == null)
             return;
-        switch(effectType) {
-            case HEAL ->
-                    target.heal(value);
-            case STAT_MODIFIER ->
-                    target.updateStat(stat, modifier);
+        switch (effectType) {
+            case HEAL -> target.heal(value);
+            case STAT_MODIFIER -> target.updateStat(stat, modifier);
         }
     }
 
@@ -62,17 +55,13 @@ public class AttackEffect {
      * @param ally  the allied Bugemon
      * @param enemy the enemy Bugemon
      */
-    public void applyGameObjectEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
-        switch(targetType) {
-            case SELF ->
-                    applyEffect(ally);
-            case ENEMY ->
-                    applyEffect(enemy);
-            case TEAM ->
-                applyEffect(allyTeam);
+    public void applyAttackEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
+        switch (targetType) {
+            case SELF -> applyEffect(ally);
+            case ENEMY -> applyEffect(enemy);
+            case TEAM -> {for (Bugemon b : allyTeam.getMembers()){applyEffect(b);}}
         }
     }
-
 
 
     /**
@@ -83,10 +72,11 @@ public class AttackEffect {
         if (!(obj instanceof AttackEffect))
             return false;
         AttackEffect other = (AttackEffect) obj;
-        return this.targetType == other.targetType && this.effectType == other.effectType && this.affectedStat == other.affectedStat && this.duration == other.duration;
+        return this.targetType == other.targetType && this.effectType == other.effectType && this.stat == other.stat && this.duration == other.duration;
     }
 
     // Getters
+
     /**
      * Returns the target type of the attack effect.
      *
@@ -110,8 +100,8 @@ public class AttackEffect {
      *
      * @return the affected stat, or null if not a stat modifier
      */
-    public Stat getAffectedStat() {
-        return affectedStat;
+    public Stat getStat() {
+        return stat;
     }
 
     /**

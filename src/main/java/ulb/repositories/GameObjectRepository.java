@@ -191,12 +191,12 @@ public class GameObjectRepository {
     private GameObjectEffect parseGameObjectEffect(final JsonNode effectNode) {
         final EffectType effectType = parseEffectType(effectNode.get("type").asText());
         final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
-        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
         final Stat stat = parseStat(effectNode);
+        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
         final EffectDuration effectDuration = parseEffectDuration(effectNode);
 
-        return new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
+        return new GameObjectEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 
     /**

@@ -67,7 +67,6 @@ public class MetaController implements IMetaController {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
-        //todo reprendre ici
         this.addBugemonScreenController = addBugemonScreenController;
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;

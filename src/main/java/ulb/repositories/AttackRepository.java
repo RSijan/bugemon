@@ -61,12 +61,16 @@ public class AttackRepository {
         final String id = node.get("id").asText();
         final String name = node.get("nom").asText();
         final Type type = Type.valueOf(node.get("type").asText().toUpperCase());
+        final String description = node.get("description").asText();
         final int power = node.get("puissance").asInt();
 
-        final JsonNode effectNode = node.get("effet");
+        final JsonNode effectNode = node.get("effets");
+        if (effectNode == null || !effectNode.isArray() || effectNode.isEmpty()) {
+            return new Attack(id, name, type, description, power, null);
+        }
 
-        final AttackEffect effect = parseAttackEffect(effectNode);
-        return new Attack(id, name, power, type, effect);
+        final AttackEffect effect = parseAttackEffect(effectNode.get(0));
+        return new Attack(id, name, type, description, power, effect);
     }
 
     /**
@@ -79,16 +83,15 @@ public class AttackRepository {
      * @return an {@code AttackEffect} object containing target, type, stat, and duration data
      */
     private AttackEffect parseAttackEffect(final JsonNode effectNode) {
-        if (!effectNode.has("effets") || !effectNode.get("effets").isArray() || effectNode.get("effets").isEmpty()) {
-            return new AttackEffect(); //todo verifier ici
-        }
 
-        final TargetType targetType = parseTargetType(effectNode.get("cible").asText()); //todo arranger l'odre
-        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
+        final EffectType effectType = parseEffectType(effectNode.get("type").asText());//todo enlever le dupliquer
+        final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
         final Stat stat = parseStat(effectNode);
+        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
+        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
         final EffectDuration effectDuration = parseEffectDuration(effectNode);
 
-        return new AttackEffect(targetType, effectType, stat, effectDuration);
+        return new AttackEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 
     /**
