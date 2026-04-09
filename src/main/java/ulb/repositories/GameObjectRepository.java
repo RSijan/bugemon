@@ -33,51 +33,6 @@ public class GameObjectRepository {
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
-     * Maps an effect type string from the JSON (in French) to an {@link EffectType} enum.
-     *
-     * @param s the raw effect type string ("soin", "stat_modifier")
-     * @return the corresponding {@code EffectType}
-     */
-    private static EffectType parseEffectType(final String s) {
-        return switch (s) {
-            case "soin" -> EffectType.HEAL;
-            case "stat_modifier" -> EffectType.STAT_MODIFIER;
-            case "reset_malus" -> EffectType.RESET_MALUS;
-            default -> throw new IllegalArgumentException("Type inconnu: " + s);
-        };
-    }
-
-    /**
-     * Maps a target type string from the JSON (in French) to a {@link TargetType} enum.
-     *
-     * @param s the raw target string ("lanceur", "adversaire")
-     * @return the corresponding {@code TargetType}
-     */
-    private TargetType parseTargetType(final String s) {
-        return switch (s) {
-            case "lanceur" -> TargetType.SELF;
-            case "adversaire" -> TargetType.ENEMY;
-            default -> throw new IllegalArgumentException("Cible inconnue: " + s);
-        };
-    }
-
-    /**
-     * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
-     *
-     * @param effectNode the JSON node containing the duration field
-     * @return the corresponding {@code EffectDuration}
-     */
-    private EffectDuration parseEffectDuration(JsonNode effectNode) {
-        if (!effectNode.has("duree")) {
-            return null;
-        }
-        return switch (effectNode.get("duree").asText()) {
-            case "permanent" -> EffectDuration.PERMANENT;
-            default -> throw new IllegalArgumentException("Duree inconnue: " + effectNode.get("duree").asText()); //todo clean ici
-        };
-    }
-
-    /**
      * Reads all game objects from the provided JSON resource.
      *
      * @param filePath URL pointing to the objects JSON file
@@ -171,12 +126,12 @@ public class GameObjectRepository {
      * @return a populated {@code GameObjectEffect} instance
      */
     private GameObjectEffect parseGameObjectEffect(final JsonNode effectNode) {
-        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
-        final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
+        final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
+        final TargetType targetType = TargetType.fromString(effectNode.get("cible").asText());
         final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
         final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = parseEffectDuration(effectNode);
+        final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
 
         return new GameObjectEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
