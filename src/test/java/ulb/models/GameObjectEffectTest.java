@@ -19,8 +19,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.HEAL,
                 TargetType.SELF,
-                20,
                 null,
+                20,
                 0,
                 null
         );
@@ -40,8 +40,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.STAT_MODIFIER,
                 TargetType.SELF,
-                0,
                 Stat.ATTACK,
+                0,
                 10,
                 null
         );
@@ -61,8 +61,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.STAT_MODIFIER,
                 TargetType.ENEMY,
-                0,
                 Stat.DEFENSE,
+                0,
                 -5,
                 EffectDuration.PERMANENT
         );
@@ -82,8 +82,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.RESET_MALUS,
                 TargetType.SELF,
-                0,
                 null,
+                0,
                 0,
                 EffectDuration.PERMANENT
         );
@@ -103,8 +103,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.RESET_MALUS,
                 TargetType.ENEMY,
-                0,
                 null,
+                0,
                 0,
                 null
         );
@@ -124,8 +124,8 @@ public class GameObjectEffectTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.HEAL,
                 TargetType.SELF,
-                20,
                 null,
+                20,
                 0,
                 null
         );

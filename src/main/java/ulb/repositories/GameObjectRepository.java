@@ -64,13 +64,16 @@ public class GameObjectRepository {
     /**
      * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
      *
-     * @param s the raw duration string ("permanent")
+     * @param effectNode the JSON node containing the duration field
      * @return the corresponding {@code EffectDuration}
      */
-    private EffectDuration parseEffectDuration(final String s) {
-        return switch (s) {
+    private EffectDuration parseEffectDuration(JsonNode effectNode) {
+        if (!effectNode.has("duree")) {
+            return null;
+        }
+        return switch (effectNode.get("duree").asText()) {
             case "permanent" -> EffectDuration.PERMANENT;
-            default -> throw new IllegalArgumentException("Duree inconnue: " + s);
+            default -> throw new IllegalArgumentException("Duree inconnue: " + effectNode.get("duree").asText()); //todo clean ici
         };
     }
 
@@ -173,9 +176,9 @@ public class GameObjectRepository {
         final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
         final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = effectNode.has("duree") ? parseEffectDuration(effectNode.get("duree").asText()) : null;
+        final EffectDuration effectDuration = parseEffectDuration(effectNode);
 
-        return new GameObjectEffect(effectType, targetType, value, stat, modifier, effectDuration);
+        return new GameObjectEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 
     /**

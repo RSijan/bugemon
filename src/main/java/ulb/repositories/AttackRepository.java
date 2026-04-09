@@ -3,6 +3,7 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
+import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.*;
 import ulb.utils.Log;
@@ -59,10 +60,17 @@ public class AttackRepository {
     private Attack parseAttack(final JsonNode node) {
         final String id = node.get("id").asText();
         final String name = node.get("nom").asText();
+        final String description = node.get("description").asText();
         final Type type = Type.fromString(node.get("type").asText());
         final int power = node.get("puissance").asInt();
-        final AttackEffect effect = parseEffect(node);
-        return new Attack(id, name, power, type, effect);
+
+        final JsonNode effectNode = node.get("effets");
+        if (effectNode == null || !effectNode.isArray() || effectNode.isEmpty()) {
+            return new Attack(id, name, type, description, power, null);
+        }
+
+        final AttackEffect effect = parseAttackEffect(effectNode.get(0));
+        return new Attack(id, name, type, description, power, effect);
     }
 
     /**
@@ -71,21 +79,19 @@ public class AttackRepository {
      * If no effects are present or the array is empty, returns a default {@link AttackEffect}.
      * </p>
      *
-     * @param node the JSON node representing the attack
+     * @param effectNode the JSON node representing the attack
      * @return an {@code AttackEffect} object containing target, type, stat, and duration data
      */
-    private AttackEffect parseEffect(final JsonNode node) {
-        if (!node.has("effets") || !node.get("effets").isArray() || node.get("effets").isEmpty()) {
-            return new AttackEffect();
-        }
+    private AttackEffect parseAttackEffect(final JsonNode effectNode) {
 
-        final JsonNode effectNode = node.get("effets").get(0);
+        final EffectType effectType = parseEffectType(effectNode.get("type").asText());//todo enlever le dupliquer
         final TargetType targetType = parseTargetType(effectNode.get("cible").asText());
-        final EffectType effectType = parseEffectType(effectNode.get("type").asText());
+        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
+        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
+        final EffectDuration effectDuration = parseEffectDuration(effectNode);
         final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
-        final int duration = parseDuration(effectNode);
 
-        return new AttackEffect(targetType, effectType, stat, duration);
+        return new AttackEffect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 
     /**
@@ -126,21 +132,16 @@ public class AttackRepository {
      * @param effectNode the JSON node containing the duration field
      * @return the duration in turns as an integer, or 1 as a fallback for invalid formats
      */
-    private int parseDuration(final JsonNode effectNode) {
+    private EffectDuration parseEffectDuration(final JsonNode effectNode) {
         if (!effectNode.has("duree")) {
-            return 0;
+            return null;
         }
+        return switch (effectNode.get("duree").asText()) {
+            case "permanent" -> EffectDuration.PERMANENT;
+            case "1_tour" -> EffectDuration.ONE_TURN;
+            default -> throw new IllegalArgumentException("Duree inconnue: " + effectNode.get("duree").asText()); //todo clean ici
+        };
 
-        final String durationText = effectNode.get("duree").asText();
-        if ("permanent".equals(durationText)) {
-            return 0;
-        }
-
-        try {
-            return Integer.parseInt(durationText.split("_")[0]);
-        } catch (Exception e) {
-            LOG.error("Error while parsing duration from " + effectNode.get("duree"), e);
-            return 1;
-        }
     }
+
 }

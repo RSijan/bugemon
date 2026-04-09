@@ -14,8 +14,8 @@ public class InventoryTest {
         GameObjectEffect effect = new GameObjectEffect(
                 EffectType.HEAL,
                 TargetType.SELF,
-                20,
                 null,
+                20,
                 0,
                 null
         );
