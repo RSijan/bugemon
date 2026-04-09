@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
 
     private static final int SKILL_TREE_WIDTH = 4;
-    private static final int SKILL_TREE_HEIGHT = 4;
+    private static final int SKILL_TREE_HEIGHT = 3;
 
     Coordinates cursorPosition = null;
 
@@ -133,7 +133,27 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     public NodeType getNodeType(Coordinates coordinates){
-        return NodeType.ACTIVE;
+        // TODO CHANGE
+        return switch (coordinates.y) {
+            case 0 -> switch (coordinates.x) {
+                case 0 -> NodeType.ACTIVE;
+                default -> NodeType.EMPTY;
+            };
+            case 1 -> switch (coordinates.y) {
+                case -1 -> NodeType.ACTIVE;
+                case 0 -> NodeType.ACTIVE;
+                default -> NodeType.ACCESSIBLE;
+            };
+            case 2 -> switch (coordinates.y) {
+                case 0 -> NodeType.ACCESSIBLE;
+                default -> NodeType.EMPTY;
+            };
+            case 3 -> switch (coordinates.y) {
+                case 0 -> NodeType.EMPTY;
+                default -> NodeType.EMPTY;
+            };
+            default -> NodeType.EMPTY;
+        };
     }
 
 

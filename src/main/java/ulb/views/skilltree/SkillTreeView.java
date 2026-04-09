@@ -6,7 +6,6 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -36,6 +35,9 @@ public class SkillTreeView extends View  implements Initializable {
     @NonNull
     ArrayList<ArrayList<Button>> buttons;
 
+    public final double HBOX_HORIZONTAL_SPACING = 60.0;
+    public final double VBOX_VERTICAL_SPACING = 60.0;
+
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
         buttons = new ArrayList<>();
@@ -43,8 +45,9 @@ public class SkillTreeView extends View  implements Initializable {
 
     public void resetGrid(int w, int h, BiConsumer<Integer, Integer> onLeftClick, BiConsumer<Integer, Integer> onRightClick) {
         clear();
+        gridContainer.setSpacing(HBOX_HORIZONTAL_SPACING);
         for (int x = 0; x < w; x++) {
-            VBox row = new VBox(30.0); //TODO make constant
+            VBox row = new VBox(VBOX_VERTICAL_SPACING); //TODO make constant
             row.getStyleClass().add("transparentBackground");
             row.setAlignment(Pos.CENTER);
             ArrayList<Button> rowButtons = new ArrayList<>();
@@ -60,8 +63,10 @@ public class SkillTreeView extends View  implements Initializable {
                     }
                 });
                 button.setMinWidth(60.0);
+                button.setMinHeight(60.0);
                 button.setMaxWidth(Double.MAX_VALUE);
                 button.setAlignment(Pos.CENTER);
+                button.setWrapText(false);
                 row.getChildren().add(button);
                 rowButtons.add(button);
             }
