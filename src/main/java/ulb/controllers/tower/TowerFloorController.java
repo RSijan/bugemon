@@ -9,13 +9,12 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
 import ulb.controllers.reward.FloorRewardScreenController;
-import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.*;
+import ulb.utils.Coordinates;
 import ulb.views.tower.TowerFloorView;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 

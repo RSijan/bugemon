@@ -1,11 +1,12 @@
 package ulb.models.tower;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
+import ulb.utils.Coordinates;
 import ulb.utils.Log;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;

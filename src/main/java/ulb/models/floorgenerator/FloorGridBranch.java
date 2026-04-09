@@ -1,6 +1,8 @@
 package ulb.models.floorgenerator;
 
 import ulb.models.tower.RoomType;
+import ulb.utils.Coordinates;
+
 import java.util.ArrayList;
 
 /**

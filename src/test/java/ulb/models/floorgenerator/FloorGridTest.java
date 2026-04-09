@@ -1,6 +1,7 @@
 package ulb.models.floorgenerator;
 
 import org.junit.Test;
+import ulb.utils.Coordinates;
 
 import java.util.List;
 

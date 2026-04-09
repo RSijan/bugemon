@@ -1,19 +1,12 @@
 package ulb.controllers.skilltree;
 
 import com.google.inject.Inject;
-import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.controllers.reward.FloorRewardScreenController;
-import ulb.models.floorgenerator.Coordinates;
-import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.skilltree.NodeType;
-import ulb.models.tower.Floor;
-import ulb.models.tower.RoomType;
+import ulb.utils.Coordinates;
 import ulb.views.skilltree.SkillTreeView;
-import ulb.views.tower.TowerFloorView;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
@@ -122,7 +115,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
 
     public void addPoint(Coordinates coordinates) {
-        //TODO: Temporary method to test View
+        //&TODO: Temporary method to test View
         System.out.println("add point at" + coordinates);
     }
 

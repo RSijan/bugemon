@@ -20,7 +20,7 @@ import javafx.scene.shape.Line;
 import javafx.util.Duration;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
-import ulb.models.floorgenerator.Coordinates;
+import ulb.utils.Coordinates;
 import ulb.utils.Tuple;
 import ulb.views.View;
 import java.io.IOException;
