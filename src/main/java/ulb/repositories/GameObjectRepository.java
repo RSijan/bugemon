@@ -16,6 +16,17 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Repository class responsible for loading and managing item data and starting inventories.
+ * <p>
+ * This class serves as the data access layer for {@link GameObject} entities, parsing JSON
+ * configuration files to populate the game's item registry. It handles complex
+ * deserialization logic, including the translation of localized French strings into
+ * internal enums for effect types, targets, and statistics. Additionally, it provides
+ * functionality to resolve and construct the initial player inventory by linking
+ * raw item IDs to their fully instantiated object counterparts.
+ * </p>
+ */
 @Singleton
 public class GameObjectRepository {
     private final static Log LOG = new Log(GameObjectRepository.class);
@@ -24,7 +35,7 @@ public class GameObjectRepository {
     /**
      * Maps an effect type string from the JSON (in French) to an {@link EffectType} enum.
      *
-     * @param s the raw effect type string (e.g., "soin", "stat_modifier")
+     * @param s the raw effect type string ("soin", "stat_modifier")
      * @return the corresponding {@code EffectType}
      */
     private static EffectType parseEffectType(final String s) {
@@ -39,7 +50,7 @@ public class GameObjectRepository {
     /**
      * Maps a target type string from the JSON (in French) to a {@link TargetType} enum.
      *
-     * @param s the raw target string (e.g., "lanceur", "adversaire")
+     * @param s the raw target string ("lanceur", "adversaire")
      * @return the corresponding {@code TargetType}
      */
     private TargetType parseTargetType(final String s) {
@@ -53,7 +64,7 @@ public class GameObjectRepository {
     /**
      * Maps a statistic name string from the JSON (in French) to a {@link Stat} enum.
      *
-     * @param s the raw stat string (e.g., "attaque", "defense")
+     * @param s the raw stat string ("attaque", "defense")
      * @return the corresponding {@code Stat}
      */
     private Stat parseStat(final String s) {
@@ -66,9 +77,9 @@ public class GameObjectRepository {
     }
 
     /**
-     * Maps a duration string from the JSON (in French) to an {@link EffectDuration} enum.
+     * Maps a duration string from the JSON  to an {@link EffectDuration} enum.
      *
-     * @param s the raw duration string (e.g., "permanent")
+     * @param s the raw duration string ("permanent")
      * @return the corresponding {@code EffectDuration}
      */
     private EffectDuration parseEffectDuration(final String s) {

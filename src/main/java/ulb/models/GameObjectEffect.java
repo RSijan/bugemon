@@ -5,6 +5,17 @@ import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 
+/**
+ * Model class defining the functional logic and target parameters of a {@link GameObject}.
+ * <p>
+ * This class acts as a data container and execution engine for item effects. It
+ * specifies what happens when an item is used—such as healing HP, modifying
+ * specific stats, or clearing negative status effects—and determines who
+ * receives these changes (either the user or the opponent). By decoupling the
+ * effect from the item itself, the system allows for diverse and reusable
+ * behaviors across different game objects.
+ * </p>
+ */
 public class GameObjectEffect {
 
     private final EffectType type;

@@ -2,7 +2,7 @@ package ulb.models.bugemon;
 
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.MoveSetFullException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.attack.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
@@ -62,6 +62,24 @@ public class Bugemon {
         this.hasFought = false;
     }
 
+    public Bugemon(String imagePath) {
+        this.imagePath = imagePath;
+        this.name = "Inconnu"; // Valeur par défaut pour le menu
+        this.maxHP = 100;
+        this.currentHP = 100;
+        this.attack = 10;
+        this.defense = 10;
+        this.initiative = 10;
+        this.type = null;
+        this.moveSet = new ArrayList<>();
+
+        this.defaultAttack = 50;
+        this.defaultDefense = 30;
+        this.defaultInitiative = 20;
+        this.levelData = new BugemonLevel();
+
+    }
+
     /**
      * Reduces the Bugemon's current HP by the specified damage amount.
      * Ensures HP does not go below 0.
@@ -69,7 +87,7 @@ public class Bugemon {
      * @param damage the amount of damage to take
      * @throws IllegalArgumentException if damage is negative
      */
-    public void takeDamage(int damage) {
+    public void takeDamage(int damage) throws IllegalArgumentException {
         if (damage < 0) {
             throw new IllegalArgumentException("Damage cannot be negative");
         }
@@ -86,7 +104,7 @@ public class Bugemon {
      * @param amount the amount of HP to heal
      * @throws IllegalArgumentException if amount is negative
      */
-    public void heal(int amount) {
+    public void heal(int amount) throws IllegalArgumentException {
         if (amount < 0) {
             throw new IllegalArgumentException("Heal amount cannot be negative");
         }

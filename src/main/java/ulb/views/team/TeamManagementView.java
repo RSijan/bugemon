@@ -18,6 +18,14 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import ulb.config.Config;
 
+/**
+ * View responsible for the team management interface.
+ * <p>
+ * This view allows players to select Bugemons from their collection (Bugedex)
+ * to form a team of up to 6 members. it provides real-time visual feedback for
+ * selection, duplicates, and team size limits.
+ * </p>
+ */
 public class TeamManagementView extends View implements Initializable {
 
     private Listener listener;
@@ -31,6 +39,11 @@ public class TeamManagementView extends View implements Initializable {
     @FXML
     private Button continueButton;
 
+    /**
+     * Constructs the team management view and binds the confirmation button.
+     *
+     * @throws IOException if the FXML layout cannot be loaded.
+     */
     public TeamManagementView() throws IOException {
         super(Config.TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
@@ -39,11 +52,21 @@ public class TeamManagementView extends View implements Initializable {
         });
     }
 
+    /**
+     * Refreshes the entire interface, including the current team grid and the available collection.
+     */
     public void reset() {
         fillGridTeam();
         displayCatalog();
     }
 
+    /**
+     * Populates the 3x2 grid representing the current active team.
+     * <p>
+     * Displays a maximum of 6 slots. If a slot is occupied, it shows the Bugemon's
+     * sprite and name; otherwise, it remains as a styled empty slot.
+     * </p>
+     */
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
         final List<Bugemon> teamMembers = this.listener.getCurrentTeam();
@@ -72,6 +95,13 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
+    /**
+     * Populates the grid containing all available Bugemons from the player's collection.
+     * <p>
+     * Sets up click listeners for each cell to handle selection logic and applies
+     * styles based on whether a Bugemon is currently in the team.
+     * </p>
+     */
     private void displayCatalog() {
         availableGrid.getChildren().clear();
         final List<Bugemon> bugedex = this.listener.getBugedex();
@@ -97,6 +127,17 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
+    /**
+     * Handles the logic when a Bugemon in the catalog is clicked.
+     * <p>
+     * - If already in the team: Removes the Bugemon.<br>
+     * - If the species is already in the team: Shows a duplicate warning.<br>
+     * - Otherwise: Attempts to add it to the team (showing a size limit warning if full).
+     * </p>
+     *
+     * @param b    the Bugemon instance associated with the cell.
+     * @param cell the UI component that was clicked.
+     */
     private void handleSelection(final Bugemon b, final StackPane cell) {
         final boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
         final boolean isSpeciesAlreadyInTeam = this.listener.isSelected(b);
@@ -121,6 +162,12 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
+    /**
+     * Updates the visual style of a catalog cell based on its selection status.
+     *
+     * @param cell the cell UI component.
+     * @param b    the Bugemon associated with the cell.
+     */
     private void updateCellStyle(final StackPane cell, final Bugemon b) {
         if (isThisSpecificInstanceInTeam(b)) {
             cell.setStyle("-fx-background-color: rgba(255, 0, 0, 0.2); -fx-border-color: red; -fx-border-width: 2; -fx-cursor: hand;");
@@ -129,6 +176,12 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
+    /**
+     * Triggers a brief orange flash on the cell to warn that the species is already in the team.
+     *
+     * @param cell the target cell.
+     * @param b    the Bugemon instance.
+     */
     private void triggerDuplicateWarning(final StackPane cell, final Bugemon b) {
         cell.setStyle("-fx-background-color: rgba(255, 165, 0, 0.4); -fx-border-color: orange; -fx-border-width: 2; -fx-cursor: wait;");
         final javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
@@ -136,6 +189,12 @@ public class TeamManagementView extends View implements Initializable {
         pause.play();
     }
 
+    /**
+     * Triggers a brief blue flash on the cell to warn that the team has reached its maximum size.
+     *
+     * @param cell the target cell.
+     * @param b    the Bugemon instance.
+     */
     private void triggerMaxSizeWarning(final StackPane cell, final Bugemon b) {
         cell.setStyle("-fx-background-color: rgba(0,166,255,0.4); -fx-border-color: #0099ff; -fx-border-width: 2; -fx-cursor: wait;");
         final javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
@@ -143,9 +202,16 @@ public class TeamManagementView extends View implements Initializable {
         pause.play();
     }
 
+    /**
+     * Checks if a specific Bugemon instance is currently part of the active team.
+     *
+     * @param b the Bugemon to check.
+     * @return {@code true} if the instance is in the team, {@code false} otherwise.
+     */
     private boolean isThisSpecificInstanceInTeam(final Bugemon b) {
         return this.listener.getCurrentTeam().stream().anyMatch(member -> member == b);
     }
+
 
     @Override
     public void initialize(final URL url, final ResourceBundle resourceBundle) {
@@ -162,9 +228,25 @@ public class TeamManagementView extends View implements Initializable {
 
     public interface Listener {
 
+        /**
+         * Confirms the current team composition and proceeds.
+         */
         void confirmTeam();
+
         List<Bugemon> getCurrentTeam();
+
+        /**
+         * Retrieves the full collection of available Bugemons.
+         * * @return a {@code List} of all {@link Bugemon} in the dex.
+         */
         List<Bugemon> getBugedex();
+
+        /**
+         * Checks if a Bugemon of the same species/type is already selected.
+         *
+         * @param b the Bugemon to check.
+         * @return {@code true} if already selected.
+         */
         boolean isSelected(Bugemon b);
         boolean removeBugemon(Bugemon b);
         boolean addBugemon(Bugemon b);

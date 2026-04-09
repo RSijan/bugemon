@@ -2,12 +2,26 @@ package ulb.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import ulb.exceptions.BugemonNameUsedException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.BugemonRepository;
+
+import java.io.IOException;
 import java.util.List;
 
+/**
+ * Service class providing the business logic for managing Bugémons and their lifecycle.
+ * <p>
+ * This class acts as an intermediary between the application controllers and the
+ * {@link BugemonRepository}. It exposes methods to retrieve the complete "Bugedex"
+ * list, perform validation checks for unique Bugémon names, and handle the
+ * registration of new, custom Bugémons into the game's persistence layer.
+ * As a {@link Singleton}, it ensures a consistent point of access for Bugémon
+ * data throughout the application.
+ * </p>
+ */
 @Singleton
 public class BugemonService {
 
@@ -51,9 +65,12 @@ public class BugemonService {
      * @param attacks    selected attacks
      * @param sprite     sprite resource path
      * @param isStarter  starter flag
-     * @throws Exception when persistence fails or if a bugemon with same name already exists
+     * @throws IOException when persistence fails
+     * @throws BugemonNameUsedException when a bugemon with same name already exists
      */
-    public void saveBugemon(final String name, final Type type, final int hp, final int attack, final int defence, final int initiative, final List<Attack> attacks, final String sprite, final boolean isStarter) throws Exception {
+    public void saveBugemon(String name, Type type, int hp, int attack,
+                            int defence, int initiative,
+                            List<Attack> attacks, String sprite, boolean isStarter) throws IOException, BugemonNameUsedException {
         bugemonRepository.save(name, type, hp, attack, defence, initiative, attacks, sprite, isStarter);
     }
 

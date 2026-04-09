@@ -11,6 +11,16 @@ import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.ReplaceAttackScreenView;
 import java.io.IOException;
 
+/**
+ * Controller responsible for the interface where a player chooses which existing
+ * attack to discard in favor of a new one.
+ * <p>
+ * This controller is activated when a {@link AttackReward} is applied to a Bugémon
+ * that already has a full moveset. It manages the communication between the
+ * {@link ReplaceAttackScreenView} and the domain logic to ensure the correct
+ * attack index is overwritten during the reward application process.
+ * </p>
+ */
 @Singleton
 public class ReplaceAttackScreenController extends Controller<ReplaceAttackScreenView> implements ReplaceAttackScreenView.Listener {
 
@@ -35,9 +45,8 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
      * Replaces the specified attack with the reward attack and applies the reward.
      *
      * @param attackToReplace the attack to be replaced by the reward
-     * @throws Exception if an error occurs during reward application or scene transition
      */
-    public void onReplace(Attack attackToReplace) throws Exception {
+    public void onReplace(Attack attackToReplace) {
         if (reward instanceof AttackReward && targetedBugemon != null) {
             int index = targetedBugemon.getIndexOfAttack(attackToReplace);
             if (index != -1) {

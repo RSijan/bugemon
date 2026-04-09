@@ -3,6 +3,16 @@ package ulb.controllers;
 import javafx.stage.Stage;
 import ulb.views.View;
 
+/**
+ * Abstract base class for all controllers in the application.
+ * <p>
+ * This class implements a generic pattern to link a controller with its specific
+ * {@link View} type. It provides a structured lifecycle for displaying scenes,
+ * utilizing {@code beforeShow()} and {@code afterShow()} hooks to allow
+ * subclasses to manage data loading and UI initialization consistently.
+ * </p>
+ * * @param <T> the specific type of {@link View} managed by this controller
+ */
 public abstract class Controller<T extends View> {
 
     protected final IMetaController metaController;

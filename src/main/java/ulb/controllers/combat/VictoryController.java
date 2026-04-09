@@ -14,6 +14,15 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller responsible for managing the victory screen following a successful combat.
+ * <p>
+ * This class handles the post-battle logic, including calculating experience points (XP)
+ * for participating Bugemons, updating their stats, and checking for level-ups.
+ * It coordinates with the {@link IMetaController} to determine if the player should
+ * proceed to a reward screen or return to the main game flow.
+ * </p>
+ */
 @Singleton
 public class VictoryController extends Controller<VictoryView> implements VictoryView.Listener {
 
@@ -61,10 +70,8 @@ public class VictoryController extends Controller<VictoryView> implements Victor
     /**
      * Continues the game after a victory by checking for level-ups and transitioning accordingly.
      * If any Bugémon leveled up, handles level-up rewards; otherwise, proceeds with the game flow.
-     *
-     * @throws Exception if an error occurs during the continuation process
      */
-    public void continueGame() throws Exception {
+    public void continueGame() {
         boolean hasABugemonLeveledUp = false;
         for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {
             if (bugemon.hasLeveledUp()) {

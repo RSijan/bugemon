@@ -362,11 +362,7 @@ public class CombatView extends View implements Initializable {
     private void handleCombatEnd(CombatStep step, Timeline timeline) {
         timeline.stop();
         combatLogArea.appendText("Combat terminé ! " + step.getMessage() + "\n");
-        try {
-            listener.endCombat();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        listener.endCombat();
     }
 
     /**
