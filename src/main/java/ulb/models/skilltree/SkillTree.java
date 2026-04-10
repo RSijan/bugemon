@@ -1,42 +1,178 @@
 package ulb.models.skilltree;
 
-import java.util.ArrayList;
-import java.util.List;
+import ulb.utils.Coordinates;
+
+import java.util.*;
+
+import static ulb.config.Config.SKILLTREE_ROOT_NODE_ID;
 
 public class SkillTree {
-    private final Node root;
-    private final List<Node> children;
+    private final Map<String, Node> nodesById;
+    private Node root;
+    private int minX;
+    private int minY;
+    private int width;
+    private int height;
 
-    SkillTree(Node rootNode) {
-        this.root = rootNode;
-        this.children = new ArrayList<>();
+    public SkillTree(List<Node> rawNodes) {
+        this.nodesById = new HashMap<>();
+
+        for (Node node : rawNodes) {
+            this.nodesById.put(node.getId(), node);
+        }
+
+        this.resolvePrerequisites();
+        this.computeDimensions();
+        this.updateTree();
     }
 
-    //TODO Iterator to loop over the tree nodes
+    private void computeDimensions() {
+        if (nodesById.isEmpty()) {
+            this.minX = 0;
+            this.minY = 0;
+            this.width = 0;
+            this.height = 0;
+            return;
+        }
 
-    public Node searchID(String id) {
-        return null; //TODO
+        int currentMinX = Integer.MAX_VALUE;
+        int currentMaxX = Integer.MIN_VALUE;
+        int currentMinY = Integer.MAX_VALUE;
+        int currentMaxY = Integer.MIN_VALUE;
+        boolean hasCoordinates = false;
+
+        for (Node node : nodesById.values()) {
+            if (node.getCoordinates() != null) {
+                hasCoordinates = true;
+                int x = node.getCoordinates().x;
+                int y = node.getCoordinates().y;
+
+                if (x < currentMinX) currentMinX = x;
+                if (x > currentMaxX) currentMaxX = x;
+                if (y < currentMinY) currentMinY = y;
+                if (y > currentMaxY) currentMaxY = y;
+            }
+        }
+
+        if (hasCoordinates) {
+            this.minX = currentMinX;
+            this.minY = currentMinY;
+            this.width = currentMaxX - currentMinX + 1;
+            this.height = currentMaxY - currentMinY + 1;
+        } else {
+            this.minX = 0;
+            this.minY = 0;
+            this.width = 0;
+            this.height = 0;
+        }
     }
 
-    public void updateTree(){
-        //TODO
-        //Pour update les states
+    /**
+     * Traverses the tree to update the states of the nodes
+     * based on the ones that have been unlocked.
+     */
+    public void updateTree() {
+        boolean changed;
+        do {
+            changed = false;
+            for (Node node : nodesById.values()) {
+                boolean hasActiveParent = isHasActiveParent(node);
+
+                if (hasActiveParent) {
+                    if (!node.isUnlocked() && node.getState() != NodeType.ACCESSIBLE) {
+                        node.makeAccessible();
+                        changed = true;
+                    }
+                } else {
+                    if (node.isUnlocked()) {
+                        node.deactivate();
+                        changed = true;
+                    } else if (node.getState() != NodeType.INACTIVE) {
+                        node.makeInactive();
+                        changed = true;
+                    }
+                }
+            }
+        } while (changed);
     }
 
-    public void resolvePrerequisites(){
-        //TODO
-        // Pour connecter les nodes découverts après pendant le parsing
+    private boolean isHasActiveParent(Node node) {
+        boolean hasActiveParent = false;
+
+        if (node.getParents().isEmpty()) {
+            hasActiveParent = true;
+        } else {
+            for (Node parent : node.getParents()) {
+                if (parent.isUnlocked()) {
+                    hasActiveParent = true;
+                    break;
+                }
+            }
+        }
+        return hasActiveParent;
     }
 
+    /**
+     * Connects nodes together after parsing the JSON
+     * and identifies the root node.
+     */
+    private void resolvePrerequisites() {
+        for (Node node : nodesById.values()) {
+            List<String> prerequisiteIds = node.getPrerequisiteIds();
 
-    public int getTreeHeight() {
-        return 0; //TODO
+            if (prerequisiteIds == null || prerequisiteIds.isEmpty()) {
+                if (this.root == null && Objects.equals(node.getId(), SKILLTREE_ROOT_NODE_ID)) {
+                    this.root = node;
+                }
+            } else {
+                for (String parentId : prerequisiteIds) {
+                    Node parent = nodesById.get(parentId);
+                    if (parent != null) {
+                        node.addParent(parent);
+                        parent.addChild(node);
+                    }
+                }
+            }
+        }
     }
 
+    public Node getNodeById(String id) {
+        return nodesById.get(id);
+    }
+
+    public Node getNodeByCoordinates(Coordinates coords) {
+        if (coords == null) return null;
+        for (Node node : nodesById.values()) {
+            if (node.getCoordinates() != null && 
+                node.getCoordinates().x == coords.x && 
+                node.getCoordinates().y == coords.y) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    public Collection<Node> getAllNodes() {
+        return nodesById.values();
+    }
+
+    public Node getRoot() {
+        return root;
+    }
+
+    public int getMinX() {
+        return minX;
+    }
+
+    public int getMinY() {
+        return minY;
+    }
 
     public int getTreeWidth() {
-        return 0; //TODO
+        return width;
     }
 
-
+    public int getTreeHeight() {
+        return height;
+    }
 }

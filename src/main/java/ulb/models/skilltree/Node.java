@@ -29,7 +29,6 @@ public class Node {
         this.name = name;
         this.description = description;
         this.cost = cost;
-        this.currentLevel = 1;
         this.maxLevel = maxLevel;
         this.coordinates = coordinates;
         this.effect = effect;
@@ -37,12 +36,64 @@ public class Node {
 
         this.parents = new ArrayList<>();
         this.children = new ArrayList<>();
-        this.isUnlocked = false;
+        
+        if (state == NodeType.ACCESSIBLE || state == NodeType.ACTIVE) {
+            this.isUnlocked = (state == NodeType.ACTIVE);
+            this.currentLevel = this.isUnlocked ? 1 : 0;
+        } else {
+            this.isUnlocked = false;
+            this.currentLevel = 0;
+        }
+    }
+
+    public void makeAccessible() {
+        if (this.state == NodeType.INACTIVE) {
+            this.state = NodeType.ACCESSIBLE;
+        }
     }
 
     public void unlockNode() {
         isUnlocked = true;
-        state = NodeType.ACCESSIBLE;
+        state = NodeType.ACTIVE;
+        if (currentLevel == 0) {
+            currentLevel = 1;
+        }
+    }
+    
+    public void levelUp() {
+        if (currentLevel < maxLevel) {
+            currentLevel++;
+            if (currentLevel == 1) {
+                isUnlocked = true;
+                state = NodeType.ACTIVE;
+            }
+        }
+    }
+
+    public void levelDown() {
+        if (currentLevel > 0) {
+            currentLevel--;
+            if (currentLevel == 0) {
+                isUnlocked = false;
+                state = NodeType.ACCESSIBLE;
+            }
+        }
+    }
+
+    public void makeInactive() {
+        if (this.state != NodeType.INACTIVE) {
+            this.state = NodeType.INACTIVE;
+        }
+    }
+
+    public void deactivate() {
+        this.state = NodeType.INACTIVE;
+        this.isUnlocked = false;
+        this.currentLevel = 0;
+    }
+
+    public int getCurrentLevel() {
+        return currentLevel;
     }
 
     public String getId() {
@@ -84,4 +135,25 @@ public class Node {
     public List<String> getPrerequisiteIds() {
         return prerequisiteIds;
     }
+
+    public void addParent(Node parent) {
+        if (!this.parents.contains(parent)) {
+            this.parents.add(parent);
+        }
+    }
+
+    public void addChild(Node child) {
+        if (!this.children.contains(child)) {
+            this.children.add(child);
+        }
+    }
+
+    public List<Node> getParents() {
+        return parents;
+    }
+
+    public List<Node> getChildren() {
+        return children;
+    }
+
 }

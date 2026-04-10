@@ -43,5 +43,7 @@ public interface IMetaController {
 
     int getFloorNumber();
 
+    void accessSkillTree();
+
     Room getRoom();
 }

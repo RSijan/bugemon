@@ -45,6 +45,14 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     }
 
     /**
+     * Opens the skill tree menu
+     */
+    @Override
+    public void accessSkillTree() {
+        this.metaController.accessSkillTree();
+    }
+
+    /**
      * Quits the game by delegating to the meta controller.
      */
     public void quitGame() {
