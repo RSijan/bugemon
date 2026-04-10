@@ -104,9 +104,9 @@ public class GameObject {
 
 
     /**
-     * Applies the effect of this attack to the given Bugemons.
+     * Applies the effect of this GameObject to the given Bugemons.
      *
-     * @param ally  the Bugemon using the attack
+     * @param ally  the Bugemon using the GameObject
      * @param enemy the target Bugemon
      */
     public void applyEffect(final Bugemon ally, final Bugemon enemy) {
