@@ -72,6 +72,11 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     private void setNodeTypeLabel(Coordinates viewCoords) {
 
         view.setNodeLabel(viewCoords.x, viewCoords.y, "Sample label");
+        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
+    }
+
+    private void setNodeDescription(Coordinates viewCoords) {
+        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
     }
 
     /**
@@ -95,7 +100,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
                     // Keyboard / mouse cursor
                     //TODO hower and description
                     NodeType type = getNodeType(viewCoords);
-                    setNodeTypeLabel(viewCoords);
+                    setNodeDescription(viewCoords);
                     view.setCellStyleClass(x, y, getDefaultStyleClass(type));
 
                 } else {
@@ -217,7 +222,8 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public String getDescription(Coordinates coordinates) {
-        return "";
+        Coordinates modelCoords = coordMapper.toModel(coordinates);
+        return "Sample description";
     }
 
     @Override

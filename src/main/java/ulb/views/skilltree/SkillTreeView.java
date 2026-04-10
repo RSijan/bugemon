@@ -5,12 +5,14 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
+import javafx.util.Duration;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.models.floorgenerator.Coordinates;
@@ -41,6 +43,7 @@ public class SkillTreeView extends View  implements Initializable {
 
     public final double HBOX_HORIZONTAL_SPACING = 60.0;
     public final double VBOX_VERTICAL_SPACING = 60.0;
+    public final double TOOLTIP_SHOW_DELAY = 30;
 
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
@@ -120,6 +123,18 @@ public class SkillTreeView extends View  implements Initializable {
 
     public void setNodeLabel(int x, int y, String label) {
         buttons.get(x).get(y).setText(label);
+    }
+
+    public void setNodeTooltip(int x, int y, String text) {
+        Button button = buttons.get(x).get(y);
+        if (text == null || text.isBlank()) {
+            button.setTooltip(null);
+            return;
+        }
+        Tooltip tooltip = new Tooltip(text);
+        tooltip.setShowDelay(Duration.millis(TOOLTIP_SHOW_DELAY));
+
+        button.setTooltip(tooltip);
     }
 
     @Override
