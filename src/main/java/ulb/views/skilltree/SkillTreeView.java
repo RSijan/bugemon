@@ -5,13 +5,20 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Line;
+import javafx.util.Duration;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.utils.Coordinates;
+import ulb.models.floorgenerator.Coordinates;
+import ulb.models.floorgenerator.FloorGrid;
+import ulb.utils.Tuple;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -37,6 +44,7 @@ public class SkillTreeView extends View  implements Initializable {
 
     public final double HBOX_HORIZONTAL_SPACING = 60.0;
     public final double VBOX_VERTICAL_SPACING = 60.0;
+    public final double TOOLTIP_SHOW_DELAY = 30;
 
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
@@ -75,6 +83,24 @@ public class SkillTreeView extends View  implements Initializable {
         }
     }
 
+    public void addLine(Coordinates first, Coordinates second) {
+        var firstPos = getButtonPos(first, lineContainer);
+        var secondPos = getButtonPos(second, lineContainer);
+        var line = new Line(firstPos.first(), firstPos.second(), secondPos.first(), secondPos.second());
+        line.setFill(Color.BLACK);
+        lineContainer.getChildren().add(line);
+    }
+
+    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
+        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
+        var boundsInScene = button.localToScene(button.getBoundsInLocal());
+        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
+        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
+    }
+
+    public void clearLines() {
+        lineContainer.getChildren().removeIf(node -> node instanceof Line);
+    }
 
     private void clear() {
         gridContainer.getChildren().clear();
@@ -98,6 +124,18 @@ public class SkillTreeView extends View  implements Initializable {
 
     public void setNodeLabel(int x, int y, String label) {
         buttons.get(x).get(y).setText(label);
+    }
+
+    public void setNodeTooltip(int x, int y, String text) {
+        Button button = buttons.get(x).get(y);
+        if (text == null || text.isBlank()) {
+            button.setTooltip(null);
+            return;
+        }
+        Tooltip tooltip = new Tooltip(text);
+        tooltip.setShowDelay(Duration.millis(TOOLTIP_SHOW_DELAY));
+
+        button.setTooltip(tooltip);
     }
 
     @Override
