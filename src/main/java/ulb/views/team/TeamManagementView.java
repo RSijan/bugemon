@@ -51,11 +51,13 @@ public class TeamManagementView extends View implements Initializable {
                 listener.confirmTeam();
         });
         this.saveButton.setOnAction(e -> {
-            if (listener != null) showSaveDialog();
+            if (listener != null)
+                showSaveDialog();
         });
 
         this.loadButton.setOnAction(e -> {
-            if (listener != null) showLoadDialog();
+            if (listener != null)
+                showLoadDialog();
         });
     }
 
@@ -72,16 +74,16 @@ public class TeamManagementView extends View implements Initializable {
         styleDialog(dialog.getDialogPane());
 
         dialog.showAndWait().ifPresent(name -> {
-            final String trimmed = name.trim();
-            if (trimmed.isEmpty()) {
-                showWarningAlert("Nom invalide", "Le nom de l'équipe ne peut pas être vide.");
+            final String teamName = name.trim();
+            if (teamName.isEmpty()) {
+                showAlert(Alert.AlertType.INFORMATION, "Nom Invalide", "Le nom de l'équipe ne peut pas être vide.");
                 return;
             }
-            final boolean success = listener.saveTeam(trimmed);
-            if (success) {
-                showInfoAlert("Équipe sauvegardée", "L'équipe \"" + trimmed + "\" a bien été sauvegardée.");
+            final boolean saveTeam = listener.saveTeam(teamName);
+            if (saveTeam) {
+                showAlert(Alert.AlertType.INFORMATION, "Sauvegarde réussie", "L'équipe \"" + teamName + "\" a bien été sauvegardée.");
             } else {
-                showWarningAlert("Erreur de sauvegarde", "Impossible de sauvegarder l'équipe.");
+                showAlert(Alert.AlertType.ERROR, "Erreur", "Impossible de sauvegarder l'équipe.");
             }
         });
     }
@@ -90,7 +92,7 @@ public class TeamManagementView extends View implements Initializable {
         final List<String> savedTeams = listener.getSavedTeams();
 
         if (savedTeams == null || savedTeams.isEmpty()) {
-            showInfoAlert("Aucune équipe sauvegardée", "Vous n'avez pas encore sauvegardé d'équipe.");
+            showAlert(Alert.AlertType.ERROR, "Aucune Données de Sauvegarde", "Vous n'avez pas encore sauvegardé d'équipe.");
             return;
         }
 
@@ -120,29 +122,18 @@ public class TeamManagementView extends View implements Initializable {
                 final boolean success = listener.loadTeam(selectedName);
                 if (success) {
                     reset();
-                    showInfoAlert("Équipe chargée", "L'équipe \"" + selectedName + "\" a bien été chargée.");
+                    showAlert(Alert.AlertType.INFORMATION,"Chargement réussi !",  "L'équipe \"" + selectedName + "\" a bien été chargée.");
                 } else {
-                    showWarningAlert("Erreur de chargement", "Impossible de charger l'équipe \"" + selectedName + "\".");
+                    showAlert(Alert.AlertType.ERROR,"Erreur de chargement",  "Impossible de charger l'équipe \"" + selectedName + "\".");
                 }
             }
         });
     }
 
-    private void showInfoAlert(final String title, final String message) {
-        final Alert alert = new Alert(Alert.AlertType.INFORMATION);
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type, message);
         alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        styleDialog(alert.getDialogPane());
-        alert.showAndWait();
-    }
-
-    private void showWarningAlert(final String title, final String message) {
-        final Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        styleDialog(alert.getDialogPane());
+        alert.setHeaderText(null); // supprime le header par défaut qui duplique le titre
         alert.showAndWait();
     }
 
@@ -341,7 +332,7 @@ public class TeamManagementView extends View implements Initializable {
         boolean isSelected(Bugemon b);
         boolean removeBugemon(Bugemon b);
         boolean addBugemon(Bugemon b);
-        boolean saveTeam(String trimmed);
-        boolean loadTeam(String selectedName);
+        boolean saveTeam(String name);
+        boolean loadTeam(String ame);
     }
 }
