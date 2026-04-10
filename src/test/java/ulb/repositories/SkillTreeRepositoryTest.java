@@ -57,7 +57,7 @@ public class SkillTreeRepositoryTest {
         assertEquals(0, node.getCoordinates().x);
         assertEquals(0, node.getCoordinates().y);
         assertTrue(node.isUnlocked());
-        assertEquals(NodeType.ACCESSIBLE, node.getState());
+        assertEquals(NodeType.ACTIVE, node.getState());
         assertNull(node.getEffect());
         assertNotNull(node.getPrerequisiteIds());
         assertTrue(node.getPrerequisiteIds().isEmpty());

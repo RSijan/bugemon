@@ -6,8 +6,10 @@ import ulb.config.Config;
 import ulb.models.Inventory;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
+import ulb.services.SkillTreeService;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
@@ -28,13 +30,16 @@ public class PlayerState {
     private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
+    private final SkillTree skillTree;
 
     @Inject
-    public PlayerState(GameObjectService gameObjectService) {
+    public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
         this.gameObjectService = gameObjectService;
         inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
         position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+
+        this.skillTree = new SkillTree(skillTreeService.getAllNodes());
     }
 
     public void resetPosition() {
@@ -100,6 +105,10 @@ public class PlayerState {
 
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
+    }
+
+    public SkillTree getSkillTree() {
+        return skillTree;
     }
 
     public List<Bugemon> getPlayerTeamMembers(){

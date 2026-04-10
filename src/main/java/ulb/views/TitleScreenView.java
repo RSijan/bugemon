@@ -41,6 +41,9 @@ public class TitleScreenView extends View implements Initializable {
     private Button addBugemonButton;
 
     @FXML
+    private Button skillTreeButton;
+
+    @FXML
     private Button quitButton;
 
     /**
@@ -58,6 +61,7 @@ public class TitleScreenView extends View implements Initializable {
         this.newGameButton.setOnAction((e -> this.listener.selectTeam()));
         this.addBugemonButton.setOnAction((e -> this.listener.addBugemon()));
         this.quitButton.setOnAction((e -> this.listener.quitGame()));
+        this.skillTreeButton.setOnAction((event -> this.listener.accessSkillTree()));
     }
 
     /**
@@ -111,5 +115,6 @@ public class TitleScreenView extends View implements Initializable {
         void selectTeam();
         void quitGame();
         void addBugemon();
+        void accessSkillTree();
     }
 }

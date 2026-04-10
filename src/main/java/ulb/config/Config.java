@@ -40,4 +40,7 @@ public class Config {
     public static final String CRASHEON_SPRITE_PATH = "/ulb/assets/png/crasheon.png";
     public static final String BUGZILLA_SPRITE_PATH = "/ulb/assets/png/bugzilla.png";
     public static final int MAX_STAT_UPGRADE = 20;
+
+    public static final String SKILLTREE_ROOT_NODE_ID = "start";
+
 }
