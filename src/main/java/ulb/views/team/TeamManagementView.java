@@ -44,11 +44,6 @@ public class TeamManagementView extends View implements Initializable {
     @FXML
     private Button loadButton;
 
-    /**
-     * Constructs the team management view and binds the confirmation button.
-     *
-     * @throws IOException if the FXML layout cannot be loaded.
-     */
     public TeamManagementView() throws IOException {
         super(Config.TEAM_MANAGEMENT_FXML_PATH);
         this.continueButton.setOnAction(e -> {
@@ -64,18 +59,11 @@ public class TeamManagementView extends View implements Initializable {
         });
     }
 
-    /**
-     * Refreshes the entire interface, including the current team grid and the available collection.
-     */
     public void reset() {
         fillGridTeam();
         displayCatalog();
     }
 
-    /**
-     * Opens a dialog asking the player for a name under which to save the current team.
-     * Delegates the actual save logic to the listener.
-     */
     private void showSaveDialog() {
         final TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Sauvegarder l'équipe");
@@ -98,10 +86,6 @@ public class TeamManagementView extends View implements Initializable {
         });
     }
 
-    /**
-     * Opens a popup listing all saved teams and lets the player choose one to load.
-     * Delegates the actual load logic to the listener.
-     */
     private void showLoadDialog() {
         final List<String> savedTeams = listener.getSavedTeams();
 
@@ -144,10 +128,6 @@ public class TeamManagementView extends View implements Initializable {
         });
     }
 
-    // ═══════════════════════════════════════════════════════════
-    // ALERT HELPERS
-    // ═══════════════════════════════════════════════════════════
-
     private void showInfoAlert(final String title, final String message) {
         final Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -166,11 +146,6 @@ public class TeamManagementView extends View implements Initializable {
         alert.showAndWait();
     }
 
-    /**
-     * Applies a consistent style to any dialog pane.
-     *
-     * @param pane the dialog pane to style.
-     */
     private void styleDialog(final DialogPane pane) {
         pane.setStyle("-fx-font-size: 13px;");
     }
