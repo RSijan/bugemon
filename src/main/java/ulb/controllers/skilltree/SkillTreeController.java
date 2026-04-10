@@ -13,13 +13,17 @@ import ulb.models.tower.RoomType;
 import ulb.views.skilltree.SkillTreeView;
 import ulb.views.tower.TowerFloorView;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
 
-    private static final int SKILL_TREE_WIDTH = 4;
-    private static final int SKILL_TREE_HEIGHT = 3;
+    private static final int SKILL_TREE_WIDTH = 5;
+    private static final int SKILL_TREE_HEIGHT = 4;
+    private SkillTreeCoordMapper coordMapper;
+
 
     Coordinates cursorPosition = null;
 
@@ -33,8 +37,18 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     public SkillTreeController(IMetaController metaController, SkillTreeView view) {
         super(metaController, view);
         cursorPosition = null;
+        initializeCoordMapper(); // TODO needs to have a model
 
         updateGrid();
+    }
+
+    private void initializeCoordMapper(){
+        //TODO get collection of all nodes coordinates form model
+        List<Coordinates> allNodes = new ArrayList<>();
+        allNodes.add(new Coordinates(0,0));
+        allNodes.add(new Coordinates(2,4));
+        allNodes.add(new Coordinates(-2,3));
+        coordMapper = new SkillTreeCoordMapper(allNodes);
     }
 
     private void updateGrid() {
@@ -55,8 +69,9 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
         };
     }
 
-    private void setNodeTypeLabel(int x, int y) {
-        view.setNodeLabel(x, y, "Sample label");
+    private void setNodeTypeLabel(Coordinates viewCoords) {
+
+        view.setNodeLabel(viewCoords.x, viewCoords.y, "Sample label");
     }
 
     /**
@@ -67,34 +82,43 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
         for (int x = 0; x < SKILL_TREE_WIDTH; x++) {
             for (int y = 0; y < SKILL_TREE_HEIGHT; y++) {
-                Coordinates coords = new Coordinates(x, y);
+                Coordinates viewCoords = new Coordinates(x, y);
 
                 // Hide cells that are not part of any generated branch.
-                if (isNodeEmpty(coords)) {
+                if (isNodeEmpty(viewCoords)) {
                     view.setNodeVisible(x, y, false);
                     continue;
                 }
                 view.setNodeVisible(x, y, true);
 
-                if (cursorPosition != null && cursorPosition.equals(coords)) {
+                if (cursorPosition != null && cursorPosition.equals(viewCoords)) {
                     // Keyboard / mouse cursor
                     //TODO hower and description
-                    NodeType type = getNodeType(coords);
-                    setNodeTypeLabel(x, y);
+                    NodeType type = getNodeType(viewCoords);
+                    setNodeTypeLabel(viewCoords);
                     view.setCellStyleClass(x, y, getDefaultStyleClass(type));
 
                 } else {
                     // Normal cell
-                    NodeType type = getNodeType(coords);
-                    setNodeTypeLabel(x, y);
+                    NodeType type = getNodeType(viewCoords);
+                    setNodeTypeLabel(viewCoords);
                     view.setCellStyleClass(x, y, getDefaultStyleClass(type));
                 }
             }
         }
     }
 
-    private boolean isNodeEmpty(Coordinates coordinates) {
-        //TODO: Temporary method to test View
+    private boolean isNodeEmpty(Coordinates viewCoords) {
+        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        //TODO: Temporary method to test Vie
+        if (modelCoords.x == -2 && modelCoords.y == 0) return true;
+        if (modelCoords.x == 2 && modelCoords.y == 0) return true;
+        if (modelCoords.x == -1 && modelCoords.y == 0) return true;
+        if (modelCoords.x == 1 && modelCoords.y == 0) return true;
+
+
+
+
         return false;
     }
 
@@ -115,40 +139,46 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
         removePoint(target);
     }
 
-    private boolean isNodeAccessible(Coordinates coordinates){
+    private boolean isNodeAccessible(Coordinates viewCoords){
+        Coordinates modelCoords = coordMapper.toModel(viewCoords);
         return true;
     }
 
 
 
-    public void addPoint(Coordinates coordinates) {
+    public void addPoint(Coordinates viewCoords) {
         //TODO: Temporary method to test View
-        System.out.println("add point at" + coordinates);
+        System.out.println("add point at" + viewCoords);
+        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        System.out.println("add point at model" + modelCoords);
     }
 
 
-    public void removePoint(Coordinates coordinates) {
+    public void removePoint(Coordinates viewCoords) {
         //TODO: Temporary method to test View
-        System.out.println("remove point at " + coordinates);
+        System.out.println("remove point at view " + viewCoords);
+        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        System.out.println("remove point at model" + modelCoords);
     }
 
-    public NodeType getNodeType(Coordinates coordinates){
+    public NodeType getNodeType(Coordinates viewCoords){
         // TODO CHANGE
-        return switch (coordinates.y) {
-            case 0 -> switch (coordinates.x) {
+        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        return switch (modelCoords.y) {
+            case 0 -> switch (modelCoords.x) {
                 case 0 -> NodeType.ACTIVE;
                 default -> NodeType.EMPTY;
             };
-            case 1 -> switch (coordinates.y) {
+            case 1 -> switch (modelCoords.y) {
                 case -1 -> NodeType.ACTIVE;
                 case 0 -> NodeType.ACTIVE;
                 default -> NodeType.ACCESSIBLE;
             };
-            case 2 -> switch (coordinates.y) {
+            case 2 -> switch (modelCoords.y) {
                 case 0 -> NodeType.ACCESSIBLE;
                 default -> NodeType.EMPTY;
             };
-            case 3 -> switch (coordinates.y) {
+            case 3 -> switch (modelCoords.y) {
                 case 0 -> NodeType.EMPTY;
                 default -> NodeType.EMPTY;
             };
