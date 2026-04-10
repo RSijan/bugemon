@@ -9,9 +9,13 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Line;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.models.floorgenerator.Coordinates;
+import ulb.models.floorgenerator.FloorGrid;
+import ulb.utils.Tuple;
 import ulb.views.View;
 
 import java.io.IOException;
@@ -75,6 +79,24 @@ public class SkillTreeView extends View  implements Initializable {
         }
     }
 
+    public void addLine(Coordinates first, Coordinates second) {
+        var firstPos = getButtonPos(first, lineContainer);
+        var secondPos = getButtonPos(second, lineContainer);
+        var line = new Line(firstPos.first(), firstPos.second(), secondPos.first(), secondPos.second());
+        line.setFill(Color.BLACK);
+        lineContainer.getChildren().add(line);
+    }
+
+    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
+        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
+        var boundsInScene = button.localToScene(button.getBoundsInLocal());
+        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
+        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
+    }
+
+    public void clearLines() {
+        lineContainer.getChildren().removeIf(node -> node instanceof Line);
+    }
 
     private void clear() {
         gridContainer.getChildren().clear();

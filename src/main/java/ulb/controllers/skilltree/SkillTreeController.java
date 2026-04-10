@@ -108,6 +108,23 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
         }
     }
 
+    /**
+     * Updates the visual representation of branches on the grid by drawing lines
+     * connecting the cells in each branch.
+     */
+    private void updateLines() {
+        view.clearLines();
+            //TODO change when model is ready
+            Coordinates previousViewNode = coordMapper.toView(new Coordinates(0,0));
+            for (int x = 0; x < SKILL_TREE_WIDTH; x++) {
+                for (int y = 1; y < SKILL_TREE_HEIGHT; y++) {
+                    Coordinates currentViewNode = new Coordinates(x, y);
+                    view.addLine(previousViewNode, currentViewNode);
+                }
+            }
+    }
+
+
     private boolean isNodeEmpty(Coordinates viewCoords) {
         Coordinates modelCoords = coordMapper.toModel(viewCoords);
         //TODO: Temporary method to test Vie
@@ -186,6 +203,12 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
         };
     }
 
+    @Override
+    public void afterShow() {
+        updateLines();
+        //view.setupKeyboard(this::handleKeyPress); TODO Check if this is needed
+
+    }
 
     @Override
     public String getName(Coordinates coordinates) {
