@@ -1,6 +1,7 @@
 package ulb.controllers.skilltree;
 
-import ulb.models.floorgenerator.Coordinates;
+
+import ulb.utils.Coordinates;
 
 import java.util.Collection;
 

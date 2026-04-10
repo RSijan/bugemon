@@ -16,8 +16,6 @@ import javafx.util.Duration;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.utils.Coordinates;
-import ulb.models.floorgenerator.Coordinates;
-import ulb.models.floorgenerator.FloorGrid;
 import ulb.utils.Tuple;
 import ulb.views.View;
 
