@@ -58,6 +58,15 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         }
     }
 
+    public boolean saveTeam(String trimmed) {
+        Team team = this.bugemonSelector.getCurrentTeam();
+        return true;
+    }
+
+    public boolean loadTeam(String selectedName) {
+        return true;
+    }
+
     /**
      * Adds a Bugémon to the current team composition.
      *
@@ -93,6 +102,10 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
      */
     public List<Bugemon> getCurrentTeam() {
         return bugemonSelector.getCurrentTeamMembers();
+    }
+
+    public List<String> getSavedTeams() {
+        return List.of();
     }
 
     /**

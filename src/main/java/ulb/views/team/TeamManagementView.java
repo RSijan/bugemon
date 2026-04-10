@@ -2,8 +2,7 @@ package ulb.views.team;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -39,6 +38,12 @@ public class TeamManagementView extends View implements Initializable {
     @FXML
     private Button continueButton;
 
+    @FXML
+    private Button saveButton;
+
+    @FXML
+    private Button loadButton;
+
     /**
      * Constructs the team management view and binds the confirmation button.
      *
@@ -50,6 +55,13 @@ public class TeamManagementView extends View implements Initializable {
             if (listener != null)
                 listener.confirmTeam();
         });
+        this.saveButton.setOnAction(e -> {
+            if (listener != null) showSaveDialog();
+        });
+
+        this.loadButton.setOnAction(e -> {
+            if (listener != null) showLoadDialog();
+        });
     }
 
     /**
@@ -58,6 +70,109 @@ public class TeamManagementView extends View implements Initializable {
     public void reset() {
         fillGridTeam();
         displayCatalog();
+    }
+
+    /**
+     * Opens a dialog asking the player for a name under which to save the current team.
+     * Delegates the actual save logic to the listener.
+     */
+    private void showSaveDialog() {
+        final TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Sauvegarder l'équipe");
+        dialog.setHeaderText("Entrez un nom pour votre équipe :");
+        dialog.setContentText("Nom :");
+        styleDialog(dialog.getDialogPane());
+
+        dialog.showAndWait().ifPresent(name -> {
+            final String trimmed = name.trim();
+            if (trimmed.isEmpty()) {
+                showWarningAlert("Nom invalide", "Le nom de l'équipe ne peut pas être vide.");
+                return;
+            }
+            final boolean success = listener.saveTeam(trimmed);
+            if (success) {
+                showInfoAlert("Équipe sauvegardée", "L'équipe \"" + trimmed + "\" a bien été sauvegardée.");
+            } else {
+                showWarningAlert("Erreur de sauvegarde", "Impossible de sauvegarder l'équipe.");
+            }
+        });
+    }
+
+    /**
+     * Opens a popup listing all saved teams and lets the player choose one to load.
+     * Delegates the actual load logic to the listener.
+     */
+    private void showLoadDialog() {
+        final List<String> savedTeams = listener.getSavedTeams();
+
+        if (savedTeams == null || savedTeams.isEmpty()) {
+            showInfoAlert("Aucune équipe sauvegardée", "Vous n'avez pas encore sauvegardé d'équipe.");
+            return;
+        }
+
+        // Build dialog
+        final Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Charger une équipe");
+        dialog.setHeaderText("Choisissez une équipe à charger :");
+        styleDialog(dialog.getDialogPane());
+
+        // List of saved teams
+        final ListView<String> listView = new ListView<>();
+        listView.getItems().addAll(savedTeams);
+        listView.setPrefSize(300, 200);
+        listView.getSelectionModel().selectFirst();
+
+        dialog.getDialogPane().setContent(listView);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK)
+                return listView.getSelectionModel().getSelectedItem();
+            return null;
+        });
+
+        dialog.showAndWait().ifPresent(selectedName -> {
+            if (selectedName != null) {
+                final boolean success = listener.loadTeam(selectedName);
+                if (success) {
+                    reset();
+                    showInfoAlert("Équipe chargée", "L'équipe \"" + selectedName + "\" a bien été chargée.");
+                } else {
+                    showWarningAlert("Erreur de chargement", "Impossible de charger l'équipe \"" + selectedName + "\".");
+                }
+            }
+        });
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ALERT HELPERS
+    // ═══════════════════════════════════════════════════════════
+
+    private void showInfoAlert(final String title, final String message) {
+        final Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        styleDialog(alert.getDialogPane());
+        alert.showAndWait();
+    }
+
+    private void showWarningAlert(final String title, final String message) {
+        final Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        styleDialog(alert.getDialogPane());
+        alert.showAndWait();
+    }
+
+    /**
+     * Applies a consistent style to any dialog pane.
+     *
+     * @param pane the dialog pane to style.
+     */
+    private void styleDialog(final DialogPane pane) {
+        pane.setStyle("-fx-font-size: 13px;");
     }
 
     /**
@@ -234,6 +349,7 @@ public class TeamManagementView extends View implements Initializable {
         void confirmTeam();
 
         List<Bugemon> getCurrentTeam();
+        List<String> getSavedTeams();
 
         /**
          * Retrieves the full collection of available Bugemons.
@@ -250,5 +366,7 @@ public class TeamManagementView extends View implements Initializable {
         boolean isSelected(Bugemon b);
         boolean removeBugemon(Bugemon b);
         boolean addBugemon(Bugemon b);
+        boolean saveTeam(String trimmed);
+        boolean loadTeam(String selectedName);
     }
 }
