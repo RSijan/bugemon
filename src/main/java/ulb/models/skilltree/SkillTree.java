@@ -27,6 +27,51 @@ public class SkillTree {
         this.updateTree();
     }
 
+    /**
+     * Adds one point to the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled up, otherwise {@code false}
+     */
+    public boolean addPoint(Coordinates coords) {
+        //TODO: currently doesn't account for cost
+        Node node = getNodeByCoordinates(coords);
+        if (node == null) {
+            return false;
+        }
+
+        NodeType state = node.getState();
+        if (state != NodeType.ACCESSIBLE && state != NodeType.ACTIVE) {
+            return false;
+        }
+
+        if (node.getCurrentLevel() >= node.getMaxLevel()) {
+            return false;
+        }
+
+        node.levelUp();
+        updateTree();
+        return true;
+    }
+
+    /**
+     * Removes one point from the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled down, otherwise {@code false}
+     */
+    public boolean removePoint(Coordinates coords) {
+        //TODO: currently doesn't account for cost
+        Node node = getNodeByCoordinates(coords);
+        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
+            return false;
+        }
+
+        node.levelDown();
+        updateTree();
+        return true;
+    }
+
     private void computeDimensions() {
         if (nodesById.isEmpty()) {
             this.minX = 0;
@@ -135,49 +180,6 @@ public class SkillTree {
                 }
             }
         }
-    }
-
-    /**
-     * Adds one point to the node at the given coordinates when allowed.
-     *
-     * @param coords coordinates of the node in the skill tree
-     * @return {@code true} if the node was leveled up, otherwise {@code false}
-     */
-    public boolean addPoint(Coordinates coords) {
-        Node node = getNodeByCoordinates(coords);
-        if (node == null) {
-            return false;
-        }
-
-        NodeType state = node.getState();
-        if (state != NodeType.ACCESSIBLE && state != NodeType.ACTIVE) {
-            return false;
-        }
-
-        if (node.getCurrentLevel() >= node.getMaxLevel()) {
-            return false;
-        }
-
-        node.levelUp();
-        updateTree();
-        return true;
-    }
-
-    /**
-     * Removes one point from the node at the given coordinates when allowed.
-     *
-     * @param coords coordinates of the node in the skill tree
-     * @return {@code true} if the node was leveled down, otherwise {@code false}
-     */
-    public boolean removePoint(Coordinates coords) {
-        Node node = getNodeByCoordinates(coords);
-        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
-            return false;
-        }
-
-        node.levelDown();
-        updateTree();
-        return true;
     }
 
     public int getCurrentLevel(Coordinates coords) {
