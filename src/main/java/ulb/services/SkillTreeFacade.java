@@ -108,5 +108,41 @@ public class SkillTreeFacade {
     public boolean hasNode(Coordinates coordinates) {
         return skillTree.hasNodeAt(coordinates);
     }
+
+    public int getUsedPoints() {
+        return skillTree.getUsedPoints();
+    }
+
+    public int getCurrentLevel(Coordinates coordinates) {
+        return skillTree.getCurrentLevel(coordinates);
+    }
+
+    public int getMaxLevel(Coordinates coordinates) {
+        return skillTree.getMaxLevel(coordinates);
+    }
+
+    public int getCost(Coordinates coordinates) {
+        return skillTree.getCost(coordinates);
+    }
+
+    /**
+     * Tries to spend one point on the node at the given model coordinates.
+     *
+     * @param coordinates model-space coordinates
+     * @return {@code true} when the node level increased, otherwise {@code false}
+     */
+    public boolean addPoint(Coordinates coordinates) {
+        return skillTree.addPoint(coordinates);
+    }
+
+    /**
+     * Tries to refund one point from the node at the given model coordinates.
+     *
+     * @param coordinates model-space coordinates
+     * @return {@code true} when the node level decreased, otherwise {@code false}
+     */
+    public boolean removePoint(Coordinates coordinates) {
+        return skillTree.removePoint(coordinates);
+    }
 }
 

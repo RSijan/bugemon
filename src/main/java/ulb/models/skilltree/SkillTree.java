@@ -137,6 +137,75 @@ public class SkillTree {
         }
     }
 
+    /**
+     * Adds one point to the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled up, otherwise {@code false}
+     */
+    public boolean addPoint(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        if (node == null) {
+            return false;
+        }
+
+        NodeType state = node.getState();
+        if (state != NodeType.ACCESSIBLE && state != NodeType.ACTIVE) {
+            return false;
+        }
+
+        if (node.getCurrentLevel() >= node.getMaxLevel()) {
+            return false;
+        }
+
+        node.levelUp();
+        updateTree();
+        return true;
+    }
+
+    /**
+     * Removes one point from the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled down, otherwise {@code false}
+     */
+    public boolean removePoint(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
+            return false;
+        }
+
+        node.levelDown();
+        updateTree();
+        return true;
+    }
+
+    public int getCurrentLevel(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getCurrentLevel() : 0;
+    }
+
+    public int getMaxLevel(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getMaxLevel() : 0;
+    }
+
+    public int getCost(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getCost() : 0;
+    }
+
+    public int getUsedPoints() {
+        int used = 0;
+        for (Node node : nodesById.values()) {
+            if (node == root) {
+                continue;
+            }
+            used += node.getCurrentLevel();
+        }
+        return used;
+    }
+
     public Node getNodeById(String id) {
         return nodesById.get(id);
     }
