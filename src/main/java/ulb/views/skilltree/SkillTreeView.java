@@ -136,6 +136,10 @@ public class SkillTreeView extends View  implements Initializable {
         button.setTooltip(tooltip);
     }
 
+    public void setPointsLabel(int availablePoints, int totalPoints) {
+        pointLabel.setText("Points disponibles : " + availablePoints + "/" + totalPoints);
+    }
+
     @Override
     protected String getTitle() {
         return "Skill Tree";

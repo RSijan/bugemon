@@ -13,6 +13,9 @@ import java.util.stream.Stream;
 
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
 
+
+    private static final int TEMP_TOTAL_POINTS = 6; //TODO temporary hardcodeded value
+
     private final SkillTreeFacade skillTreeFacade;
 
 
@@ -63,8 +66,12 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     private void setNodeTypeLabel(Coordinates viewCoords) {
-        view.setNodeLabel(viewCoords.x, viewCoords.y, getName(viewCoords));
+        view.setNodeLabel(viewCoords.x, viewCoords.y, formatNodeLabel(viewCoords));
         view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords)); //TODO do i need this HERE?
+    }
+
+    private String formatNodeLabel(Coordinates viewCoords) {
+        return getName(viewCoords) + "\n" + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
     }
 
     private void setNodeDescription(Coordinates viewCoords) {
@@ -76,6 +83,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      * player position, cursor selection and accessibility rules.
      */
     private void updateCellTypes() {
+        view.setPointsLabel(getAvailablePoints(), getTotalPoints());
 
         for (int x = 0; x < skillTreeFacade.getWidth(); x++) {
             for (int y = 0; y < skillTreeFacade.getHeight(); y++) {
@@ -90,6 +98,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
                 if (cursorPosition != null && cursorPosition.equals(viewCoords)) {
                     NodeType type = getNodeType(viewCoords); //TODO maybe polymorphism
+                    setNodeTypeLabel(viewCoords);
                     setNodeDescription(viewCoords);
                     view.setCellStyleClass(x, y, getDefaultStyleClass(type));
 
@@ -138,31 +147,37 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     private void onNodeRightClicked(int x, int y) {
         Coordinates target = new Coordinates(x, y);
-        if (!isNodeAccessible(target)) return;
+        if (getNodeType(target) != NodeType.ACTIVE) return;
         cursorPosition = target;
         removePoint(target);
     }
 
     private boolean isNodeAccessible(Coordinates viewCoords){
-        Coordinates modelCoords = toModel(viewCoords);
-        return true;
+        NodeType nodeType = getNodeType(viewCoords);
+        return nodeType == NodeType.ACCESSIBLE || nodeType == NodeType.ACTIVE;
     }
 
 
 
     public void addPoint(Coordinates viewCoords) {
-        //TODO: Temporary method to test View
-        System.out.println("add point at" + viewCoords);
+        if (getAvailablePoints() <= 0) {
+            return;
+        }
+
         Coordinates modelCoords = toModel(viewCoords);
-        System.out.println("add point at model" + modelCoords);
+        if (skillTreeFacade.addPoint(modelCoords)) {
+            updateCellTypes();
+            updateLines();
+        }
     }
 
 
     public void removePoint(Coordinates viewCoords) {
-        //TODO: Temporary method to test View
-        System.out.println("remove point at view " + viewCoords);
         Coordinates modelCoords = toModel(viewCoords);
-        System.out.println("remove point at model" + modelCoords);
+        if (skillTreeFacade.removePoint(modelCoords)) {
+            updateCellTypes();
+            updateLines();
+        }
     }
 
     public NodeType getNodeType(Coordinates viewCoords){
@@ -212,27 +227,27 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public int getAvailablePoints() {
-        return 0;
+        return Math.max(0, TEMP_TOTAL_POINTS - skillTreeFacade.getUsedPoints());
     }
 
     @Override
     public int getTotalPoints() {
-        return 0;
+        return TEMP_TOTAL_POINTS;
     }
 
     @Override
     public int getCurrentLevel(Coordinates coordinates) {
-        return 0;
+        return skillTreeFacade.getCurrentLevel(toModel(coordinates));
     }
 
     @Override
     public int getMaxLevel(Coordinates coordinates) {
-        return 0;
+        return skillTreeFacade.getMaxLevel(toModel(coordinates));
     }
 
     @Override
     public int getCost(Coordinates coordinates) {
-        return 0;
+        return skillTreeFacade.getCost(toModel(coordinates));
     }
 
     @Override
