@@ -23,6 +23,10 @@ public class BugedexService {
     private final PlayerBugedexService playerBugedexService;
     private final AttackService attackService;
 
+    private void initializePlayerBugedex() {
+        playerBugedexService.initializeIfMissing(bugemonService.getStarterMasterEntries());
+    }
+
     @Inject
     public BugedexService(
         final BugemonService bugemonService,
@@ -32,9 +36,7 @@ public class BugedexService {
         this.bugemonService = bugemonService;
         this.playerBugedexService = playerBugedexService;
         this.attackService = attackService;
-
-        // First-time initialization of player's Bugedex with starter entries
-        playerBugedexService.initializeIfMissing(bugemonService.getStarterMasterEntries());
+        initializePlayerBugedex();
     }
 
     /**

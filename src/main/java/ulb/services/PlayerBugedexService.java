@@ -19,10 +19,14 @@ public class PlayerBugedexService {
     private final PlayerBugedexRepository repository;
     private PlayerBugedex playerBugedex;
 
+    private PlayerBugedex loadPlayerBugedex() {
+        return repository.load().orElseGet(PlayerBugedex::new);
+    }
+
     @Inject
     public PlayerBugedexService(final PlayerBugedexRepository repository) {
         this.repository = repository;
-        this.playerBugedex = repository.load().orElseGet(PlayerBugedex::new);
+        this.playerBugedex = loadPlayerBugedex();
     }
 
     /**
@@ -61,20 +65,6 @@ public class PlayerBugedexService {
     }
 
     /**
-     * @return unlocked Bugemon ids
-     */
-    public Set<String> getUnlockedBugemonIds() {
-        return playerBugedex.getUnlockedBugemonIds();
-    }
-
-    /**
-     * @return unlocked attack ids
-     */
-    public Set<String> getUnlockedAttackIds() {
-        return playerBugedex.getUnlockedAttackIds();
-    }
-
-    /**
      * Checks whether an attack id is unlocked.
      *
      * @param attackId attack id
@@ -89,5 +79,19 @@ public class PlayerBugedexService {
      */
     public void save() {
         repository.save(playerBugedex);
+    }
+
+    /**
+     * @return unlocked Bugemon ids
+     */
+    public Set<String> getUnlockedBugemonIds() {
+        return playerBugedex.getUnlockedBugemonIds();
+    }
+
+    /**
+     * @return unlocked attack ids
+     */
+    public Set<String> getUnlockedAttackIds() {
+        return playerBugedex.getUnlockedAttackIds();
     }
 }
