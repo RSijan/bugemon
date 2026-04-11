@@ -1,4 +1,4 @@
-package ulb.skills;
+package ulb.models.skills;
 
 public enum SkillType {
     STAT_BONUS,

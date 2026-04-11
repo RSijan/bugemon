@@ -3,6 +3,7 @@ package ulb.models.skilltree;
 import ulb.utils.Coordinates;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static ulb.config.Config.SKILLTREE_ROOT_NODE_ID;
 
@@ -150,6 +151,49 @@ public class SkillTree {
             }
         }
         return null;
+    }
+
+    /**
+     * Returns all parent coordinates for the node at the given coordinates.
+     *
+     * @param coords coordinates of the target node
+     * @return stream of parent coordinates, or an empty stream if the node does not exist
+     */
+    public Stream<Coordinates> getNodeParentCoordinates(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        if (node == null) {
+            return Stream.empty();
+        }
+
+        return node.getParents().stream()
+                .map(Node::getCoordinates)
+                .filter(Objects::nonNull);
+    }
+
+    public boolean hasNodeAt(Coordinates coords) {
+        return getNodeByCoordinates(coords) != null;
+    }
+
+    /**
+     * Returns the name of the node at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return the node name if found, otherwise {@code null}
+     */
+    public String getNodeName(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getName() : null;
+    }
+
+    /**
+     * Returns the description of the node at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return the node description if found, otherwise {@code null}
+     */
+    public String getNodeDescription(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getDescription() : null;
     }
 
     public Collection<Node> getAllNodes() {

@@ -114,4 +114,36 @@ public class PlayerState {
     public List<Bugemon> getPlayerTeamMembers(){
         return this.playerTeam.getMembers();
     }
+
+    public int getSkillTreeMinX(){
+        return this.skillTree.getMinX();
+    }
+
+    public int getSkillTreeMinY(){
+        return this.skillTree.getMinY();
+    }
+
+    public int getSkillTreeWidth(){
+        return this.skillTree.getTreeWidth();
+    }
+
+    public int getSkillTreeHeight(){
+        return this.skillTree.getTreeHeight();
+    }
+
+    public String getSkillTreeNodeName(Coordinates coordinates){
+        return this.skillTree.getNodeName(coordinates);
+    }
+
+    public String getSkillTreeNodeDescription(Coordinates coordinates){
+        return this.skillTree.getNodeDescription(coordinates);
+    }
+
+    public Stream<Coordinates> getSkillTreeNodeParentCoordinates(Coordinates coordinates) {
+        return this.skillTree.getNodeParentCoordinates(coordinates);
+    }
+
+    public boolean hasSkillTreeNode(Coordinates coordinates) {
+        return this.skillTree.hasNodeAt(coordinates);
+    }
 }

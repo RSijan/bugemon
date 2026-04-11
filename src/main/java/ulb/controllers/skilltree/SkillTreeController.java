@@ -1,22 +1,19 @@
 package ulb.controllers.skilltree;
 
 import com.google.inject.Inject;
+import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.skilltree.NodeType;
 import ulb.utils.Coordinates;
 import ulb.views.skilltree.SkillTreeView;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+
 import java.util.stream.Stream;
 
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
 
-    private static final int SKILL_TREE_WIDTH = 5;
-    private static final int SKILL_TREE_HEIGHT = 4;
-    private SkillTreeCoordMapper coordMapper;
+    private final PlayerState playerState;
 
 
     Coordinates cursorPosition = null;
@@ -26,35 +23,37 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      *
      * @param metaController the meta controller for managing scene transitions and game flow
      * @param view           the view associated with this controller
+     * @param playerState    the player's state, including skill tree information
      */
     @Inject
-    public SkillTreeController(IMetaController metaController, SkillTreeView view) {
+    public SkillTreeController(IMetaController metaController, SkillTreeView view, PlayerState playerState) {
         super(metaController, view);
         cursorPosition = null;
-        initializeCoordMapper(); // TODO needs to have a model
-
+        this.playerState = playerState;
         updateGrid();
     }
 
-    private void initializeCoordMapper(){
-        //TODO get collection of all nodes coordinates form model
-        List<Coordinates> allNodes = new ArrayList<>();
-        allNodes.add(new Coordinates(0,0));
-        allNodes.add(new Coordinates(2,4));
-        allNodes.add(new Coordinates(-2,3));
-        coordMapper = new SkillTreeCoordMapper(allNodes);
-    }
-
     private void updateGrid() {
-        view.resetGrid(SKILL_TREE_WIDTH, SKILL_TREE_HEIGHT, this::onNodeLeftClicked, this::onNodeRightClicked);
+        view.resetGrid(playerState.getSkillTreeWidth(), playerState.getSkillTreeHeight(), this::onNodeLeftClicked, this::onNodeRightClicked);
         updateCellTypes();
     }
 
+
+    // model -> view (always non-negative)
+    public Coordinates toView(Coordinates model) {
+        return new Coordinates(model.x - playerState.getSkillTreeMinX(), model.y - playerState.getSkillTreeMinY());
+    }
+
+    // view -> model
+    public Coordinates toModel(Coordinates view) {
+        return new Coordinates(view.x + playerState.getSkillTreeMinX(), view.y + playerState.getSkillTreeMinY());
+    }
 
     /**
      * CSS class for a cell that is NOT currently reachable from the player.
      */
     private String getDefaultStyleClass(NodeType type) {
+        //todo use ploymorphysm
         return switch (type) {
             case EMPTY -> "node-empty";
             case ACTIVE -> "node-active";
@@ -64,9 +63,8 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     private void setNodeTypeLabel(Coordinates viewCoords) {
-
-        view.setNodeLabel(viewCoords.x, viewCoords.y, "Sample label");
-        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
+        view.setNodeLabel(viewCoords.x, viewCoords.y, getName(viewCoords));
+        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords)); //TODO do i need this HERE?
     }
 
     private void setNodeDescription(Coordinates viewCoords) {
@@ -79,8 +77,8 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      */
     private void updateCellTypes() {
 
-        for (int x = 0; x < SKILL_TREE_WIDTH; x++) {
-            for (int y = 0; y < SKILL_TREE_HEIGHT; y++) {
+        for (int x = 0; x < playerState.getSkillTreeWidth(); x++) {
+            for (int y = 0; y < playerState.getSkillTreeHeight(); y++) {
                 Coordinates viewCoords = new Coordinates(x, y);
 
                 // Hide cells that are not part of any generated branch.
@@ -91,9 +89,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
                 view.setNodeVisible(x, y, true);
 
                 if (cursorPosition != null && cursorPosition.equals(viewCoords)) {
-                    // Keyboard / mouse cursor
-                    //TODO hower and description
-                    NodeType type = getNodeType(viewCoords);
+                    NodeType type = getNodeType(viewCoords); //TODO maybe polymorphism
                     setNodeDescription(viewCoords);
                     view.setCellStyleClass(x, y, getDefaultStyleClass(type));
 
@@ -113,29 +109,21 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      */
     private void updateLines() {
         view.clearLines();
-            //TODO change when model is ready
-            Coordinates previousViewNode = coordMapper.toView(new Coordinates(0,0));
-            for (int x = 0; x < SKILL_TREE_WIDTH; x++) {
-                for (int y = 1; y < SKILL_TREE_HEIGHT; y++) {
-                    Coordinates currentViewNode = new Coordinates(x, y);
-                    view.addLine(previousViewNode, currentViewNode);
+        for (int x = 0; x < playerState.getSkillTreeWidth(); x++) {
+            for (int y = 0; y < playerState.getSkillTreeHeight(); y++) {
+                Coordinates nodeViewCoords = new Coordinates(x, y);
+                if (!Boolean.TRUE.equals(exists(nodeViewCoords))) {
+                    continue;
                 }
+
+                getParents(nodeViewCoords).forEach(parentViewCoords -> view.addLine(parentViewCoords, nodeViewCoords));
             }
+        }
     }
 
 
     private boolean isNodeEmpty(Coordinates viewCoords) {
-        Coordinates modelCoords = coordMapper.toModel(viewCoords);
-        //TODO: Temporary method to test Vie
-        if (modelCoords.x == -2 && modelCoords.y == 0) return true;
-        if (modelCoords.x == 2 && modelCoords.y == 0) return true;
-        if (modelCoords.x == -1 && modelCoords.y == 0) return true;
-        if (modelCoords.x == 1 && modelCoords.y == 0) return true;
-
-
-
-
-        return false;
+        return !Boolean.TRUE.equals(exists(viewCoords));
     }
 
 
@@ -156,7 +144,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     private boolean isNodeAccessible(Coordinates viewCoords){
-        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        Coordinates modelCoords = toModel(viewCoords);
         return true;
     }
 
@@ -165,7 +153,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     public void addPoint(Coordinates viewCoords) {
         //TODO: Temporary method to test View
         System.out.println("add point at" + viewCoords);
-        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        Coordinates modelCoords = toModel(viewCoords);
         System.out.println("add point at model" + modelCoords);
     }
 
@@ -173,13 +161,13 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     public void removePoint(Coordinates viewCoords) {
         //TODO: Temporary method to test View
         System.out.println("remove point at view " + viewCoords);
-        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        Coordinates modelCoords = toModel(viewCoords);
         System.out.println("remove point at model" + modelCoords);
     }
 
     public NodeType getNodeType(Coordinates viewCoords){
         // TODO CHANGE
-        Coordinates modelCoords = coordMapper.toModel(viewCoords);
+        Coordinates modelCoords = toModel(viewCoords);
         return switch (modelCoords.y) {
             case 0 -> switch (modelCoords.x) {
                 case 0 -> NodeType.ACTIVE;
@@ -209,15 +197,15 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     }
 
+
     @Override
-    public String getName(Coordinates coordinates) {
-        return "";
+    public String getName(Coordinates viewCoords) {
+        return playerState.getSkillTreeNodeName(toModel(viewCoords));
     }
 
     @Override
-    public String getDescription(Coordinates coordinates) {
-        Coordinates modelCoords = coordMapper.toModel(coordinates);
-        return "Sample description";
+    public String getDescription(Coordinates viewCoords) {
+        return playerState.getSkillTreeNodeDescription(toModel(viewCoords));
     }
 
     @Override
@@ -237,7 +225,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public Boolean exists(Coordinates coordinates) {
-        return null;
+        return playerState.hasSkillTreeNode(toModel(coordinates));
     }
 
 
@@ -270,6 +258,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public Stream<Coordinates> getParents(Coordinates coordinates) {
-        return Stream.empty();
+        return playerState.getSkillTreeNodeParentCoordinates(toModel(coordinates))
+                .map(this::toView);
     }
 }
