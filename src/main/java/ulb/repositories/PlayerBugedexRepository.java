@@ -11,12 +11,20 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 
+/**
+ * Repository for loading and saving the player's Bugedex unlock progress.
+ */
 @Singleton
 public class PlayerBugedexRepository {
     private static final Log LOG = new Log(PlayerBugedexRepository.class);
     private static final String PLAYER_BUGEDEX_JSON_PATH = "src/main/resources/ulb/assets/json/player_bugedex.json";
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * Loads player Bugedex progress from disk.
+     *
+     * @return loaded progress, or empty if the save file does not exist
+     */
     public Optional<PlayerBugedex> load() {
         final Path path = Path.of(PLAYER_BUGEDEX_JSON_PATH);
         if (!Files.exists(path)) {
@@ -31,6 +39,11 @@ public class PlayerBugedexRepository {
         }
     }
 
+    /**
+     * Saves player Bugedex progress to disk.
+     *
+     * @param playerBugedex state to persist
+     */
     public void save(PlayerBugedex playerBugedex) {
         final Path path = Path.of(PLAYER_BUGEDEX_JSON_PATH);
 

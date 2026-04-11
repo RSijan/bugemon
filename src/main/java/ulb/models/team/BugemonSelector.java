@@ -45,7 +45,7 @@ public class BugemonSelector {
     public BugemonSelector(final BugedexService bugedexService) {
         this.bugedexService = bugedexService;
         this.currentTeam = new Team("");
-        this.availableBugemons = bugedexService.getSelectableAtTeamStart();
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
     /**
@@ -79,7 +79,7 @@ public class BugemonSelector {
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
-        this.availableBugemons = bugedexService.getSelectableAtTeamStart();
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
     /**

@@ -71,8 +71,8 @@ public class BugedexServiceTest {
     }
 
     @Test
-    public void testGetSelectableAtTeamStartReturnsNonEmpty() {
-        List<?> selectable = service.getSelectableAtTeamStart();
+    public void testGetSelectableAtGameStartReturnsNonEmpty() {
+        List<?> selectable = service.getSelectableAtGameStart();
 
         assertNotNull("Should return non-null list", selectable);
     }
@@ -147,15 +147,15 @@ public class BugedexServiceTest {
     }
 
     @Test
-    public void testGetSelectableAtTeamStartIsNotNull() {
-        List<?> selectable = service.getSelectableAtTeamStart();
+    public void testGetSelectableAtGameStartIsNotNull() {
+        List<?> selectable = service.getSelectableAtGameStart();
         assertNotNull("Selectable list should not be null", selectable);
     }
 
     @Test
     public void testMultipleServiceCalls() {
-        List<?> selectable1 = service.getSelectableAtTeamStart();
-        List<?> selectable2 = service.getSelectableAtTeamStart();
+        List<?> selectable1 = service.getSelectableAtGameStart();
+        List<?> selectable2 = service.getSelectableAtGameStart();
 
         assertEquals("Multiple calls should return same size", selectable1.size(), selectable2.size());
     }

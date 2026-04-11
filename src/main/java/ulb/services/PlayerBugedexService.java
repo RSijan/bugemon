@@ -1,7 +1,5 @@
 package ulb.services;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -13,8 +11,8 @@ import com.google.inject.Singleton;
 
 import ulb.repositories.PlayerBugedexRepository;
 
-/*
- * Service for managing player's Bugedex state, including loading/saving progress and unlocking new entries.
+/**
+ * Service that manages player Bugedex unlock state.
  */
 @Singleton
 public class PlayerBugedexService {
@@ -27,6 +25,11 @@ public class PlayerBugedexService {
         this.playerBugedex = repository.load().orElseGet(PlayerBugedex::new);
     }
 
+    /**
+     * Initializes starter unlocks only if no Bugemon is currently unlocked.
+     *
+     * @param starterEntries starter entries to unlock on first run
+     */
     public void initializeIfMissing(final List<BugemonMasterEntry> starterEntries) {
         // If already initialized, keep existing progress
         if (!playerBugedex.getUnlockedBugemonIds().isEmpty()) {
@@ -40,6 +43,12 @@ public class PlayerBugedexService {
         repository.save(playerBugedex);
     }
 
+    /**
+     * Unlocks a Bugemon and all attacks linked to it.
+     *
+     * @param entry master entry of the defeated/unlocked Bugemon
+     * @return true if progress changed and was persisted
+     */
     public boolean unlockBugemon(final BugemonMasterEntry entry) {
         final boolean bugemonChanged = playerBugedex.unlockBugemon(entry.getId());
         final boolean attacksChanged = playerBugedex.unlockAttacks(entry.getAttackIds());
@@ -51,18 +60,33 @@ public class PlayerBugedexService {
         return false;
     }
 
+    /**
+     * @return unlocked Bugemon ids
+     */
     public Set<String> getUnlockedBugemonIds() {
         return playerBugedex.getUnlockedBugemonIds();
     }
 
+    /**
+     * @return unlocked attack ids
+     */
     public Set<String> getUnlockedAttackIds() {
         return playerBugedex.getUnlockedAttackIds();
     }
 
+    /**
+     * Checks whether an attack id is unlocked.
+     *
+     * @param attackId attack id
+     * @return true if unlocked
+     */
     public boolean isAttackUnlocked(final String attackId) {
         return playerBugedex.isAttackUnlocked(attackId);
     }
 
+    /**
+     * Persists current in-memory Bugedex state.
+     */
     public void save() {
         repository.save(playerBugedex);
     }

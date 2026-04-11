@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/*
- * Service for managing the global Bugedex state.
+/**
+ * Orchestrates Bugedex-related gameplay logic.
  */
 @Singleton
 public class BugedexService {
@@ -37,7 +37,12 @@ public class BugedexService {
         playerBugedexService.initializeIfMissing(bugemonService.getStarterMasterEntries());
     }
 
-    public List<Bugemon> getSelectableAtTeamStart() {
+    /**
+     * Returns Bugemons that can be selected at game start.
+     *
+     * @return selectable Bugemons filtered by unlocked Bugemon ids
+     */
+    public List<Bugemon> getSelectableAtGameStart() {
         final Set<String> unlockedIds = playerBugedexService.getUnlockedBugemonIds();
         final List<Bugemon> allBugemons = bugemonService.getBugedex();
 
@@ -53,6 +58,11 @@ public class BugedexService {
         return selectable;
     }
 
+    /**
+     * Unlocks Bugemons (and their attacks) from a defeated enemy team.
+     *
+     * @param enemyTeam defeated enemy team
+     */
     public void unlockFromEnemyTeam(final Team enemyTeam) {
         if (enemyTeam == null) {
             return;
@@ -63,6 +73,12 @@ public class BugedexService {
         }
     }
 
+    /**
+     * Returns attacks currently unlocked in the player Bugedex.
+     *
+     * @param attacksUrl attacks data resource URL
+     * @return unlocked attacks only
+     */
     public List<Attack> getUnlockedAttack(final URL attacksUrl) {
         final Set<String> unlockedAttackIds = playerBugedexService.getUnlockedAttackIds();
         final List<Attack> allAttacks = attackService.getAllAttacks(attacksUrl);
