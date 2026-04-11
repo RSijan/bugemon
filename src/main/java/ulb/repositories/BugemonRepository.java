@@ -88,6 +88,16 @@ public class BugemonRepository {
     }
 
     /**
+     * Finds a {@link Bugemon} by its ID
+     * @param id ID of the Bugemon
+     * @return {@link Bugemon} with that ID, or {@code null} if there is none.
+     */
+    public Bugemon getByID(String id) {
+        // Really mediocre way to do this, we need to refactor this class
+        return findAll().stream().filter(b -> b.getId().equals(id)).findFirst().orElse(null);
+    }
+
+    /**
      * Saves a new bugemon in persistence.
      *
      * @param name       bugemon name
@@ -150,7 +160,17 @@ public class BugemonRepository {
     private Bugemon createBugemonFromJson(JSONObject obj) {
         final JSONObject stats = obj.getJSONObject("stats");
         final String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString("sprite");
-        return new Bugemon(obj.getString("nom"), stats.getInt("pv"), stats.getInt("attaque"), stats.getInt("defense"), stats.getInt("initiative"), Type.fromString(obj.getString("type")), fullPath);
+
+        return new Bugemon(
+                obj.getString("id"),
+                obj.getString("nom"),
+                stats.getInt("pv"),
+                stats.getInt("attaque"),
+                stats.getInt("defense"),
+                stats.getInt("initiative"),
+                Type.valueOf(obj.getString("type").toUpperCase()),
+                fullPath
+        );
     }
 
     /**

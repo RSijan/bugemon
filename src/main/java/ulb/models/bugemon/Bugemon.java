@@ -19,6 +19,10 @@ public class Bugemon {
     private static final Log LOG = new Log(Bugemon.class);
 
     private final String imagePath;
+    private final int defaultAttack;
+    private final int defaultDefense;
+    private final int defaultInitiative;
+    private String id;
     private final int baseHP;
     private int baseAttack;
     private int baseDefense;
@@ -34,6 +38,8 @@ public class Bugemon {
     private BugemonLevel levelData;
     private boolean hasFought;
 
+
+
     /**
      * Constructs a Bugemon with the specified attributes.
      *
@@ -45,7 +51,8 @@ public class Bugemon {
      * @param type the type of the Bugemon
      * @param imagePath the path to the Bugemon's image
      */
-    public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
+    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
+        this.id = id;
         this.name = name;
         this.maxHP = maxHP;
         // Start at full health
@@ -339,20 +346,10 @@ public class Bugemon {
         return this.name;
     }
 
-    /**
-     * Sets the name of the Bugemon.
-     *
-     * @param name the new name
-     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * Retrieves the current HP of the Bugemon.
-     *
-     * @return the current HP
-     */
     public int getCurrentHP() {
         return this.currentHP;
     }
@@ -457,3 +454,10 @@ public class Bugemon {
         return this.moveSet.indexOf(attack);
     }
 }
+
+
+    public String getId() {
+        return id;
+    }
+}
+

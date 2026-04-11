@@ -1,8 +1,11 @@
 package ulb;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.google.inject.util.Providers;
 import javafx.stage.Stage;
+import ulb.annotations.TeamFileName;
+import ulb.config.Config;
 
 /**
  * Guice module responsible for configuring application-wide dependency bindings.
@@ -24,6 +27,10 @@ public class AppModule extends AbstractModule {
     public AppModule(Stage stage) {
         this.stage = stage;
     }
+
+    @Provides
+    @TeamFileName
+    public String getTeamFileName() { return Config.TEAM_FILE_NAME; }
 
     /**
      * Configures dependency bindings for the application.

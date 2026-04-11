@@ -40,6 +40,10 @@ public class Config {
     public static final String BUGZILLA_SPRITE_PATH = "/ulb/assets/png/bugzilla.png";
     public static final int MAX_STAT_UPGRADE = 20;
 
+    public static final String SAVE_DIR_NAME = "bugemon";
+
+    public static final String TEAM_FILE_NAME = "teams.json";
+
     public static final String SKILLTREE_ROOT_NODE_ID = "start";
 
     public static final String CSS_STYLE_PATH = "/ulb/stylesheets/app.css";
