@@ -6,7 +6,6 @@ import ulb.config.Config;
 import ulb.models.Inventory;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
-import ulb.models.skilltree.NodeType;
 import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
@@ -116,39 +115,4 @@ public class PlayerState {
         return this.playerTeam.getMembers();
     }
 
-    public int getSkillTreeMinX(){
-        return this.skillTree.getMinX();
-    }
-
-    public int getSkillTreeMinY(){
-        return this.skillTree.getMinY();
-    }
-
-    public int getSkillTreeWidth(){
-        return this.skillTree.getTreeWidth();
-    }
-
-    public int getSkillTreeHeight(){
-        return this.skillTree.getTreeHeight();
-    }
-
-    public String getSkillTreeNodeName(Coordinates coordinates){
-        return this.skillTree.getNodeName(coordinates);
-    }
-
-    public String getSkillTreeNodeDescription(Coordinates coordinates){
-        return this.skillTree.getNodeDescription(coordinates);
-    }
-
-    public NodeType getSkillTreeNodeType(Coordinates coordinates) {
-        return this.skillTree.getNodeType(coordinates);
-    }
-
-    public Stream<Coordinates> getSkillTreeNodeParentCoordinates(Coordinates coordinates) {
-        return this.skillTree.getNodeParentCoordinates(coordinates);
-    }
-
-    public boolean hasSkillTreeNode(Coordinates coordinates) {
-        return this.skillTree.hasNodeAt(coordinates);
-    }
 }
