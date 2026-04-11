@@ -1,7 +1,6 @@
 package ulb.views.skilltree;
 
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -20,13 +19,11 @@ import ulb.utils.Tuple;
 import ulb.views.View;
 
 import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
-import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
-import java.util.stream.Stream;
 
-public class SkillTreeView extends View  implements Initializable {
+
+public class SkillTreeView extends View {
 
     @FXML
     HBox gridContainer;
@@ -40,9 +37,9 @@ public class SkillTreeView extends View  implements Initializable {
     @NonNull
     ArrayList<ArrayList<Button>> buttons;
 
-    public final double HBOX_HORIZONTAL_SPACING = 60.0;
-    public final double VBOX_VERTICAL_SPACING = 60.0;
-    public final double TOOLTIP_SHOW_DELAY = 30;
+    public static final double HBOX_HORIZONTAL_SPACING = 60.0;
+    public static final double VBOX_VERTICAL_SPACING = 60.0;
+    public static final double TOOLTIP_SHOW_DELAY = 30;
 
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
@@ -53,7 +50,7 @@ public class SkillTreeView extends View  implements Initializable {
         clear();
         gridContainer.setSpacing(HBOX_HORIZONTAL_SPACING);
         for (int x = 0; x < w; x++) {
-            VBox row = new VBox(VBOX_VERTICAL_SPACING); //TODO make constant
+            VBox row = new VBox(VBOX_VERTICAL_SPACING);
             row.getStyleClass().add("transparentBackground");
             row.setAlignment(Pos.CENTER);
             ArrayList<Button> rowButtons = new ArrayList<>();
@@ -61,7 +58,7 @@ public class SkillTreeView extends View  implements Initializable {
                 Button button = new Button();
                 int copyX = x;
                 int copyY = y;
-                button.setOnMouseClicked((ev) -> {
+                button.setOnMouseClicked(ev -> {
                     if (ev.getButton() == MouseButton.PRIMARY) {
                         onLeftClick.accept(copyX, copyY);
                     } else if (ev.getButton() == MouseButton.SECONDARY) {
@@ -89,20 +86,8 @@ public class SkillTreeView extends View  implements Initializable {
         lineContainer.getChildren().add(line);
     }
 
-    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
-        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
-        var boundsInScene = button.localToScene(button.getBoundsInLocal());
-        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
-        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
-    }
-
     public void clearLines() {
-        lineContainer.getChildren().removeIf(node -> node instanceof Line);
-    }
-
-    private void clear() {
-        gridContainer.getChildren().clear();
-        buttons.clear();
+        lineContainer.getChildren().removeIf(Line.class::isInstance);
     }
 
     /**
@@ -136,31 +121,24 @@ public class SkillTreeView extends View  implements Initializable {
         button.setTooltip(tooltip);
     }
 
+    public void setPointsLabel(int availablePoints, int totalPoints) {
+        pointLabel.setText("Points disponibles : " + availablePoints + "/" + totalPoints);
+    }
+
+    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
+        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
+        var boundsInScene = button.localToScene(button.getBoundsInLocal());
+        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
+        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
+    }
+
+    private void clear() {
+        gridContainer.getChildren().clear();
+        buttons.clear();
+    }
+
     @Override
     protected String getTitle() {
         return "Skill Tree";
-    }
-
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-
-    }
-
-    public interface Listener {
-        String getName(Coordinates coordinates);
-        String getDescription(Coordinates coordinates);
-        Boolean isActive(Coordinates coordinates);
-        Boolean isAvailable(Coordinates coordinates);
-        Boolean isBlocked(Coordinates coordinates);
-        Boolean exists(Coordinates coordinates);
-        void addPoint(Coordinates coordinates);
-        void removePoint(Coordinates coordinates);
-        int getAvailablePoints();
-        int getTotalPoints();
-        int getCurrentLevel(Coordinates coordinates);
-        int getMaxLevel(Coordinates coordinates);
-        int getCost(Coordinates coordinates);
-        Stream<Coordinates> getParents(Coordinates coordinates);
-
     }
 }

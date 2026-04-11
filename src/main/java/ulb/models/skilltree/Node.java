@@ -1,6 +1,6 @@
 package ulb.models.skilltree;
 
-import ulb.skills.Skill;
+import ulb.models.skills.Skill;
 import ulb.utils.Coordinates;
 
 import java.util.ArrayList;
