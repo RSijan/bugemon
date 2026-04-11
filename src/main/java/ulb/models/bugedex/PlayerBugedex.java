@@ -1,8 +1,11 @@
 package ulb.models.bugedex;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.HashSet;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -14,13 +17,16 @@ public class PlayerBugedex {
     private final Set<String> unlockedAttackIds;
 
     public PlayerBugedex() {
-        this.unlockedBugemonIds = new HashSet<>();
-        this.unlockedAttackIds = new HashSet<>();
+        this(null, null);
     }
 
-    public PlayerBugedex(final Collection<String> unlockedBugemonIds, final Collection<String> unlockedAttackIds) {
-        this.unlockedBugemonIds = new HashSet<>(unlockedBugemonIds);
-        this.unlockedAttackIds = new HashSet<>(unlockedAttackIds);
+    @JsonCreator
+    public PlayerBugedex(
+        @JsonProperty("unlockedBugemonIds") Set<String> unlockedBugemonIds,
+        @JsonProperty("unlockedAttackIds") Set<String> unlockedAttackIds
+    ) {
+        this.unlockedBugemonIds = new HashSet<>(Objects.requireNonNullElse(unlockedBugemonIds, Set.of()));
+        this.unlockedAttackIds = new HashSet<>(Objects.requireNonNullElse(unlockedAttackIds, Set.of()));
     }
 
     public boolean unlockBugemon(final String bugemonId) {

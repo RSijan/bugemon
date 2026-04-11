@@ -1,6 +1,9 @@
 package ulb.services;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import ulb.models.bugedex.PlayerBugedex;
 import ulb.models.bugedex.BugemonMasterEntry;
@@ -10,6 +13,9 @@ import com.google.inject.Singleton;
 
 import ulb.repositories.PlayerBugedexRepository;
 
+/*
+ * Service for managing player's Bugedex state, including loading/saving progress and unlocking new entries.
+ */
 @Singleton
 public class PlayerBugedexService {
     private final PlayerBugedexRepository repository;

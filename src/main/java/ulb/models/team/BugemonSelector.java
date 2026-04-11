@@ -5,6 +5,10 @@ import com.google.inject.Singleton;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
+import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.PlayerBugedexService;
+import ulb.services.AttackService;
+import ulb.services.BugedexService;
 import ulb.services.BugemonService;
 import ulb.utils.Log;
 
@@ -25,30 +29,23 @@ import java.util.List;
 @Singleton
 public class BugemonSelector {
     private final static Log LOG = new Log(BugemonSelector.class);
-    private final BugemonService bugemonService;
+    private final BugedexService bugedexService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
 
-    /**
-     * Constructs a BugemonSelector with a default BugemonService.
-     * This constructor is used for testing or when no dependency injection is available.
-     */
     public BugemonSelector() {
-        this(new BugemonService(new BugemonRepository(new AttackRepository())));
+        this(new BugedexService(
+            new BugemonService(new BugemonRepository(new AttackRepository())),
+            new PlayerBugedexService(new PlayerBugedexRepository()),
+            new AttackService(new AttackRepository())
+        ));
     }
 
-    /**
-     * Constructs a BugemonSelector by injecting the BugemonService.
-     * Initializes the current team and loads the available Bugémons from the service.
-     *
-     * @param bugemonService the service for managing Bugémons
-     */
     @Inject
-    public BugemonSelector(final BugemonService bugemonService) {
-        this.bugemonService = bugemonService;
+    public BugemonSelector(final BugedexService bugedexService) {
+        this.bugedexService = bugedexService;
         this.currentTeam = new Team("");
-        // Contient tout les bugemons, temporaire en attendant le vrai bugedex
-        this.availableBugemons = bugemonService.getBugedex();
+        this.availableBugemons = bugedexService.getSelectableAtTeamStart();
     }
 
     /**
@@ -82,7 +79,7 @@ public class BugemonSelector {
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
-        this.availableBugemons = bugemonService.getBugedex();
+        this.availableBugemons = bugedexService.getSelectableAtTeamStart();
     }
 
     /**
