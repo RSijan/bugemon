@@ -1,8 +1,11 @@
 package ulb;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.google.inject.util.Providers;
 import javafx.stage.Stage;
+import ulb.annotations.TeamFileName;
+import ulb.config.Config;
 
 public class AppModule extends AbstractModule {
     private final Stage stage;
@@ -10,6 +13,10 @@ public class AppModule extends AbstractModule {
     public AppModule(Stage stage) {
         this.stage = stage;
     }
+
+    @Provides
+    @TeamFileName
+    public String getTeamFileName() { return Config.TEAM_FILE_NAME; }
 
     @Override
     protected void configure() {

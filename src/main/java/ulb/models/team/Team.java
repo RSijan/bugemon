@@ -1,6 +1,8 @@
 package ulb.models.team;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.repositories.BugemonRepository;
+import ulb.services.BugemonService;
 import ulb.utils.Log;
 
 import java.util.ArrayList;
@@ -165,5 +167,13 @@ public class Team {
             }
         }
         return total;
+    }
+
+    public static Team of(SavedTeam savedTeam, BugemonRepository bugemonRepository) {
+        var team = new Team(savedTeam.name());
+        for (var id : savedTeam.bugemonIds()) {
+            team.addBugemon(bugemonRepository.getByID(id));
+        }
+        return team;
     }
 }

@@ -11,8 +11,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void healEffectRestoresHP() {
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.takeDamage(30);
 
@@ -32,8 +32,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void statModifierEffectIncreasesAttack() {
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         int initialAttack = ally.getAttack();
 
@@ -53,8 +53,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void statModifierEffectCanTargetEnemy() {
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         int initialDefense = enemy.getDefense();
 
@@ -74,8 +74,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void resetMalusRestoresDefaultStats() {
-        Bugemon ally = new Bugemon("Ally",  100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon("ally", "Ally",  100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.updateStat(Stat.ATTACK, -10);
 

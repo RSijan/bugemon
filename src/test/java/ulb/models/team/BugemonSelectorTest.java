@@ -16,7 +16,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectUnavailableBugemon() {
         BugemonSelector selector = new BugemonSelector();
-        Bugemon testBugemon = new Bugemon("Testmon", 100, 50, 30, 20, Type.FLORA, "test_path.png");
+        Bugemon testBugemon = new Bugemon("test", "Testmon", 100, 50, 30, 20, Type.FLORA, "test_path.png");
 
         selector.selectBugemon(testBugemon);
 

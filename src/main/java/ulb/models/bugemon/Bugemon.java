@@ -20,6 +20,7 @@ public class Bugemon {
     private final int defaultAttack;
     private final int defaultDefense;
     private final int defaultInitiative;
+    private String id;
     private String name;
     private int maxHP;
     private int currentHP;
@@ -32,7 +33,8 @@ public class Bugemon {
     private boolean hasFought;
 
 
-    public Bugemon(String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
+    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
+        this.id = id;
         this.name = name;
         this.maxHP = maxHP;
         this.currentHP = maxHP; // Start at full health
@@ -246,5 +248,8 @@ public class Bugemon {
     }
 
 
+    public String getId() {
+        return id;
+    }
 }
 
