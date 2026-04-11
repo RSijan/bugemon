@@ -15,7 +15,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
     private static final int TEMP_TOTAL_POINTS = 20; //TODO temporary hardcodeded value
 
     private final SkillTreeFacade skillTreeFacade;
-    Coordinates cursorPosition = null;
+    Coordinates cursorPosition;
 
     /**
      * Constructs a base controller with the meta-controller and associated view.
@@ -113,7 +113,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         for (int x = 0; x < skillTreeFacade.getWidth(); x++) {
             for (int y = 0; y < skillTreeFacade.getHeight(); y++) {
                 Coordinates nodeViewCoords = new Coordinates(x, y);
-                if (!Boolean.TRUE.equals(exists(nodeViewCoords))) {
+                if (!exists(nodeViewCoords)) {
                     continue;
                 }
 
@@ -123,7 +123,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
     }
 
     private boolean isNodeEmpty(Coordinates viewCoords) {
-        return !Boolean.TRUE.equals(exists(viewCoords));
+        return !exists(viewCoords);
     }
 
     private void onNodeLeftClicked(int x, int y) {
@@ -178,7 +178,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         return skillTreeFacade.getNodeDescription(toModel(viewCoords));
     }
 
-    private Boolean exists(Coordinates coordinates) {
+    private boolean exists(Coordinates coordinates) {
         return skillTreeFacade.hasNode(toModel(coordinates));
     }
 
