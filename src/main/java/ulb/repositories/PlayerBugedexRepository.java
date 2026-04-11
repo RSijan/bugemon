@@ -32,7 +32,12 @@ public class PlayerBugedexRepository {
         }
 
         try {
-            return Optional.of(objectMapper.readValue(path.toFile(), PlayerBugedex.class));
+            final String content = Files.readString(path).trim();
+            if (content.isEmpty()) {
+                return Optional.empty();
+            }
+
+            return Optional.of(objectMapper.readValue(content, PlayerBugedex.class));
         } catch (IOException e) {
             LOG.error("Failed to load player Bugedex file: " + path, e);
             throw new IllegalStateException("Failed to load player Bugedex file: " + path, e);
