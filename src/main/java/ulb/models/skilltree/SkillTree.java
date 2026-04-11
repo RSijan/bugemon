@@ -196,6 +196,17 @@ public class SkillTree {
         return node != null ? node.getDescription() : null;
     }
 
+    /**
+     * Returns the current node state at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return node type at those coordinates, or {@link NodeType#EMPTY} if no node exists
+     */
+    public NodeType getNodeType(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getState() : NodeType.EMPTY;
+    }
+
     public Collection<Node> getAllNodes() {
         return nodesById.values();
     }

@@ -6,6 +6,7 @@ import ulb.config.Config;
 import ulb.models.Inventory;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.skilltree.NodeType;
 import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
@@ -137,6 +138,10 @@ public class PlayerState {
 
     public String getSkillTreeNodeDescription(Coordinates coordinates){
         return this.skillTree.getNodeDescription(coordinates);
+    }
+
+    public NodeType getSkillTreeNodeType(Coordinates coordinates) {
+        return this.skillTree.getNodeType(coordinates);
     }
 
     public Stream<Coordinates> getSkillTreeNodeParentCoordinates(Coordinates coordinates) {

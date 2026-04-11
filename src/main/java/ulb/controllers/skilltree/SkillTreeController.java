@@ -166,28 +166,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     public NodeType getNodeType(Coordinates viewCoords){
-        // TODO CHANGE
-        Coordinates modelCoords = toModel(viewCoords);
-        return switch (modelCoords.y) {
-            case 0 -> switch (modelCoords.x) {
-                case 0 -> NodeType.ACTIVE;
-                default -> NodeType.EMPTY;
-            };
-            case 1 -> switch (modelCoords.y) {
-                case -1 -> NodeType.ACTIVE;
-                case 0 -> NodeType.ACTIVE;
-                default -> NodeType.ACCESSIBLE;
-            };
-            case 2 -> switch (modelCoords.y) {
-                case 0 -> NodeType.ACCESSIBLE;
-                default -> NodeType.EMPTY;
-            };
-            case 3 -> switch (modelCoords.y) {
-                case 0 -> NodeType.EMPTY;
-                default -> NodeType.EMPTY;
-            };
-            default -> NodeType.EMPTY;
-        };
+        return playerState.getSkillTreeNodeType(toModel(viewCoords));
     }
 
     @Override
