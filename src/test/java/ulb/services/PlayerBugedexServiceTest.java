@@ -1,5 +1,6 @@
 package ulb.services;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import ulb.models.bugedex.BugemonMasterEntry;
@@ -7,20 +8,42 @@ import ulb.models.bugedex.BugemonStats;
 import ulb.models.Type;
 import ulb.repositories.PlayerBugedexRepository;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.Assert.*;
 
 public class PlayerBugedexServiceTest {
+    private static final Path PLAYER_BUGEDEX_PATH = Path.of("src/main/resources/ulb/assets/json/player_bugedex.json");
+    private static final String EMPTY_BUGEDEX_JSON = "{\n  \"unlockedBugemonIds\" : [ ],\n  \"unlockedAttackIds\" : [ ]\n}";
 
     private PlayerBugedexService service;
     private PlayerBugedexRepository repository;
+    private boolean backupExists;
+    private String backupContent;
 
     @Before
-    public void setUp() {
+    public void setUp() throws IOException {
+        backupExists = Files.exists(PLAYER_BUGEDEX_PATH);
+        backupContent = backupExists ? Files.readString(PLAYER_BUGEDEX_PATH, StandardCharsets.UTF_8) : null;
+        Files.createDirectories(PLAYER_BUGEDEX_PATH.getParent());
+        Files.writeString(PLAYER_BUGEDEX_PATH, EMPTY_BUGEDEX_JSON, StandardCharsets.UTF_8);
+
         repository = new PlayerBugedexRepository();
         service = new PlayerBugedexService(repository);
+    }
+
+    @After
+    public void tearDown() throws IOException {
+        if (backupExists) {
+            Files.writeString(PLAYER_BUGEDEX_PATH, backupContent, StandardCharsets.UTF_8);
+        } else {
+            Files.deleteIfExists(PLAYER_BUGEDEX_PATH);
+        }
     }
 
     @Test

@@ -1,14 +1,19 @@
 package ulb.services;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import ulb.models.Type;
+import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.repositories.PlayerBugedexRepository;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
@@ -17,13 +22,22 @@ import java.util.Set;
 import static org.junit.Assert.*;
 
 public class BugedexServiceTest {
+    private static final Path PLAYER_BUGEDEX_PATH = Path.of("src/main/resources/ulb/assets/json/player_bugedex.json");
+    private static final String EMPTY_BUGEDEX_JSON = "{\n  \"unlockedBugemonIds\" : [ ],\n  \"unlockedAttackIds\" : [ ]\n}";
 
     private BugedexService service;
     private PlayerBugedexService playerBugedexService;
     private BugemonService bugemonService;
+    private boolean backupExists;
+    private String backupContent;
 
     @Before
-    public void setUp(){
+    public void setUp() throws IOException {
+        backupExists = Files.exists(PLAYER_BUGEDEX_PATH);
+        backupContent = backupExists ? Files.readString(PLAYER_BUGEDEX_PATH, StandardCharsets.UTF_8) : null;
+        Files.createDirectories(PLAYER_BUGEDEX_PATH.getParent());
+        Files.writeString(PLAYER_BUGEDEX_PATH, EMPTY_BUGEDEX_JSON, StandardCharsets.UTF_8);
+
         PlayerBugedexRepository repository = new PlayerBugedexRepository();
         playerBugedexService = new PlayerBugedexService(repository);
 
@@ -34,6 +48,15 @@ public class BugedexServiceTest {
         AttackService attackService = new AttackService(attackRepository);
 
         service = new BugedexService(bugemonService, playerBugedexService, attackService);
+    }
+
+    @After
+    public void tearDown() throws IOException {
+        if (backupExists) {
+            Files.writeString(PLAYER_BUGEDEX_PATH, backupContent, StandardCharsets.UTF_8);
+        } else {
+            Files.deleteIfExists(PLAYER_BUGEDEX_PATH);
+        }
     }
 
     @Test
@@ -82,17 +105,45 @@ public class BugedexServiceTest {
 
     @Test
     public void testAttackUnlocksOnlyAfterDefeatingMatchingBugemon() {
-        assertFalse("Attack should not be unlocked before combat",
-                playerBugedexService.isAttackUnlocked("spore_collante"));
+        BugemonMasterEntry targetEntry = null;
+        String targetAttackId = null;
+
+        for (BugemonMasterEntry entry : bugemonService.getAllMasterEntries()) {
+            if (entry.isStarter()) {
+                continue;
+            }
+            for (String attackId : entry.getAttackIds()) {
+                if (!playerBugedexService.isAttackUnlocked(attackId)) {
+                    targetEntry = entry;
+                    targetAttackId = attackId;
+                    break;
+                }
+            }
+            if (targetEntry != null) {
+                break;
+            }
+        }
+
+        assertNotNull("Expected at least one non-starter with a currently locked attack", targetEntry);
+        assertNotNull("Expected at least one locked attack on the selected non-starter", targetAttackId);
+        assertFalse("Attack should not be unlocked before combat", playerBugedexService.isAttackUnlocked(targetAttackId));
 
         Team enemyTeam = new Team("EnemyTeam");
-        Bugemon moussil = new Bugemon("Moussil", 80, 60, 45, 55, Type.FLORA, "moussil.png");
-        enemyTeam.addBugemon(moussil);
+        Bugemon enemy = new Bugemon(
+                targetEntry.getName(),
+                targetEntry.getHp(),
+                targetEntry.getAttack(),
+                targetEntry.getDefense(),
+                targetEntry.getInitiative(),
+                targetEntry.getType(),
+                targetEntry.getSprite()
+        );
+        enemyTeam.addBugemon(enemy);
 
         service.unlockFromEnemyTeam(enemyTeam);
 
-        assertTrue("Attack should be unlocked after defeating Moussil",
-                playerBugedexService.isAttackUnlocked("spore_collante"));
+        assertTrue("Attack should be unlocked after defeating matching bugemon",
+                playerBugedexService.isAttackUnlocked(targetAttackId));
     }
 
     @Test
