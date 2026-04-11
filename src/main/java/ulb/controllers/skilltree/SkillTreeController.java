@@ -1,10 +1,10 @@
 package ulb.controllers.skilltree;
 
 import com.google.inject.Inject;
-import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.skilltree.NodeType;
+import ulb.services.SkillTreeFacade;
 import ulb.utils.Coordinates;
 import ulb.views.skilltree.SkillTreeView;
 
@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 public class SkillTreeController extends Controller<SkillTreeView> implements SkillTreeView.Listener {
 
-    private final PlayerState playerState;
+    private final SkillTreeFacade skillTreeFacade;
 
 
     Coordinates cursorPosition = null;
@@ -23,30 +23,30 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      *
      * @param metaController the meta controller for managing scene transitions and game flow
      * @param view           the view associated with this controller
-     * @param playerState    the player's state, including skill tree information
+     * @param skillTreeFacade facade exposing skill tree data for the UI layer
      */
     @Inject
-    public SkillTreeController(IMetaController metaController, SkillTreeView view, PlayerState playerState) {
+    public SkillTreeController(IMetaController metaController, SkillTreeView view, SkillTreeFacade skillTreeFacade) {
         super(metaController, view);
         cursorPosition = null;
-        this.playerState = playerState;
+        this.skillTreeFacade = skillTreeFacade;
         updateGrid();
     }
 
     private void updateGrid() {
-        view.resetGrid(playerState.getSkillTreeWidth(), playerState.getSkillTreeHeight(), this::onNodeLeftClicked, this::onNodeRightClicked);
+        view.resetGrid(skillTreeFacade.getWidth(), skillTreeFacade.getHeight(), this::onNodeLeftClicked, this::onNodeRightClicked);
         updateCellTypes();
     }
 
 
     // model -> view (always non-negative)
     public Coordinates toView(Coordinates model) {
-        return new Coordinates(model.x - playerState.getSkillTreeMinX(), model.y - playerState.getSkillTreeMinY());
+        return new Coordinates(model.x - skillTreeFacade.getMinX(), model.y - skillTreeFacade.getMinY());
     }
 
     // view -> model
     public Coordinates toModel(Coordinates view) {
-        return new Coordinates(view.x + playerState.getSkillTreeMinX(), view.y + playerState.getSkillTreeMinY());
+        return new Coordinates(view.x + skillTreeFacade.getMinX(), view.y + skillTreeFacade.getMinY());
     }
 
     /**
@@ -77,8 +77,8 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      */
     private void updateCellTypes() {
 
-        for (int x = 0; x < playerState.getSkillTreeWidth(); x++) {
-            for (int y = 0; y < playerState.getSkillTreeHeight(); y++) {
+        for (int x = 0; x < skillTreeFacade.getWidth(); x++) {
+            for (int y = 0; y < skillTreeFacade.getHeight(); y++) {
                 Coordinates viewCoords = new Coordinates(x, y);
 
                 // Hide cells that are not part of any generated branch.
@@ -109,8 +109,8 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
      */
     private void updateLines() {
         view.clearLines();
-        for (int x = 0; x < playerState.getSkillTreeWidth(); x++) {
-            for (int y = 0; y < playerState.getSkillTreeHeight(); y++) {
+        for (int x = 0; x < skillTreeFacade.getWidth(); x++) {
+            for (int y = 0; y < skillTreeFacade.getHeight(); y++) {
                 Coordinates nodeViewCoords = new Coordinates(x, y);
                 if (!Boolean.TRUE.equals(exists(nodeViewCoords))) {
                     continue;
@@ -166,7 +166,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
     }
 
     public NodeType getNodeType(Coordinates viewCoords){
-        return playerState.getSkillTreeNodeType(toModel(viewCoords));
+        return skillTreeFacade.getNodeType(toModel(viewCoords));
     }
 
     @Override
@@ -179,12 +179,12 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public String getName(Coordinates viewCoords) {
-        return playerState.getSkillTreeNodeName(toModel(viewCoords));
+        return skillTreeFacade.getNodeName(toModel(viewCoords));
     }
 
     @Override
     public String getDescription(Coordinates viewCoords) {
-        return playerState.getSkillTreeNodeDescription(toModel(viewCoords));
+        return skillTreeFacade.getNodeDescription(toModel(viewCoords));
     }
 
     @Override
@@ -204,7 +204,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public Boolean exists(Coordinates coordinates) {
-        return playerState.hasSkillTreeNode(toModel(coordinates));
+        return skillTreeFacade.hasNode(toModel(coordinates));
     }
 
 
@@ -237,7 +237,7 @@ public class SkillTreeController extends Controller<SkillTreeView> implements Sk
 
     @Override
     public Stream<Coordinates> getParents(Coordinates coordinates) {
-        return playerState.getSkillTreeNodeParentCoordinates(toModel(coordinates))
+        return skillTreeFacade.getNodeParentCoordinates(toModel(coordinates))
                 .map(this::toView);
     }
 }
