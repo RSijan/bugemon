@@ -67,6 +67,11 @@ public class AttackReward extends TargetedReward {
         }
     }
 
+    @Override
+    public void accept(TargetedRewardVisitor visitor) {
+        visitor.visit(this);
+    }
+
     /**
      * Gets the display name of the reward.
      *

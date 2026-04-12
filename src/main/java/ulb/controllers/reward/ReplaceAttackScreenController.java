@@ -5,7 +5,9 @@ import com.google.inject.Singleton;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.AttackReward;
+import ulb.models.StatReward;
 import ulb.models.TargetedReward;
+import ulb.models.TargetedRewardVisitor;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.ReplaceAttackScreenView;
@@ -47,14 +49,28 @@ public class ReplaceAttackScreenController extends Controller<ReplaceAttackScree
      * @param attackToReplace the attack to be replaced by the reward
      */
     public void onReplace(Attack attackToReplace) {
-        if (reward instanceof AttackReward && targetedBugemon != null) {
-            int index = targetedBugemon.getIndexOfAttack(attackToReplace);
-            if (index != -1) {
-                ((AttackReward) reward).setIndexToReplace(index);
-                reward.apply(targetedBugemon);
+        if (reward == null || targetedBugemon == null) {
+            return;
+        }
+
+        int index = targetedBugemon.getIndexOfAttack(attackToReplace);
+        if (index == -1) {
+            return;
+        }
+
+        reward.accept(new TargetedRewardVisitor() {
+            @Override
+            public void visit(AttackReward attackReward) {
+                attackReward.setIndexToReplace(index);
+                attackReward.apply(targetedBugemon);
                 metaController.nextStep();
             }
-        }
+
+            @Override
+            public void visit(StatReward statReward) {
+                // Not applicable on this screen.
+            }
+        });
     }
 
     /**

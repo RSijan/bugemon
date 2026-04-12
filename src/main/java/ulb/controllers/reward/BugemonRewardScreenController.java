@@ -7,7 +7,9 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
 import ulb.models.AttackReward;
+import ulb.models.StatReward;
 import ulb.models.TargetedReward;
+import ulb.models.TargetedRewardVisitor;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.reward.BugemonRewardScreenView;
 import java.io.IOException;
@@ -55,14 +57,24 @@ public class BugemonRewardScreenController extends Controller<BugemonRewardScree
      * @param bugemon the selected Bugémon to receive the reward
      */
     public void onBugemonSelected(Bugemon bugemon) {
-        if (reward instanceof AttackReward) {
-            replaceAttackScreenController.setReward(reward);
-            replaceAttackScreenController.setTargetedBugemon(bugemon);
-            metaController.switchScene(Scenes.REPLACE_ATTACK_SCREEN);
-        } else {
-            reward.apply(bugemon);
-            metaController.nextStep();
+        if (reward == null) {
+            return;
         }
+
+        reward.accept(new TargetedRewardVisitor() {
+            @Override
+            public void visit(AttackReward attackReward) {
+                replaceAttackScreenController.setReward(attackReward);
+                replaceAttackScreenController.setTargetedBugemon(bugemon);
+                metaController.switchScene(Scenes.REPLACE_ATTACK_SCREEN);
+            }
+
+            @Override
+            public void visit(StatReward statReward) {
+                statReward.apply(bugemon);
+                metaController.nextStep();
+            }
+        });
     }
 
     /**
