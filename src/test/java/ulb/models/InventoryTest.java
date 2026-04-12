@@ -121,7 +121,7 @@ public class InventoryTest {
         Inventory inventory = new Inventory();
         GameObject potion = createPotion();
 
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
 
         ally.takeDamage(30);
 

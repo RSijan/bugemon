@@ -10,7 +10,6 @@ import javafx.collections.ObservableList;
 import ulb.annotations.TeamFileName;
 import ulb.exceptions.TeamSaveException;
 import ulb.models.team.SavedTeam;
-import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.utils.SystemUtils;
 
@@ -22,6 +21,7 @@ import java.io.IOException;
  */
 @Singleton
 public class TeamManagerService {
+    private final Log LOG = new Log(TeamManagerService.class);
     private final String teamFileName;
     private final ObservableList<SavedTeam> teams;
 
@@ -36,7 +36,7 @@ public class TeamManagerService {
             SavedTeam[] buffer = mapper.readValue(SystemUtils.ensureSaveFile(teamFileName), SavedTeam[].class);
             teams.addAll(buffer);
         } catch (MismatchedInputException e) {
-            Log.error("Failed to decode teams file, defaulting to an empty list. File may have just been empty!", e);
+            LOG.error("Failed to decode teams file, defaulting to an empty list. File may have just been empty!", e);
         }
 
         teams.addListener(new TeamSaveListener(teams, teamFileName));

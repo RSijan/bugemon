@@ -1,12 +1,10 @@
 package ulb.models.team;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
-import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
 import org.junit.Test;
+import ulb.models.Type;
+import ulb.models.bugemon.Bugemon;
+
+import static org.junit.Assert.*;
 
 public class TeamCompositionTest {
 
@@ -61,7 +59,7 @@ public class TeamCompositionTest {
     public void testHasAliveBugemon() {
         Team team = new Team(team_name_test);
 
-        Bugemon b1 = new Bugemon("A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b1 = new Bugemon("a", "A", 100, 50, 30, 20, Type.FLORA, "test.png");
         team.addBugemon(b1);
 
         assertTrue(team.hasAliveBugemon());
@@ -75,8 +73,8 @@ public class TeamCompositionTest {
     public void testSetActiveBugemonValid() {
         Team team = new Team(team_name_test);
 
-        Bugemon b1 = new Bugemon("A", 100, 50, 30, 20, Type.FLORA, "test.png");
-        Bugemon b2 = new Bugemon("B", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b1 = new Bugemon("a", "A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("b", "B", 100, 50, 30, 20, Type.FLORA, "test.png");
 
         team.addBugemon(b1);
         team.addBugemon(b2);
@@ -131,8 +129,8 @@ public class TeamCompositionTest {
     @Test
     public void testFirstAddedBecomesActive() {
         Team team = new Team(team_name_test);
-        Bugemon b1 = new Bugemon("Testmon", 100, 50, 30, 20, Type.FLORA, "test.png");
-        Bugemon b2 = new Bugemon("Testmon2", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b1 = new Bugemon("test", "Testmon", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("test2", "Testmon2", 100, 50, 30, 20, Type.FLORA, "test.png");
 
         team.addBugemon(b1);
         team.addBugemon(b2);

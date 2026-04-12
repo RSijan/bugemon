@@ -116,8 +116,8 @@ public class GameObjectEffectTest {
 
     @Test
     public void testSelfEffectDoesNotAffectEnemy() {
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+        Bugemon ally = new Bugemon("a", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = new Bugemon("e", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         enemy.takeDamage(30);
 
