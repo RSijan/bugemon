@@ -65,9 +65,21 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         }
     }
 
-    public boolean saveTeam(String trimmed) {
-        SavedTeam team = this.bugemonSelector.getCurrentTeam().toSavedTeam(trimmed);
-        return teamManagerService.getTeams().add(team);
+    /**
+     * Saves a team.
+     * Check if the name of the team is already existing.
+     */
+    public boolean saveTeam(String name) {
+        boolean nameAlreadyExists = teamManagerService.getTeams()
+                .stream()
+                .anyMatch(t -> t.name().equals(name));
+
+        if (!nameAlreadyExists) {
+            SavedTeam team = this.bugemonSelector.getCurrentTeam().toSavedTeam(name);
+            return teamManagerService.getTeams().add(team);
+        }
+
+        return false;
     }
 
     public boolean loadTeam(String selectedName) {
