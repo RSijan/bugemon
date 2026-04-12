@@ -46,4 +46,6 @@ public interface IMetaController {
     void accessSkillTree();
 
     Room getRoom();
+
+    void editTeams();
 }

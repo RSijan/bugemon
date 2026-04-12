@@ -14,6 +14,7 @@ public class Config {
     public static final String ADD_BUGEMON_FXML_PATH = "/ulb/views/AddBugemonScreen.fxml";
     public static final String COMBAT_FXML_PATH = "/ulb/views/CombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
+    public static final String EDIT_TEAM_FXML_PATH = "/ulb/views/EditTeamsScreen.fxml";
 
     public static final String REWARD_SELECTION_SCREEN_FXML_PATH = "/ulb/views/FloorRewardSelectionScreen.fxml";
     public static final String BUGEMON_REWARD_SCREEN_FXML_PATH = "/ulb/views/BugemonRewardScreen.fxml";

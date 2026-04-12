@@ -41,6 +41,9 @@
             </Label>
             <VBox alignment="CENTER" spacing="6">
                 <Button fx:id="newGameButton" alignment="CENTER" maxWidth="Infinity" text="Nouvelle Partie"/>
+                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
+                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
+                <Button fx:id="editTeamsButton" alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
 
                 <Button fx:id="bonusItemsButton" alignment="CENTER" maxWidth="Infinity" text="Bonus de départ" visible="false" managed="false" />
 
