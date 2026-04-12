@@ -58,7 +58,7 @@ public class GameObjectEffect {
             case STAT_MODIFIER ->
                 target.updateStat(stat, modifier);
             case RESET_MALUS ->
-                target.resetMalus();
+                target.resetStatsToDefault();
         }
     }
 

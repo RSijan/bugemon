@@ -451,6 +451,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         }
 
         if (isBossRoom()) {
+            playerState.earnSKillPoint();
             floor.completeFloor();
             if (floor.isTowerCompleted()) {
                 resetFloor();

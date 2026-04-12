@@ -46,6 +46,9 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
     private Button thirdRewardButton;
 
     @FXML
+    private Button fourthRewardButton;
+
+    @FXML
     private ImageView bugemonSprite;
 
     /**
@@ -86,15 +89,13 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      */
     public void setListener(Listener listener) {
         this.listener = listener;
-        this.firstRewardButton.setOnAction(e -> {
-            this.listener.setAndApplyReward(0);
-        });
-        this.secondRewardButton.setOnAction(e -> {
-            this.listener.setAndApplyReward(1);
-        });
-        this.thirdRewardButton.setOnAction(e -> {
-            this.listener.setAndApplyReward(2);
-        });
+        this.firstRewardButton.setOnAction(e -> this.listener.setAndApplyReward(0));
+        this.secondRewardButton.setOnAction(e -> this.listener.setAndApplyReward(1));
+        this.thirdRewardButton.setOnAction(e -> this.listener.setAndApplyReward(2));
+
+        if (this.fourthRewardButton != null) {
+            this.fourthRewardButton.setOnAction(e -> this.listener.setAndApplyReward(3));
+        }
     }
 
     /**
@@ -110,6 +111,17 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
         firstRewardButton.setText(formatRewardText(rewards.get(0)));
         secondRewardButton.setText(formatRewardText(rewards.get(1)));
         thirdRewardButton.setText(formatRewardText(rewards.get(2)));
+
+        if (this.fourthRewardButton != null) {
+            if (rewards.size() > 3) {
+                fourthRewardButton.setText(formatRewardText(rewards.get(3)));
+                fourthRewardButton.setVisible(true);
+                fourthRewardButton.setManaged(true);
+            } else {
+                fourthRewardButton.setVisible(false);
+                fourthRewardButton.setManaged(false);
+            }
+        }
     }
 
     /**
