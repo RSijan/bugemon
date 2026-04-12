@@ -3,8 +3,8 @@ package ulb.models.skills;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class XpMultiplierSkill extends Skill{
-    private double multiplier;
+public class XpMultiplierSkill extends Skill {
+    private final double multiplier;
 
 
     @JsonCreator
@@ -15,9 +15,5 @@ public class XpMultiplierSkill extends Skill{
 
     public double getMultiplier() {
         return multiplier;
-    }
-
-    public void setMultiplier(double multiplier) {
-        this.multiplier = multiplier;
     }
 }
