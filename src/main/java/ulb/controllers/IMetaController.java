@@ -44,4 +44,6 @@ public interface IMetaController {
     int getFloorNumber();
 
     Room getRoom();
+
+    void editTeams();
 }

@@ -43,8 +43,8 @@
             <VBox alignment="CENTER" spacing="6">
                 <Button fx:id="newGameButton" alignment="CENTER" maxWidth="Infinity" text="Nouvelle Partie"/>
                 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
-                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>-->
                 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
+                <Button fx:id="editTeamsButton" alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
                 <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
                 <!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>

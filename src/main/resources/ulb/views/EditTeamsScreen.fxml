@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="500.0" prefWidth="800.0" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <VBox alignment="TOP_CENTER" spacing="20.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="30.0" AnchorPane.rightAnchor="30.0" AnchorPane.topAnchor="20.0">
+            <children>
+                <Label text="Gérer mes équipes">
+                    <font>
+                        <Font name="System Bold" size="32.0" />
+                    </font>
+                </Label>
+
+                <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+                    <children>
+                        <ListView fx:id="teamListView" HBox.hgrow="ALWAYS" style="-fx-background-color: #E9E9E9; -fx-border-color: #A0A0A0; -fx-background-radius: 5; -fx-border-radius: 5;" />
+
+                        <VBox spacing="15.0" alignment="TOP_CENTER" prefWidth="180.0">
+                            <children>
+                                <Label text="Actions" style="-fx-font-weight: bold; -fx-text-fill: #555555;" />
+
+                                <Button fx:id="btnModify" mnemonicParsing="false" prefWidth="160.0"
+                                        style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-cursor: hand;" text="Modifier">
+                                    <font><Font name="System Bold" size="14.0" /></font>
+                                </Button>
+
+                                <Button fx:id="btnRename" mnemonicParsing="false" prefWidth="160.0"
+                                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-cursor: hand;" text="Renommer">
+                                    <font><Font name="System Bold" size="14.0" /></font>
+                                </Button>
+
+                                <Button fx:id="btnDelete" mnemonicParsing="false" prefWidth="160.0"
+                                        style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand;" text="Supprimer">
+                                    <font><Font name="System Bold" size="14.0" /></font>
+                                </Button>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="40.0">
+                    <children>
+                        <Button fx:id="btnNewTeam" mnemonicParsing="false" prefHeight="45.0" prefWidth="220.0"
+                                style="-fx-background-color: #4CAF75; -fx-text-fill: white; -fx-cursor: hand;" text="Nouvelle équipe">
+                            <font>
+                                <Font name="System Bold" size="18.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnReturn" mnemonicParsing="false" prefHeight="45.0" prefWidth="220.0"
+                                style="-fx-background-color: #808080; -fx-text-fill: white; -fx-cursor: hand;" text="Retour">
+                            <font>
+                                <Font name="System Bold" size="18.0" />
+                            </font>
+                        </Button>
+                    </children>
+                    <padding>
+                        <Insets top="10.0" />
+                    </padding>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

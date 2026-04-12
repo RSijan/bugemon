@@ -45,6 +45,13 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     }
 
     /**
+     * Initiates team editing by delegating to the meta controller.
+     */
+    public void editTeams() {
+        this.metaController.editTeams();
+    }
+
+    /**
      * Quits the game by delegating to the meta controller.
      */
     public void quitGame() {
