@@ -3,6 +3,7 @@ package ulb.models.skilltree;
 import ulb.utils.Coordinates;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static ulb.config.Config.SKILLTREE_ROOT_NODE_ID;
 
@@ -24,6 +25,51 @@ public class SkillTree {
         this.resolvePrerequisites();
         this.computeDimensions();
         this.updateTree();
+    }
+
+    /**
+     * Adds one point to the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled up, otherwise {@code false}
+     */
+    public boolean addPoint(Coordinates coords) {
+        //TODO: currently doesn't account for cost
+        Node node = getNodeByCoordinates(coords);
+        if (node == null) {
+            return false;
+        }
+
+        NodeType state = node.getState();
+        if (state != NodeType.ACCESSIBLE && state != NodeType.ACTIVE) {
+            return false;
+        }
+
+        if (node.getCurrentLevel() >= node.getMaxLevel()) {
+            return false;
+        }
+
+        node.levelUp();
+        updateTree();
+        return true;
+    }
+
+    /**
+     * Removes one point from the node at the given coordinates when allowed.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return {@code true} if the node was leveled down, otherwise {@code false}
+     */
+    public boolean removePoint(Coordinates coords) {
+        //TODO: currently doesn't account for cost
+        Node node = getNodeByCoordinates(coords);
+        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
+            return false;
+        }
+
+        node.levelDown();
+        updateTree();
+        return true;
     }
 
     private void computeDimensions() {
@@ -136,6 +182,32 @@ public class SkillTree {
         }
     }
 
+    public int getCurrentLevel(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getCurrentLevel() : 0;
+    }
+
+    public int getMaxLevel(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getMaxLevel() : 0;
+    }
+
+    public int getCost(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getCost() : 0;
+    }
+
+    public int getUsedPoints() {
+        int used = 0;
+        for (Node node : nodesById.values()) {
+            if (node == root) {
+                continue;
+            }
+            used += node.getCurrentLevel();
+        }
+        return used;
+    }
+
     public Node getNodeById(String id) {
         return nodesById.get(id);
     }
@@ -150,6 +222,60 @@ public class SkillTree {
             }
         }
         return null;
+    }
+
+    /**
+     * Returns all parent coordinates for the node at the given coordinates.
+     *
+     * @param coords coordinates of the target node
+     * @return stream of parent coordinates, or an empty stream if the node does not exist
+     */
+    public Stream<Coordinates> getNodeParentCoordinates(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        if (node == null) {
+            return Stream.empty();
+        }
+
+        return node.getParents().stream()
+                .map(Node::getCoordinates)
+                .filter(Objects::nonNull);
+    }
+
+    public boolean hasNodeAt(Coordinates coords) {
+        return getNodeByCoordinates(coords) != null;
+    }
+
+    /**
+     * Returns the name of the node at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return the node name if found, otherwise {@code null}
+     */
+    public String getNodeName(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getName() : null;
+    }
+
+    /**
+     * Returns the description of the node at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return the node description if found, otherwise {@code null}
+     */
+    public String getNodeDescription(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getDescription() : null;
+    }
+
+    /**
+     * Returns the current node state at the given coordinates.
+     *
+     * @param coords coordinates of the node in the skill tree
+     * @return node type at those coordinates, or {@link NodeType#EMPTY} if no node exists
+     */
+    public NodeType getNodeType(Coordinates coords) {
+        Node node = getNodeByCoordinates(coords);
+        return node != null ? node.getState() : NodeType.EMPTY;
     }
 
     public Collection<Node> getAllNodes() {

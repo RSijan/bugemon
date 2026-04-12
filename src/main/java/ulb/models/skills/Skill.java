@@ -1,4 +1,4 @@
-package ulb.skills;
+package ulb.models.skills;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;

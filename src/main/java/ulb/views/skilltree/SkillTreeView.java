@@ -1,7 +1,6 @@
 package ulb.views.skilltree;
 
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -20,13 +19,19 @@ import ulb.utils.Tuple;
 import ulb.views.View;
 
 import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
-import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
-import java.util.stream.Stream;
 
-public class SkillTreeView extends View  implements Initializable {
+
+/**
+ * JavaFX view for displaying and interacting with the skill tree screen.
+ * <p>
+ * This view is responsible for rendering the node button grid, drawing
+ * prerequisite lines between nodes, showing node labels/tooltips, and exposing
+ * UI callbacks for mouse interactions and navigation back to the title screen.
+ * </p>
+ */
+public class SkillTreeView extends View {
 
     @FXML
     HBox gridContainer;
@@ -37,23 +42,47 @@ public class SkillTreeView extends View  implements Initializable {
     @FXML
     Label pointLabel;
 
+    @FXML
+    Button titleScreenButton;
+
     @NonNull
     ArrayList<ArrayList<Button>> buttons;
+    private Runnable onExitToTitle;
 
-    public final double HBOX_HORIZONTAL_SPACING = 60.0;
-    public final double VBOX_VERTICAL_SPACING = 60.0;
-    public final double TOOLTIP_SHOW_DELAY = 30;
+    public static final double HBOX_HORIZONTAL_SPACING = 60.0;
+    public static final double VBOX_VERTICAL_SPACING = 60.0;
+    public static final double TOOLTIP_SHOW_DELAY = 30;
 
+    /**
+     * Creates the skill tree view from its FXML layout and initializes
+     * default UI callbacks.
+     *
+     * @throws IOException if the FXML resource cannot be loaded
+     */
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
         buttons = new ArrayList<>();
+        onExitToTitle = () -> {};
+        titleScreenButton.setOnAction(event -> onExitToTitle.run());
     }
 
+    /**
+     * Rebuilds the button grid with the provided dimensions and mouse handlers.
+     * <p>
+     * A primary click triggers {@code onLeftClick}, while a secondary click
+     * triggers {@code onRightClick} for the corresponding cell coordinates.
+     * </p>
+     *
+     * @param w grid width in columns
+     * @param h grid height in rows
+     * @param onLeftClick callback invoked on left-click with (x, y)
+     * @param onRightClick callback invoked on right-click with (x, y)
+     */
     public void resetGrid(int w, int h, BiConsumer<Integer, Integer> onLeftClick, BiConsumer<Integer, Integer> onRightClick) {
         clear();
         gridContainer.setSpacing(HBOX_HORIZONTAL_SPACING);
         for (int x = 0; x < w; x++) {
-            VBox row = new VBox(VBOX_VERTICAL_SPACING); //TODO make constant
+            VBox row = new VBox(VBOX_VERTICAL_SPACING);
             row.getStyleClass().add("transparentBackground");
             row.setAlignment(Pos.CENTER);
             ArrayList<Button> rowButtons = new ArrayList<>();
@@ -61,7 +90,7 @@ public class SkillTreeView extends View  implements Initializable {
                 Button button = new Button();
                 int copyX = x;
                 int copyY = y;
-                button.setOnMouseClicked((ev) -> {
+                button.setOnMouseClicked(ev -> {
                     if (ev.getButton() == MouseButton.PRIMARY) {
                         onLeftClick.accept(copyX, copyY);
                     } else if (ev.getButton() == MouseButton.SECONDARY) {
@@ -81,6 +110,12 @@ public class SkillTreeView extends View  implements Initializable {
         }
     }
 
+    /**
+     * Draws a line between two node buttons.
+     *
+     * @param first starting node coordinates in view space
+     * @param second ending node coordinates in view space
+     */
     public void addLine(Coordinates first, Coordinates second) {
         var firstPos = getButtonPos(first, lineContainer);
         var secondPos = getButtonPos(second, lineContainer);
@@ -89,20 +124,11 @@ public class SkillTreeView extends View  implements Initializable {
         lineContainer.getChildren().add(line);
     }
 
-    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
-        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
-        var boundsInScene = button.localToScene(button.getBoundsInLocal());
-        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
-        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
-    }
-
+    /**
+     * Removes every previously drawn connection line from the overlay pane.
+     */
     public void clearLines() {
-        lineContainer.getChildren().removeIf(node -> node instanceof Line);
-    }
-
-    private void clear() {
-        gridContainer.getChildren().clear();
-        buttons.clear();
+        lineContainer.getChildren().removeIf(Line.class::isInstance);
     }
 
     /**
@@ -115,15 +141,36 @@ public class SkillTreeView extends View  implements Initializable {
         // Keep managed=true so the layout is unaffected and line positions stay correct.
     }
 
+    /**
+     * Replaces the node-related CSS class of a button.
+     *
+     * @param x node x coordinate in the view grid
+     * @param y node y coordinate in the view grid
+     * @param styleClass CSS class to apply (typically prefixed with {@code node-})
+     */
     public void setCellStyleClass(int x, int y, String styleClass) {
         buttons.get(x).get(y).getStyleClass().removeIf(it -> it.startsWith("node-"));
         buttons.get(x).get(y).getStyleClass().add(styleClass);
     }
 
+    /**
+     * Sets the displayed text of a node button.
+     *
+     * @param x node x coordinate in the view grid
+     * @param y node y coordinate in the view grid
+     * @param label text to display
+     */
     public void setNodeLabel(int x, int y, String label) {
         buttons.get(x).get(y).setText(label);
     }
 
+    /**
+     * Sets or clears the tooltip of a node button.
+     *
+     * @param x node x coordinate in the view grid
+     * @param y node y coordinate in the view grid
+     * @param text tooltip text; null/blank removes the tooltip
+     */
     public void setNodeTooltip(int x, int y, String text) {
         Button button = buttons.get(x).get(y);
         if (text == null || text.isBlank()) {
@@ -136,31 +183,57 @@ public class SkillTreeView extends View  implements Initializable {
         button.setTooltip(tooltip);
     }
 
+    /**
+     * Updates the label showing available and total skill points.
+     *
+     * @param availablePoints currently unspent points
+     * @param totalPoints total points budget displayed to the player
+     */
+    public void setPointsLabel(int availablePoints, int totalPoints) {
+        pointLabel.setText("Points disponibles : " + availablePoints + "/" + totalPoints);
+    }
+
+    /**
+     * Sets the callback executed when the top-right title-screen button is clicked.
+     *
+     * @param onExitToTitle action to execute; null sets a safe no-op callback
+     */
+    public void setOnExitToTitle(Runnable onExitToTitle) {
+        this.onExitToTitle = onExitToTitle == null ? () -> {} : onExitToTitle;
+    }
+
+    /**
+     * Computes the center position of a node button relative to a target pane.
+     * <p>
+     * Used to draw connection lines in the line overlay pane.
+     * </p>
+     *
+     * @param buttonCoords node coordinates in the view grid
+     * @param targetPane pane used as coordinate space reference
+     * @return tuple containing (centerX, centerY) in the target pane coordinate space
+     */
+    private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
+        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
+        var boundsInScene = button.localToScene(button.getBoundsInLocal());
+        var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
+        return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());
+    }
+
+    /**
+     * Clears all node UI containers and cached button references before rebuilding the grid.
+     */
+    private void clear() {
+        gridContainer.getChildren().clear();
+        buttons.clear();
+    }
+
+    /**
+     * Returns the stage title for this view.
+     *
+     * @return window title text
+     */
     @Override
     protected String getTitle() {
         return "Skill Tree";
-    }
-
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-
-    }
-
-    public interface Listener {
-        String getName(Coordinates coordinates);
-        String getDescription(Coordinates coordinates);
-        Boolean isActive(Coordinates coordinates);
-        Boolean isAvailable(Coordinates coordinates);
-        Boolean isBlocked(Coordinates coordinates);
-        Boolean exists(Coordinates coordinates);
-        void addPoint(Coordinates coordinates);
-        void removePoint(Coordinates coordinates);
-        int getAvailablePoints();
-        int getTotalPoints();
-        int getCurrentLevel(Coordinates coordinates);
-        int getMaxLevel(Coordinates coordinates);
-        int getCost(Coordinates coordinates);
-        Stream<Coordinates> getParents(Coordinates coordinates);
-
     }
 }

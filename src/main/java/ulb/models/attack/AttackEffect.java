@@ -54,6 +54,7 @@ public class AttackEffect {
      *
      * @param ally  the allied Bugemon
      * @param enemy the enemy Bugemon
+     * @param allyTeam the allied Team
      */
     public void applyAttackEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
         switch (targetType) {
@@ -102,6 +103,15 @@ public class AttackEffect {
      */
     public Stat getStat() {
         return stat;
+    }
+
+    //todo comment
+    public int getValue() {
+        return value;
+    }
+
+    public int getModifier() {
+        return modifier;
     }
 
     /**
