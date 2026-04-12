@@ -21,6 +21,8 @@ public interface IMetaController {
 
     void startNewGame();
 
+    void editTeams();
+
     void addBugemon();
 
     void returnTitleScreen();
@@ -45,5 +47,5 @@ public interface IMetaController {
 
     Room getRoom();
 
-    void editTeams();
+
 }

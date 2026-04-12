@@ -15,7 +15,6 @@ import java.util.ResourceBundle;
 public class EditTeamView extends View implements Initializable {
     private Listener listener;
 
-    // On utilise une liste de chaînes de caractères (le nom des équipes sauvegardées)
     @FXML private ListView<String> teamListView;
 
     @FXML private Button btnNewTeam;
@@ -36,18 +35,16 @@ public class EditTeamView extends View implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         btnReturn.setOnAction(e -> { if (listener != null) listener.goBack(); });
-        btnNewTeam.setOnAction(e -> { if (listener != null) listener.createNewTeam(); }); // Corrigé !
+        btnNewTeam.setOnAction(e -> { if (listener != null) listener.createNewTeam(); });
         btnRename.setOnAction(e -> { if (listener != null) listener.renameTeam(); });
         btnModify.setOnAction(e -> { if (listener != null) listener.modifyTeam(); });
         btnDelete.setOnAction(e -> { if (listener != null) listener.deleteTeam(); });
     }
 
-    // Renvoie maintenant le nom de l'équipe sous forme de String
     public String getSelectedTeam() {
         return teamListView.getSelectionModel().getSelectedItem();
     }
 
-    // Accepte une liste de noms
     public void setTeams(List<String> teamNames) {
         if (teamNames != null) {
             teamListView.getItems().setAll(teamNames);
