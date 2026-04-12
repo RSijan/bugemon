@@ -1,8 +1,8 @@
-package ulb.models;
+package ulb.models.bugemon;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.bugemon.Bugemon;
+import ulb.models.Type;
 
 public class BugemonLevelUpRewardsTest {
 

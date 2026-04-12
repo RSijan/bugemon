@@ -3,6 +3,8 @@ package ulb.utils;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,7 +19,7 @@ public class SpriteUtilsTest {
     }
 
     @Test
-    public void bugemonsAreLoadedFromRightResource() throws Exception {
+    public void bugemonsAreLoadedFromRightResource() throws URISyntaxException, IOException {
         List<String> defaultBugemons = SpriteUtils.loadBugemonsSprites();
         List<String> bugemons = SpriteUtils.loadBugemonsSprites(getClass().getResource("/ulb/assets/png"));
         Assert.assertEquals(defaultBugemons.size(), bugemons.size());
@@ -30,20 +32,20 @@ public class SpriteUtilsTest {
     }
 
     @Test
-    public void randomBugemonsAreRightAmount() throws Exception {
+    public void randomBugemonsAreRightAmount() throws URISyntaxException, IOException {
         for (int i = 0; i < 10; i++) {
             Assert.assertEquals(i, SpriteUtils.getRandomBugemonsSprites(i).size());
         }
     }
 
     @Test
-    public void randomBugemonsAreDistinct() throws Exception {
+    public void randomBugemonsAreDistinct() throws URISyntaxException, IOException {
         List<String> randomBugemon = SpriteUtils.getRandomBugemonsSprites(3);
         Assert.assertEquals(new ArrayList<>(randomBugemon), randomBugemon.stream().distinct().collect(Collectors.toList()));
     }
 
     @Test
     public void tooManyRandomBugemonsThrow() {
-        Assert.assertThrows(Exception.class, () -> SpriteUtils.getRandomBugemonsSprites(25));
+        Assert.assertThrows(IllegalArgumentException.class, () -> SpriteUtils.getRandomBugemonsSprites(25));
     }
 }

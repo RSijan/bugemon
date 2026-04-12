@@ -1,37 +1,68 @@
 package ulb.models.attack;
 
+import ulb.models.EffectDuration;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.team.Team;
+
 /**
  * Represents the effect of an attack, which can target either the user, the enemy, or an area. The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long (in turns).
  */
 public class AttackEffect {
-    private final TargetType targetType;
+
     private final EffectType effectType;
-    private final Stat affectedStat; // Only relevant for STAT_MODIFIER
-    private final int duration; // in turns, 0-> Permanent, >1 -> Temporary for that amoutn of turns
-
-
-    /**
-     * Creates a default effect:
-     * target = SELF, effect = STAT_MODIFIER, stat = ATTACK, duration = 0.
-     */
-    public AttackEffect() {
-        this(TargetType.SELF, EffectType.STAT_MODIFIER, Stat.ATTACK, 0);
-    }
+    private final TargetType targetType;
+    private final Stat stat;
+    private final int value;
+    private final int modifier;
+    private final EffectDuration duration;
 
     /**
      * Creates a new AttackEffect with the specified target type, effect type, affected stat, and duration.
      *
-     * @param targetType
      * @param effectType
-     * @param affectedStat
+     * @param targetType
+     * @param stat
+     * @param value
+     * @param modifier
      * @param duration
      */
-    public AttackEffect(TargetType targetType, EffectType effectType, Stat affectedStat, int duration) {
-        this.targetType = targetType;
+    public AttackEffect(final EffectType effectType, final TargetType targetType, final Stat stat, final int value, final int modifier, EffectDuration duration) {
         this.effectType = effectType;
-        this.affectedStat = affectedStat;
+        this.targetType = targetType;
+        this.stat = stat;
+        this.value = value;
+        this.modifier = modifier;
         this.duration = duration;
     }
+
+    /**
+     * Applies the effect logic to the selected Bugemon.
+     *
+     * @param target the Bugemon receiving the effect
+     */
+    public void applyEffect(final Bugemon target) {
+        if (target == null)
+            return;
+        switch (effectType) {
+            case HEAL -> target.heal(value);
+            case STAT_MODIFIER -> target.updateStat(stat, modifier);
+        }
+    }
+
+    /**
+     * Applies the game object effect to the correct target.
+     *
+     * @param ally  the allied Bugemon
+     * @param enemy the enemy Bugemon
+     */
+    public void applyAttackEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
+        switch (targetType) {
+            case SELF -> applyEffect(ally);
+            case ENEMY -> applyEffect(enemy);
+            case TEAM -> {for (Bugemon b : allyTeam.getMembers()){applyEffect(b);}}
+        }
+    }
+
 
     /**
      * Checks if this AttackEffect is equal to another object. Two AttackEffects are considered equal if they have the same target type, effect type, affected stat, and duration.
@@ -41,10 +72,7 @@ public class AttackEffect {
         if (!(obj instanceof AttackEffect))
             return false;
         AttackEffect other = (AttackEffect) obj;
-        return this.targetType == other.targetType &&
-                this.effectType == other.effectType &&
-                this.affectedStat == other.affectedStat &&
-                this.duration == other.duration;
+        return this.targetType == other.targetType && this.effectType == other.effectType && this.stat == other.stat && this.duration == other.duration;
     }
 
     // Getters
@@ -72,16 +100,16 @@ public class AttackEffect {
      *
      * @return the affected stat, or null if not a stat modifier
      */
-    public Stat getAffectedStat() {
-        return affectedStat;
+    public Stat getStat() {
+        return stat;
     }
 
     /**
-     * Returns the duration of the attack effect in turns. A duration of 0 means the effect is permanent, while a duration greater than 0 means the effect lasts for that many turns.
+     * Returns the duration of the attack effect in turns.
      *
      * @return the duration of the effect in turns
      */
-    public int getDuration() {
+    public EffectDuration getDuration() {
         return duration;
     }
 }

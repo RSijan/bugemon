@@ -1,21 +1,16 @@
-package ulb.models;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertEquals;
+package ulb.models.combat;
 
 import org.junit.Assert;
 import org.junit.Test;
 
+import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
-import ulb.models.attack.MoveSetFullException;
+import ulb.exceptions.MoveSetFullException;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.combat.CombatEngine;
-import ulb.models.combat.CombatResult;
 import ulb.models.team.Team;
+
+import static org.junit.Assert.*;
 
 public class CombatEngineTest {
     CombatEngine testAutoCombat = new CombatEngine();
@@ -67,14 +62,19 @@ public class CombatEngineTest {
     @Test
     public void testPickRandomAttackSingleMoveReturnsThatMove() throws MoveSetFullException {
         Bugemon attacker = new Bugemon("test", "Bugikarp",  100, 20, 20, 20, Type.AQUA, "BugiKarp.png");
-        Attack onlyAttack = new Attack("splash","Splash", 1, Type.AQUA, new AttackEffect());
+        Attack onlyAttack = new Attack("splash","Splash", 1, Type.AQUA, null, 1, null);
         attacker.learnAttack(onlyAttack);
 
         Attack picked = testAutoCombat.pickRandomAttack(attacker);
-
-        assertEquals("With one move only, pickRandomAttack should return it", "Splash", picked.getName());
-        assertEquals(1, picked.getPower());
         assertEquals("Both attacks should be the same", onlyAttack, picked);
+    }
+
+    @Test
+    public void testQueuePlayerFleeEndsCombat() {
+        testAutoCombat.queuePlayerFlee();
+
+        assertTrue(testAutoCombat.isCombatFinished());
+        assertNotNull(testAutoCombat.getCombatResult().getWinningTeam());
     }
 
     @Test
@@ -95,5 +95,13 @@ public class CombatEngineTest {
         Bugemon secondBug = new Bugemon("test2", "SecondBug", 40, 25, 10, 10, Type.AQUA, "second.png");
 
         Assert.assertEquals(firstBug, testAutoCombat.getFirstToHit(firstBug,secondBug));
+    }
+
+    @Test
+    public void firstToHitEqualInitiativeReturnsPlayer() {
+        Bugemon a = new Bugemon("A", 50, 10, 10, 20, Type.PYRO, "a.png");
+        Bugemon b = new Bugemon("B", 50, 10, 10, 20, Type.AQUA, "b.png");
+
+        assertEquals(a, testAutoCombat.getFirstToHit(a, b));
     }
 }

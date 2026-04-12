@@ -7,6 +7,7 @@ import ulb.models.bugemon.Bugemon;
  * Represents one loggable step/event in combat resolution.
  */
 public class CombatStep {
+
     private final StepType stepType;
     private final String message;
     private final Bugemon bugemonAttacker;

@@ -9,15 +9,25 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
 import ulb.controllers.reward.FloorRewardScreenController;
-import ulb.models.floorgenerator.Coordinates;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.*;
+import ulb.utils.Coordinates;
 import ulb.views.tower.TowerFloorView;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller responsible for managing player navigation and interaction within a tower floor.
+ * <p>
+ * This class coordinates the exploration of the procedural dungeon grid. It handles
+ * movement logic based on branch accessibility, manages the "Fog of War" by toggling
+ * cell visibility, and triggers room-specific events such as combat encounters or
+ * reward distributions. It also maintains the visual state of the grid, including
+ * drawing connection lines between rooms and animating the player's progression.
+ * </p>
+ */
 public class TowerFloorController extends Controller<TowerFloorView> {
     private final PlayerState playerState;
     private final FloorRewardScreenController floorRewardScreenController;
@@ -26,6 +36,15 @@ public class TowerFloorController extends Controller<TowerFloorView> {
     private boolean isMoving = false;
     private @NonNull Floor floor;
 
+    /**
+     * Constructs a tower floor controller by injecting the necessary dependencies.
+     * Initializes the floor, player state, and view for managing tower floor interactions.
+     *
+     * @param metaController the meta controller for managing scene transitions and game flow
+     * @param view the tower floor view for displaying the grid and player
+     * @param playerState the player's state, including position and team
+     * @param floorRewardScreenController the controller for handling floor reward screens
+     */
     @Inject
     public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState, FloorRewardScreenController floorRewardScreenController) {
         super(metaController, view);
@@ -49,12 +68,16 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      */
     private void resetFloor() {
         this.playerState.resetPosition();
+        this.playerState.resetStartingInventory();
         floor = new Floor();
         updateGrid();
         this.metaController.returnTitleScreen();
     }
 
-
+    /**
+     * Advances to the next floor in the tower.
+     * Increments the floor number, resets the player's position, and updates the grid.
+     */
     public void nextFloor() {
         int newFloorNumber = floor.getFloorNumber() + 1;
         floor = new Floor(newFloorNumber);
@@ -62,6 +85,10 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         updateGrid();
     }
 
+    /**
+     * Updates the grid display, including resetting the grid, setting the floor name,
+     * updating cell types, and positioning the player icon.
+     */
     private void updateGrid() {
         view.resetGrid(FloorGrid.WIDTH, FloorGrid.HEIGHT, this::onCellClicked);
         view.setFloorName(floor.getFloorName());
@@ -95,12 +122,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
                 } else if (cursorPosition != null && cursorPosition.equals(coords)) {
                     // Keyboard / mouse cursor
-                    setCellTypeLabel(x, y, floor.getCell(coords).getRoomType());
+                    setCellTypeLabel(x, y, floor.getRoomType(coords));
                     view.setCellStyleClass(x, y, "room-selected");
 
                 } else {
                     // Normal cell
-                    RoomType type = floor.getCell(coords).getRoomType();
+                    RoomType type = floor.getRoomType(coords);
                     setCellTypeLabel(x, y, type);
 
                     boolean accessible = accessibleCells.contains(coords);
@@ -110,6 +137,10 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         }
     }
 
+    /**
+     * Updates the visual representation of branches on the grid by drawing lines
+     * connecting the cells in each branch.
+     */
     private void updateBranches() {
         view.clearLines();
         for (var branch : floor.getBranches()) {
@@ -132,6 +163,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         return cell.getRoomType() == RoomType.START || cell.getBranchNumber() > 0;
     }
 
+    /**
+     * Checks if the given coordinates are within the bounds of the floor grid.
+     *
+     * @param coords the coordinates to check
+     * @return true if the coordinates are within bounds, false otherwise
+     */
     private boolean isInBounds(Coordinates coords) {
         return coords.x >= 0 && coords.x < FloorGrid.WIDTH
                 && coords.y >= 0 && coords.y < FloorGrid.HEIGHT;
@@ -201,6 +238,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         return true;
     }
 
+    /**
+     * Checks if a cell at the given coordinates is accessible from the player's current position.
+     *
+     * @param coords the coordinates of the cell to check
+     * @return true if the cell is accessible, false otherwise
+     */
     private boolean isCellAccessibleFromPlayer(Coordinates coords) {
         return getAccessibleCells().contains(coords);
     }
@@ -217,6 +260,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         startMoveTo(target);
     }
 
+    /**
+     * Initiates the movement of the player to the specified target coordinates.
+     * Starts the animation and prevents further movements until completed.
+     *
+     * @param target the target coordinates to move to
+     */
     private void startMoveTo(Coordinates target) {
         Coordinates from = new Coordinates(playerState.getX(), playerState.getY());
         if (from.equals(target))
@@ -226,30 +275,36 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         view.animatePlayerMove(from, target, () -> finishMove(target));
     }
 
+    /**
+     * Completes the movement to the target coordinates.
+     * Updates the room type, moves the player state, refreshes the view, and handles room activities.
+     *
+     * @param target the coordinates where the player has moved
+     */
     private void finishMove(Coordinates target) {
-        try {
             FloorGridCell cell = floor.getCell(target);
 
-            if (cell.getRoomType() != RoomType.START) {
-                cell.setRoomType(RoomType.VISITED);
-            }
-
-            playerState.move(
-                    target.x - playerState.getX(),
-                    target.y - playerState.getY());
-
-            cursorPosition = null;
-            updateCellTypes();
-            handleRoomAfterArrival(target);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            isMoving = false;
+        if (cell.getRoomType() != RoomType.START) {
+            cell.setRoomType(RoomType.VISITED);
         }
+
+        playerState.move(
+                target.x - playerState.getX(),
+                target.y - playerState.getY());
+
+        cursorPosition = null;
+        updateCellTypes();
+        handleRoomAfterArrival(target);
+        isMoving = false;
     }
 
-    private void handleRoomAfterArrival(Coordinates target) throws Exception {
+
+    /**
+     * Handles the activities that occur after arriving at a room, such as starting combat or displaying rewards.
+     *
+     * @param target the coordinates of the arrived room
+     */
+    private void handleRoomAfterArrival(Coordinates target) {
         Room room = floor.getRoom(target);
         if (room == null || room.isCompleted())
             return;
@@ -269,6 +324,11 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         }
     }
 
+    /**
+     * Handles keyboard input for navigating the cursor and activating selections.
+     *
+     * @param event the key event to process
+     */
     private void handleKeyPress(KeyEvent event) {
         switch (event.getCode()) {
             case UP -> moveCursor(0, -1);
@@ -303,6 +363,13 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         startMoveTo(cursorPosition);
     }
 
+    /**
+     * Sets the label for a cell based on its room type.
+     *
+     * @param x the x-coordinate of the cell
+     * @param y the y-coordinate of the cell
+     * @param type the room type of the cell
+     */
     private void setCellTypeLabel(int x, int y, RoomType type) {
         switch (type) {
             case START -> view.setCellLabel(x, y, "Start");
@@ -348,10 +415,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      *
      * <p>If the player lost, the floor is reset.
      * Otherwise, continues to the next room.
-     *
-     * @throws Exception if processing the next step fails
      */
-    public void onCombatFinished(boolean playerWon) throws Exception {
+    public void onCombatFinished(boolean playerWon) {
         metaController.resetCombatEngine();
         if (!playerWon) {
             resetFloor();
@@ -368,22 +433,40 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         metaController.nextStep();
     }
 
+    /**
+     * Marks the current room as completed.
+     */
     public void roomCompleted() {
         Coordinates coor = playerState.getPosition();
         Room room = floor.getRoom(coor);
         room.setIsCompleted();
     }
 
+    /**
+     * Checks if the current room is a boss room.
+     *
+     * @return true if the current room is a boss room, false otherwise
+     */
     private boolean isBossRoom() {
         Coordinates coor = playerState.getPosition();
         Room room = floor.getRoom(coor);
         return room instanceof BossRoom;
     }
 
+    /**
+     * Retrieves the current floor number.
+     *
+     * @return the floor number
+     */
     public int getFloorNumber() {
         return floor.getFloorNumber();
     }
 
+    /**
+     * Retrieves the room at the player's current position.
+     *
+     * @return the room at the player's position
+     */
     public Room getRoom() {
         Coordinates coor = playerState.getPosition();
         return floor.getRoom(coor);

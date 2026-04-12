@@ -1,6 +1,5 @@
 package ulb.models.attack;
 
-
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 
@@ -8,10 +7,12 @@ import ulb.models.bugemon.Bugemon;
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
  */
 public class Attack {
+
     private final String id;
     private final String name;
-    private final int power;
     private final Type type;
+    private final String description;
+    private final int power;
     private final AttackEffect effect;
 
     /**
@@ -19,16 +20,26 @@ public class Attack {
      *
      * @param id
      * @param name
-     * @param power
      * @param type
+     * @param description
+     * @param power
      * @param effect
      */
-    public Attack(String id, String name, int power, Type type, AttackEffect effect) {
+    public Attack(String id, String name, Type type,String description, int power, AttackEffect effect) {
         this.id = id;
         this.name = name;
-        this.power = power;
         this.type = type;
+        this.description = description;
+        this.power = power;
         this.effect = effect;
+    }
+
+    /**
+     * @param defender the bugemon who takes the attack
+     * @return the effectiveness damage factor
+     */
+    public float effectivenessAgainst(Bugemon defender) {
+        return this.type.effectivenessAgainst(defender.getType());
     }
 
     /**
@@ -42,9 +53,12 @@ public class Attack {
         return this.id.equals(other.id);
     }
 
+    @Override
+    public String toString() {
+        return name + " (" + type + ", " + power + " de puissance)";
+    }
 
     // Getters
-
     /**
      * Returns the id of the attack.
      *
@@ -81,11 +95,6 @@ public class Attack {
         return type;
     }
 
-    @Override
-    public String toString() {
-        return name + " (" + type + ", " + power + " de puissance)";
-    }
-
     /**
      * Returns the effect of the attack.
      *
@@ -94,14 +103,4 @@ public class Attack {
     public AttackEffect getEffect() {
         return effect;
     }
-
-    /**
-     * @param defender the bugemon who takes the attack
-     * @return the effectiveness damage factor
-     */
-    public float effectivenessAgainst(Bugemon defender) {
-        return this.type.effectivenessAgainst(defender.getType());
-    }
-
 }
-

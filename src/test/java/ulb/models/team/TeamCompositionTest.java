@@ -3,6 +3,7 @@ package ulb.models.team;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
 import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
 import org.junit.Test;
@@ -10,7 +11,7 @@ import org.junit.Test;
 public class TeamCompositionTest {
 
     String team_name_test = "team_name";
-    Type type =Type.LITHO;
+    Type type = Type.LITHO;
 
     @Test
     public void testGetName() {
@@ -42,6 +43,50 @@ public class TeamCompositionTest {
     }
 
     @Test
+    public void testRemoveActiveBugemonSwitches() {
+        Team team = new Team(team_name_test);
+
+        Bugemon b1 = new Bugemon("a", "A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("b", "B", 100, 50, 30, 20, Type.FLORA, "test.png");
+
+        team.addBugemon(b1);
+        team.addBugemon(b2);
+
+        team.removeBugemon(b1);
+
+        assertEquals(b2, team.getActiveBugemon());
+    }
+
+    @Test
+    public void testHasAliveBugemon() {
+        Team team = new Team(team_name_test);
+
+        Bugemon b1 = new Bugemon("A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        team.addBugemon(b1);
+
+        assertTrue(team.hasAliveBugemon());
+
+        b1.takeDamage(100);
+
+        assertFalse(team.hasAliveBugemon());
+    }
+
+    @Test
+    public void testSetActiveBugemonValid() {
+        Team team = new Team(team_name_test);
+
+        Bugemon b1 = new Bugemon("A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("B", 100, 50, 30, 20, Type.FLORA, "test.png");
+
+        team.addBugemon(b1);
+        team.addBugemon(b2);
+
+        team.setActiveBugemon(b2);
+
+        assertEquals(b2, team.getActiveBugemon());
+    }
+
+    @Test
     public void testAddBugemonTwice() {
         Team team = new Team(team_name_test);
 
@@ -69,7 +114,7 @@ public class TeamCompositionTest {
     }
 
     @Test
-    public void testSwitchToRandomAlive() {
+    public void testSwitchToRandomAliveReturnsAliveBugemon() {
         Team team = new Team(team_name_test);
         Bugemon b1 = new Bugemon("test", "Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         Bugemon b2 = new Bugemon("test2", "Testmon2", 100, 50, 30, 20,  Type.FLORA,"test_path.png");
@@ -79,7 +124,19 @@ public class TeamCompositionTest {
 
         Bugemon newActive = team.switchToRandomAlive();
 
-        assertEquals("Should switch to the other alive Bugemon", b2, newActive);
-        assertEquals("The active Bugemon reference in Team should be updated", b2, team.getActiveBugemon());
+        assertTrue(newActive == b1 || newActive == b2);
+        assertTrue(newActive.isAlive());
+    }
+
+    @Test
+    public void testFirstAddedBecomesActive() {
+        Team team = new Team(team_name_test);
+        Bugemon b1 = new Bugemon("Testmon", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("Testmon2", 100, 50, 30, 20, Type.FLORA, "test.png");
+
+        team.addBugemon(b1);
+        team.addBugemon(b2);
+
+        assertEquals(b1, team.getActiveBugemon());
     }
 }

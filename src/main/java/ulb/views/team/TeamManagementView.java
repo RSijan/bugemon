@@ -2,8 +2,7 @@ package ulb.views.team;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -11,35 +10,55 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import ulb.config.Config;
 
-import static ulb.config.Config.TEAM_MANAGEMENT_FXML_PATH;
-
+/**
+ * View responsible for the team management interface.
+ * <p>
+ * This view allows players to select Bugemons from their collection (Bugedex)
+ * to form a team of up to 6 members. it provides real-time visual feedback for
+ * selection, duplicates, and team size limits.
+ * </p>
+ */
 public class TeamManagementView extends View implements Initializable {
 
     private Listener listener;
 
     @FXML
     private GridPane teamGrid;
+
     @FXML
     private GridPane availableGrid;
+
     @FXML
     private Button continueButton;
 
-    public TeamManagementView() throws IOException {
-        super(TEAM_MANAGEMENT_FXML_PATH);
-        this.continueButton.setOnAction(e -> {
-            if (listener != null) listener.confirmTeam();
-        });
-    }
+    @FXML
+    private Button saveButton;
 
-    public void setListener(Listener listener) {
-        this.listener = listener;
+    @FXML
+    private Button loadButton;
+
+    public TeamManagementView() throws IOException {
+        super(Config.TEAM_MANAGEMENT_FXML_PATH);
+        this.continueButton.setOnAction(e -> {
+            if (listener != null)
+                listener.confirmTeam();
+        });
+        this.saveButton.setOnAction(e -> {
+            if (listener != null)
+                showSaveDialog();
+        });
+
+        this.loadButton.setOnAction(e -> {
+            if (listener != null)
+                showLoadDialog();
+        });
     }
 
     public void reset() {
@@ -47,32 +66,105 @@ public class TeamManagementView extends View implements Initializable {
         displayCatalog();
     }
 
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
+    private void showSaveDialog() {
+        final TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Sauvegarder l'équipe");
+        dialog.setHeaderText("Entrez un nom pour votre équipe :");
+        dialog.setContentText("Nom :");
+        styleDialog(dialog.getDialogPane());
+
+        dialog.showAndWait().ifPresent(name -> {
+            final String teamName = name.trim();
+            if (teamName.isEmpty()) {
+                showAlert(Alert.AlertType.INFORMATION, "Nom Invalide", "Le nom de l'équipe ne peut pas être vide.");
+                return;
+            }
+            final boolean saveTeam = listener.saveTeam(teamName);
+            if (saveTeam) {
+                showAlert(Alert.AlertType.INFORMATION, "Sauvegarde réussie", "L'équipe \"" + teamName + "\" a bien été sauvegardée.");
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Erreur", "Impossible de sauvegarder l'équipe.");
+            }
+        });
     }
 
+    private void showLoadDialog() {
+        final List<String> savedTeams = listener.getSavedTeams();
+
+        if (savedTeams == null || savedTeams.isEmpty()) {
+            showAlert(Alert.AlertType.ERROR, "Aucune Données de Sauvegarde", "Vous n'avez pas encore sauvegardé d'équipe.");
+            return;
+        }
+
+        // Build dialog
+        final Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Charger une équipe");
+        dialog.setHeaderText("Choisissez une équipe à charger :");
+        styleDialog(dialog.getDialogPane());
+
+        // List of saved teams
+        final ListView<String> listView = new ListView<>();
+        listView.getItems().addAll(savedTeams);
+        listView.setPrefSize(300, 200);
+        listView.getSelectionModel().selectFirst();
+
+        dialog.getDialogPane().setContent(listView);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK)
+                return listView.getSelectionModel().getSelectedItem();
+            return null;
+        });
+
+        dialog.showAndWait().ifPresent(selectedName -> {
+            if (selectedName != null) {
+                final boolean success = listener.loadTeam(selectedName);
+                if (success) {
+                    reset();
+                    showAlert(Alert.AlertType.INFORMATION,"Chargement réussi !",  "L'équipe \"" + selectedName + "\" a bien été chargée.");
+                } else {
+                    showAlert(Alert.AlertType.ERROR,"Erreur de chargement",  "Impossible de charger l'équipe \"" + selectedName + "\".");
+                }
+            }
+        });
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type, message);
+        alert.setTitle(title);
+        alert.setHeaderText(null); // supprime le header par défaut qui duplique le titre
+        alert.showAndWait();
+    }
+
+    private void styleDialog(final DialogPane pane) {
+        pane.setStyle("-fx-font-size: 13px;");
+    }
+
+    /**
+     * Populates the 3x2 grid representing the current active team.
+     * <p>
+     * Displays a maximum of 6 slots. If a slot is occupied, it shows the Bugemon's
+     * sprite and name; otherwise, it remains as a styled empty slot.
+     * </p>
+     */
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
-        List<Bugemon> teamMembers = this.listener.getCurrentTeam();
-
+        final List<Bugemon> teamMembers = this.listener.getCurrentTeam();
         int col = 0, row = 0;
         for (int i = 0; i < 6; i++) {
-            StackPane slot = new StackPane();
+            final StackPane slot = new StackPane();
             slot.setPrefSize(100, 100);
             slot.setStyle("-fx-border-color: #444444; -fx-border-width: 2; -fx-background-color: rgba(0,0,0,0.05); -fx-border-radius: 5;");
-
             if (i < teamMembers.size()) {
-                Bugemon b = teamMembers.get(i);
-                VBox container = new VBox(5);
+                final Bugemon b = teamMembers.get(i);
+                final VBox container = new VBox(5);
                 container.setAlignment(javafx.geometry.Pos.CENTER);
-
-                ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
+                final ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
                 sprite.setFitWidth(60);
                 sprite.setFitHeight(60);
-
-                Label nameLabel = new Label(b.getName());
+                final Label nameLabel = new Label(b.getName());
                 nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 10px;");
-
                 container.getChildren().addAll(sprite, nameLabel);
                 slot.getChildren().add(container);
             }
@@ -84,29 +176,30 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
+    /**
+     * Populates the grid containing all available Bugemons from the player's collection.
+     * <p>
+     * Sets up click listeners for each cell to handle selection logic and applies
+     * styles based on whether a Bugemon is currently in the team.
+     * </p>
+     */
     private void displayCatalog() {
         availableGrid.getChildren().clear();
-        List<Bugemon> bugedex = this.listener.getBugedex();
-
+        final List<Bugemon> bugedex = this.listener.getBugedex();
         int col = 0, row = 0;
-        for (Bugemon b : bugedex) {
-            javafx.scene.layout.VBox vbox = new javafx.scene.layout.VBox(3);
+        for (final Bugemon b : bugedex) {
+            final VBox vbox = new VBox(3);
             vbox.setAlignment(javafx.geometry.Pos.CENTER);
-
-            ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
+            final ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
             sprite.setFitWidth(50);
             sprite.setFitHeight(50);
-
-            javafx.scene.control.Label nameLabel = new javafx.scene.control.Label(b.getName());
+            final Label nameLabel = new Label(b.getName());
             nameLabel.setStyle("-fx-font-size: 9px;");
             vbox.getChildren().addAll(sprite, nameLabel);
-
-            javafx.scene.layout.StackPane cell = new javafx.scene.layout.StackPane(vbox);
+            final StackPane cell = new StackPane(vbox);
             cell.setPadding(new javafx.geometry.Insets(5));
             updateCellStyle(cell, b);
-
             cell.setOnMouseClicked(event -> handleSelection(b, cell));
-
             availableGrid.add(cell, col++, row);
             if (col > 9) {
                 col = 0;
@@ -115,10 +208,20 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
-    private void handleSelection(Bugemon b, javafx.scene.layout.StackPane cell) {
-        boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
-        boolean isSpeciesAlreadyInTeam = this.listener.isSelected(b);
-
+    /**
+     * Handles the logic when a Bugemon in the catalog is clicked.
+     * <p>
+     * - If already in the team: Removes the Bugemon.<br>
+     * - If the species is already in the team: Shows a duplicate warning.<br>
+     * - Otherwise: Attempts to add it to the team (showing a size limit warning if full).
+     * </p>
+     *
+     * @param b    the Bugemon instance associated with the cell.
+     * @param cell the UI component that was clicked.
+     */
+    private void handleSelection(final Bugemon b, final StackPane cell) {
+        final boolean isCurrentCellSelected = isThisSpecificInstanceInTeam(b);
+        final boolean isSpeciesAlreadyInTeam = this.listener.isSelected(b);
         if (isCurrentCellSelected) {
             // This specific bugemon is selected, we remove it
             if (this.listener.removeBugemon(b)) {
@@ -140,7 +243,13 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
-    private void updateCellStyle(javafx.scene.layout.StackPane cell, Bugemon b) {
+    /**
+     * Updates the visual style of a catalog cell based on its selection status.
+     *
+     * @param cell the cell UI component.
+     * @param b    the Bugemon associated with the cell.
+     */
+    private void updateCellStyle(final StackPane cell, final Bugemon b) {
         if (isThisSpecificInstanceInTeam(b)) {
             cell.setStyle("-fx-background-color: rgba(255, 0, 0, 0.2); -fx-border-color: red; -fx-border-width: 2; -fx-cursor: hand;");
         } else {
@@ -148,24 +257,45 @@ public class TeamManagementView extends View implements Initializable {
         }
     }
 
-    private void triggerDuplicateWarning(javafx.scene.layout.StackPane cell, Bugemon b) {
+    /**
+     * Triggers a brief orange flash on the cell to warn that the species is already in the team.
+     *
+     * @param cell the target cell.
+     * @param b    the Bugemon instance.
+     */
+    private void triggerDuplicateWarning(final StackPane cell, final Bugemon b) {
         cell.setStyle("-fx-background-color: rgba(255, 165, 0, 0.4); -fx-border-color: orange; -fx-border-width: 2; -fx-cursor: wait;");
-
-        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        final javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
         pause.setOnFinished(e -> updateCellStyle(cell, b));
         pause.play();
     }
 
-    private void triggerMaxSizeWarning(javafx.scene.layout.StackPane cell, Bugemon b) {
+    /**
+     * Triggers a brief blue flash on the cell to warn that the team has reached its maximum size.
+     *
+     * @param cell the target cell.
+     * @param b    the Bugemon instance.
+     */
+    private void triggerMaxSizeWarning(final StackPane cell, final Bugemon b) {
         cell.setStyle("-fx-background-color: rgba(0,166,255,0.4); -fx-border-color: #0099ff; -fx-border-width: 2; -fx-cursor: wait;");
-
-        javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
+        final javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
         pause.setOnFinished(e -> updateCellStyle(cell, b));
         pause.play();
     }
 
-    private boolean isThisSpecificInstanceInTeam(Bugemon b) {
+    /**
+     * Checks if a specific Bugemon instance is currently part of the active team.
+     *
+     * @param b the Bugemon to check.
+     * @return {@code true} if the instance is in the team, {@code false} otherwise.
+     */
+    private boolean isThisSpecificInstanceInTeam(final Bugemon b) {
         return this.listener.getCurrentTeam().stream().anyMatch(member -> member == b);
+    }
+
+
+    @Override
+    public void initialize(final URL url, final ResourceBundle resourceBundle) {
     }
 
     @Override
@@ -173,18 +303,36 @@ public class TeamManagementView extends View implements Initializable {
         return "Gestion de l'équipe";
     }
 
+    public void setListener(final Listener listener) {
+        this.listener = listener;
+    }
+
     public interface Listener {
 
+        /**
+         * Confirms the current team composition and proceeds.
+         */
         void confirmTeam();
 
         List<Bugemon> getCurrentTeam();
+        List<String> getSavedTeams();
 
+        /**
+         * Retrieves the full collection of available Bugemons.
+         * * @return a {@code List} of all {@link Bugemon} in the dex.
+         */
         List<Bugemon> getBugedex();
 
+        /**
+         * Checks if a Bugemon of the same species/type is already selected.
+         *
+         * @param b the Bugemon to check.
+         * @return {@code true} if already selected.
+         */
         boolean isSelected(Bugemon b);
-
         boolean removeBugemon(Bugemon b);
-
         boolean addBugemon(Bugemon b);
+        boolean saveTeam(String name);
+        boolean loadTeam(String ame);
     }
 }

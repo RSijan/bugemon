@@ -9,19 +9,36 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.views.team.TeamManagementView;
-
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Stream;
 
+/**
+ * Controller responsible for managing the team selection process before starting a game.
+ * <p>
+ * It acts as the intermediary between the {@link TeamManagementView} and the
+ * {@link BugemonSelector} model. This controller handles the logic for adding or
+ * removing Bugémons from a temporary selection and eventually committing that
+ * selection to the {@link PlayerState} when the team is confirmed.
+ * </p>
+ */
 @Singleton
 public class TeamManagementController extends Controller<TeamManagementView> implements TeamManagementView.Listener {
 
     private final PlayerState playerState;
     private final BugemonSelector bugemonSelector;
 
+    /**
+     * Constructs a team management controller by injecting the necessary dependencies.
+     * Initializes the view, player state, and bugemon selector for team composition.
+     *
+     * @param metaController the meta controller for managing scene transitions and game flow
+     * @param playerState the player's state, including team information
+     * @param bugemonSelector the selector for managing team composition
+     * @throws IOException if an error occurs during view initialization
+     */
     @Inject
-    public TeamManagementController(IMetaController metaController, PlayerState playerState,
-                                    BugemonSelector bugemonSelector) throws IOException {
+    public TeamManagementController(IMetaController metaController, PlayerState playerState, BugemonSelector bugemonSelector) throws IOException {
         super(metaController, new TeamManagementView());
         this.playerState = playerState;
         this.bugemonSelector = bugemonSelector;
@@ -29,6 +46,10 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         this.view.reset();
     }
 
+    /**
+     * Confirms and saves the current team composition.
+     * If the team is valid and not empty, saves it to player state and starts a new game.
+     */
     public void confirmTeam() {
         Team playerTeam = this.bugemonSelector.getCurrentTeam();
         if (playerTeam != null && !playerTeam.isEmpty()) {
@@ -37,28 +58,82 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         }
     }
 
-    public List<Bugemon> getCurrentTeam() {
-        return bugemonSelector.getCurrentTeam().getMembers();
+    public boolean saveTeam(String trimmed) {
+        Team team = this.bugemonSelector.getCurrentTeam();
+        return true;
     }
 
-    public List<Bugemon> getBugedex() {
-        return bugemonSelector.getAvailableBugemons();
+    public boolean loadTeam(String selectedName) {
+        return true;
     }
 
-    public boolean isSelected(Bugemon b) {
-        return this.bugemonSelector.isSelected(b);
-    }
-
+    /**
+     * Adds a Bugémon to the current team composition.
+     *
+     * @param b the Bugémon to add
+     * @return true if the Bugémon was successfully added, false otherwise
+     */
     public boolean addBugemon(Bugemon b) {
         return this.bugemonSelector.selectBugemon(b);
     }
 
+    /**
+     * Removes a Bugémon from the current team composition.
+     *
+     * @param b the Bugémon to remove
+     * @return true if the Bugémon was successfully removed, false otherwise
+     */
     public boolean removeBugemon(Bugemon b) {
         return this.bugemonSelector.unselectBugemon(b);
     }
 
+    /**
+     * Resets the team composition and view to their initial state.
+     */
     public void reset() {
         this.bugemonSelector.reset();
         this.view.reset();
+    }
+
+    /**
+     * Retrieves the list of Bugémons currently in the team.
+     *
+     * @return the list of current team members
+     */
+    public List<Bugemon> getCurrentTeam() {
+        return bugemonSelector.getCurrentTeamMembers();
+    }
+
+    public List<String> getSavedTeams() {
+        return List.of();
+    }
+
+    /**
+     * Retrieves a stream of Bugémons currently in the team.
+     *
+     * @return a stream of current team members
+     */
+    public Stream<Bugemon> getCurrentTeamStream(){
+        return getCurrentTeam().stream();
+
+    }
+
+    /**
+     * Retrieves the list of all available Bugémons that can be added to the team.
+     *
+     * @return the list of available Bugémons (bugedex)
+     */
+    public List<Bugemon> getBugedex() {
+        return bugemonSelector.getAvailableBugemons();
+    }
+
+    /**
+     * Checks if a Bugémon is currently selected in the team.
+     *
+     * @param b the Bugémon to check
+     * @return true if the Bugémon is selected, false otherwise
+     */
+    public boolean isSelected(Bugemon b) {
+        return this.bugemonSelector.isSelected(b);
     }
 }

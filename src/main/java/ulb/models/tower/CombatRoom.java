@@ -5,7 +5,6 @@ import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.services.BugemonService;
-
 import java.util.Collections;
 import java.util.List;
 
@@ -17,22 +16,12 @@ import java.util.List;
  * before entering the room.
  *
  * <p>This class defines the default behavior for combat encounters.
- * Specialized rooms (e.g., boss rooms) may extend and customize this behavior.
+ * Specialized rooms (boss rooms) may extend and customize this behavior.
  */
 public class CombatRoom extends Room {
-    private static final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
+    private final BugemonService bugemonService = new BugemonService(new BugemonRepository(new AttackRepository()));
     private int bugemonNumber = 0;
     private Team ennemyTeam;
-
-    /**
-     * Executes the room activity by generating the enemy team.
-     *
-     * @throws Exception if the team generation fails
-     */
-    @Override
-    public void doRoomActivity() throws Exception {
-        this.ennemyTeam = this.generateEnemyTeam();
-    }
 
     /**
      * Generates a random enemy team for the combat.
@@ -48,10 +37,9 @@ public class CombatRoom extends Room {
      * @return the generated enemy team
      */
     public Team generateEnemyTeam() {
-        List<Bugemon> allBugemons = bugemonService.getBugedex();
+        final List<Bugemon> allBugemons = bugemonService.getBugedex();
         Collections.shuffle(allBugemons);
         Team enemyTeam = new Team("Enemy Team");
-
         for (int i = 0; i < Math.min(6, bugemonNumber); i++) {
             Bugemon enemyBugemon = allBugemons.get(i);
             enemyTeam.addBugemon(enemyBugemon);
@@ -60,12 +48,20 @@ public class CombatRoom extends Room {
     }
 
     /**
+     * Executes the room activity by generating the enemy team.
+     */
+    @Override
+    public void doRoomActivity() {
+        this.ennemyTeam = this.generateEnemyTeam();
+    }
+
+    /**
      * Sets the number of bugemons to include in the enemy team.
      *
      * @param size number of bugemons to generate
      */
     @Override
-    public void setBugemonNumber(int size) {
+    public void setBugemonNumber(final int size) {
         this.bugemonNumber = size;
     }
 
@@ -79,5 +75,3 @@ public class CombatRoom extends Room {
         return ennemyTeam;
     }
 }
-
-
