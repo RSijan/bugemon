@@ -34,7 +34,7 @@ public abstract class View {
      * @throws IOException if the FXML file cannot be found or loaded.
      * @throws NullPointerException if the provided path results in a null URL.
      */
-    public View(String fxmlPath) throws IOException {
+    protected View(String fxmlPath) throws IOException {
         URL url = View.class.getResource(fxmlPath);
         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(url));
         loader.setController(this);
