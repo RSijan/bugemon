@@ -50,6 +50,11 @@ public class StatReward extends TargetedReward {
         bugemon.updateStatPermanently(stat,modifier);
     }
 
+    @Override
+    public void accept(TargetedRewardVisitor visitor) {
+        visitor.visit(this);
+    }
+
     /**
      * Generates a random StatReward with a random statistic and a random modifier
      * within the configured limits.

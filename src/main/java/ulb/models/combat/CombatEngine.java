@@ -12,6 +12,8 @@ import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
+import ulb.services.PassiveSkillService;
+import ulb.utils.Log;
 
 import java.util.*;
 
@@ -30,6 +32,10 @@ public class CombatEngine {
     private CombatState currentState;
     private boolean combatStarted = false;
     private final List<ActiveEffect> activeEffects = new ArrayList<>();
+
+    private PassiveSkillService passiveSkillService;
+
+    private static final Log LOG = new Log(CombatEngine.class);
 
     /**
      * Creates a combat engine with default random generator and empty teams.
@@ -51,6 +57,21 @@ public class CombatEngine {
         this.combatResult = new CombatResult(null, null);
         this.playerInventory = new Inventory();
         this.currentState = CombatState.WAITING_FOR_INPUT;
+    }
+
+
+    public void initialize(PassiveSkillService skillService) {
+        this.passiveSkillService = skillService;
+
+        if (playerTeam == null) return;
+
+        for (Bugemon b : playerTeam.getMembers()) {
+            b.resetStatsToDefault();
+
+            b.updateStat(Stat.ATTACK, skillService.getStatBonus(Stat.ATTACK));
+            b.updateStat(Stat.DEFENSE, skillService.getStatBonus(Stat.DEFENSE));
+            b.updateStat(Stat.INITIATIVE, skillService.getStatBonus(Stat.INITIATIVE));
+        }
     }
 
     /**
@@ -277,13 +298,28 @@ public class CombatEngine {
      * @param attack   attack used
      * @return type-effectiveness multiplier used by damage calculator
      */
-    private float applyDamage(Bugemon attacker, Bugemon defender, Attack attack) {
-        final DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack);
+    private float applyDamage(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+        float typeMultiplier = 1.0f;
+        int critBonus = 0;
+
+        boolean isAttackerPlayer = !defenderIsPlayerTeam;
+
+        if (isAttackerPlayer && passiveSkillService != null) {
+            typeMultiplier = (float) passiveSkillService.getTypeDamageMultiplier(attack.getType());
+            critBonus = passiveSkillService.getCriticalHitChanceBonus();
+
+            LOG.log("A damage multiplier of " + typeMultiplier + " has been applied due to skill tree bonuses");
+            LOG.log("A crit bonus of " + critBonus + " has been applied due to skill tree bonuses");
+        }
+
+        final DamageCalculator damageCalculator = new DamageCalculator(attacker, defender, attack, typeMultiplier, critBonus);
         final int damage = (int) damageCalculator.calculateDamage();
         defender.takeDamage(damage);
+
         final String message = String.format("%s utilise %s ! %s perd %d PV.", attacker.getName(), attack.getName(), defender.getName(), damage);
         addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
-        return damageCalculator.getMultiplier();
+
+        return damageCalculator.getMultiplier(); // On retourne le multiplicateur natif pour le texte (Efficace/Pas efficace)
     }
 
     //todo comment  and final
@@ -596,6 +632,10 @@ public class CombatEngine {
      */
     public Bugemon getFirstToHit(final Bugemon playerBug, final Bugemon enemyBug) {
         return (playerBug.getInitiative() >= enemyBug.getInitiative()) ? playerBug : enemyBug;
+    }
+
+    public void setPassiveSkillService(ulb.services.PassiveSkillService passiveSkillService) {
+        this.passiveSkillService = passiveSkillService;
     }
 
     public enum CombatState {

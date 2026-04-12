@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
@@ -42,11 +41,11 @@
             </Label>
             <VBox alignment="CENTER" spacing="6">
                 <Button fx:id="newGameButton" alignment="CENTER" maxWidth="Infinity" text="Nouvelle Partie"/>
-                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
-                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>-->
-                <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
+
+                <Button fx:id="bonusItemsButton" alignment="CENTER" maxWidth="Infinity" text="Bonus de départ" visible="false" managed="false" />
+
+                <Button fx:id="skillTreeButton" alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
                 <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
-                <!--                <Button fx:id="rewardTestButton" maxWidth="Infinity" text="DEBUG: Test rewards"/>-->
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>
@@ -55,6 +54,16 @@
             <ImageView fx:id="randomBugemonImage3" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true"
                        preserveRatio="true"/>
         </VBox>
-
     </GridPane>
+
+    <VBox fx:id="bonusMenuContainer" visible="false" spacing="15"
+          style="-fx-background-color: rgba(0,0,0,0.8); -fx-padding: 20; -fx-background-radius: 10;"
+          AnchorPane.topAnchor="100.0" AnchorPane.leftAnchor="200.0" prefWidth="200.0">
+
+        <Label text="Choisissez vos bonus" style="-fx-text-fill: white; -fx-font-weight: bold;" />
+        <VBox fx:id="itemsSelectionBox" spacing="10" />
+        <Button fx:id="confirmBonusButton" text="Valider" maxWidth="Infinity" />
+
+    </VBox>
+
 </AnchorPane>

@@ -6,11 +6,18 @@ import ulb.config.Config;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
+import ulb.repositories.BugemonRepository;
+import ulb.repositories.PlayerBugedexRepository;
 import ulb.services.AttackService;
+import ulb.services.BugedexService;
+import ulb.services.BugemonService;
+import ulb.services.PlayerBugedexService;
 import ulb.utils.Log;
 import java.io.IOException;
+import java.net.URL;
+import java.util.List;
 import java.util.Objects;
-import static ulb.config.Config.ATTACKS_JSON_PATH;
+import java.util.Random;
 import static ulb.config.Config.BOULDAX_SPRITE_PATH;
 
 /**
@@ -19,13 +26,22 @@ import static ulb.config.Config.BOULDAX_SPRITE_PATH;
  * This class extends {@link TargetedReward} and encapsulates the logic for
  * modifying a Bugémon's moveset. It stores a specific {@link Attack} and
  * requires an index to be set (usually via a UI controller) before application
- * to determine which existing move should be overwritten. It also utilizes
- * {@link AttackService} to facilitate the generation of randomized rewards.
+ * to determine which existing move should be overwritten.
+ * </p>
+ * <p>
+ * Random attack rewards are generated only from attacks currently unlocked in
+ * the player's Bugedex. This ensures the bonus screen never proposes an attack
+ * that has not been discovered/unlocked through gameplay progression.
  * </p>
  */
 public class AttackReward extends TargetedReward {
     private static final Log LOG = new Log(AttackReward.class);
-    private final AttackService attackService = new AttackService(new AttackRepository());
+    private static final Random RANDOM = new Random();
+    private final BugedexService bugedexService = new BugedexService(
+            new BugemonService(new BugemonRepository(new AttackRepository())),
+            new PlayerBugedexService(new PlayerBugedexRepository()),
+            new AttackService(new AttackRepository())
+    );
 
     private final Attack attack;
     private int indexToReplace = -1;
@@ -49,6 +65,11 @@ public class AttackReward extends TargetedReward {
         } else {
             LOG.warn("Index to replace not set in AttackReward");
         }
+    }
+
+    @Override
+    public void accept(TargetedRewardVisitor visitor) {
+        visitor.visit(this);
     }
 
     /**
@@ -88,13 +109,24 @@ public class AttackReward extends TargetedReward {
     }
 
     /**
-     * Generates a random AttackReward by fetching a random attack from the data service.
+        * Generates a random {@code AttackReward} from the player's unlocked attacks only.
      *
-     * @return A new instance of AttackReward with a randomized attack.
+        * <p>The unlocked set is resolved through {@link BugedexService} using the
+        * attacks resource file configured by {@link Config#ATTACKS_JSON_PATH}.</p>
+        *
+        * @return a new {@code AttackReward} containing one randomly selected unlocked attack.
+        * @throws IllegalStateException if no unlocked attack is available.
      */
     public Reward getRandom() {
-        Attack randomAttack = this.attackService.getRandomAttack(
-                Objects.requireNonNull(AttackReward.class.getResource(Config.ATTACKS_JSON_PATH)));
+        final URL attacksUrl = Objects.requireNonNull(AttackReward.class.getResource(Config.ATTACKS_JSON_PATH));
+        final List<Attack> unlockedAttacks = bugedexService.getUnlockedAttack(attacksUrl);
+
+        if (unlockedAttacks.isEmpty()) {
+            throw new IllegalStateException("No unlocked attacks available for AttackReward generation.");
+        }
+
+        final int randomIndex = RANDOM.nextInt(unlockedAttacks.size());
+        final Attack randomAttack = unlockedAttacks.get(randomIndex);
         return new AttackReward(randomAttack);
     }
 

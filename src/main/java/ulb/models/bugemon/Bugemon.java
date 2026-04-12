@@ -19,6 +19,7 @@ public class Bugemon {
     private static final Log LOG = new Log(Bugemon.class);
 
     private final String imagePath;
+    private final int baseHP;
     private int baseAttack;
     private int baseDefense;
     private int baseInitiative;
@@ -55,6 +56,7 @@ public class Bugemon {
         this.type = type;
         this.moveSet = new ArrayList<>();
         this.imagePath = imagePath;
+        this.baseHP = maxHP;
         this.baseAttack = attack;
         this.baseDefense = defense;
         this.baseInitiative = initiative;
@@ -73,6 +75,7 @@ public class Bugemon {
         this.type = null;
         this.moveSet = new ArrayList<>();
 
+        this.baseHP = 100;
         this.baseAttack = 50;
         this.baseDefense = 30;
         this.baseInitiative = 20;
@@ -216,6 +219,7 @@ public class Bugemon {
      * Resets all stats to their default values.
      */
     public void resetMalus() {
+        maxHP = baseHP;
         attack = baseAttack;
         defense = baseDefense;
         initiative = baseInitiative;
@@ -229,9 +233,9 @@ public class Bugemon {
      * @param isBossFight true if it was a boss fight, false otherwise
      * @param totalParticipated the total number of participating Bugémons
      */
-    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated) {
-        LOG.log(this.name + " earned " + this.levelData.calculateXpForLevel(floorNumber, enemyNumber, isBossFight) / totalParticipated + " XP");
-        this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated);
+    public void earnXp(int floorNumber, int enemyNumber, boolean isBossFight, int totalParticipated, double xpMultiplier) {
+        LOG.log(this.name + " earned XP with multiplier " + xpMultiplier);
+        this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated, xpMultiplier);
     }
 
     /**

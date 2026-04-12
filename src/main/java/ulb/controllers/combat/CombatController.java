@@ -12,6 +12,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
+import ulb.services.PassiveSkillService;
 import ulb.utils.Log;
 import ulb.views.combat.CombatView;
 import java.io.IOException;
@@ -33,6 +34,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     private Team playerTeam;
     private Team enemyTeam;
     private Inventory playerInventory;
+    private final PassiveSkillService passiveSkillService;
 
     /**
      * Constructs a combat controller by injecting the necessary dependencies.
@@ -43,11 +45,12 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
-    public CombatController(IMetaController metaController, PlayerState playerState) throws IOException {
+    public CombatController(IMetaController metaController, PlayerState playerState, PassiveSkillService passiveSkillService) throws IOException {
         super(metaController, new CombatView());
         this.view.setListener(this);
         this.playerState = playerState;
         this.controlledCombatEngine = new CombatEngine();
+        this.passiveSkillService = passiveSkillService;
     }
 
     /**
@@ -63,7 +66,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         preparePlayerTeam();
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
-        controlledCombatEngine.initializeInventory(playerInventory);
+        controlledCombatEngine.initializeInventory(this.playerInventory);
+        controlledCombatEngine.initialize(this.passiveSkillService);
+
         view.initializeUI();
     }
 
@@ -71,10 +76,21 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Ends the combat and delegates the outcome to the meta-controller.
      */
     public void endCombat() {
-        if (controlledCombatEngine.hasPlayerWon())
+        if (controlledCombatEngine.hasPlayerWon()) {
+            int regenPercent = passiveSkillService.getPostCombatRegenPercentage();
+            if (regenPercent > 0) {
+                for (Bugemon bugemon : playerTeam.getMembers()) {
+                    if (bugemon.isAlive()) {
+                        int healAmount = (bugemon.getMaxHP() * regenPercent) / 100;
+                        bugemon.heal(healAmount);
+                        LOG.log(bugemon.getName() + " has healed " + healAmount + " due to skill tree bonuses.");
+                    }
+                }
+            }
             metaController.playerWonGame();
-        else
+        } else {
             metaController.playerLostGame();
+        }
     }
 
     /**

@@ -96,8 +96,8 @@ public class BugemonLevel {
      * @see #getBattleTypeXpMultiplier(boolean)
      * @see #updateLevel()
      */
-    public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight, final int totalParticipated) {
-        final int xpTotal = calculateXpForLevel(floorNumber, enemyNumber, isBossFight);
+    public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight, final int totalParticipated, double xpMultiplier) {
+        final int xpTotal = (int) (calculateXpForLevel(floorNumber, enemyNumber, isBossFight) * xpMultiplier);
         this.xp += xpTotal / totalParticipated;
         this.updateLevel();
     }

@@ -250,6 +250,11 @@ public class MetaController implements IMetaController {
         return this.towerFloorController.getFloorNumber();
     }
 
+    @Override
+    public void accessSkillTree() {
+        this.switchScene(Scenes.SKILL_TREE_SCREEN);
+    }
+
     /**
      * Retrieves the current room from the tower floor controller.
      *

@@ -6,10 +6,12 @@ import ulb.exceptions.BugemonNameUsedException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.repositories.BugemonRepository;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service class providing the business logic for managing Bugémons and their lifecycle.
@@ -53,6 +55,8 @@ public class BugemonService {
         return bugemonRepository.existsByName(name);
     }
 
+
+
     /**
      * Persists a new bugemon to the underlying repository.
      *
@@ -81,5 +85,17 @@ public class BugemonService {
      */
     public List<Bugemon> getBugedex() {
         return bugemonRepository.findAll();
+    }
+
+    public List<BugemonMasterEntry> getAllMasterEntries() {
+        return bugemonRepository.findAllMasterEntries();
+    }
+
+    public List<BugemonMasterEntry> getStarterMasterEntries() {
+        return bugemonRepository.findStarterMasterEntries();
+    }
+
+    public Optional<BugemonMasterEntry> findMasterEntryByName(final String name) {
+        return bugemonRepository.findMasterEntryByName(name);
     }
 }

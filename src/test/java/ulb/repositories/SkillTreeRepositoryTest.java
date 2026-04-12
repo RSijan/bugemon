@@ -6,10 +6,10 @@ import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
-import ulb.skills.BonusObjectSkill;
-import ulb.skills.SkillType;
-import ulb.skills.StatBonusSkill;
-import ulb.skills.TypeMultiplierSkill;
+import ulb.models.skills.BonusObjectSkill;
+import ulb.models.skills.SkillType;
+import ulb.models.skills.StatBonusSkill;
+import ulb.models.skills.TypeMultiplierSkill;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -57,7 +57,7 @@ public class SkillTreeRepositoryTest {
         assertEquals(0, node.getCoordinates().x);
         assertEquals(0, node.getCoordinates().y);
         assertTrue(node.isUnlocked());
-        assertEquals(NodeType.ACCESSIBLE, node.getState());
+        assertEquals(NodeType.ACTIVE, node.getState());
         assertNull(node.getEffect());
         assertNotNull(node.getPrerequisiteIds());
         assertTrue(node.getPrerequisiteIds().isEmpty());

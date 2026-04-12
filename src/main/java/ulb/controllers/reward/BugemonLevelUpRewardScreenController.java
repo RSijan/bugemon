@@ -10,6 +10,7 @@ import ulb.models.StatReward;
 import ulb.models.TargetedReward;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
+import ulb.services.PassiveSkillService;
 import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
 import java.util.*;
@@ -26,10 +27,11 @@ import java.util.*;
 @Singleton
 public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> implements BugemonLevelUpRewardScreenView.Listener {
 
-    final PlayerState playerState;
+    private final PlayerState playerState;
     private final Queue<Bugemon> pendingBugemons;
     private Bugemon currentBugemon;
     private List<List<TargetedReward>> chosenRewards;
+    private final PassiveSkillService passiveSkillService;
 
     /**
      * Constructs a bugemon level-up reward screen controller by injecting the necessary dependencies.
@@ -40,11 +42,12 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
-    public BugemonLevelUpRewardScreenController(IMetaController metaController, PlayerState playerState) throws IOException {
+    public BugemonLevelUpRewardScreenController(IMetaController metaController, PlayerState playerState, PassiveSkillService passiveSkillService) throws IOException {
         super(metaController, new BugemonLevelUpRewardScreenView());
         this.playerState = playerState;
         this.view.setListener(this);
         this.pendingBugemons = new LinkedList<>();
+        this.passiveSkillService = passiveSkillService;
     }
 
     /**
@@ -95,10 +98,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     }
 
     /**
-     * Generates three randomly shuffled reward options for a leveled-up Bugémon.
+     * Generates randomly shuffled rewards options for a leveled-up Bugémon.
      * Includes predefined stat rewards and one random combo reward.
      *
-     * @return a list of three reward option lists to display to the player
+     * @return a list of rewards option lists to display to the player
      */
     private List<List<TargetedReward>> generateRewards() {
         List<List<TargetedReward>> generatedRewards = new ArrayList<>();
@@ -111,7 +114,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
         generatedRewards.add(randomComboReward);
 
         Collections.shuffle(generatedRewards);
-        return generatedRewards.subList(0, 3);
+
+        int numChoices = 3 + passiveSkillService.getExtraChoiceRewards();
+        numChoices = Math.min(numChoices, generatedRewards.size());
+        return generatedRewards.subList(0, numChoices);
     }
 
     /**

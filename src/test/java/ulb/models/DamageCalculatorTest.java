@@ -21,7 +21,7 @@ public class DamageCalculatorTest {
         Bugemon defender = new Bugemon("Defender",  40, 20, 8, 10, Type.AQUA,"defender.png");
         Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,null,30, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         // FLORA vs AQUA = bonus 1.5
         Assert.assertEquals(1.5f, dmg.getMultiplier(), 0.0001);
@@ -33,7 +33,7 @@ public class DamageCalculatorTest {
         Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");
         Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,null,30, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         float damage = dmg.calculateDamage();
 
@@ -47,7 +47,7 @@ public class DamageCalculatorTest {
 
         Attack attack = new Attack("test", "Test", Type.PYRO,null,50, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         float damage = dmg.calculateDamage();
 
@@ -60,7 +60,7 @@ public class DamageCalculatorTest {
         Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, Type.PYRO, "defender.png");
         Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA,null, 40, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         float critical = dmg.criticalHitCalculation();
         assertTrue(critical == 1f || critical == 1.5f);
@@ -107,7 +107,7 @@ public class DamageCalculatorTest {
 
             Attack attack = new Attack("testAttack", "TestAttack", attackType,null,30, null);
 
-            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0 , 0);
 
             Assert.assertEquals(expected, dmg.getMultiplier(), 0.0001);
         }

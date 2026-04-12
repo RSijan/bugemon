@@ -79,6 +79,8 @@ public class GameObject {
         return this.effect;
     }
 
+    public String getCategory() { return this.category; }
+
     /**
      * Compares this object with the specified object for equality based on their unique identifier.
      *

@@ -13,4 +13,11 @@ public abstract class TargetedReward extends Reward {
      * @param bugemon the target Bugemon that will receive the reward's benefits.
      */
     public abstract void apply(Bugemon bugemon);
+
+    /**
+     * Accepts a reward visitor for type-specific behavior (double dispatch).
+     *
+     * @param visitor visitor handling the concrete reward subtype
+     */
+    public abstract void accept(TargetedRewardVisitor visitor);
 }

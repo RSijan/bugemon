@@ -3,14 +3,18 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
+import ulb.services.SkillTreeService;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -28,13 +32,19 @@ public class PlayerState {
     private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
+    private final SkillTree skillTree;
+    private int skillPoints;
+    private List<GameObject> bonusItemsChoices = new ArrayList<>();
 
     @Inject
-    public PlayerState(GameObjectService gameObjectService) {
+    public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
         this.gameObjectService = gameObjectService;
-        inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+        inventory  = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
-        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position   = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+
+        this.skillTree = new SkillTree(skillTreeService.getAllNodes());
+        this.skillPoints = 0;
     }
 
     public void resetPosition() {
@@ -64,6 +74,13 @@ public class PlayerState {
 
     public void resetStartingInventory() {
         inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+        for (GameObject item : bonusItemsChoices) {
+            this.inventory.addGameObject(item);
+        }
+    }
+
+    public void earnSKillPoint() {
+        this.skillPoints++;
     }
 
     public Stream<Bugemon> streamBugemon(){
@@ -100,6 +117,16 @@ public class PlayerState {
 
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
+    }
+
+    public SkillTree getSkillTree() {
+        return skillTree;
+    }
+
+    public int getSkillPoints() { return skillPoints; }
+
+    public void setBonusItemsChoices(List<GameObject> choices) {
+        this.bonusItemsChoices = choices;
     }
 
     public List<Bugemon> getPlayerTeamMembers(){

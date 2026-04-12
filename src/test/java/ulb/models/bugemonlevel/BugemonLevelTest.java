@@ -31,7 +31,7 @@ public class BugemonLevelTest {
     @Test
     public void testLevelUpXpRequiredLevel2() {
         BugemonLevel level = new BugemonLevel();
-        level.earnXp(2, 1, false, 1);
+        level.earnXp(2, 1, false, 1, 1);
 
         assertEquals(100, level.getLevelUpXpRequired());
     }
@@ -41,7 +41,7 @@ public class BugemonLevelTest {
     public void testEarnXpShouldLevelUpOnce() {
         BugemonLevel level = new BugemonLevel();
 
-        level.earnXp(2, 1, false, 1);
+        level.earnXp(2, 1, false, 1, 1);
 
         assertEquals(2, level.getLevel());
         assertTrue(level.hasLeveledUp());
@@ -51,7 +51,7 @@ public class BugemonLevelTest {
     public void testEarnXpShouldLevelUpMultipleTimes() {
         BugemonLevel level = new BugemonLevel();
 
-        level.earnXp(3, 5, true, 1);
+        level.earnXp(3, 5, true, 1, 1);
 
         assertTrue(level.getLevel() >= 3);
     }
@@ -60,7 +60,7 @@ public class BugemonLevelTest {
     public void testEarnXpShouldKeepRemainingXp() {
         BugemonLevel level = new BugemonLevel();
 
-        level.earnXp(2, 1, false, 1); // 60 XP → lvl 2 (50 used, 10 left)
+        level.earnXp(2, 1, false, 1, 1); // 60 XP → lvl 2 (50 used, 10 left)
 
         assertEquals(10, level.getXp());
     }
@@ -69,7 +69,7 @@ public class BugemonLevelTest {
     public void testEarnXpShouldSplitXpBetweenParticipants() {
         BugemonLevel level = new BugemonLevel();
 
-        level.earnXp(2, 2, false, 2); // 120 / 2 = 60 XP
+        level.earnXp(2, 2, false, 2, 1); // 120 / 2 = 60 XP
 
         assertEquals(2, level.getLevel()); // 60 XP → lvl up
     }

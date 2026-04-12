@@ -6,7 +6,6 @@ import org.junit.Test;
 import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.AttackEffect;
 import ulb.models.attack.Stat;
 
 import static org.junit.Assert.*;
@@ -131,7 +130,7 @@ public class BugemonTest {
         bugemon.updateStat(Stat.INITIATIVE, 3);
         bugemon.updateStat(Stat.INITIATIVE, -2);
 
-        bugemon.resetMalus();
+        bugemon.resetStatsToDefault();
 
         Assert.assertEquals(10, bugemon.getAttack());
         Assert.assertEquals(8, bugemon.getDefense());
