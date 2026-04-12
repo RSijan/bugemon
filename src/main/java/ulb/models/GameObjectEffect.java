@@ -85,6 +85,13 @@ public class GameObjectEffect {
     }
 
     /**
+     * @return the Target type
+     */
+    public TargetType getTargetType() {
+        return targetType;
+    }
+
+    /**
      * @return the stat concerned by the modifier
      */
     public Stat getStat() {

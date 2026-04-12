@@ -19,9 +19,9 @@ public class Bugemon {
     private static final Log LOG = new Log(Bugemon.class);
 
     private final String imagePath;
-    private final int defaultAttack;
-    private final int defaultDefense;
-    private final int defaultInitiative;
+    private int baseAttack;
+    private int baseDefense;
+    private int baseInitiative;
     private String name;
     private int maxHP;
     private int currentHP;
@@ -55,10 +55,9 @@ public class Bugemon {
         this.type = type;
         this.moveSet = new ArrayList<>();
         this.imagePath = imagePath;
-        this.currentHP = maxHP;
-        this.defaultAttack = attack;
-        this.defaultDefense = defense;
-        this.defaultInitiative = initiative;
+        this.baseAttack = attack;
+        this.baseDefense = defense;
+        this.baseInitiative = initiative;
         this.levelData = new BugemonLevel();
         this.hasFought = false;
     }
@@ -74,9 +73,9 @@ public class Bugemon {
         this.type = null;
         this.moveSet = new ArrayList<>();
 
-        this.defaultAttack = 50;
-        this.defaultDefense = 30;
-        this.defaultInitiative = 20;
+        this.baseAttack = 50;
+        this.baseDefense = 30;
+        this.baseInitiative = 20;
         this.levelData = new BugemonLevel();
 
     }
@@ -171,17 +170,37 @@ public class Bugemon {
      * @param value the value to add to the selected stat
      */
     public void updateStat(Stat stat, int value) {
-        switch(stat) {
-            case ATTACK ->
-                attack += value;
-            case DEFENSE ->
-                defense += value;
-            case INITIATIVE ->
-                initiative += value;
-            case HP ->
-                increaseMaxHP(value);
+        switch (stat) {
+            case ATTACK -> attack = verifyValue(attack + value);
+            case DEFENSE -> defense = verifyValue(defense + value);
+            case INITIATIVE -> initiative = verifyValue(initiative + value);
+            case HP -> increaseMaxHP(value);
         }
     }
+
+    /**
+     * update the value of the specified stat by adding the given value permanently.
+     * @param stat  the stat to update (ATTACK, DEFENSE, or INITIATIVE)
+     * @param value the value to add to the selected stat
+     */
+    public void updateStatPermanently(Stat stat, int value) {
+        switch(stat) {
+            case ATTACK -> {
+                baseAttack = verifyValue(baseAttack + value);
+                attack = verifyValue(attack + value);
+            }
+            case DEFENSE -> {
+                baseDefense = verifyValue(baseDefense + value);
+                defense = verifyValue(defense + value);
+            }
+            case INITIATIVE -> {
+                baseInitiative = verifyValue(baseInitiative + value);
+                initiative = verifyValue(initiative + value);
+            }
+            case HP -> increaseMaxHP(value);
+        }
+    }
+
 
     /**
      * Increases the maximum HP of the Bugemon and restores the current HP accordingly.
@@ -197,9 +216,9 @@ public class Bugemon {
      * Resets all stats to their default values.
      */
     public void resetMalus() {
-        attack = defaultAttack;
-        defense = defaultDefense;
-        initiative = defaultInitiative;
+        attack = baseAttack;
+        defense = baseDefense;
+        initiative = baseInitiative;
     }
 
     /**
@@ -298,6 +317,13 @@ public class Bugemon {
      */
     public boolean isAlive() {
         return this.currentHP > 0;
+    }
+
+    /**
+     * @return the valid value (>0)
+     */
+    private int verifyValue(int value) {
+        return (value < 0) ? 0 : value;
     }
 
     /**

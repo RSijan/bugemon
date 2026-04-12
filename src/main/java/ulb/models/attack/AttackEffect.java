@@ -45,7 +45,10 @@ public class AttackEffect {
             return;
         switch (effectType) {
             case HEAL -> target.heal(value);
-            case STAT_MODIFIER -> target.updateStat(stat, modifier);
+            case STAT_MODIFIER -> {
+                if (stat == null) return;
+                target.updateStat(stat, modifier);
+            }
         }
     }
 

@@ -47,7 +47,7 @@ public class StatReward extends TargetedReward {
      */
     @Override
     public void apply(final Bugemon bugemon) {
-        bugemon.updateStat(stat, modifier);
+        bugemon.updateStatPermanently(stat,modifier);
     }
 
     /**
