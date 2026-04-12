@@ -35,7 +35,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
     private final BugedexService bugedexService;
 
     @Nullable
-    Coordinates cursorPosition = null;
+    Coordinates cursorPosition;
     private boolean isMoving = false;
     private @NonNull Floor floor;
 
@@ -115,30 +115,48 @@ public class TowerFloorController extends Controller<TowerFloorView> {
                 // Hide cells that are not part of any generated branch.
                 if (!isCellGenerated(coords)) {
                     view.setCellVisible(x, y, false);
-                    continue;
-                }
-                view.setCellVisible(x, y, true);
-
-                if (playerPos.equals(coords)) {
-                    // Player
-                    view.setCellLabel(x, y, "Joueur");
-                    view.setCellStyleClass(x, y, "room-player");
-
-                } else if (cursorPosition != null && cursorPosition.equals(coords)) {
-                    // Keyboard / mouse cursor
-                    setCellTypeLabel(x, y, floor.getRoomType(coords));
-                    view.setCellStyleClass(x, y, "room-selected");
-
                 } else {
-                    // Normal cell
-                    RoomType type = floor.getRoomType(coords);
-                    setCellTypeLabel(x, y, type);
-
-                    boolean accessible = accessibleCells.contains(coords);
-                    view.setCellStyleClass(x, y, accessible ? getAccessibleStyleClass(type) : getDefaultStyleClass(type));
+                    view.setCellVisible(x, y, true);
+                    renderCell(x, y, coords, playerPos, accessibleCells);
                 }
             }
         }
+    }
+
+    private void renderCell(int x, int y, Coordinates coords, Coordinates playerPos, List<Coordinates> accessibleCells) {
+        if (renderPlayerCellIfNeeded(x, y, coords, playerPos)) {
+            return;
+        }
+        if (renderCursorCellIfNeeded(x, y, coords)) {
+            return;
+        }
+        renderDefaultCell(x, y, coords, accessibleCells);
+    }
+
+    private boolean renderPlayerCellIfNeeded(int x, int y, Coordinates coords, Coordinates playerPos) {
+        if (!playerPos.equals(coords)) {
+            return false;
+        }
+        view.setCellLabel(x, y, "Joueur");
+        view.setCellStyleClass(x, y, "room-player");
+        return true;
+    }
+
+    private boolean renderCursorCellIfNeeded(int x, int y, Coordinates coords) {
+        if (cursorPosition == null || !cursorPosition.equals(coords)) {
+            return false;
+        }
+        setCellTypeLabel(x, y, floor.getRoomType(coords));
+        view.setCellStyleClass(x, y, "room-selected");
+        return true;
+    }
+
+    private void renderDefaultCell(int x, int y, Coordinates coords, List<Coordinates> accessibleCells) {
+        RoomType type = floor.getRoomType(coords);
+        setCellTypeLabel(x, y, type);
+
+        boolean accessible = accessibleCells.contains(coords);
+        view.setCellStyleClass(x, y, accessible ? getAccessibleStyleClass(type) : getDefaultStyleClass(type));
     }
 
     /**
