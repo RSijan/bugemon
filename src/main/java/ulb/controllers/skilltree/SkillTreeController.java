@@ -11,6 +11,14 @@ import ulb.views.skilltree.SkillTreeView;
 
 import java.util.stream.Stream;
 
+/**
+ * Controller for the Skill Tree screen.
+ * <p>
+ * This controller coordinates user interactions (left/right click on nodes),
+ * maps model coordinates of nodes to shown view coordinates, asks the {@link SkillTreeFacade}
+ * for node data, and updates the {@link SkillTreeView} accordingly.
+ * </p>
+ */
 public class SkillTreeController extends Controller<SkillTreeView>{
     private static final int TEMP_TOTAL_POINTS = 20; //TODO temporary hardcodeded value
 
@@ -33,21 +41,40 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         updateGrid();
     }
 
+    /**
+     * Rebuilds the view grid using the current skill tree dimensions and then
+     * refreshes node labels, styles, and visibility.
+     */
     private void updateGrid() {
         view.resetGrid(skillTreeFacade.getWidth(), skillTreeFacade.getHeight(), this::onNodeLeftClicked, this::onNodeRightClicked);
         updateCellTypes();
     }
 
+    /**
+     * Converts model coordinates (which can include negative values) to view coordinates.
+     *
+     * @param model coordinates in model space
+     * @return translated coordinates in view grid space
+     */
     private Coordinates toView(Coordinates model) {
         return new Coordinates(model.x - skillTreeFacade.getMinX(), model.y - skillTreeFacade.getMinY());
     }
 
+    /**
+     * Converts view coordinates back to model coordinates.
+     *
+     * @param view coordinates in view grid space
+     * @return translated coordinates in model space
+     */
     private Coordinates toModel(Coordinates view) {
         return new Coordinates(view.x + skillTreeFacade.getMinX(), view.y + skillTreeFacade.getMinY());
     }
 
     /**
-     * CSS class for a cell that is NOT currently reachable from the player.
+     * Maps a node type to its CSS style class used by the view.
+     *
+     * @param type logical node type
+     * @return CSS class name to apply to the node button
      */
     private String getDefaultStyleClass(NodeType type) {
         return switch (type) {
@@ -58,22 +85,42 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         };
     }
 
+    /**
+     * Updates a node button text and tooltip from the current model state.
+     *
+     * @param viewCoords target node coordinates in view space
+     */
     private void setNodeTypeLabel(Coordinates viewCoords) {
         view.setNodeLabel(viewCoords.x, viewCoords.y, formatNodeLabel(viewCoords));
         view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
     }
 
+    /**
+     * Formats the text shown on a node button.
+     *
+     * @param viewCoords node coordinates in view button grid
+     * @return a multi-line label containing node name and level progression
+     */
     private String formatNodeLabel(Coordinates viewCoords) {
         return getName(viewCoords) + "\n" + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
     }
 
+    /**
+     * Refreshes only the tooltip description of a node.
+     *
+     * @param viewCoords node coordinates in view button grid
+     */
     private void setNodeDescription(Coordinates viewCoords) {
         view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
     }
 
     /**
-     * Refreshes every cell's label, style and visibility according to the current
-     * player position, cursor selection and accessibility rules.
+     * Refreshes the full node grid UI from the current skill tree state.
+     * <p>
+     * This method updates the points label, hides cells that do not correspond to
+     * existing nodes, and for each visible node updates its text, tooltip, and CSS
+     * class according to its current {@link NodeType}.
+     * </p>
      */
     private void updateCellTypes() {
         view.setPointsLabel(getAvailablePoints(), getTotalPoints());
@@ -106,8 +153,11 @@ public class SkillTreeController extends Controller<SkillTreeView>{
     }
 
     /**
-     * Updates the visual representation of branches on the grid by drawing lines
-     * connecting the cells in each branch.
+     * Rebuilds all connection lines between nodes and their prerequisites.
+     * <p>
+     * Existing lines are cleared first, then one line is drawn from each parent
+     * node to each existing child node in the current grid.
+     * </p>
      */
     private void updateLines() {
         view.clearLines();
@@ -123,10 +173,26 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         }
     }
 
+    /**
+     * Checks whether no node exists at the given coordinates.
+     *
+     * @param viewCoords coordinates in view space
+     * @return {@code true} if there is no node at this position
+     */
     private boolean isNodeEmpty(Coordinates viewCoords) {
         return !exists(viewCoords);
     }
 
+    /**
+     * Handles left-click on a node.
+     * <p>
+     * If the node is accessible, it becomes the cursor target and the controller
+     * attempts to add a point to it.
+     * </p>
+     *
+     * @param x node x coordinate in view space
+     * @param y node y coordinate in view space
+     */
     private void onNodeLeftClicked(int x, int y) {
         Coordinates target = new Coordinates(x, y);
         if (!isNodeAccessible(target)) return;
@@ -134,6 +200,15 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         addPoint(target);
     }
 
+    /**
+     * Handles right-click on a node.
+     * <p>
+     * Points can only be removed from currently active nodes.
+     * </p>
+     *
+     * @param x node x coordinate in view space
+     * @param y node y coordinate in view space
+     */
     private void onNodeRightClicked(int x, int y) {
         Coordinates target = new Coordinates(x, y);
         if (getNodeType(target) != NodeType.ACTIVE) return;
@@ -141,11 +216,25 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         removePoint(target);
     }
 
+    /**
+     * Determines whether the user can interact with a node for point allocation.
+     *
+     * @param viewCoords node coordinates in view space
+     * @return {@code true} if the node is accessible or already active
+     */
     private boolean isNodeAccessible(Coordinates viewCoords){
         NodeType nodeType = getNodeType(viewCoords);
         return nodeType == NodeType.ACCESSIBLE || nodeType == NodeType.ACTIVE;
     }
 
+    /**
+     * Attempts to add one point to the specified node.
+     * <p>
+     * No action is performed if no points are available.
+     * </p>
+     *
+     * @param viewCoords target node coordinates in view space
+     */
     private void addPoint(Coordinates viewCoords) {
         if (getAvailablePoints() <= 0) {
             return;
@@ -158,6 +247,11 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         }
     }
 
+    /**
+     * Attempts to remove one point from the specified node.
+     *
+     * @param viewCoords target node coordinates in view space
+     */
     private void removePoint(Coordinates viewCoords) {
         Coordinates modelCoords = toModel(viewCoords);
         if (skillTreeFacade.removePoint(modelCoords)) {
@@ -166,48 +260,109 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         }
     }
 
+    /**
+     * Retrieves the current node type for the given position.
+     *
+     * @param viewCoords node coordinates in view space
+     * @return current {@link NodeType} of the node
+     */
     public NodeType getNodeType(Coordinates viewCoords){
         return skillTreeFacade.getNodeType(toModel(viewCoords));
     }
 
+    /**
+     * Returns the display name of a node.
+     *
+     * @param viewCoords node coordinates in view space
+     * @return node name
+     */
     private String getName(Coordinates viewCoords) {
         return skillTreeFacade.getNodeName(toModel(viewCoords));
     }
 
 
+    /**
+     * Returns the tooltip description of a node.
+     *
+     * @param viewCoords node coordinates in view space
+     * @return node description
+     */
     private String getDescription(Coordinates viewCoords) {
         return skillTreeFacade.getNodeDescription(toModel(viewCoords));
     }
 
+    /**
+     * Checks whether a node exists at the given position.
+     *
+     * @param coordinates coordinates in view space
+     * @return {@code true} if a node exists at this position
+     */
     private boolean exists(Coordinates coordinates) {
         return skillTreeFacade.hasNode(toModel(coordinates));
     }
 
+    /**
+     * Computes currently spendable points using the temporary total points value.
+     *
+     * @return available points, never negative
+     */
     private int getAvailablePoints() {
         return Math.max(0, TEMP_TOTAL_POINTS - skillTreeFacade.getUsedPoints());
     }
 
+    /**
+     * Returns the temporary total points used by this screen.
+     *
+     * @return total points budget
+     */
     private int getTotalPoints() {
         return TEMP_TOTAL_POINTS;
     }
 
+    /**
+     * Retrieves current invested level for a node.
+     *
+     * @param coordinates node coordinates in view space
+     * @return current level of the node
+     */
     private int getCurrentLevel(Coordinates coordinates) {
         return skillTreeFacade.getCurrentLevel(toModel(coordinates));
     }
 
+    /**
+     * Retrieves maximum level for a node.
+     *
+     * @param coordinates node coordinates in view space
+     * @return maximum level of the node
+     */
     private int getMaxLevel(Coordinates coordinates) {
         return skillTreeFacade.getMaxLevel(toModel(coordinates));
     }
 
+    /**
+     * Retrieves the point cost of upgrading a node.
+     *
+     * @param coordinates node coordinates in view space
+     * @return point cost of the node
+     */
     private int getCost(Coordinates coordinates) {
         return skillTreeFacade.getCost(toModel(coordinates));
     }
 
+    /**
+     * Returns all prerequisite parent nodes for a given node.
+     *
+     * @param coordinates node coordinates in view space
+     * @return stream of parent coordinates translated to view space
+     */
     private Stream<Coordinates> getParents(Coordinates coordinates) {
         return skillTreeFacade.getNodeParentCoordinates(toModel(coordinates))
                 .map(this::toView);
     }
 
+    /**
+     * Called after the screen is displayed to refresh branch lines once layout is ready.
+     */
     @Override
     public void afterShow() {
         updateLines();
