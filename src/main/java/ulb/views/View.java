@@ -37,7 +37,7 @@ public abstract class View {
     public View(String fxmlPath) throws IOException {
         URL url = View.class.getResource(fxmlPath);
         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(url));
-        loader.setController((Object) this);
+        loader.setController(this);
         this.root = loader.load();
         this.scene = new Scene(root, Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);
 
