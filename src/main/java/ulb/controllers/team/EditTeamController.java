@@ -29,7 +29,6 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     }
 
     public void refresh() {
-        // On récupère uniquement les noms de toutes les équipes sauvegardées
         List<String> savedTeamNames = teamManagerService.getTeams().stream()
                 .map(SavedTeam::name)
                 .toList();
@@ -41,9 +40,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
         String selectedName = this.view.getSelectedTeam();
         if (selectedName != null) {
             System.out.println("Modification de : " + selectedName);
-            // On demande au contrôleur de gestion d'équipe de charger cette équipe
             teamManagementController.loadTeam(selectedName);
-            // Puis on bascule sur l'écran
             metaController.selectTeam();
         }
     }
@@ -62,12 +59,9 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
             result.ifPresent(newName -> {
                 String cleanName = newName.trim();
                 if (!cleanName.isEmpty() && !cleanName.equals(selectedName)) {
-                    // ASTUCE : Pour renommer sans toucher aux données complexes de SavedTeam :
-                    // 1. On charge l'équipe dans le brouillon
+
                     teamManagementController.loadTeam(selectedName);
-                    // 2. On la sauvegarde avec le nouveau nom
                     teamManagementController.saveTeam(cleanName);
-                    // 3. On supprime l'ancienne
                     teamManagerService.getTeams().removeIf(t -> t.name().equals(selectedName));
 
                     System.out.println("Équipe renommée en : " + cleanName);
@@ -99,6 +93,6 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     @Override
     public void goBack() {
         System.out.println("Retour au Title Screen");
-        metaController.returnTitleScreen(); // Assure-toi d'aller vers le bon écran
+        metaController.returnTitleScreen();
     }
 }
