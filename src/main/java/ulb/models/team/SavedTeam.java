@@ -1,9 +1,9 @@
 package ulb.models.team;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 
-public record SavedTeam(String name, ImmutableList<String> bugemonIds) {
-    public SavedTeam withNewBugemon(ImmutableList<String> newIds) {
+public record SavedTeam(String name, List<String> bugemonIds) {
+    public SavedTeam withNewBugemon(List<String> newIds) {
         return new SavedTeam(name, newIds);
     }
 }

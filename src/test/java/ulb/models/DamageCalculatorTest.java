@@ -19,7 +19,7 @@ public class DamageCalculatorTest {
     public void multiplicatorReflectsTypeEffectiveness() {
         Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.FLORA, "attacker.png");
         Bugemon defender = new Bugemon("defender", "Defender",  40, 20, 8, 10, Type.AQUA,"defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", 30, Type.FLORA, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, null, 30, null);
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
@@ -31,7 +31,9 @@ public class DamageCalculatorTest {
     public void calculateDamageIsPositive() {
         Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.PYRO, "attacker.png");
         Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", 30, Type.FLORA, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, null, 30, null);
+
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
 
         float damage = dmg.calculateDamage();
 

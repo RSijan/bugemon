@@ -12,7 +12,6 @@ import ulb.services.BugedexService;
 import ulb.services.BugemonService;
 import ulb.utils.Log;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -116,5 +115,17 @@ public class BugemonSelector {
      */
     public boolean isSelected(final Bugemon b) {
         return currentTeam.teamContains(b);
+    }
+
+    /**
+     * Clears the selection and selects the bugemon listed in the {@link SavedTeam}
+     * @param savedTeam team whose bugemon will be selected
+     */
+    public void setFromSavedTeam(SavedTeam savedTeam) {
+        currentTeam.stream().forEach(this::unselectBugemon);
+        savedTeam.bugemonIds()
+                .stream()
+                .map(x -> availableBugemons.stream().filter(i -> i.getId().equals(x)).findFirst().orElseThrow())
+                .forEach(this::selectBugemon);
     }
 }

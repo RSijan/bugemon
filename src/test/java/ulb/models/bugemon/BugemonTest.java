@@ -9,12 +9,11 @@ import ulb.models.attack.Attack;
 import ulb.models.attack.Stat;
 
 import static org.junit.Assert.*;
-import static org.junit.Assert.assertEquals;
 
 public class BugemonTest {
 
     private Bugemon createBugemon() {
-        return new Bugemon("Testbug", 100, 10, 8, 5,  Type.PYRO,"sprite.png");
+        return new Bugemon("test", "Testbug", 100, 10, 8, 5,  Type.PYRO,"sprite.png");
     }
 
     @Test
