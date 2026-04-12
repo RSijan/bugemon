@@ -56,6 +56,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         cursorPosition = null;
         this.floorRewardScreenController = floorRewardScreenController;
         this.bugedexService = bugedexService;
+        this.view.setOnExitToTitle(this.metaController::playerLostGame);
         updateGrid();
     }
 

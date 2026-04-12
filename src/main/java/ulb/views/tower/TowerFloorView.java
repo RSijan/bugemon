@@ -44,14 +44,20 @@ public class TowerFloorView extends View implements Initializable {
     @FXML
     Label floorName;
 
+    @FXML
+    Button titleScreenButton;
+
     @NonNull
     ArrayList<ArrayList<Button>> buttons;
+    private Runnable onExitToTitle;
     private Circle playerIconCircle;
     private Timeline playerMoveTimeline;
 
     public TowerFloorView() throws IOException {
         super(Config.TOWER_FLOOR_FXML_PATH);
         buttons = new ArrayList<>();
+        onExitToTitle = () -> {};
+        titleScreenButton.setOnAction(event -> onExitToTitle.run());
     }
 
     public void positionPlayerIcon(Coordinates coords) {
@@ -187,5 +193,14 @@ public class TowerFloorView extends View implements Initializable {
         if (gridContainer.getScene() != null) {
             gridContainer.getScene().setOnKeyPressed(handler::accept);
         }
+    }
+
+    /**
+     * Sets the callback executed when the top-right title-screen button is clicked.
+     *
+     * @param onExitToTitle action to execute; null sets a safe no-op callback
+     */
+    public void setOnExitToTitle(Runnable onExitToTitle) {
+        this.onExitToTitle = onExitToTitle == null ? () -> {} : onExitToTitle;
     }
 }
