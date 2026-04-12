@@ -34,7 +34,6 @@ public class SkillTree {
      * @return {@code true} if the node was leveled up, otherwise {@code false}
      */
     public boolean addPoint(Coordinates coords) {
-        //TODO: currently doesn't account for cost
         Node node = getNodeByCoordinates(coords);
         if (node == null) {
             return false;
@@ -61,7 +60,6 @@ public class SkillTree {
      * @return {@code true} if the node was leveled down, otherwise {@code false}
      */
     public boolean removePoint(Coordinates coords) {
-        //TODO: currently doesn't account for cost
         Node node = getNodeByCoordinates(coords);
         if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
             return false;
@@ -197,13 +195,17 @@ public class SkillTree {
         return node != null ? node.getCost() : 0;
     }
 
+    /**
+     * Returns the total number of skill points spent,
+     * calculated as the sum of (currentLevel × cost) for each non-root node.
+     */
     public int getUsedPoints() {
         int used = 0;
         for (Node node : nodesById.values()) {
             if (node == root) {
                 continue;
             }
-            used += node.getCurrentLevel();
+            used += node.getCurrentLevel() * node.getCost();
         }
         return used;
     }
@@ -215,9 +217,9 @@ public class SkillTree {
     public Node getNodeByCoordinates(Coordinates coords) {
         if (coords == null) return null;
         for (Node node : nodesById.values()) {
-            if (node.getCoordinates() != null && 
-                node.getCoordinates().x == coords.x && 
-                node.getCoordinates().y == coords.y) {
+            if (node.getCoordinates() != null &&
+                    node.getCoordinates().x == coords.x &&
+                    node.getCoordinates().y == coords.y) {
                 return node;
             }
         }

@@ -292,13 +292,14 @@ public class CombatView extends View implements Initializable {
             effectivenessLabel.setText("");
             return;
         }
+
         final Bugemon enemy = listener.getActiveEnemyBugemon();
         if (enemy == null) {
             effectivenessLabel.setText("");
             return;
         }
-        final float multiplier = new DamageCalculator(
-                listener.getActivePlayerBugemon(), enemy, attack).getMultiplier();
+
+        final float multiplier = attack.effectivenessAgainst(enemy);
         applyEffectivenessStyle(multiplier);
     }
 

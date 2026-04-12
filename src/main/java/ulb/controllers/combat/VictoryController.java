@@ -9,6 +9,8 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.team.Team;
 import ulb.models.tower.BossRoom;
+import ulb.services.PassiveSkillService;
+import ulb.utils.Log;
 import ulb.views.combat.VictoryView;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,7 +29,9 @@ import java.util.List;
 public class VictoryController extends Controller<VictoryView> implements VictoryView.Listener {
 
     private final PlayerState playerState;
+    private final PassiveSkillService passiveSkillService;
 
+    private static final Log LOG = new Log(VictoryController.class);
     /**
      * Constructs a victory controller by injecting the necessary dependencies.
      * Initializes the view and sets up the listener for handling victory screen interactions.
@@ -37,9 +41,10 @@ public class VictoryController extends Controller<VictoryView> implements Victor
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
-    public VictoryController(IMetaController metaController, PlayerState playerState) throws IOException {
+    public VictoryController(IMetaController metaController, PlayerState playerState, PassiveSkillService passiveSkillService) throws IOException {
         super(metaController, new VictoryView());
         this.playerState = playerState;
+        this.passiveSkillService = passiveSkillService;
         this.view.setListener(this);
     }
 
@@ -60,7 +65,9 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         for (Bugemon b : playerTeamMembers) {
             if (b.hasParticipated()) {
                 String line = b.getName() + " : +" + xpWon / totalParticipated + " XP";
-                b.earnXp(floorNumber, enemyTeamSize, isBossFight, totalParticipated);
+                double xpMultiplier = passiveSkillService.getXpMultiplier();
+                LOG.log("An xp multiplier of " + xpMultiplier + " has been applied due to skill tree bonuses");
+                b.earnXp(floorNumber, enemyTeamSize, isBossFight, totalParticipated, xpMultiplier);
                 bugemonLines.add(line);
             }
         }

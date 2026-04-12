@@ -24,6 +24,9 @@ public class DamageCalculator {
     private final float attackFactor;
     private final float reductionFactor;
 
+    private final float extraTypeMultiplier;
+    private final int extraCritChance;
+
     /**
      * Initializes the damage calculator and precomputes attack and defense factors.
      *
@@ -31,11 +34,13 @@ public class DamageCalculator {
      * @param defender the Bugemon receiving the attack
      * @param attack   the attack used by the attacker
      */
-    public DamageCalculator(final Bugemon attacker, final Bugemon defender, final Attack attack) {
+    public DamageCalculator(final Bugemon attacker, final Bugemon defender, final Attack attack, float extraTypeMultiplier, int extraCritChance) {
         this.defender = defender;
         this.attack = attack;
         this.attackFactor = attacker.getAttackFactor();
         this.reductionFactor = defender.getDefenseFactor();
+        this.extraTypeMultiplier = extraTypeMultiplier;
+        this.extraCritChance = extraCritChance;
     }
 
     /**
@@ -46,7 +51,7 @@ public class DamageCalculator {
      */
     public float calculateDamage() {
         final float baseDamage = attack.getPower();
-        final float multiplier = getMultiplier();
+        final float multiplier = getMultiplier() * extraTypeMultiplier;
         final float criticalHit = criticalHitCalculation();
         return baseDamage * attackFactor * reductionFactor * multiplier * criticalHit;
     }
@@ -57,8 +62,8 @@ public class DamageCalculator {
      * @return the critical hit multiplier (1.5 for critical hit, 1.0 otherwise)
      */
     public float criticalHitCalculation() {
-        final int criticalChance = RANDOM.nextInt(10);
-        if (criticalChance == 0) {
+        final int criticalChance = RANDOM.nextInt(100);
+        if (criticalChance < (10 + extraCritChance)) {
             return BONUS_FACTOR_DAMAGE;
         }
         return DEFAULT_FACTOR_DAMAGE;

@@ -1,6 +1,7 @@
 package ulb.controllers.skilltree;
 
 import com.google.inject.Inject;
+import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.skilltree.NodeType;
@@ -20,8 +21,8 @@ import java.util.stream.Stream;
  * </p>
  */
 public class SkillTreeController extends Controller<SkillTreeView>{
-    private static final int TEMP_TOTAL_POINTS = 20; //TODO temporary hardcodeded value
 
+    private final PlayerState playerState;
     private final SkillTreeFacade skillTreeFacade;
     Coordinates cursorPosition;
 
@@ -33,11 +34,12 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param skillTreeFacade facade exposing skill tree data for the UI layer
      */
     @Inject
-    public SkillTreeController(IMetaController metaController, SkillTreeView view, SkillTreeFacade skillTreeFacade) {
+    public SkillTreeController(IMetaController metaController, SkillTreeView view, SkillTreeFacade skillTreeFacade, PlayerState playerState) {
         super(metaController, view);
         cursorPosition = null;
         this.skillTreeFacade = skillTreeFacade;
         this.view.setOnExitToTitle(this.metaController::returnTitleScreen);
+        this.playerState = playerState;
         updateGrid();
     }
 
@@ -236,7 +238,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param viewCoords target node coordinates in view space
      */
     private void addPoint(Coordinates viewCoords) {
-        if (getAvailablePoints() <= 0) {
+        if (getAvailablePoints() < getCost(viewCoords)) {
             return;
         }
 
@@ -307,7 +309,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return available points, never negative
      */
     private int getAvailablePoints() {
-        return Math.max(0, TEMP_TOTAL_POINTS - skillTreeFacade.getUsedPoints());
+        return Math.max(0, playerState.getSkillPoints() - skillTreeFacade.getUsedPoints());
     }
 
     /**
@@ -316,7 +318,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return total points budget
      */
     private int getTotalPoints() {
-        return TEMP_TOTAL_POINTS;
+        return playerState.getSkillPoints();
     }
 
     /**
