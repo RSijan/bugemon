@@ -1,19 +1,17 @@
 package ulb.repositories;
-//todo arranger les tests jsons
 
-import org.junit.Test;
 import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.AttackEffect;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.TargetType;
-import ulb.repositories.AttackRepository;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.util.List;
 
+import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class AttackRepositoryTest {
