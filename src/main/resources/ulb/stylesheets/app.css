@@ -108,22 +108,26 @@
 }
 
 .node-active {
-    -fx-background-color: green;
-    background-color: green;
+    -fx-background-color: linear-gradient(to bottom, #9dff9d 0%, #35b835 45%, #1a7d1a 100%);
+    background-color: #35b835;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(125, 255, 120, 0.8), 18, 0.45, 0, 0);
 }
 
 .node-accessible {
-    -fx-background-color: yellow;
+    -fx-background-color: linear-gradient(to bottom, #ffe4b8 0%, #ffb947 20%, #ff9e00 100%);
     background-color: yellow;
+    -fx-text-fill: black;
+    -fx-font-weight: bold;
     -fx-opacity: 0.7; /* Légèrement transparent */
     opacity: 0.7;
 }
 
 .node-inactive {
-    -fx-background-color: #e0e0e0; /* Fond gris clair */
-    background-color: #e0e0e0;
-    -fx-border-color: #b0b0b0; /* Bordure grise */
-    border-color: #b0b0b0;
+    -fx-background-color: #d3d3d3;
+    -fx-text-fill: #6f6f6f;
+    -fx-font-weight: normal;
 }
 
 .skill-tree-title {

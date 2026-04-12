@@ -1,12 +1,17 @@
 package ulb.models.combat;
 
 // Java imports
+
 import ulb.models.DamageCalculator;
+import ulb.models.EffectDuration;
 import ulb.models.GameObject;
 import ulb.models.Inventory;
 import ulb.models.attack.Attack;
+import ulb.models.attack.Stat;
+import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
+
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -214,7 +219,10 @@ public class CombatEngine {
      */
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         final float multiplier = applyDamage(attacker, defender, attack);
-        //todo applyattackeffect
+
+        applyAttackEffect(attacker, defender, attack, defenderIsPlayerTeam);
+        logEffect(attacker,defender,attack, defenderIsPlayerTeam);
+
         logEffectiveness(multiplier, attacker, defender, attack);
         if (!defender.isAlive()) {
             resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
@@ -237,7 +245,31 @@ public class CombatEngine {
         addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
         return damageCalculator.getMultiplier();
     }
-    //todo applyattackeffect
+
+    //todo comment  and final
+    private void applyAttackEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+        if (defenderIsPlayerTeam) {
+            attack.applyEffect(attacker, defender, enemyTeam);
+        } else {
+            attack.applyEffect(attacker, defender, playerTeam);
+        }
+    }
+
+    private void logEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+        TargetType target = attack.getEffect().getTargetType();
+        if (attack.getEffect() == null) return; //todo clean
+        Stat modifiedStat = attack.getEffect().getStat();
+        addCombatStep(StepType.INFO, attacker.getName() + " modifie le/la " + modifiedStat + " de " + target, attacker, defender, attack);
+        addCombatStep(StepType.INFO, "Le/la" + modifiedStat +  " passe à " + attacker.getInitiative(), attacker, defender, attack); //todo log pas bon
+    }//todo getinitiative  et demetter
+
+
+    private void effectOneTurnOnly(Attack attack){
+        if (attack.getEffect().getDuration() == EffectDuration.ONE_TURN){
+            applyAttackEffect(null,null,attack,true);
+            //todo arranger ici
+        }
+    }
 
 
     /**
