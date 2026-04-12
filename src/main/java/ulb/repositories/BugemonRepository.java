@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+
+import org.checkerframework.checker.units.qual.C;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import ulb.config.Config;
@@ -13,6 +15,8 @@ import ulb.exceptions.BugemonNameUsedException;
 import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
+import ulb.models.bugedex.BugemonMasterEntry;
+import ulb.models.bugedex.BugemonStats;
 import ulb.models.bugemon.Bugemon;
 import ulb.utils.Log;
 
@@ -21,6 +25,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Repository class responsible for the persistence and retrieval of Bugémon data.
@@ -59,11 +64,6 @@ public class BugemonRepository {
                 final Bugemon bugemon = createBugemonFromJson(obj);
                 applyAttacks(bugemon, obj.getJSONArray("attaques"), allAttacks);
                 bugedex.add(bugemon);
-                if (Objects.equals(bugemon.getName(), "Florachu")) {
-                    final Bugemon duplicate = createBugemonFromJson(obj);
-                    applyAttacks(duplicate, obj.getJSONArray("attaques"), allAttacks);
-                    bugedex.add(duplicate);
-                }
             }
         } catch (Exception e) {
             LOG.error("Error while reading bugemons.json", e);
@@ -246,5 +246,62 @@ public class BugemonRepository {
      */
     private String extractSpriteFileName(final String sprite) {
         return sprite.substring(sprite.indexOf(Config.BUGEMON_SPRITES_PATH) + Config.BUGEMON_SPRITES_PATH.length());
+    }
+
+    public List<BugemonMasterEntry> findAllMasterEntries() {
+        final List<BugemonMasterEntry> entries = new ArrayList<>();
+        try {
+            final JSONArray jsonArray = readBugemonArray();
+            for (int i = 0; i < jsonArray.length(); i++) {
+                final JSONObject obj = jsonArray.getJSONObject(i);
+                final BugemonMasterEntry entry = createMasterEntryFromJson(obj);
+                entries.add(entry);
+            }
+        } catch (Exception e) {
+            LOG.error("Error while reading bugemons.json (master entries)", e);
+        }
+        return entries;
+    }
+
+    public List<BugemonMasterEntry> findStarterMasterEntries() {
+        return findAllMasterEntries().stream().filter(BugemonMasterEntry::isStarter).collect(Collectors.toList());
+    }
+
+    public Optional<BugemonMasterEntry> findMasterEntryByName(String name) {
+
+        if (name == null) {
+            return Optional.empty();
+        }
+
+        return findAllMasterEntries().stream().filter(e -> e.getName().equalsIgnoreCase(name)).findFirst();
+    }
+
+    private BugemonMasterEntry createMasterEntryFromJson(JSONObject obj) {
+
+        final JSONObject stats = obj.getJSONObject("stats");
+        final  BugemonStats bugemonStats = new BugemonStats(
+            stats.getInt("pv"),
+            stats.getInt("attaque"),
+            stats.getInt("defense"),
+            stats.getInt("initiative")
+        );
+
+        final JSONArray attacksJson = obj.getJSONArray("attaques");
+        final List<String> attackIds = new ArrayList<>();
+        for (int i = 0; i < attacksJson.length(); i++) {
+            attackIds.add(attacksJson.getString(i));
+        }
+
+        final boolean starter = obj.has("starter") && obj.getBoolean("starter");
+
+        return new BugemonMasterEntry(
+            obj.getString("id"),
+            obj.getString("nom"),
+            Type.fromString(obj.getString("type")),
+            bugemonStats,
+            attackIds,
+            obj.getString("sprite"),
+            starter
+        );
     }
 }

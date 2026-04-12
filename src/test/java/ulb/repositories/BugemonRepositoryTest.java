@@ -37,17 +37,6 @@ public class BugemonRepositoryTest {
     }
 
     @Test
-    public void testFlorachuIsDuplicated() {
-        List<Bugemon> bugemons = repository.findAll();
-
-        long count = bugemons.stream()
-                .filter(b -> b.getName().equalsIgnoreCase("Florachu"))
-                .count();
-
-        assertEquals("Florachu should appear twice", 2, count);
-    }
-
-    @Test
     public void testBugemonHasAttacks() {
         List<Bugemon> bugemons = repository.findAll();
 

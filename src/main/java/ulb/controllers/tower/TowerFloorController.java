@@ -14,6 +14,7 @@ import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.*;
 import ulb.utils.Coordinates;
 import ulb.views.tower.TowerFloorView;
+import ulb.services.BugedexService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,8 @@ import java.util.List;
 public class TowerFloorController extends Controller<TowerFloorView> {
     private final PlayerState playerState;
     private final FloorRewardScreenController floorRewardScreenController;
+    private final BugedexService bugedexService;
+
     @Nullable
     Coordinates cursorPosition = null;
     private boolean isMoving = false;
@@ -46,13 +49,13 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * @param floorRewardScreenController the controller for handling floor reward screens
      */
     @Inject
-    public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState, FloorRewardScreenController floorRewardScreenController) {
+    public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState, FloorRewardScreenController floorRewardScreenController, BugedexService bugedexService) {
         super(metaController, view);
         floor = new Floor();
         this.playerState = playerState;
         cursorPosition = null;
         this.floorRewardScreenController = floorRewardScreenController;
-
+        this.bugedexService = bugedexService;
         updateGrid();
     }
 
@@ -422,6 +425,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
             resetFloor();
             return;
         }
+
+        Room currentRoom = getRoom();
+        if (currentRoom != null) {
+            bugedexService.unlockFromEnemyTeam(currentRoom.getEnemyTeam());
+        }
+
         if (isBossRoom()) {
             floor.completeFloor();
             if (floor.isTowerCompleted()) {
