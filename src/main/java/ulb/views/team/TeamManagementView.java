@@ -75,15 +75,20 @@ public class TeamManagementView extends View implements Initializable {
 
         dialog.showAndWait().ifPresent(name -> {
             final String teamName = name.trim();
+
+            if (listener.getCurrentTeam().isEmpty()) {
+                showAlert(Alert.AlertType.WARNING, "Équipe vide", "Vous ne pouvez pas sauvegarder une équipe vide.");
+                return;
+            }
             if (teamName.isEmpty()) {
                 showAlert(Alert.AlertType.INFORMATION, "Nom Invalide", "Le nom de l'équipe ne peut pas être vide.");
                 return;
             }
-            final boolean saveTeam = listener.saveTeam(teamName);
-            if (saveTeam) {
+            final boolean success = listener.saveTeam(teamName);
+            if (success) {
                 showAlert(Alert.AlertType.INFORMATION, "Sauvegarde réussie", "L'équipe \"" + teamName + "\" a bien été sauvegardée.");
             } else {
-                showAlert(Alert.AlertType.ERROR, "Erreur", "Impossible de sauvegarder l'équipe.");
+                showAlert(Alert.AlertType.ERROR, "Nom déjà utilisé", "Une équipe ayant pour nom \"" + teamName + "\" existe déjà. Choisissez un autre nom.");
             }
         });
     }
@@ -333,6 +338,6 @@ public class TeamManagementView extends View implements Initializable {
         boolean removeBugemon(Bugemon b);
         boolean addBugemon(Bugemon b);
         boolean saveTeam(String name);
-        boolean loadTeam(String ame);
+        boolean loadTeam(String name);
     }
 }
