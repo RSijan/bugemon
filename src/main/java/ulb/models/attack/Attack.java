@@ -2,6 +2,7 @@ package ulb.models.attack;
 
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.team.Team;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
@@ -40,6 +41,17 @@ public class Attack {
      */
     public float effectivenessAgainst(Bugemon defender) {
         return this.type.effectivenessAgainst(defender.getType());
+    }
+
+    /**
+     * Applies the effect of this attack to the given Bugemons.
+     *
+     * @param ally  the Bugemon using the attack
+     * @param enemy the target Bugemon
+     */
+    public void applyEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
+        if (effect == null) return;
+        effect.applyAttackEffect(ally, enemy, allyTeam);
     }
 
     /**
@@ -102,5 +114,9 @@ public class Attack {
      */
     public AttackEffect getEffect() {
         return effect;
+    }
+    //todo comment
+    public EffectType getEffectType() {
+        return effect.getEffectType();
     }
 }

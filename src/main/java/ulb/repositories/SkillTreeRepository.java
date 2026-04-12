@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
-import ulb.skills.Skill;
+import ulb.models.skills.Skill;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
