@@ -35,12 +35,13 @@ public class Config {
     public static final String TYPE_AQUA_PATH = "/ulb/assets/png/typeImages/Aqua.png";
     public static final String TYPE_LITHO_PATH = "/ulb/assets/png/typeImages/Litho.png";
 
-    // TODO: Placeholders
     public static final String BOULDAX_SPRITE_PATH = "/ulb/assets/png/bouldax.png";
     public static final String CRASHEON_SPRITE_PATH = "/ulb/assets/png/crasheon.png";
     public static final String BUGZILLA_SPRITE_PATH = "/ulb/assets/png/bugzilla.png";
     public static final int MAX_STAT_UPGRADE = 20;
 
     public static final String SKILLTREE_ROOT_NODE_ID = "start";
+
+    public static final String CSS_STYLE_PATH = "/ulb/stylesheets/app.css";
 
 }

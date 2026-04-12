@@ -37,11 +37,18 @@ public abstract class View {
     public View(String fxmlPath) throws IOException {
         URL url = View.class.getResource(fxmlPath);
         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(url));
-        //AnchorPane root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Config.TITLE_SCREEN_FXML_PATH)));
-        // Casting `this` to get rid of the warning "Leaking `this` in constructor"
         loader.setController((Object) this);
         this.root = loader.load();
         this.scene = new Scene(root, Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);
+
+        // Ensure every scene has the shared app stylesheet (some FXML files do not declare it).
+        URL appCssUrl = View.class.getResource(Config.CSS_STYLE_PATH);
+        if (appCssUrl != null) {
+            String appCss = appCssUrl.toExternalForm();
+            if (!this.scene.getStylesheets().contains(appCss)) {
+                this.scene.getStylesheets().add(appCss);
+            }
+        }
     }
 
     /**
