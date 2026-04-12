@@ -29,6 +29,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         super(metaController, view);
         cursorPosition = null;
         this.skillTreeFacade = skillTreeFacade;
+        this.view.setOnExitToTitle(this.metaController::returnTitleScreen);
         updateGrid();
     }
 
