@@ -34,8 +34,12 @@ public class SkillTreeView extends View {
     @FXML
     Label pointLabel;
 
+    @FXML
+    Button titleScreenButton;
+
     @NonNull
     ArrayList<ArrayList<Button>> buttons;
+    private Runnable onExitToTitle;
 
     public static final double HBOX_HORIZONTAL_SPACING = 60.0;
     public static final double VBOX_VERTICAL_SPACING = 60.0;
@@ -44,6 +48,8 @@ public class SkillTreeView extends View {
     public SkillTreeView() throws IOException {
         super(Config.SKILL_TREE_SCREEN_FXML_PATH);
         buttons = new ArrayList<>();
+        onExitToTitle = () -> {};
+        titleScreenButton.setOnAction(event -> onExitToTitle.run());
     }
 
     public void resetGrid(int w, int h, BiConsumer<Integer, Integer> onLeftClick, BiConsumer<Integer, Integer> onRightClick) {
@@ -123,6 +129,10 @@ public class SkillTreeView extends View {
 
     public void setPointsLabel(int availablePoints, int totalPoints) {
         pointLabel.setText("Points disponibles : " + availablePoints + "/" + totalPoints);
+    }
+
+    public void setOnExitToTitle(Runnable onExitToTitle) {
+        this.onExitToTitle = onExitToTitle == null ? () -> {} : onExitToTitle;
     }
 
     private Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
