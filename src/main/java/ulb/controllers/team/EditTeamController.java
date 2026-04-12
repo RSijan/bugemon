@@ -75,7 +75,6 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     public void deleteTeam() {
         String selectedName = this.view.getSelectedTeam();
         if (selectedName != null) {
-            // On supprime l'équipe de la base de données locale si son nom correspond
             teamManagerService.getTeams().removeIf(t -> t.name().equals(selectedName));
             System.out.println("Équipe supprimée : " + selectedName);
             refresh();
@@ -85,7 +84,6 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     @Override
     public void createNewTeam() {
         System.out.println("Création d'une nouvelle équipe");
-        // On s'assure que l'écran de création est vide
         teamManagementController.reset();
         metaController.selectTeam();
     }
