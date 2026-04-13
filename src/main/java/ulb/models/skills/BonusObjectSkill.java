@@ -10,10 +10,10 @@ public class BonusObjectSkill extends Skill {
 
 
     @JsonCreator
-    public BonusObjectSkill(@JsonProperty("quantite") int quantity, @JsonProperty("categorie") String category) {
+    public BonusObjectSkill(@JsonProperty("quantite") int quantity, @JsonProperty("categorie") EffectType category) {
         super(SkillType.BONUS_OBJECT);
         this.quantity = quantity;
-        this.effectType = "soin".equals(category) ? EffectType.HEAL : EffectType.HEAL;
+        this.effectType = category;
     }
 
     public int getQuantity() {
