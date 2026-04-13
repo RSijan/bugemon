@@ -26,7 +26,7 @@ import java.util.Map;
  */
 @Singleton
 public class GameObjectRepository {
-    private final static Log LOG = new Log(GameObjectRepository.class);
+    private static final  Log LOG = new Log(GameObjectRepository.class);
     private final ObjectMapper mapper = new ObjectMapper();
     private final EffectRepository effectRepository = new EffectRepository();
 

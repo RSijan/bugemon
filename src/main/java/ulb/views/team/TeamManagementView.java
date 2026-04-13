@@ -162,7 +162,8 @@ public class TeamManagementView extends View implements Initializable {
     private void fillGridTeam() {
         teamGrid.getChildren().clear();
         final List<Bugemon> teamMembers = this.listener.getCurrentTeam();
-        int col = 0, row = 0;
+        int col = 0;
+        int row = 0;
         for (int i = 0; i < 6; i++) {
             final StackPane slot = new StackPane();
             slot.setPrefSize(100, 100);
@@ -197,7 +198,8 @@ public class TeamManagementView extends View implements Initializable {
     private void displayCatalog() {
         availableGrid.getChildren().clear();
         final List<Bugemon> bugedex = this.listener.getBugedex();
-        int col = 0, row = 0;
+        int col = 0;
+        int row = 0;
         for (final Bugemon b : bugedex) {
             final VBox vbox = new VBox(3);
             vbox.setAlignment(javafx.geometry.Pos.CENTER);
@@ -321,6 +323,7 @@ public class TeamManagementView extends View implements Initializable {
 
     @Override
     public void initialize(final URL url, final ResourceBundle resourceBundle) {
+       // No initialization needed: the view is fully configured after FXML loading.
     }
 
     @Override

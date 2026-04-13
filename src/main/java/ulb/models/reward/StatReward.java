@@ -25,9 +25,10 @@ import static ulb.config.Config.BUGZILLA_SPRITE_PATH;
  * </p>
  */
 public class StatReward extends TargetedReward {
-    Log LOG = new Log(StatReward.class);
-    Stat stat;
-    int modifier;
+    private static final Random RANDOM = new Random();
+    private static final Log LOG = new Log(StatReward.class);
+    private final Stat stat;
+    private final int modifier;
 
     /**
      * Constructs a StatReward with a specific statistic and its increment value.
@@ -62,10 +63,9 @@ public class StatReward extends TargetedReward {
      * @return a new randomized StatReward instance.
      */
     public Reward getRandom() {
-        Random random = new Random();
-        final Stat statistic = Stat.values()[random.nextInt(0, Stat.values().length)];
-        final int modifier = random.nextInt(1, Config.MAX_STAT_UPGRADE);
-        return new StatReward(statistic, modifier);
+        final Stat statistic = Stat.values()[RANDOM.nextInt(0, Stat.values().length)];
+        final int newModifier = RANDOM.nextInt(1, Config.MAX_STAT_UPGRADE);
+        return new StatReward(statistic, newModifier);
     }
 
     /**

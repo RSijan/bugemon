@@ -116,7 +116,6 @@ public class InventoryTest {
         inventory.useGameObject(potion,ally,enemy);
 
         Assert.assertFalse(inventory.hasGameObject(potion));
-        //Assert.assertTrue(ally.getCurrentHP() > 70);
     }
 
     @Test
