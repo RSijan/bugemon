@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class CriticalBonusSkill extends Skill {
-    private int modifier;
+    private final int modifier;
 
     @JsonCreator
     public CriticalBonusSkill(@JsonProperty("valeur") int modifier) {
@@ -16,7 +16,4 @@ public class CriticalBonusSkill extends Skill {
         return modifier;
     }
 
-    public void setModifier(int modifier) {
-        this.modifier = modifier;
-    }
 }

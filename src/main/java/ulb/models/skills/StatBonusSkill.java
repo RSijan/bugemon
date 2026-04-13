@@ -6,7 +6,7 @@ import ulb.models.attack.Stat;
 
 public class StatBonusSkill extends Skill {
     private final Stat targetedStat;
-    private int modifier;
+    private final int modifier;
 
 
     @JsonCreator
@@ -24,7 +24,4 @@ public class StatBonusSkill extends Skill {
         return modifier;
     }
 
-    public void setModifier(int modifier) {
-        this.modifier = modifier;
-    }
 }
