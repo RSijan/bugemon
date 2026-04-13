@@ -3,14 +3,18 @@ package ulb.services;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Provides;
 import org.junit.Assert;
 import org.junit.Test;
+import ulb.annotations.TeamFileName;
 import ulb.models.team.SavedTeam;
 import ulb.utils.SystemUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Random;
 
 public class TeamManagerServiceTest {
     private Injector getInjector() {
@@ -20,6 +24,12 @@ public class TeamManagerServiceTest {
                 super.configure();
             }
 
+            @Provides
+            @TeamFileName
+            public String getFileName() {
+                String safeDateTime = LocalDateTime.now().toString().replace(":", "-");
+                return "teams-test-" + safeDateTime + "-" + new Random().nextInt() + ".json";
+            }
         });
     }
 

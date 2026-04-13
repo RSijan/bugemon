@@ -426,7 +426,7 @@ public class SkillTree {
      */
     public String getNodeDescription(Coordinates coords) {
         Node node = getNodeByCoordinates(coords);
-        return node != null ? node.getDescription() : null;
+        return node != null ? node.getCompleteNodeDescription() : null;
     }
 
     /**

@@ -163,8 +163,12 @@ public class Node {
         return name;
     }
 
-    public String getDescription() {
-        return "Coût :\n" + description;
+    public String getCompleteNodeDescription() {
+        return "Coût : " + cost + "\n" + description;
+    }
+
+    public String getDescription(){
+        return description;
     }
 
     public int getCost() {
