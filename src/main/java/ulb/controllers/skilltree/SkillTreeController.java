@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  * for node data, and updates the {@link SkillTreeView} accordingly.
  * </p>
  */
-public class SkillTreeController extends Controller<SkillTreeView>{
+public class SkillTreeController extends Controller<SkillTreeView> {
 
     private final PlayerState playerState;
     private final SkillTreeFacade skillTreeFacade;
@@ -29,8 +29,8 @@ public class SkillTreeController extends Controller<SkillTreeView>{
     /**
      * Constructs a base controller with the meta-controller and associated view.
      *
-     * @param metaController the meta-controller for managing scene transitions and game flow
-     * @param view           the view associated with this controller
+     * @param metaController  the meta-controller for managing scene transitions and game flow
+     * @param view            the view associated with this controller
      * @param skillTreeFacade facade exposing skill tree data for the UI layer
      */
     @Inject
@@ -109,7 +109,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return a multi-line label containing node name and level progression
      */
     private String formatNodeLabel(Coordinates viewCoords) {
-        return getCost(viewCoords) == 0 ? getName(viewCoords) : getName(viewCoords) + "\n" + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
+        return getCost(viewCoords) == 0 ? getName(viewCoords) : getName(viewCoords) + "\n" + "Niv. " + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords) + " | " + "Coût : " + getCost(viewCoords);
     }
 
     /**
@@ -229,7 +229,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param viewCoords node coordinates in view space
      * @return {@code true} if the node is accessible or already active
      */
-    private boolean isNodeAccessible(Coordinates viewCoords){
+    private boolean isNodeAccessible(Coordinates viewCoords) {
         NodeType nodeType = getNodeType(viewCoords);
         return nodeType == NodeType.ACCESSIBLE || nodeType == NodeType.ACTIVE;
     }
@@ -273,7 +273,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param viewCoords node coordinates in view space
      * @return current {@link NodeType} of the node
      */
-    public NodeType getNodeType(Coordinates viewCoords){
+    public NodeType getNodeType(Coordinates viewCoords) {
         return skillTreeFacade.getNodeType(toModel(viewCoords));
     }
 
