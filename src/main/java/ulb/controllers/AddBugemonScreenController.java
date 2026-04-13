@@ -88,12 +88,13 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
         if (!isvalidateSprite(request.spritePath()))
             return;
         try {
-            // If it's a starter, unlock it immediately so it appears in team selection
-            if (request.isStarter()) {
-                bugemonService.findMasterEntryByName(name).ifPresent(playerBugedexService::unlockBugemon);
-            }
-
             bugemonService.saveBugemon(request);
+            
+            // If it's a starter, unlock it immediately so it appears in team selection
+            if (request.starter()) {
+                bugemonService.findMasterEntryByName(request.name()).ifPresent(playerBugedexService::unlockBugemon);
+            }
+            
             view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {
