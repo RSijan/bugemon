@@ -48,18 +48,18 @@ public class CombatEngineTest {
     @Test
     public void testLearnAttackThrowsWhenMoveSetFull() throws MoveSetFullException {
         Bugemon attacker = createBugemon("test", "FullMovesMon", 100, 20, 20, 20, Type.LITHO, "test_path.png");
-        attacker.learnAttack(new Attack("attack1","Attack1", Type.LITHO, null, 10, null));
-        attacker.learnAttack(new Attack("attack2","Attack2", Type.LITHO, null, 20, null));
-        attacker.learnAttack(new Attack("attack3","Attack3", Type.LITHO, null, 30, null));
+        attacker.learnAttack(new Attack("attack1","Attack1", Type.LITHO, 10, null));
+        attacker.learnAttack(new Attack("attack2","Attack2", Type.LITHO, 20, null));
+        attacker.learnAttack(new Attack("attack3","Attack3", Type.LITHO, 30, null));
 
-        MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> attacker.learnAttack(new Attack("attack4","Attack4", Type.LITHO, null, 40, null)));
+        MoveSetFullException e = assertThrows(MoveSetFullException.class, () -> attacker.learnAttack(new Attack("attack4","Attack4", Type.LITHO, 40, null)));
         assertTrue(e.getMessage().contains("has reached the limit of moves."));
     }
 
     @Test
     public void testPickRandomAttackSingleMoveReturnsThatMove() throws MoveSetFullException {
         Bugemon attacker = createBugemon("test", "Bugikarp",  100, 20, 20, 20, Type.AQUA, "BugiKarp.png");
-        Attack onlyAttack = new Attack("splash","Splash", Type.AQUA, null, 1, null);
+        Attack onlyAttack = new Attack("splash","Splash", Type.AQUA, 1, null);
         attacker.learnAttack(onlyAttack);
 
         Attack picked = testAutoCombat.pickRandomAttack(attacker);

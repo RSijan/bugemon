@@ -13,7 +13,6 @@ public class Attack {
     private final String id;
     private final String name;
     private final Type type;
-    private final String description;
     private final int power;
     private final Effect effect;
 
@@ -23,15 +22,13 @@ public class Attack {
      * @param id
      * @param name
      * @param type
-     * @param description
      * @param power
      * @param effect
      */
-    public Attack(String id, String name, Type type,String description, int power, Effect effect) {
+    public Attack(String id, String name, Type type, int power, Effect effect) {
         this.id = id;
         this.name = name;
         this.type = type;
-        this.description = description;
         this.power = power;
         this.effect = effect;
     }
