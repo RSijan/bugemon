@@ -47,8 +47,10 @@ public class TitleScreenView extends View implements Initializable {
 
     @FXML private Button bonusItemsButton; // Le bouton "simple" sur l'écran principal
 
+    @FXML Button editTeamsButton;
+
     private List<ComboBox<GameObject>> bonusComboBoxes = new ArrayList<>();
-    
+
     /**
      * Constructs the title screen view and initializes the menu button actions.
      * <p>
@@ -65,6 +67,8 @@ public class TitleScreenView extends View implements Initializable {
         this.newGameButton.setOnAction(e -> this.listener.selectTeam());
         this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
         this.quitButton.setOnAction(e -> this.listener.quitGame());
+        this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
+
         this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
 
         if (this.bonusItemsButton != null) {
@@ -184,6 +188,7 @@ public class TitleScreenView extends View implements Initializable {
     public interface Listener {
         void selectTeam();
         void quitGame();
+        void editTeams();
         void addBugemon();
         void accessSkillTree();
         void applyBonusChoices(); // Remplacé claimBonusItems par applyBonusChoices

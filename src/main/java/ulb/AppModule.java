@@ -1,15 +1,19 @@
 package ulb;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.google.inject.util.Providers;
 import javafx.stage.Stage;
+import ulb.annotations.TeamFileName;
+import ulb.config.Config;
 
 /**
  * Guice module responsible for configuring application-wide dependency bindings.
  * <p>
- * This module primarily handles the injection of the primary JavaFX {@link Stage},
+ * This module notably handles the injection of the primary JavaFX {@link Stage},
  * allowing the application to distinguish between a graphical environment and
- * a headless environment (such as during unit testing).
+ * a headless environment (such as during unit testing). It also includes methods
+ * relevant for providing certain values.
  * </p>
  */
 public class AppModule extends AbstractModule {
@@ -24,6 +28,10 @@ public class AppModule extends AbstractModule {
     public AppModule(Stage stage) {
         this.stage = stage;
     }
+
+    @Provides
+    @TeamFileName
+    public String getTeamFileName() { return Config.TEAM_FILE_NAME; }
 
     /**
      * Configures dependency bindings for the application.
