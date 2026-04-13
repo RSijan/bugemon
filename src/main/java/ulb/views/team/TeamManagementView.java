@@ -298,6 +298,20 @@ public class TeamManagementView extends View implements Initializable {
         return this.listener.getCurrentTeam().stream().anyMatch(member -> member == b);
     }
 
+    public void setManagementButtonsVisible(boolean visible) {
+
+        this.loadButton.setVisible(visible);
+        this.loadButton.setManaged(visible);
+
+        this.continueButton.setVisible(visible);
+        this.continueButton.setManaged(visible);
+    }
+
+    public void setManagementContinueButtonVisible(boolean visible){
+        this.continueButton.setVisible(visible);
+        this.continueButton.setManaged(visible);
+
+    }
 
     @Override
     public void initialize(final URL url, final ResourceBundle resourceBundle) {

@@ -41,7 +41,8 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
         if (selectedName != null) {
             System.out.println("Modification de : " + selectedName);
             teamManagementController.loadTeam(selectedName);
-            metaController.selectTeam();
+            teamManagementController.refreshUI();
+            metaController.openTeamManagement();
         }
     }
 
@@ -72,6 +73,20 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     }
 
     @Override
+    public void playGame() {
+        String selectedName = this.view.getSelectedTeam();
+
+        if (selectedName != null) {
+            System.out.println("Préparation de l'équipe : " + selectedName);
+
+            teamManagementController.loadTeam(selectedName);
+            teamManagementController.confirmTeam();
+
+        } else {
+            System.out.println("Erreur : Sélectionnez une équipe avant de lancer la partie.");
+        }
+    }
+    @Override
     public void deleteTeam() {
         String selectedName = this.view.getSelectedTeam();
         if (selectedName != null) {
@@ -85,7 +100,8 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     public void createNewTeam() {
         System.out.println("Création d'une nouvelle équipe");
         teamManagementController.reset();
-        metaController.selectTeam();
+        teamManagementController.refreshUI();
+        metaController.openTeamManagement();
     }
 
     @Override

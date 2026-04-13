@@ -120,8 +120,20 @@ public class MetaController implements IMetaController {
     @Override
     public void selectTeam() {
         this.teamManagementController.reset();
+        this.teamManagementController.prepareForNewGame();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
+
+    /**
+     * Opens the team management screen WITHOUT resetting the current selection.
+     */
+    @Override
+    public void openTeamManagement() {
+        this.teamManagementController.prepareForEdit();
+        this.teamManagementController.continueButtonVisibility();
+        this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
+    }
+
 
     /**
      * Starts a new game by switching to the tower floor screen.

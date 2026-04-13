@@ -31,6 +31,8 @@ public interface IMetaController {
 
     void selectTeam();
 
+    void openTeamManagement();
+
     void startCombat(Team playerTeam, Team enemyTeam);
 
     void resetCombatEngine();
