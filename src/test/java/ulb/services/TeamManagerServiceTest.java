@@ -1,6 +1,5 @@
 package ulb.services;
 
-import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -14,6 +13,7 @@ import ulb.utils.SystemUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Random;
 
 public class TeamManagerServiceTest {
@@ -47,7 +47,7 @@ public class TeamManagerServiceTest {
 
         var initialContent = Files.readString(path);
 
-        srv.getTeams().add(new SavedTeam("Sample team", ImmutableList.of()));
+        srv.getTeams().add(new SavedTeam("Sample team", List.of()));
 
         var newContent = Files.readString(path);
 
@@ -60,7 +60,7 @@ public class TeamManagerServiceTest {
         var srv = getInjector().getInstance(TeamManagerService.class);
         var path = SystemUtils.getSaveFile(srv.getFileName());
 
-        srv.getTeams().add(new SavedTeam("Sample team", ImmutableList.of()));
+        srv.getTeams().add(new SavedTeam("Sample team", List.of()));
 
         var initialContent = Files.readString(path);
 
@@ -78,13 +78,13 @@ public class TeamManagerServiceTest {
         var path = SystemUtils.getSaveFile(srv.getFileName());
 
         // Static analysis seems to really hate this line but this is just what Java wants
-        var team = new SavedTeam("Sample team", ImmutableList.of());
+        var team = new SavedTeam("Sample team", List.of());
 
         srv.getTeams().add(team);
 
         var initialContent = Files.readString(path);
 
-        srv.getTeams().set(0, team.withNewBugemon(ImmutableList.of("test")));
+        srv.getTeams().set(0, team.withNewBugemon(List.of("test")));
 
         var newContent = Files.readString(path);
 
@@ -97,7 +97,7 @@ public class TeamManagerServiceTest {
         var srv = getInjector().getInstance(TeamManagerService.class);
         var path = SystemUtils.getSaveFile(srv.getFileName());
 
-        srv.getTeams().add(new SavedTeam("Sample team", ImmutableList.of()));
+        srv.getTeams().add(new SavedTeam("Sample team", List.of()));
 
         var initialContent = Files.readString(path);
         var newContent = Files.readString(path);
