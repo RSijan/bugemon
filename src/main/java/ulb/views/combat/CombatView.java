@@ -492,7 +492,7 @@ public class CombatView extends View implements Initializable {
         if (selectedItem == null)
             return;
         onBackClicked();
-        listener.useItem(selectedItem, listener.getActivePlayerBugemon());
+        listener.executeItem(selectedItem);
         processNextStepWithDelay();
     }
 
@@ -603,7 +603,7 @@ public class CombatView extends View implements Initializable {
 
         Map<GameObject, Integer> getInventoryMap();
 
-        void useItem(GameObject selectedItem, Bugemon activePlayerBugemon);
+        void executeItem(GameObject item);
 
         List<String> getPlayerTeamNames();
 

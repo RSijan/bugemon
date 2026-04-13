@@ -218,7 +218,7 @@ public class Bugemon {
     /**
      * Resets all stats to their default values.
      */
-    public void resetMalus() {
+    public void resetStatToBase() {
         maxHP = baseHP;
         attack = baseAttack;
         defense = baseDefense;

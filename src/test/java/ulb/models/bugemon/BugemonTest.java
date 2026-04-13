@@ -122,7 +122,7 @@ public class BugemonTest {
     }
 
     @Test
-    public void testResetMalusRestoresDefaultStats() {
+    public void testResetStatToBaseRestoresDefaultStats() {
         Bugemon bugemon = createBugemon();
 
         bugemon.updateStat(Stat.ATTACK, -5);
@@ -130,7 +130,7 @@ public class BugemonTest {
         bugemon.updateStat(Stat.INITIATIVE, 3);
         bugemon.updateStat(Stat.INITIATIVE, -2);
 
-        bugemon.resetStatsToDefault();
+        bugemon.resetStatToBase();
 
         Assert.assertEquals(10, bugemon.getAttack());
         Assert.assertEquals(8, bugemon.getDefense());

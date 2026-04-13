@@ -83,13 +83,17 @@ public class Inventory {
      * Uses a game object from the inventory on a target Bugemon.
      *
      * @param object the game object to use
-     * @param ally   the allied Bugemon that may receive the effect
-     * @param enemy  the enemy Bugemon that may receive the effect
+     * @param attacker   the allied Bugemon that may receive the effect
+     * @param defender  the enemy Bugemon that may receive the effect
      */
-    public void useGameObject(final GameObject object, final Bugemon ally, final Bugemon enemy) {
-        if (!hasGameObject(object))
-            return;
-        object.applyEffect(ally, enemy);
+    public void useGameObject(final GameObject object, final Bugemon attacker, final Bugemon defender) {
+        if (!hasGameObject(object)) return;
+
+        Effect effect = object.getEffect();
+
+        if (effect != null) {
+            effect.apply(attacker, defender, null);
+        }
         removeGameObject(object);
     }
 

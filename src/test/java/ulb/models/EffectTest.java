@@ -7,16 +7,16 @@ import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 
-public class GameObjectEffectTest {
+public class EffectTest {
 
     @Test
-    public void testHealEffectRestoresHP() {
+    public void testHealEffectOnSelf() {
         Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.takeDamage(30);
 
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.HEAL,
                 TargetType.SELF,
                 null,
@@ -25,19 +25,40 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals(90, ally.getCurrentHP());
     }
 
     @Test
-    public void testStatModifierEffectIncreasesAttack() {
+    public void testHealEffectOnEnemy() {
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+
+        enemy.takeDamage(30);
+
+        Effect effect = new Effect(
+                EffectType.HEAL,
+                TargetType.ENEMY,
+                null,
+                20,
+                0,
+                null
+        );
+
+        effect.apply(ally, enemy, null);
+
+        Assert.assertEquals(90, enemy.getCurrentHP());
+    }
+
+    @Test
+    public void testStatModifierIncrease() {
         Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         int initialAttack = ally.getAttack();
 
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.STAT_MODIFIER,
                 TargetType.SELF,
                 Stat.ATTACK,
@@ -46,31 +67,32 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals(initialAttack + 10, ally.getAttack());
     }
 
     @Test
-    public void testStatModifierEffectCanTargetEnemy() {
-        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+    public void testStatModifierDecreaseEnemy() {
+        Bugemon ally = new Bugemon("Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         int initialDefense = enemy.getDefense();
 
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.STAT_MODIFIER,
                 TargetType.ENEMY,
                 Stat.DEFENSE,
                 0,
                 -5,
-                EffectDuration.PERMANENT
+                null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals(initialDefense - 5, enemy.getDefense());
     }
+
 
     @Test
     public void testResetMalusRestoresDefaultStats() {
@@ -79,16 +101,16 @@ public class GameObjectEffectTest {
 
         ally.updateStat(Stat.ATTACK, -10);
 
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.RESET_MALUS,
                 TargetType.SELF,
                 null,
                 0,
                 0,
-                EffectDuration.PERMANENT
+                null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals(50, ally.getAttack());
     }
@@ -100,7 +122,7 @@ public class GameObjectEffectTest {
 
         enemy.updateStat(Stat.DEFENSE, -10);
 
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.RESET_MALUS,
                 TargetType.ENEMY,
                 null,
@@ -109,7 +131,7 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals(20, enemy.getDefense());
     }
@@ -120,8 +142,7 @@ public class GameObjectEffectTest {
         Bugemon enemy = new Bugemon("Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         enemy.takeDamage(30);
-
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.HEAL,
                 TargetType.SELF,
                 null,
@@ -130,7 +151,7 @@ public class GameObjectEffectTest {
                 null
         );
 
-        effect.applyGameObjectEffect(ally, enemy);
+        effect.apply(ally, enemy, null);
 
         Assert.assertEquals("Enemy should not be healed", 70, enemy.getCurrentHP());
     }

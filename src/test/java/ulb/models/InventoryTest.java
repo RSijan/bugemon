@@ -11,7 +11,7 @@ import java.util.Map;
 public class InventoryTest {
 
     private GameObject createPotion() {
-        GameObjectEffect effect = new GameObjectEffect(
+        Effect effect = new Effect(
                 EffectType.HEAL,
                 TargetType.SELF,
                 null,
