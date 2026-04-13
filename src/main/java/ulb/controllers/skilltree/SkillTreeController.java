@@ -109,7 +109,7 @@ public class SkillTreeController extends Controller<SkillTreeView> {
      * @return a multi-line label containing node name and level progression
      */
     private String formatNodeLabel(Coordinates viewCoords) {
-        return getCost(viewCoords) == 0 ? getName(viewCoords) : getName(viewCoords) + "\n" + "Niv. " + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords) + " | " + "Coût : " + getCost(viewCoords);
+        return getCost(viewCoords) == 0 ? getName(viewCoords) : getName(viewCoords) + "\n" + "Niv. " + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
     }
 
     /**

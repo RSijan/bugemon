@@ -164,7 +164,7 @@ public class Node {
     }
 
     public String getDescription() {
-        return description;
+        return "Coût :\n" + description;
     }
 
     public int getCost() {
