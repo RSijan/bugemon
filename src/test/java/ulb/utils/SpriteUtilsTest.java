@@ -8,7 +8,6 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 public class SpriteUtilsTest {
@@ -41,7 +40,7 @@ public class SpriteUtilsTest {
     @Test
     public void randomBugemonsAreDistinct() throws URISyntaxException, IOException {
         List<String> randomBugemon = SpriteUtils.getRandomBugemonsSprites(3);
-        Assert.assertEquals(new ArrayList<>(randomBugemon), randomBugemon.stream().distinct().collect(Collectors.toList()));
+        Assert.assertEquals(new ArrayList<>(randomBugemon), randomBugemon.stream().distinct().toList());
     }
 
     @Test

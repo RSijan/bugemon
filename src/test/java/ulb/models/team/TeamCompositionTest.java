@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 
 public class TeamCompositionTest {
 
-    String team_name_test = "team_name";
+    String teamNameTest = "team_name";
     Type type = Type.LITHO;
 
     /**
@@ -22,14 +22,14 @@ public class TeamCompositionTest {
 
     @Test
     public void testGetName() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
-        assertEquals("Team should have the correct name", team_name_test, team.getName());
+        assertEquals("Team should have the correct name", teamNameTest, team.getName());
     }
 
     @Test
     public void testAddBugemon() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon testBugemon = createTestBugemon("test", "Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         team.addBugemon(testBugemon);
@@ -40,7 +40,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testRemoveBugemon() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon testBugemon = createTestBugemon("test", "Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         team.addBugemon(testBugemon);
@@ -51,7 +51,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testRemoveActiveBugemonSwitches() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon b1 = createTestBugemon("Test","A", 100, 50, 30, 20, Type.FLORA, "test.png");
         Bugemon b2 = createTestBugemon("Test","B", 100, 50, 30, 20, Type.FLORA, "test.png");
@@ -66,7 +66,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testHasAliveBugemon() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon b1 = createTestBugemon("a", "A", 100, 50, 30, 20, Type.FLORA, "test.png");
         team.addBugemon(b1);
@@ -80,7 +80,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testSetActiveBugemonValid() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon b1 = createTestBugemon("a", "A", 100, 50, 30, 20, Type.FLORA, "test.png");
         Bugemon b2 = createTestBugemon("b", "B", 100, 50, 30, 20, Type.FLORA, "test.png");
@@ -95,19 +95,19 @@ public class TeamCompositionTest {
 
     @Test
     public void testAddBugemonTwice() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         Bugemon testBugemon = createTestBugemon("test", "Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
 
         team.addBugemon(testBugemon);
         team.addBugemon(testBugemon);
 
-        assertEquals("The same bugemon should not be added twice", team.getCurrentSize(), 1);
+        assertEquals("The same bugemon should not be added twice", 1, team.getCurrentSize());
     }
 
     @Test
     public void testMaxComposition() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
 
         for (int i = 0; i < 6; i++) {
             Bugemon testBugemon = createTestBugemon("test" + i, "Testmon" + i, 100, 50, 30, 20, Type.FLORA, "test_path.png");
@@ -122,7 +122,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testSwitchToRandomAliveReturnsAliveBugemon() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
         Bugemon b1 = createTestBugemon("test", "Testmon",  100, 50, 30, 20, Type.FLORA, "test_path.png");
         Bugemon b2 = createTestBugemon("test2", "Testmon2", 100, 50, 30, 20,  Type.FLORA,"test_path.png");
 
@@ -137,7 +137,7 @@ public class TeamCompositionTest {
 
     @Test
     public void testFirstAddedBecomesActive() {
-        Team team = new Team(team_name_test);
+        Team team = new Team(teamNameTest);
         Bugemon b1 = createTestBugemon("test", "Testmon", 100, 50, 30, 20, Type.FLORA, "test.png");
         Bugemon b2 = createTestBugemon("test2", "Testmon2", 100, 50, 30, 20, Type.FLORA, "test.png");
 
