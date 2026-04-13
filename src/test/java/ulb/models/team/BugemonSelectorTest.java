@@ -1,13 +1,18 @@
 package ulb.models.team;
 
-import ulb.models.bugemon.Bugemon;
 import ulb.models.Type;
 import org.junit.Test;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 
 import static org.junit.Assert.*;
 
 
 public class BugemonSelectorTest {
+
+    private Bugemon createBugemon(String id, String name) {
+        return new Bugemon(new BugemonData(id, name, 100, 10, 10, 10, Type.FLORA, "x.png"));
+    }
 
     private BugemonSelector createSelector() {
         return new BugemonSelector();
@@ -16,7 +21,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectUnavailableBugemonReturnsFalse() {
         BugemonSelector selector = createSelector();
-        Bugemon bug = new Bugemon("Test", "X", 100, 10, 10, 10, Type.FLORA, "x.png");
+        Bugemon bug = createBugemon("Test", "X");
 
         boolean result = selector.selectBugemon(bug);
 
@@ -29,13 +34,13 @@ public class BugemonSelectorTest {
         BugemonSelector selector = createSelector();
 
         assertNotNull(selector.getAvailableBugemons());
-        assertTrue("Selector should not crash if no bugemon is currently selectable", selector.getAvailableBugemons().size() >= 0);
+        assertNotNull("Selector should not crash if no bugemon is currently selectable", selector.getAvailableBugemons());
     }
 
     @Test
     public void testSelectAndUnselectUnavailableBugemonKeepsTeamEmpty() {
         BugemonSelector selector = createSelector();
-        Bugemon bug = new Bugemon("Test","X", 100, 10, 10, 10, Type.FLORA, "x.png");
+        Bugemon bug = createBugemon("Test", "X");
 
         assertFalse(selector.selectBugemon(bug));
         selector.unselectBugemon(bug);
@@ -46,7 +51,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectUnavailableBugemon() {
         BugemonSelector selector = new BugemonSelector();
-        Bugemon testBugemon = new Bugemon("test", "Testmon", 100, 50, 30, 20, Type.FLORA, "test_path.png");
+        Bugemon testBugemon = createBugemon("test", "Testmon");
 
         selector.selectBugemon(testBugemon);
 

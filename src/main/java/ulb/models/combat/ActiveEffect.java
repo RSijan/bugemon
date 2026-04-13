@@ -4,7 +4,6 @@ import ulb.models.EffectDuration;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
 
-//todo comment and test
 public class ActiveEffect {
 
     private final Stat stat;

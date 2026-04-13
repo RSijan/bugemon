@@ -3,7 +3,6 @@ package ulb.models.attack;
 import ulb.models.Effect;
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.team.Team;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
@@ -20,14 +19,14 @@ public class Attack {
     /**
      * Creates a new Attack with the specified id, name, power, type, and effect.
      *
-     * @param id
-     * @param name
-     * @param type
-     * @param description
-     * @param power
-     * @param effect
+     * @param id the attack id
+     * @param name the attack name
+     * @param type the attack type
+     * @param description the attack description
+     * @param power the attack power
+     * @param effect the attack effect
      */
-    public Attack(String id, String name, Type type,String description, int power, Effect effect) {
+    public Attack(String id, String name, Type type, String description, int power, Effect effect) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -53,6 +52,11 @@ public class Attack {
             return false;
         Attack other = (Attack) obj;
         return this.id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode();
     }
 
     @Override
@@ -105,7 +109,7 @@ public class Attack {
     public Effect getEffect() {
         return effect;
     }
-    //todo comment
+
     public EffectType getEffectType() {
         return effect.getEffectType();
     }

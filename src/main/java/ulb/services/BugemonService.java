@@ -3,9 +3,8 @@ package ulb.services;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.exceptions.BugemonNameUsedException;
-import ulb.models.Type;
-import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonCreationRequest;
 import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.repositories.BugemonRepository;
 
@@ -60,22 +59,22 @@ public class BugemonService {
     /**
      * Persists a new bugemon to the underlying repository.
      *
-     * @param name       bugemon name
-     * @param type       bugemon elemental type
-     * @param hp         health points
-     * @param attack     attack stat value
-     * @param defence    defense stat value
-     * @param initiative initiative stat value
-     * @param attacks    selected attacks
-     * @param sprite     sprite resource path
-     * @param isStarter  starter flag
+     * @param request immutable payload describing the bugemon to create
      * @throws IOException when persistence fails
      * @throws BugemonNameUsedException when a bugemon with same name already exists
      */
-    public void saveBugemon(String name, Type type, int hp, int attack,
-                            int defence, int initiative,
-                            List<Attack> attacks, String sprite, boolean isStarter) throws IOException, BugemonNameUsedException {
-        bugemonRepository.save(name, type, hp, attack, defence, initiative, attacks, sprite, isStarter);
+    public void saveBugemon(final BugemonCreationRequest request) throws IOException, BugemonNameUsedException {
+        bugemonRepository.save(
+                request.name(),
+                request.type(),
+                request.hp(),
+                request.attack(),
+                request.defense(),
+                request.initiative(),
+                request.attacks(),
+                request.spritePath(),
+                request.starter()
+        );
     }
 
     /**

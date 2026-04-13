@@ -101,6 +101,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        // No initialization needed: constructor wiring and loadData() handle all setup.
     }
 
     /**

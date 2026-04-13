@@ -6,13 +6,18 @@ import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 
 public class EffectTest {
 
+    private Bugemon createBugemon(String id, String name, int hp, int attack, int defense, int initiative, Type type, String imagePath) {
+        return new Bugemon(new BugemonData(id, name, hp, attack, defense, initiative, type, imagePath));
+    }
+
     @Test
     public void testHealEffectOnSelf() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.takeDamage(30);
 
@@ -32,8 +37,8 @@ public class EffectTest {
 
     @Test
     public void testHealEffectOnEnemy() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         enemy.takeDamage(30);
 
@@ -53,8 +58,8 @@ public class EffectTest {
 
     @Test
     public void testStatModifierIncrease() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         int initialAttack = ally.getAttack();
 
@@ -74,8 +79,8 @@ public class EffectTest {
 
     @Test
     public void testStatModifierDecreaseEnemy() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         int initialDefense = enemy.getDefense();
 
@@ -96,8 +101,8 @@ public class EffectTest {
 
     @Test
     public void testResetMalusRestoresDefaultStats() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.updateStat(Stat.ATTACK, -10);
 
@@ -117,8 +122,8 @@ public class EffectTest {
 
     @Test
     public void testResetMalusOnEnemy() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         enemy.updateStat(Stat.DEFENSE, -10);
 
@@ -138,8 +143,8 @@ public class EffectTest {
 
     @Test
     public void testSelfEffectDoesNotAffectEnemy() {
-        Bugemon ally = new Bugemon("Test","Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
-        Bugemon enemy = new Bugemon("Test","Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
+        Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
         enemy.takeDamage(30);
         Effect effect = new Effect(

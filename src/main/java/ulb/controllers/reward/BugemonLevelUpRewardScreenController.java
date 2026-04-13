@@ -27,6 +27,8 @@ import java.util.*;
 @Singleton
 public class BugemonLevelUpRewardScreenController extends Controller<BugemonLevelUpRewardScreenView> implements BugemonLevelUpRewardScreenView.Listener {
 
+    private static final Random RANDOM = new Random();
+
     private final PlayerState playerState;
     private final Queue<Bugemon> pendingBugemons;
     private Bugemon currentBugemon;
@@ -58,18 +60,24 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
      */
     @NonNull
     private List<TargetedReward> generateRandomComboReward() {
-        Random random = new Random();
-        int hpPointsAllocated = 0, attackPointsAllocated = 0, defensePointsAllocated = 0, initiativePointsAllocated = 0;
+        int hpPointsAllocated = 0;
+        int attackPointsAllocated = 0;
+        int defensePointsAllocated = 0;
+        int initiativePointsAllocated = 0;
         for (int i = 0; i < 10; i++) {
-            int randomStatChoice = random.nextInt(4);
-            if (randomStatChoice == 0)
-                hpPointsAllocated++;
-            else if (randomStatChoice == 1)
-                attackPointsAllocated++;
-            else if (randomStatChoice == 2)
-                defensePointsAllocated++;
-            else
-                initiativePointsAllocated++;
+            int chosenStat = switch (RANDOM.nextInt(4)) {
+                case 0 -> 0;
+                case 1 -> 1;
+                case 2 -> 2;
+                default -> 3;
+            };
+            switch (chosenStat) {
+                case 0 -> hpPointsAllocated++;
+                case 1 -> attackPointsAllocated++;
+                case 2 -> defensePointsAllocated++;
+                case 3 -> initiativePointsAllocated++;
+                default -> throw new IllegalStateException("Unexpected stat choice: " + chosenStat);
+            }
         }
         List<TargetedReward> randomComboReward = new ArrayList<>();
         if (hpPointsAllocated > 0)
@@ -150,10 +158,10 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
      * @param i the index of the chosen reward option (0-2)
      */
     public void setAndApplyReward(int i) {
-        List<TargetedReward> chosenRewards = this.chosenRewards.get(i);
+        List<TargetedReward> selectedRewards = this.chosenRewards.get(i);
         this.currentBugemon.resetLeveledUp();
         this.currentBugemon.restoreFullHP();
-        for (TargetedReward reward : chosenRewards) {
+        for (TargetedReward reward : selectedRewards) {
             reward.apply(this.currentBugemon);
         }
         showNextBugemonReward();

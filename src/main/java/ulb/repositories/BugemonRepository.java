@@ -18,6 +18,7 @@ import ulb.models.attack.Attack;
 import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.models.bugedex.BugemonStats;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 import ulb.utils.Log;
 
 import java.io.IOException;
@@ -161,7 +162,7 @@ public class BugemonRepository {
         final JSONObject stats = obj.getJSONObject("stats");
         final String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString("sprite");
 
-        return new Bugemon(
+        BugemonData data = new BugemonData(
                 obj.getString("id"),
                 obj.getString("nom"),
                 stats.getInt("pv"),
@@ -171,6 +172,7 @@ public class BugemonRepository {
                 Type.valueOf(obj.getString("type").toUpperCase()),
                 fullPath
         );
+        return new Bugemon(data);
     }
 
     /**

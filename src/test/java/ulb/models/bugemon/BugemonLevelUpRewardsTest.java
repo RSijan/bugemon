@@ -7,7 +7,7 @@ import ulb.models.Type;
 public class BugemonLevelUpRewardsTest {
 
     private Bugemon createBugemon() {
-        return new Bugemon("test", "Testbug", 100, 10, 8, 5, Type.PYRO, "sprite.png");
+        return new Bugemon(new BugemonData("test", "Testbug", 100, 10, 8, 5, Type.PYRO, "sprite.png"));
     }
 
     @Test

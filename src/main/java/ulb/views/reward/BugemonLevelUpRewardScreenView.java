@@ -80,6 +80,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        // No initialization needed: the view is fully configured after FXML loading.
     }
 
     /**

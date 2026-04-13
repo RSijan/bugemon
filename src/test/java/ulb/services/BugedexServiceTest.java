@@ -5,6 +5,7 @@ import org.junit.Before;
 import org.junit.Test;
 import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
@@ -67,7 +68,6 @@ public class BugedexServiceTest {
 
         assertNotNull("Bugemons should not be null", unlockedBugemons);
         assertNotNull("Attacks should not be null", unlockedAttacks);
-        assertTrue("Should have at least some starter Bugemons unlocked", unlockedBugemons.size() >= 0);
     }
 
     @Test
@@ -129,7 +129,8 @@ public class BugedexServiceTest {
         assertFalse("Attack should not be unlocked before combat", playerBugedexService.isAttackUnlocked(targetAttackId));
 
         Team enemyTeam = new Team("EnemyTeam");
-        Bugemon enemy = new Bugemon("Test",
+        Bugemon enemy = new Bugemon(new BugemonData(
+                "Test",
                 targetEntry.getName(),
                 targetEntry.getHp(),
                 targetEntry.getAttack(),
@@ -137,7 +138,7 @@ public class BugedexServiceTest {
                 targetEntry.getInitiative(),
                 targetEntry.getType(),
                 targetEntry.getSprite()
-        );
+        ));
         enemyTeam.addBugemon(enemy);
 
         service.unlockFromEnemyTeam(enemyTeam);
