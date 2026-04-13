@@ -30,21 +30,29 @@ public class PlayerBugedexService {
     }
 
     /**
-     * Initializes starter unlocks only if no Bugemon is currently unlocked.
+     * Initializes starter unlocks and ensures all current starter entries are unlocked.
+     * <p>
+     * This method is called at application startup to unlock starter Bugemons.
+     * It ensures that if new starters are added to the game after the initial run,
+     * they will be automatically unlocked on the next app restart.
+     * </p>
      *
-     * @param starterEntries starter entries to unlock on first run
+     * @param starterEntries starter entries to unlock
      */
     public void initializeIfMissing(final List<BugemonMasterEntry> starterEntries) {
-        // If already initialized, keep existing progress
-        if (!playerBugedex.getUnlockedBugemonIds().isEmpty()) {
-            return;
-        }
+        boolean changed = false;
 
         for (BugemonMasterEntry entry : starterEntries) {
-            playerBugedex.unlockBugemon(entry.getId());
-            playerBugedex.unlockAttacks(entry.getAttackIds());
+            if (!playerBugedex.isBugemonUnlocked(entry.getId())) {
+                playerBugedex.unlockBugemon(entry.getId());
+                playerBugedex.unlockAttacks(entry.getAttackIds());
+                changed = true;
+            }
         }
-        repository.save(playerBugedex);
+
+        if (changed) {
+            repository.save(playerBugedex);
+        }
     }
 
     /**

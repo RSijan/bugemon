@@ -8,6 +8,7 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.BugemonCreationRequest;
 import ulb.services.AttackService;
 import ulb.services.BugemonService;
+import ulb.services.PlayerBugedexService;
 import ulb.views.AddBugemonScreenView;
 import java.io.IOException;
 import java.net.URL;
@@ -29,6 +30,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     private final AttackService attackService;
     private final BugemonService bugemonService;
+    private final PlayerBugedexService playerBugedexService;
 
     /**
      * Constructor: initializes the controller with dependencies and view.
@@ -36,13 +38,15 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * @param metaController main controller handling navigation
      * @param attackService  service used to fetch available attacks
      * @param bugemonService service used for bugemon validation and persistence
+     * @param playerBugedexService service for managing player bugedex unlocks
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-    public AddBugemonScreenController(final IMetaController metaController, final AttackService attackService, final BugemonService bugemonService) throws IOException {
+    public AddBugemonScreenController(final IMetaController metaController, final AttackService attackService, final BugemonService bugemonService, final PlayerBugedexService playerBugedexService) throws IOException {
         super(metaController, new AddBugemonScreenView());
         this.attackService = attackService;
         this.bugemonService = bugemonService;
+        this.playerBugedexService = playerBugedexService;
         this.view.setListener(this);
     }
 
@@ -56,8 +60,21 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Creates a new Bugemon after validating all inputs.
+     * <p>
+     * If the created Bugemon is marked as a starter, it will be immediately
+     * unlocked in the player's Bugedex so it appears in team selection without
+     * requiring an application restart.
+     * </p>
      *
-     * @param request immutable form data used to create the Bugemon
+     * @param name       Bugemon name
+     * @param type       Bugemon type
+     * @param hp         health points
+     * @param attack     attack stat
+     * @param defence    defense stat
+     * @param initiative initiative stat
+     * @param attacks    list of selected attacks
+     * @param spritePath path to sprite image
+     * @param isStarter  whether the Bugemon is a starter
      */
     public void createBugemon(final BugemonCreationRequest request) {
         if (!isvalidateName(request.name()))
@@ -72,6 +89,12 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
             return;
         try {
             bugemonService.saveBugemon(request);
+            
+            // If it's a starter, unlock it immediately so it appears in team selection
+            if (request.starter()) {
+                bugemonService.findMasterEntryByName(request.name()).ifPresent(playerBugedexService::unlockBugemon);
+            }
+            
             view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {
