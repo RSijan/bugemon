@@ -1,5 +1,6 @@
 package ulb.models.attack;
 
+import ulb.models.Effect;
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
@@ -14,7 +15,7 @@ public class Attack {
     private final Type type;
     private final String description;
     private final int power;
-    private final AttackEffect effect;
+    private final Effect effect;
 
     /**
      * Creates a new Attack with the specified id, name, power, type, and effect.
@@ -26,7 +27,7 @@ public class Attack {
      * @param power
      * @param effect
      */
-    public Attack(String id, String name, Type type,String description, int power, AttackEffect effect) {
+    public Attack(String id, String name, Type type,String description, int power, Effect effect) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -41,17 +42,6 @@ public class Attack {
      */
     public float effectivenessAgainst(Bugemon defender) {
         return this.type.effectivenessAgainst(defender.getType());
-    }
-
-    /**
-     * Applies the effect of this attack to the given Bugemons.
-     *
-     * @param ally  the Bugemon using the attack
-     * @param enemy the target Bugemon
-     */
-    public void applyEffect(final Bugemon ally, final Bugemon enemy, final Team allyTeam) {
-        if (effect == null) return;
-        effect.applyAttackEffect(ally, enemy, allyTeam);
     }
 
     /**
@@ -112,7 +102,7 @@ public class Attack {
      *
      * @return the attack effect
      */
-    public AttackEffect getEffect() {
+    public Effect getEffect() {
         return effect;
     }
     //todo comment

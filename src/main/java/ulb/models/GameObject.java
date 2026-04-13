@@ -11,7 +11,7 @@ import java.util.Objects;
  * This class encapsulates all metadata associated with an item, including its
  * visual representation (sprite), descriptive text, and a unique identifier
  * for inventory management. Most importantly, it links the object to a
- * {@link GameObjectEffect}, allowing the item to modify the state of Bugémons
+ * {@link Effect}, allowing the item to modify the state of Bugémons
  * (such as healing allies or debuffing enemies) when utilized during combat
  * or exploration.
  * </p>
@@ -21,7 +21,7 @@ public class GameObject {
     private final String name;
     private final String description;
     private final String category;
-    private final GameObjectEffect effect;
+    private final Effect effect;
     private final String sprite;
 
     /**
@@ -34,7 +34,7 @@ public class GameObject {
      * @param effect      the effect applied when the object is used
      * @param sprite      the sprite representing the object
      */
-    public GameObject(final String id, final String name, final String description, final String category, final GameObjectEffect effect, final String sprite) {
+    public GameObject(final String id, final String name, final String description, final String category, final Effect effect, final String sprite) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -75,7 +75,7 @@ public class GameObject {
     /**
      * @return the GameObjectEffect of the object
      */
-    public GameObjectEffect getEffect() {
+    public Effect getEffect() {
         return this.effect;
     }
 
@@ -104,16 +104,5 @@ public class GameObject {
         return Objects.hashCode(id);
     }
 
-
-    /**
-     * Applies the effect of this GameObject to the given Bugemons.
-     *
-     * @param ally  the Bugemon using the GameObject
-     * @param enemy the target Bugemon
-     */
-    public void applyEffect(final Bugemon ally, final Bugemon enemy) {
-        if (effect == null) return;
-        effect.applyGameObjectEffect(ally, enemy);
-    }
 }
 

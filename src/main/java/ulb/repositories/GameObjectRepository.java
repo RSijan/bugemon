@@ -3,9 +3,9 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
+import ulb.models.Effect;
 import ulb.models.EffectDuration;
 import ulb.models.GameObject;
-import ulb.models.GameObjectEffect;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
@@ -31,6 +31,7 @@ import java.util.Map;
 public class GameObjectRepository {
     private final static Log LOG = new Log(GameObjectRepository.class);
     private final ObjectMapper mapper = new ObjectMapper();
+    private final EffectRepository effectRepository = new EffectRepository();
 
     /**
      * Reads all game objects from the provided JSON resource.
@@ -115,26 +116,13 @@ public class GameObjectRepository {
             throw new IllegalArgumentException("Objet sans effet: " + id);
         }
 
-        final GameObjectEffect effect = parseGameObjectEffect(effectNode);
+        final Effect effect = effectRepository.parseEffect(effectNode);
+        if (effect.getTargetType() == TargetType.TEAM) {
+            throw new IllegalArgumentException("Un objet ne peut pas cibler une équipe : " + id);
+        }
         return new GameObject(id, name, description, category, effect, sprite);
     }
 
-    /**
-     * Parses the effect-specific details from a JSON node into a {@link GameObjectEffect}.
-     *
-     * @param effectNode the JSON node containing effect parameters like value, stat, and duration
-     * @return a populated {@code GameObjectEffect} instance
-     */
-    private GameObjectEffect parseGameObjectEffect(final JsonNode effectNode) {
-        final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
-        final TargetType targetType = TargetType.fromString(effectNode.get("cible").asText());
-        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
-        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
-
-        return new GameObjectEffect(effectType, targetType, stat, value, modifier, effectDuration);
-    }
 
     /**
      * Resolves a single inventory entry and adds it to the inventory map.

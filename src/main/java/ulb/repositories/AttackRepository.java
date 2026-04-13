@@ -3,6 +3,7 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
+import ulb.models.Effect;
 import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.*;
@@ -26,6 +27,7 @@ import java.util.List;
 public class AttackRepository {
     private static final Log LOG = new Log(AttackRepository.class);
     private final ObjectMapper mapper = new ObjectMapper();
+    private final EffectRepository effectRepository = new EffectRepository();
 
     /**
      * Reads all attacks from the provided JSON resource.
@@ -69,29 +71,9 @@ public class AttackRepository {
             return new Attack(id, name, type, description, power, null);
         }
 
-        final AttackEffect effect = parseAttackEffect(effectNode.get(0));
+        final Effect effect = effectRepository.parseEffect(effectNode.get(0));
         return new Attack(id, name, type, description, power, effect);
     }
 
-    /**
-     * Extracts and parses the primary effect from an attack node.
-     * <p>
-     * If no effects are present or the array is empty, returns a default {@link AttackEffect}.
-     * </p>
-     *
-     * @param effectNode the JSON node representing the attack
-     * @return an {@code AttackEffect} object containing target, type, stat, and duration data
-     */
-    private AttackEffect parseAttackEffect(final JsonNode effectNode) {
-
-        final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
-        final TargetType targetType = TargetType.fromString(effectNode.get("cible").asText());
-        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
-        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
-
-        return new AttackEffect(effectType, targetType, stat, value, modifier, effectDuration);
-    }
 
 }

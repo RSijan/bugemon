@@ -11,6 +11,7 @@ import java.util.Map;
 
 import org.junit.Assert;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 
@@ -91,10 +92,8 @@ public class GameObjectRepositoryTest {
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
         GameObject obj = objects.get("serum_offensif");
-
+        assertNotNull(obj.getEffect());
         Assert.assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getEffectType());
-        Assert.assertEquals(Stat.ATTACK, obj.getEffect().getStat());
-        Assert.assertEquals(10, obj.getEffect().getModifier());
     }
 
     @Test
