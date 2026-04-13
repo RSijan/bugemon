@@ -53,34 +53,6 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         this.listener = null;
     }
 
-    /**
-     * Event handler triggered when the first reward option is chosen.
-     *
-     * @throws Exception if the listener fails to process the selection.
-     */
-    public void reward1Choosen() throws Exception {
-        listener.chooseReward(0);
-    }
-
-    /**
-     * Event handler triggered when the second reward option is chosen.
-     *
-     * @throws Exception if the listener fails to process the selection.
-     */
-    public void reward2Choosen() throws Exception {
-        listener.chooseReward(1);
-    }
-
-    /**
-     * Event handler triggered when the third reward option is chosen.
-     *
-     * @throws Exception if the listener fails to process the selection.
-     */
-    public void reward3Choosen() throws Exception {
-        listener.chooseReward(2);
-    }
-
-
     @Override
     protected String getTitle() {
         return "Choisissez une récompense.";
@@ -88,14 +60,16 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
 
     /**
      * Initializes the controller class. Required by {@link Initializable}.
+     * No additional initialization is required as FXML injection and listener setup
+     * are handled by the constructor and setListener method.
      *
      * @param url            The location used to resolve relative paths for the root object.
      * @param resourceBundle The resources used to localize the root object.
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        // FXML initialization handled by framework
     }
-
 
     public void setListener(Listener listener) {
         this.listener = listener;
@@ -128,15 +102,33 @@ public class FloorRewardSelectionScreenView extends View implements Initializabl
         reward3Desc.setText(rewards.get(2).getDesc());
     }
 
-    public void reward1Choosen(MouseEvent mouseEvent) {
+    /**
+     * Event handler for first reward selection triggered by mouse click.
+     *
+     * @param mouseEvent the mouse event
+     */
+    @SuppressWarnings("unused")
+    public void reward1Chosen(MouseEvent mouseEvent) {
         listener.chooseReward(0);
     }
 
-    public void reward2Choosen(MouseEvent mouseEvent) {
+    /**
+     * Event handler for second reward selection triggered by mouse click.
+     *
+     * @param mouseEvent the mouse event
+     */
+    @SuppressWarnings("unused")
+    public void reward2Chosen(MouseEvent mouseEvent) {
         listener.chooseReward(1);
     }
 
-    public void reward3Choosen(MouseEvent mouseEvent) {
+    /**
+     * Event handler for third reward selection triggered by mouse click.
+     *
+     * @param mouseEvent the mouse event
+     */
+    @SuppressWarnings("unused")
+    public void reward3Chosen(MouseEvent mouseEvent) {
         listener.chooseReward(2);
     }
 

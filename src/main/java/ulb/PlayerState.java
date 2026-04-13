@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  */
 @Singleton
 public class PlayerState {
-    private final static Log LOG = new Log(PlayerState.class);
+    private static final Log LOG = new Log(PlayerState.class);
     private final GameObjectService gameObjectService;
     private Coordinates position;
     private Inventory inventory;
@@ -109,10 +109,6 @@ public class PlayerState {
 
     public Inventory getInventory() {
         return inventory;
-    }
-
-    public Team getTeam() {
-        return playerTeam;
     }
 
     public int getPlayerTeamSize() {

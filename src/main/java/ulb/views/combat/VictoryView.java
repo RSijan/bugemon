@@ -14,15 +14,13 @@ import ulb.config.Config;
  * View class responsible for displaying the post-combat victory results and rewards.
  * <p>
  * This class serves as the UI controller for the victory screen, presenting summarized
- * battle statistics such as total experience points earned and individual Bugémon
+ * battle statistics such as total experience points earned and individual Bugemon
  * performance. It dynamically populates the interface with data provided by the
- * combat engine and utilizes a listener pattern to notify the application when
+ * combat engine and uses a listener pattern to notify the application when
  * the player is ready to transition back to the main game flow.
  * </p>
  */
 public class VictoryView extends View {
-
-    private Listener listener;
 
     @FXML
     private Button continueButton;
@@ -48,7 +46,6 @@ public class VictoryView extends View {
      * @param listener the listener that handles the post-victory logic.
      */
     public void setListener(Listener listener) {
-        this.listener = listener;
         this.continueButton.setOnAction(e -> {
             listener.continueGame();
         });
@@ -57,7 +54,7 @@ public class VictoryView extends View {
     /**
      * Updates the interface with the statistics and details from the completed battle.
      *
-     * @param totalXp      the total amount of experience points earned.
+     * @param totalXp      the total number of experience points earned.
      * @param bugemonLines a list of strings containing summary info for each Bugemon.
      */
     public void displayStats(int totalXp, java.util.List<String> bugemonLines) {

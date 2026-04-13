@@ -6,6 +6,7 @@ import ulb.utils.Coordinates;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Generates and stores a procedural floor as a fixed-size grid of cells containing rooms.
@@ -31,6 +32,8 @@ public class FloorGrid {
     public static final int MAX_ROOM_COUNT = 6;
 
     public static final Coordinates START_ROOM_COORDINATES = new Coordinates(START_ROOM_X, START_ROOM_Y);
+
+    private static final Random RANDOM = new Random();
 
     ArrayList<ArrayList<FloorGridCell>> grid;
     ArrayList<FloorGridBranch> branches = new ArrayList<>();
@@ -91,7 +94,7 @@ public class FloorGrid {
      *
      * @return list of branches
      */
-    public ArrayList<FloorGridBranch> getBranches() {
+    public List<FloorGridBranch> getBranches() {
         return branches;
     }
 
@@ -135,7 +138,7 @@ public class FloorGrid {
      * @return random integer between min and max
      */
     private int getRandomNumberBetween(int min, int max) {
-        return (int) (Math.random() * (max - min + 1)) + min;
+        return RANDOM.nextInt(max - min + 1) + min;
     }
 
     /**
@@ -373,32 +376,15 @@ public class FloorGrid {
             for (int branchIndex = 0; branchIndex < branchCount; branchIndex++) {
                 FloorGridBranch currentBranch = branches.get(branchIndex);
                 previousCoordinates = getPreviousCoordinates(previousCoordinates, roomIndex, currentBranch);
-                if (roomIndex >= currentBranch.getBranchLength()) {
-                    continue;
+                if (roomIndex < currentBranch.getBranchLength()) {
+                    ArrayList<Coordinates> possibleDirections = getAllPossibleDirections(previousCoordinates);
+                    if (!possibleDirections.isEmpty()) {
+                        setCell(previousCoordinates, possibleDirections, currentBranch, branchIndex, roomIndex);
+                    } else {
+                        currentBranch.setBranchLength(roomIndex);
+                    }
                 }
-                ArrayList<Coordinates> possibleDirections = getAllPossibleDirections(previousCoordinates);
-                if (possibleDirections.isEmpty()) {
-                    currentBranch.setBranchLength(roomIndex);
-                    continue;
-                }
-                setCell(previousCoordinates, possibleDirections, currentBranch, branchIndex, roomIndex);
             }
         }
-    }
-
-    public int getHeight() {
-        return HEIGHT;
-    }
-
-    public int getWidth() {
-        return WIDTH;
-    }
-
-    public int getStartRoomX() {
-        return START_ROOM_X;
-    }
-
-    public int getStartRoomY() {
-        return START_ROOM_Y;
     }
 }

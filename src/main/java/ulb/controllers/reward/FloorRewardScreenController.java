@@ -59,7 +59,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
 
     /**
      * Handles the selection of a reward from the available options.
-     * If the reward is a game object, adds it to the inventory and proceeds to the next step.
+     * If the reward is a game object, add it to the inventory and proceed to the next step.
      * If the reward is targeted (for a Bugémon), transitions to the bugemon reward screen.
      *
      * @param rewardIndex the index of the chosen reward in the rewards list
@@ -67,14 +67,16 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
      */
     public void chooseReward(int rewardIndex) {
         var reward = rewards.get(rewardIndex);
-        if (reward instanceof GameObjectReward gameObjectReward) {
-            playerState.getInventory().addGameObject(gameObjectReward.getObject());
-            metaController.nextStep();
-        } else if (reward instanceof TargetedReward targetedReward) {
-            bugemonRewardScreenController.setReward(targetedReward);
-            metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
-        } else {
-            throw new IllegalStateException("Unknown reward type: " + reward.getClass().getName());
+        switch (reward) {
+            case GameObjectReward gameObjectReward -> {
+                playerState.getInventory().addGameObject(gameObjectReward.getObject());
+                metaController.nextStep();
+            }
+            case TargetedReward targetedReward -> {
+                bugemonRewardScreenController.setReward(targetedReward);
+                metaController.switchScene(Scenes.BUGEMON_REWARD_SCREEN);
+            }
+            default -> throw new IllegalStateException("Unknown reward type: " + reward.getClass().getName());
         }
     }
 }

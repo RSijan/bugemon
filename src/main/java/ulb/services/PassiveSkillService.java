@@ -81,17 +81,16 @@ public class PassiveSkillService {
     public double getTypeDamageMultiplier(Type attackType) {
         double multiplier = 1.0;
         for (Node node : playerState.getSkillTree().getAllNodes()) {
-            if (node.getState() == NodeType.ACTIVE && node.getEffect() instanceof TypeMultiplierSkill typeSkill) {
-                if (typeSkill.getTargetedType() == attackType) {
-                    multiplier += (typeSkill.getModifier() - 1.0) * node.getCurrentLevel();
-                }
+            if (node.getState() == NodeType.ACTIVE && node.getEffect() instanceof TypeMultiplierSkill typeSkill
+                    && typeSkill.getTargetedType() == attackType) {
+                multiplier += (typeSkill.getModifier() - 1.0) * node.getCurrentLevel();
             }
         }
         return multiplier;
     }
 
     /**
-     * Retrieves the flat bonus added to the base critical hit chance.
+     * Retrieves the flat bonus added to the base-critical hit chance.
      *
      * @return the critical hit chance bonus (in percentage points)
      */
@@ -114,10 +113,9 @@ public class PassiveSkillService {
     public int getStatBonus(Stat targetStat) {
         int totalBonus = 0;
         for (Node node : playerState.getSkillTree().getAllNodes()) {
-            if (node.getState() == NodeType.ACTIVE && node.getEffect() instanceof StatBonusSkill statSkill) {
-                if (statSkill.getTargetedStat() == targetStat) {
-                    totalBonus += statSkill.getModifier() * node.getCurrentLevel();
-                }
+            if (node.getState() == NodeType.ACTIVE && node.getEffect() instanceof StatBonusSkill statSkill
+                    && statSkill.getTargetedStat() == targetStat) {
+                totalBonus += statSkill.getModifier() * node.getCurrentLevel();
             }
         }
 

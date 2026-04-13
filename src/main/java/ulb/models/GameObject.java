@@ -1,7 +1,6 @@
 package ulb.models;
 
 import ulb.config.Config;
-import ulb.models.bugemon.Bugemon;
 
 import java.util.Objects;
 
