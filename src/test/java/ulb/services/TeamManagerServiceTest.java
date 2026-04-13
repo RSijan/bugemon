@@ -52,7 +52,6 @@ public class TeamManagerServiceTest {
         var newContent = Files.readString(path);
 
         Assert.assertNotEquals(initialContent, newContent);
-        System.out.println("Used " + path);
     }
 
     @Test
@@ -69,7 +68,6 @@ public class TeamManagerServiceTest {
         var newContent = Files.readString(path);
 
         Assert.assertNotEquals(initialContent, newContent);
-        System.out.println("Used " + path);
     }
 
     @Test
@@ -89,7 +87,6 @@ public class TeamManagerServiceTest {
         var newContent = Files.readString(path);
 
         Assert.assertNotEquals(initialContent, newContent);
-        System.out.println("Used " + path);
     }
 
     @Test
@@ -103,6 +100,5 @@ public class TeamManagerServiceTest {
         var newContent = Files.readString(path);
 
         Assert.assertEquals(initialContent, newContent);
-        System.out.println("Used " + path);
     }
 }
