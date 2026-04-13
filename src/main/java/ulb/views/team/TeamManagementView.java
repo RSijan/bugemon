@@ -315,6 +315,7 @@ public class TeamManagementView extends View implements Initializable {
 
     @Override
     public void initialize(final URL url, final ResourceBundle resourceBundle) {
+       // No initialization needed: the view is fully configured after FXML loading.
     }
 
     @Override

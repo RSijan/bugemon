@@ -7,7 +7,6 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.team.SavedTeam;
 import ulb.services.TeamManagerService;
-import ulb.utils.Log;
 import ulb.views.team.EditTeamView;
 
 import java.io.IOException;

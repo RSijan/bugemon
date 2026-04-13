@@ -42,47 +42,87 @@ public class CombatView extends View implements Initializable {
             "-fx-padding:4;-fx-cursor:hand;-fx-background-color:#e6f2ff;";
     // ── Player FXML nodes ──────────────────────────────────────────────────────
     @FXML
+    @SuppressWarnings("unused")
     private ImageView playerSprite;
     @FXML
+    @SuppressWarnings("unused")
     private Label playerNameLabel;
     @FXML
+    @SuppressWarnings("unused")
     private ImageView playerTypeIcon;
     @FXML
+    @SuppressWarnings("unused")
     private ProgressBar playerHpBar;
     @FXML
+    @SuppressWarnings("unused")
     private Label playerHpLabel;
     // ── Enemy FXML nodes ───────────────────────────────────────────────────────
     @FXML
+    @SuppressWarnings("unused")
     private ImageView enemySprite;
     @FXML
+    @SuppressWarnings("unused")
     private Label enemyNameLabel;
     @FXML
+    @SuppressWarnings("unused")
     private ImageView enemyTypeIcon;
     @FXML
+    @SuppressWarnings("unused")
     private ProgressBar enemyHpBar;
     @FXML
+    @SuppressWarnings("unused")
     private Label enemyHpLabel;
     // ── Menus & log ────────────────────────────────────────────────────────────
     @FXML
+    @SuppressWarnings("unused")
     private TextArea combatLogArea;
     @FXML
+    @SuppressWarnings("unused")
     private GridPane mainMenu;
     @FXML
+    @SuppressWarnings("unused")
     private GridPane attackMenu;
     @FXML
-    private Button btnAtk1, btnAtk2, btnAtk3;
+    @SuppressWarnings("unused")
+    private Button btnAtk1;
     @FXML
+    @SuppressWarnings("unused")
+    private Button btnAtk2;
+    @FXML
+    @SuppressWarnings("unused")
+    private Button btnAtk3;
+    @FXML
+    @SuppressWarnings("unused")
     private Label effectivenessLabel;
     @FXML
+    @SuppressWarnings("unused")
     private GridPane switchMenuPane;
     @FXML
-    private Button btnSwitch1, btnSwitch2, btnSwitch3,
-            btnSwitch4, btnSwitch5, btnSwitch6;
+    @SuppressWarnings("unused")
+    private Button btnSwitch1;
     @FXML
+    @SuppressWarnings("unused")
+    private Button btnSwitch2;
+    @FXML
+    @SuppressWarnings("unused")
+    private Button btnSwitch3;
+    @FXML
+    @SuppressWarnings("unused")
+    private Button btnSwitch4;
+    @FXML
+    @SuppressWarnings("unused")
+    private Button btnSwitch5;
+    @FXML
+    @SuppressWarnings("unused")
+    private Button btnSwitch6;
+    @FXML
+    @SuppressWarnings("unused")
     private VBox itemMenu;
     @FXML
+    @SuppressWarnings("unused")
     private VBox itemContainer;
     @FXML
+    @SuppressWarnings("unused")
     private Button useItemButton;
     // ── Internal state ───────────────────────────────────────────────────────────
     private Listener listener;
@@ -121,6 +161,7 @@ public class CombatView extends View implements Initializable {
      * Builds UI groups and button lists after FXML injection.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void initialize(URL url, ResourceBundle resourceBundle) {
         playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
                 playerSprite, playerTypeIcon);
@@ -456,6 +497,7 @@ public class CombatView extends View implements Initializable {
      * Opens the attack selection menu.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onAttackClicked() {
         if (isProcessingSteps)
             return;
@@ -472,6 +514,7 @@ public class CombatView extends View implements Initializable {
      * Opens the item bag menu.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onItemClicked() {
         if (isProcessingSteps)
             return;
@@ -487,6 +530,7 @@ public class CombatView extends View implements Initializable {
      * Uses the currently selected item on the active player Bugémon.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onUseItemClicked() {
         if (selectedItem == null)
             return;
@@ -499,6 +543,7 @@ public class CombatView extends View implements Initializable {
      * Opens the Bugémon switch menu.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onSwitchBugemonClicked() {
         if (isProcessingSteps && !listener.isForcedSwitch())
             return;
@@ -539,6 +584,7 @@ public class CombatView extends View implements Initializable {
      * Ends the combat immediately (flee).
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onFleeClicked() {
         if (isProcessingSteps)
             return;
@@ -549,8 +595,9 @@ public class CombatView extends View implements Initializable {
      * Executes the attack bound to the clicked button.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onAttackButtonClicked(ActionEvent event) {
-        int index = attackButtons.indexOf((Button) event.getSource());
+        int index = attackButtons.indexOf(event.getSource());
         List<Attack> attacks = listener.getPlayerAttacks();
         if (index < 0 || index >= attacks.size())
             return;
@@ -563,6 +610,7 @@ public class CombatView extends View implements Initializable {
      * Returns to the main combat menu.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onBackClicked() {
         showMainMenu();
     }
@@ -571,8 +619,9 @@ public class CombatView extends View implements Initializable {
      * Switches the active Bugémon to the one bound to the clicked button.
      */
     @FXML
+    @SuppressWarnings("unused")
     public void onSwitchButtonClicked(ActionEvent event) {
-        int index = switchButtons.indexOf((Button) event.getSource());
+        int index = switchButtons.indexOf(event.getSource());
         List<Bugemon> team = listener.getPlayerTeamBugemon();
         if (index < 0 || index >= team.size()) return;
         Bugemon active = listener.getActivePlayerBugemon();

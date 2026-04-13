@@ -3,6 +3,8 @@ package ulb.models.effect;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 
+import java.util.Objects;
+
 /**
  * Represents the effect of an attack or an GameObject, which can target either the user, the enemy, or  the allyTeam (only for attack). The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long.
  */
@@ -106,6 +108,15 @@ public class Effect {
                 && value == other.value
                 && modifier == other.modifier
                 && duration == other.duration;
+    }
+
+    /**
+     * Returns a hash code value for this Effect based on all its fields.
+     * Consistent with {@link #equals(Object)} to maintain the equals-hashCode contract.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(effectType, targetType, stat, value, modifier, duration);
     }
     /**
      * @return the effect type
