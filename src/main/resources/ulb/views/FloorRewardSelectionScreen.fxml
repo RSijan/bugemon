@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
-
 <AnchorPane prefHeight="400.0" prefWidth="600.0" stylesheets="/ulb/stylesheets/app.css"
             xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
 
@@ -44,7 +43,7 @@
                            preserveRatio="true"/>
                 <Label fx:id="reward1Name" styleClass="centeredLabel" wrapText="true"/>
                 <Label fx:id="reward1Desc" styleClass="centeredLabel" wrapText="true"/>
-                <Button text="Choisir" onMouseClicked="#reward1Choosen"/>
+                <Button text="Choisir" onMouseClicked="#reward1Chosen"/>
                 <padding>
                     <Insets left="8" right="8" bottom="8"/>
                 </padding>
@@ -56,7 +55,7 @@
                            preserveRatio="true"/>
                 <Label fx:id="reward2Name" styleClass="centeredLabel" wrapText="true"/>
                 <Label fx:id="reward2Desc" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
-                <Button text="Choisir" onMouseClicked="#reward2Choosen"/>
+                <Button text="Choisir" onMouseClicked="#reward2Chosen"/>
                 <padding>
                     <Insets left="8" right="8" bottom="8"/>
                 </padding>
@@ -67,7 +66,7 @@
                            preserveRatio="true"/>
                 <Label fx:id="reward3Name" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
                 <Label fx:id="reward3Desc" alignment="CENTER" styleClass="centeredLabel" wrapText="true"/>
-                <Button text="Choisir" onMouseClicked="#reward3Choosen"/>
+                <Button text="Choisir" onMouseClicked="#reward3Chosen"/>
                 <padding>
                     <Insets left="8" right="8" bottom="8"/>
                 </padding>

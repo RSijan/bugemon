@@ -1,0 +1,140 @@
+package ulb.repositories;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Singleton;
+import ulb.models.effect.Effect;
+import ulb.models.effect.EffectSource;
+import ulb.models.gameobject.GameObject;
+import ulb.utils.Log;
+
+import java.io.IOException;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Repository class responsible for loading and managing item data and starting inventories.
+ * <p>
+ * This class serves as the data access layer for {@link GameObject} entities, parsing JSON
+ * configuration files to populate the game's item registry. It handles complex
+ * deserialization logic, including the translation of localized French strings into
+ * internal enums for effect types, targets, and statistics. Additionally, it provides
+ * functionality to resolve and construct the initial player inventory by linking
+ * raw item IDs to their fully instantiated object counterparts.
+ * </p>
+ */
+@Singleton
+public class GameObjectRepository {
+    private static final  Log LOG = new Log(GameObjectRepository.class);
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final EffectRepository effectRepository = new EffectRepository();
+
+    /**
+     * Reads all game objects from the provided JSON resource.
+     *
+     * @param filePath URL pointing to the objects JSON file
+     * @return map keyed by object id containing parsed game objects
+     */
+    public Map<String, GameObject> findAll(URL filePath) {
+
+        final Map<String, GameObject> objects = new HashMap<>();
+
+        try {
+            final JsonNode root = mapper.readTree(filePath.openStream());
+            final JsonNode objetsNode = root.get("objets");
+
+            for (JsonNode node : objetsNode) {
+                GameObject gameObject = parseGameObject(node);
+                objects.put(node.get("id").asText(), gameObject);
+            }
+
+        } catch (IOException e) {
+            LOG.error("Unable to parse game objects from " + filePath, e);
+        }
+
+        return objects;
+    }
+
+    /**
+     * Reads the starting inventory from JSON using a preloaded object registry.
+     *
+     * @param filePath   URL pointing to the inventory JSON file
+     * @param allObjects map of all known game objects keyed by id
+     * @return inventory map containing object quantities
+     */
+    public Map<GameObject, Integer> findStartingInventory(URL filePath, Map<String, GameObject> allObjects) {
+
+        final Map<GameObject, Integer> inventory = new HashMap<>();
+
+        try {
+            final JsonNode root = mapper.readTree(filePath.openStream());
+            final JsonNode inventoryNode = root.get("inventaire_depart");
+
+            if (inventoryNode != null && inventoryNode.isObject()) {
+                for (Map.Entry<String, JsonNode> entry : inventoryNode.properties()) {
+                    addInventoryEntry(entry, allObjects, inventory);
+                }
+            }
+
+        } catch (IOException e) {
+            LOG.error("Impossible de parser l'inventaire : " + filePath, e);
+        }
+
+        return inventory;
+    }
+
+    /**
+     * Reads the starting inventory from JSON and resolves objects from the same file.
+     *
+     * @param filePath URL pointing to a JSON file containing both objects and starting inventory
+     * @return inventory map containing object quantities
+     */
+    public Map<GameObject, Integer> findStartingInventory(URL filePath) {
+        return findStartingInventory(filePath, findAll(filePath));
+    }
+
+    /**
+     * Parses a single JSON node into a {@link GameObject}.
+     *
+     * @param node the JSON node representing a game object
+     * @return a new {@code GameObject} instance with initialized properties and effects
+     * @throws IllegalArgumentException if the node is missing a required effect definition
+     */
+    private GameObject parseGameObject(JsonNode node) {
+        final String id = node.get("id").asText();
+        final String name = node.get("nom").asText();
+        final String description = node.get("description").asText();
+        final String category = node.get("categorie").asText();
+
+        JsonNode effectNode = node.get("effet");
+        if (effectNode == null) {
+            throw new IllegalArgumentException("Objet sans effet: " + id);
+        }
+
+        final Effect effect = effectRepository.parseEffect(effectNode, EffectSource.ITEM);
+        return new GameObject(id, name, description, category, effect);
+    }
+
+
+    /**
+     * Resolves a single inventory entry and adds it to the inventory map.
+     *
+     * @param entry      the JSON property entry consisting of an object ID and its quantity
+     * @param allObjects the registry of all known game objects to resolve the ID against
+     * @param inventory  the target map where the resolved object and quantity will be stored
+     */
+    private void addInventoryEntry(final Map.Entry<String, JsonNode> entry,
+                                   final Map<String, GameObject> allObjects,
+                                   final Map<GameObject, Integer> inventory) {
+        final String gameObjectId = entry.getKey();
+        final int quantity = entry.getValue().asInt();
+
+        final GameObject gameObject = allObjects.get(gameObjectId);
+        if (gameObject != null) {
+            inventory.put(gameObject, quantity);
+        } else {
+            LOG.warn("Objet inconnu dans inventaire_depart : " + gameObjectId);
+        }
+    }
+}

@@ -1,104 +1,136 @@
 package ulb.models.team;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-import ulb.config.Config;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.Type;
-import ulb.models.parsers.BugemonParser;
-
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.Scanner;
+import ulb.repositories.AttackRepository;
+import ulb.repositories.BugemonRepository;
+import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.PlayerBugedexService;
+import ulb.services.AttackService;
+import ulb.services.BugedexService;
+import ulb.services.BugemonService;
 import ulb.utils.Log;
 
+import java.util.Collections;
+import java.util.List;
 
+/**
+ * Model class responsible for managing the selection and composition of a player's team.
+ * <p>
+ * This class serves as a draft manager for the "Bugedex," allowing players to pick
+ * from a list of available Bugémons to build their current {@link Team}. It enforces
+ * selection rules, such as ensuring only existing Bugémons from the repository are
+ * added, and provides a clean state management through its reset functionality to
+ * ensure team health and composition are handled correctly between game sessions.
+ * </p>
+ */
+@Singleton
 public class BugemonSelector {
+    private static final Log LOG = new Log(BugemonSelector.class);
+    private final BugedexService bugedexService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
 
     public BugemonSelector() {
-        currentTeam = new Team(""); //TODO
-        availableBugemons = extractAllBugemons(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this(new BugedexService(
+            new BugemonService(new BugemonRepository(new AttackRepository())),
+            new PlayerBugedexService(new PlayerBugedexRepository()),
+            new AttackService(new AttackRepository())
+        ));
+    }
+
+    @Inject
+    public BugemonSelector(final BugedexService bugedexService) {
+        this.bugedexService = bugedexService;
         this.currentTeam = new Team("");
-        this.availableBugemons = BugemonParser.extractBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
-    public static List<Bugemon> extractAllBugemons() {
-        List<Bugemon> bugedex = new ArrayList<>();
-
-        try {
-            InputStream is = BugemonSelector.class.getClassLoader().getResourceAsStream("ulb/assets/json/bugemons.json");
-
-            if (is == null) {
-                throw new Exception("File not found in resources");
-            }
-
-            String content;
-            try (Scanner scanner = new Scanner(is, StandardCharsets.UTF_8.name())) {
-                content = scanner.useDelimiter("\\A").next();
-            }
-
-            JSONObject root = new JSONObject(content);
-            JSONArray jsonArray = root.getJSONArray("bugemons");
-
-            for (int i = 0; i < jsonArray.length(); i++) {
-                JSONObject obj = jsonArray.getJSONObject(i);
-                JSONObject stats = obj.getJSONObject("stats");
-
-                String spriteName = obj.getString("sprite");
-                String fullPath = Config.BUGEMON_SPRITES_PATH + spriteName;
-
-                // TEST
-                String nom = obj.getString("nom");
-                int pv = stats.getInt("pv");
-                int attaque = stats.getInt("attaque");
-                int defense = stats.getInt("defense");
-                int initiative = stats.getInt("initiative");
-                Type type = Type.valueOf(obj.getString("type").toUpperCase());
-                Bugemon b1 = new Bugemon(nom, pv, attaque, defense, initiative, type, fullPath);
-                bugedex.add(b1);
-            }
-        } catch (Exception e) {
-            Log.error("Error while reading file", e);
-        }
-        return bugedex;
-    }
-
-    public boolean selectBugemon(Bugemon b) {
+    /**
+     * Selects a Bugémon to add to the current team.
+     * Checks if the Bugémon is available before adding it.
+     *
+     * @param b the Bugémon to select
+     * @return true if the Bugémon was successfully added, false otherwise
+     */
+    public boolean selectBugemon(final Bugemon b) {
         if (!availableBugemons.contains(b)) {
-            Log.warn("The selected bugemon is not available");
+            LOG.warn("The selected bugemon is not available");
             return false;
         }
-
         return currentTeam.addBugemon(b);
     }
 
-    public boolean unselectBugemon(Bugemon b) {
+    /**
+     * Unselects a Bugémon by removing it from the current team.
+     *
+     * @param b the Bugémon to unselect
+     * @return true if the Bugémon was successfully removed, false otherwise
+     */
+    public boolean unselectBugemon(final Bugemon b) {
         return currentTeam.removeBugemon(b);
     }
 
-    void selectRandomBugemon() {
-        int availableBugemonsSize = availableBugemons.size();
-
-        Random random = new Random();
-        int randomBugemonIndex = random.nextInt(availableBugemonsSize);
-        Bugemon randomBugemon = availableBugemons.get(randomBugemonIndex);
-
-        selectBugemon(randomBugemon);
-    }
-
+    /**
+     * Resets the selector by restoring the team's HP, creating a new empty team, and reloading available Bugémons.
+     */
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
-        this.availableBugemons = BugemonParser.extractBugedex();
-
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
-    public List<Bugemon> getAvailableBugemons() { return availableBugemons; }
-    public Team          getCurrentTeam()       { return currentTeam; }
-    public boolean       isSelected(Bugemon b)  { return currentTeam.teamContains(b); }
+    /**
+     * Retrieves the list of available Bugémons that can be selected.
+     *
+     * @return the list of available Bugémons
+     */
+    public List<Bugemon> getAvailableBugemons() {
+        return availableBugemons;
+    }
+
+    /**
+     * Retrieves the current team being built.
+     *
+     * @return the current team
+     */
+    public Team getCurrentTeam() {
+        return currentTeam;
+    }
+
+    /**
+     * Retrieves an unmodifiable list of the current team members.
+     *
+     * @return the list of current team members
+     */
+    public List<Bugemon> getCurrentTeamMembers(){
+        return Collections.unmodifiableList(this.currentTeam.getMembers());}
+
+    /**
+     * Checks if a Bugémon is currently selected in the team.
+     *
+     * @param b the Bugémon to check
+     * @return true if the Bugémon is selected, false otherwise
+     */
+    public boolean isSelected(final Bugemon b) {
+        return currentTeam.teamContains(b);
+    }
+
+    /**
+     * Clears the selection and selects the bugemon listed in the {@link SavedTeam}
+     * @param savedTeam team whose bugemon will be selected
+     */
+    public void setFromSavedTeam(SavedTeam savedTeam) {
+        List<Bugemon> bugemonsToRemove = new java.util.ArrayList<>(currentTeam.getMembers());
+        bugemonsToRemove.forEach(this::unselectBugemon);
+
+        savedTeam.bugemonIds().forEach(savedId ->
+            availableBugemons.stream()
+                    .filter(b -> b.getId().equals(savedId))
+                    .findFirst()
+                    .ifPresent(this::selectBugemon));
+    }
+
+
 }

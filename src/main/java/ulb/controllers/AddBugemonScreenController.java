@@ -2,39 +2,52 @@ package ulb.controllers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import ulb.config.Config;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.parsers.AttackParser;
+import ulb.models.bugemon.BugemonCreationRequest;
+import ulb.services.AttackService;
+import ulb.services.BugemonService;
+import ulb.services.PlayerBugedexService;
 import ulb.views.AddBugemonScreenView;
-import ulb.models.team.BugemonSelector;
-
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-
-import static ulb.config.Config.ATTACKS_JSON_PATH;
-import static ulb.models.parsers.BugemonParser.saveBugemon;
-
+/**
+ * Controller responsible for the Bugémon creation interface.
+ * <p>
+ * This class facilitates the creation of custom Bugémons by providing a
+ * bridge between the creation form ({@link AddBugemonScreenView}) and the
+ * underlying persistence layer ({@link BugemonService}). It handles complex
+ * input validation for names, statistics, types, and movesets to ensure that
+ * only valid entities are saved to the game configuration.
+ * </p>
+ */
 @Singleton
-public class AddBugemonScreenController extends Controller<AddBugemonScreenView> {
+public class AddBugemonScreenController extends Controller<AddBugemonScreenView> implements AddBugemonScreenView.Listener {
 
-    private final BugemonSelector bugemonSelector;
+    private final AttackService attackService;
+    private final BugemonService bugemonService;
+    private final PlayerBugedexService playerBugedexService;
 
     /**
      * Constructor: initializes the controller with dependencies and view.
-     * @param metaController  main controller handling navigation
-     * @param bugemonSelector provides access to existing Bugemons
+     *
+     * @param metaController main controller handling navigation
+     * @param attackService  service used to fetch available attacks
+     * @param bugemonService service used for bugemon validation and persistence
+     * @param playerBugedexService service for managing player bugedex unlocks
      * @throws IOException if the view cannot be loaded
      */
     @Inject
-    public AddBugemonScreenController(IMetaController metaController, BugemonSelector bugemonSelector) throws IOException {
+    public AddBugemonScreenController(final IMetaController metaController, final AttackService attackService, final BugemonService bugemonService, final PlayerBugedexService playerBugedexService) throws IOException {
         super(metaController, new AddBugemonScreenView());
-        this.view.setController(this);
-        this.bugemonSelector = bugemonSelector;
-
+        this.attackService = attackService;
+        this.bugemonService = bugemonService;
+        this.playerBugedexService = playerBugedexService;
+        this.view.setListener(this);
     }
 
     /**
@@ -46,55 +59,42 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     }
 
     /**
-     * Retrieves all available attacks from the JSON file.
-     * @return list of Attack objects
-     */
-    public List<Attack> getAllAttacks() {
-        URL url = getClass().getResource(ATTACKS_JSON_PATH);
-        return new ArrayList<>(AttackParser.parseAttacks(url));
-    }
-
-    /**
-     * Called after the view is shown.
-     * Populates attack ComboBoxes.
-     */
-    @Override
-    public void afterShow() {
-        view.setAttacks(this.getAllAttacks());
-    }
-
-    /**
      * Creates a new Bugemon after validating all inputs.
-     * @param name Bugemon name
-     * @param type Bugemon type
-     * @param hp health points
-     * @param attack attack stat
-     * @param defence defense stat
+     * <p>
+     * If the created Bugemon is marked as a starter, it will be immediately
+     * unlocked in the player's Bugedex so it appears in team selection without
+     * requiring an application restart.
+     * </p>
+     *
+     * @param name       Bugemon name
+     * @param type       Bugemon type
+     * @param hp         health points
+     * @param attack     attack stat
+     * @param defence    defense stat
      * @param initiative initiative stat
-     * @param attacks list of selected attacks
+     * @param attacks    list of selected attacks
      * @param spritePath path to sprite image
-     * @param isStarter whether the Bugemon is a starter
+     * @param isStarter  whether the Bugemon is a starter
      */
-    public void createBugemon(
-            String name,
-            Type type,
-            int hp,
-            int attack,
-            int defence,
-            int initiative,
-            List<Attack> attacks,
-            String spritePath,
-            boolean isStarter
-    ) {
-        // Checking of inputs
-        if (!isvalidateName(name)) return;
-        if (!isvalidateType(type)) return;
-        if (!isvalidateStats(hp, attack, defence, initiative)) return;
-        if (!validateAttacks(attacks)) return;
-        if (!isvalidateSprite(spritePath)) return;
-
+    public void createBugemon(final BugemonCreationRequest request) {
+        if (!isvalidateName(request.name()))
+            return;
+        if (!isvalidateType(request.type()))
+            return;
+        if (!isvalidateStats(request.hp(), request.attack(), request.defense(), request.initiative()))
+            return;
+        if (!validateAttacks(request.attacks()))
+            return;
+        if (!isvalidateSprite(request.spritePath()))
+            return;
         try {
-            saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
+            bugemonService.saveBugemon(request);
+            
+            // If it's a starter, unlock it immediately so it appears in team selection
+            if (request.starter()) {
+                bugemonService.findMasterEntryByName(request.name()).ifPresent(playerBugedexService::unlockBugemon);
+            }
+            
             view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {
@@ -103,11 +103,22 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     }
 
     /**
+     * Checks if a Bugemon with the given name already exists.
+     *
+     * @param name Bugemon name
+     * @return true if it exists, false otherwise
+     */
+    public boolean bugemonExists(final String name) {
+        return bugemonService.existsByName(name);
+    }
+
+    /**
      * Validates the Bugemon name.
+     *
      * @param name input name
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateName(String name) {
+    private boolean isvalidateName(final String name) {
         if (name == null || name.isBlank()) {
             view.showError("Le nom est vide");
             return false;
@@ -125,10 +136,11 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates the Bugemon type.
+     *
      * @param type selected type
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateType(Type type) {
+    private boolean isvalidateType(final Type type) {
         if (type == null) {
             view.showError("Le type est vide");
             return false;
@@ -138,13 +150,14 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates Bugemon stats.
-     * @param hp health points
-     * @param attack attack stat
-     * @param defence defense stat
+     *
+     * @param hp         health points
+     * @param attack     attack stat
+     * @param defence    defense stat
      * @param initiative initiative stat
      * @return true if all stats are > 0, false otherwise
      */
-    private boolean isvalidateStats(int hp, int attack, int defence, int initiative) {
+    private boolean isvalidateStats(final int hp, final int attack, final int defence, final int initiative) {
         if (hp <= 0 || attack <= 0 || defence <= 0 || initiative <= 0) {
             view.showError("Les stats doivent être des entiers supérieurs à 0");
             return false;
@@ -154,10 +167,11 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates selected attacks.
+     *
      * @param attacks list of attacks
      * @return true if at least one attack is selected
      */
-    private boolean validateAttacks(List<Attack> attacks) {
+    private boolean validateAttacks(final List<Attack> attacks) {
         if (attacks == null || attacks.isEmpty()) {
             view.showError("Choisis au moins une attaque");
             return false;
@@ -167,10 +181,11 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
 
     /**
      * Validates the sprite path.
+     *
      * @param spritePath path to sprite
      * @return true if valid, false otherwise
      */
-    private boolean isvalidateSprite(String spritePath) {
+    private boolean isvalidateSprite(final String spritePath) {
         if (spritePath == null || spritePath.isBlank() || spritePath.equals("Sprite")) {
             view.showError("Le sprite est vide");
             return false;
@@ -179,19 +194,21 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     }
 
     /**
-     * Checks if a Bugemon with the given name already exists.
-     * @param name Bugemon name
-     * @return true if it exists, false otherwise
+     * Called after the view is shown.
+     * Populates attack ComboBoxes.
      */
-    public boolean bugemonExists(String name) {
-        String cleanName = name.trim();
-
-        return bugemonSelector.getAvailableBugemons()
-                .stream()
-                .anyMatch(b -> b.getName().trim().equalsIgnoreCase(cleanName));
+    @Override
+    public void afterShow() {
+        view.setAttacks(this.getAllAttacks());
     }
 
-
+    /**
+     * Retrieves all available attacks from the JSON file.
+     *
+     * @return list of Attack objects
+     */
+    public List<Attack> getAllAttacks() {
+        final URL url = getClass().getResource(Config.ATTACKS_JSON_PATH);
+        return new ArrayList<>(attackService.getAllAttacks(url));
+    }
 }
-
-

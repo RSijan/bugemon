@@ -1,0 +1,26 @@
+package ulb.models.skills;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import ulb.models.effect.EffectType;
+
+public class BonusObjectSkill extends Skill {
+    private final int quantity;
+    private final EffectType effectType;
+
+
+    @JsonCreator
+    public BonusObjectSkill(@JsonProperty("quantite") int quantity, @JsonProperty("categorie") EffectType category) {
+        super(SkillType.BONUS_OBJECT);
+        this.quantity = quantity;
+        this.effectType = category;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public EffectType getEffectType() {
+        return effectType;
+    }
+}

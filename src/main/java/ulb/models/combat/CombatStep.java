@@ -3,8 +3,11 @@ package ulb.models.combat;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 
-/** Represents one loggable step/event in combat resolution. */
+/**
+ * Represents one loggable step/event in combat resolution.
+ */
 public class CombatStep {
+
     private final StepType stepType;
     private final String message;
     private final Bugemon bugemonAttacker;
@@ -14,13 +17,13 @@ public class CombatStep {
     /**
      * Creates a combat step with optional actor, target, and attack context.
      *
-     * @param stepType type of combat event
-     * @param message text shown to the player
+     * @param stepType        type of combat event
+     * @param message         text shown to the player
      * @param bugemonAttacker attacking Bugemon, if any
-     * @param bugemonTarget target Bugemon, if any
-     * @param attack attack used for this step, if any
+     * @param bugemonTarget   target Bugemon, if any
+     * @param attack          attack used for this step, if any
      */
-    public CombatStep(StepType stepType, String message, Bugemon bugemonAttacker, Bugemon bugemonTarget, Attack attack){
+    public CombatStep(StepType stepType, String message, Bugemon bugemonAttacker, Bugemon bugemonTarget, Attack attack) {
         this.stepType = stepType;
         this.message = message;
         this.bugemonAttacker = bugemonAttacker;
@@ -69,7 +72,7 @@ public class CombatStep {
      *
      * @return attack, or {@code null} if not applicable
      */
-    public Attack getAttack(){
+    public Attack getAttack() {
         return attack;
     }
 }

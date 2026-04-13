@@ -3,14 +3,25 @@ package ulb.controllers;
 import com.google.inject.ImplementedBy;
 import ulb.models.team.Team;
 import ulb.models.tower.Room;
-
+/**
+ * Interface defining the high-level navigation and state management for the entire application.
+ * <p>
+ * The MetaController serves as the central hub for the "Mediator" pattern, coordinating
+ * transitions between different game states (such as combat, exploration, and menus).
+ * It abstracts the logic for scene switching and global game flow, allowing individual
+ * controllers to request transitions without being tightly coupled to one another.
+ * </p>
+ */
 @ImplementedBy(MetaController.class)
 public interface IMetaController {
+
     void switchScene(Scenes scene);
 
-    void nextStep() throws Exception;
+    void nextStep();
 
     void startNewGame();
+
+    void editTeams();
 
     void addBugemon();
 
@@ -20,13 +31,13 @@ public interface IMetaController {
 
     void selectTeam();
 
-    void startCombat(Team playerTeam, Team enemyTeam) throws Exception;
+    void openTeamManagement();
+
+    void startCombat(Team playerTeam, Team enemyTeam);
 
     void resetCombatEngine();
 
-    void onCombatFinished(boolean playerWon) throws Exception;
-
-    boolean playerWonLastCombat();
+    void onCombatFinished(boolean playerWon);
 
     void playerWonGame();
 
@@ -36,5 +47,9 @@ public interface IMetaController {
 
     int getFloorNumber();
 
+    void accessSkillTree();
+
     Room getRoom();
+
+
 }

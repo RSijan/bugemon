@@ -3,96 +3,129 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
-import ulb.models.Inventory;
-import ulb.models.floorgenerator.Coordinates;
+import ulb.models.gameobject.GameObject;
+import ulb.models.gameobject.Inventory;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
-import ulb.models.parsers.GameObjectParser;
+import ulb.services.GameObjectService;
+import ulb.services.SkillTreeService;
+import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Singleton class that maintains the current state of the player.
+ * <p>
+ * This class tracks the player's world coordinates, their inventory,
+ * and their Bugemon team across different screens and floors.
+ * </p>
+ */
 @Singleton
 public class PlayerState {
+    private static final Log LOG = new Log(PlayerState.class);
+    private final GameObjectService gameObjectService;
     private Coordinates position;
     private Inventory inventory;
     private Team playerTeam;
+    private final SkillTree skillTree;
+    private int skillPoints;
+    private List<GameObject> bonusItemsChoices = new ArrayList<>();
 
     @Inject
-    public PlayerState() {
-        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+    public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
+        this.gameObjectService = gameObjectService;
+        inventory  = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
-        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position   = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+
+        this.skillTree = new SkillTree(skillTreeService.getAllNodes());
+        this.skillPoints = 0;
     }
 
     public void resetPosition() {
         position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
     }
 
+    /**
+     * Moves the player a relative amount
+     *
+     * @param dx how many tiles the player should move to the right
+     * @param dy how many tiles the player should move down
+     */
+    public void move(int dx, int dy) {
+        LOG.log("Player moved to : (" + dx + ", " + dy + ")");
+        move(new Coordinates(dx, dy));
+    }
+
+    /**
+     * Moves the player a relative amount
+     *
+     * @param delta motion vector
+     */
+    public void move(Coordinates delta) {
+        LOG.log("Player moved to : (" + delta.getX() + ", " + delta.getY() + ")");
+        position = position.add(delta);
+    }
+
+    public void resetStartingInventory() {
+        inventory = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
+        for (GameObject item : bonusItemsChoices) {
+            this.inventory.addGameObject(item);
+        }
+    }
+
+    public void earnSKillPoint() {
+        this.skillPoints++;
+    }
+
+    public Stream<Bugemon> streamBugemon(){
+        return this.playerTeam.stream();
+    }
+
     public int getX() {
-        return position.x;
+        return position.getX();
     }
 
     public int getY() {
-        return position.y;
+        return position.getY();
     }
 
     public Coordinates getPosition() {
         return position;
     }
 
-    /**
-     * Moves the player a relative amount
-     * @param dx how many tiles the player should move to the right
-     * @param dy how many tiles the player should move down
-     */
-    public void move(int dx, int dy) {
-        Log.log("Player moved to : (" + dx + ", " + dy + ")");
-        move(new Coordinates(dx, dy));
-    }
-
-    /**
-     * Moves the player a relative amount
-     * @param delta motion vector
-     */
-    public void move(Coordinates delta) {
-        Log.log("Player moved to : (" + delta.x + ", " + delta.y + ")");
-        position = position.add(delta);
-    }
-
-    /**
-     * Moves the player to the set coordinates
-     * @param target where to move the player
-     */
-    public void goTo(Coordinates target) {
-        position = target;
-    }
-
-    public void resetStartingInventory() {
-        inventory = new Inventory(GameObjectParser.parseStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
-    }
-
-    public void resetPlayerTeam() {
-        playerTeam = new Team("");
-        playerTeam.reset();
-        Log.log("Team reset");
-    }
-
     public Team getPlayerTeam() {
         return playerTeam;
+    }
+
+    public void setPlayerTeam(Team team) {
+        this.playerTeam = team;
     }
 
     public Inventory getInventory() {
         return inventory;
     }
 
-    public Team getTeam() {
-        return playerTeam;
-    }
-
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
     }
 
-    public void setPlayerTeam(Team team) {
-        this.playerTeam = team;
+    public SkillTree getSkillTree() {
+        return skillTree;
+    }
+
+    public int getSkillPoints() { return skillPoints; }
+
+    public void setBonusItemsChoices(List<GameObject> choices) {
+        this.bonusItemsChoices = choices;
+    }
+
+    public List<Bugemon> getPlayerTeamMembers(){
+        return this.playerTeam.getMembers();
     }
 }
