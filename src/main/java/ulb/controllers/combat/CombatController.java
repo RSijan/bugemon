@@ -28,7 +28,7 @@ import java.util.Map;
  */
 @Singleton
 public class CombatController extends Controller<CombatView> implements CombatView.Listener {
-    private final static Log LOG = new Log(CombatController.class);
+    private static final Log LOG = new Log(CombatController.class);
     private final PlayerState playerState;
     private CombatEngine controlledCombatEngine;
     private Team playerTeam;

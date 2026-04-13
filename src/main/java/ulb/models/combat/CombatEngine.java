@@ -237,7 +237,6 @@ public class CombatEngine {
 
     }
 
-    //todo comment
     private void processStartTurnEffects() {
         for (ActiveEffect effect : activeEffects) {
             effect.tick(); // décrémente MAIS NE SUPPRIME PAS
@@ -365,7 +364,6 @@ public class CombatEngine {
 
     }
 
-    //todo clean ce log (utiliser pour debug)
     private void logEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
 
         if (attack.getEffect() == null) return;
@@ -448,7 +446,7 @@ public class CombatEngine {
 
         switch (effect.getEffectType()) {
 
-            case HEAL -> {
+            case HEAL ->
                 addCombatStep(
                         StepType.INFO,
                         target.getName() + " récupère " + effect.getValue() + " PV",
@@ -456,7 +454,6 @@ public class CombatEngine {
                         target,
                         null
                 );
-            }
 
             case STAT_MODIFIER -> {
                 String statName = effect.getStat().name().toLowerCase();
@@ -485,7 +482,7 @@ public class CombatEngine {
                 );
             }
 
-            default -> {
+            default ->
                 addCombatStep(
                         StepType.INFO,
                         "Effet inconnu appliqué",
@@ -493,7 +490,6 @@ public class CombatEngine {
                         target,
                         null
                 );
-            }
         }
     }
 

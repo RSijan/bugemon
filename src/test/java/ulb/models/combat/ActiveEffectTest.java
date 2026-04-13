@@ -6,12 +6,17 @@ import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.Stat;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 
 public class ActiveEffectTest {
 
+    private Bugemon createBugemon() {
+        return new Bugemon(new BugemonData("Test", "Test", 100, 50, 20, 10, Type.FLORA, "a.png"));
+    }
+
     @Test
     public void testEffectNotExpiredInitially() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         ActiveEffect effect = new ActiveEffect(
                 Stat.ATTACK,
@@ -25,7 +30,7 @@ public class ActiveEffectTest {
 
     @Test
     public void testEffectExpiresAfterOneTick() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         ActiveEffect effect = new ActiveEffect(
                 Stat.ATTACK,
@@ -41,7 +46,7 @@ public class ActiveEffectTest {
 
     @Test
     public void testRemoveEffectRestoresStat() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         int baseAttack = bugemon.getAttack();
 
@@ -62,7 +67,7 @@ public class ActiveEffectTest {
 
     @Test
     public void testNegativeModifierRestoredCorrectly() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         int baseDefense = bugemon.getDefense();
 
@@ -83,7 +88,7 @@ public class ActiveEffectTest {
 
     @Test
     public void testTickDoesNotChangeStatDirectly() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         int attackBefore = bugemon.getAttack();
 
@@ -100,7 +105,7 @@ public class ActiveEffectTest {
     }
     @Test
     public void testPermanentEffectNeverExpires() {
-        Bugemon bugemon = new Bugemon("Test","Test", 100, 50, 20, 10, Type.FLORA, "a.png");
+        Bugemon bugemon = createBugemon();
 
         ActiveEffect effect = new ActiveEffect(
                 Stat.ATTACK,

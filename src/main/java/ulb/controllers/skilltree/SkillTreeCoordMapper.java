@@ -18,10 +18,10 @@ public final class SkillTreeCoordMapper {
         int localMinY = Integer.MAX_VALUE;
 
         for (Coordinates c : modelCoords) {
-            localMinX = Math.min(localMinX, c.x);
-            localMinY = Math.min(localMinY, c.y);
-            maxX = Math.max(maxX, c.x);
-            maxY = Math.max(maxY, c.y);
+            localMinX = Math.min(localMinX, c.getX());
+            localMinY = Math.min(localMinY, c.getY());
+            maxX = Math.max(maxX, c.getX());
+            maxY = Math.max(maxY, c.getY());
         }
 
         this.minX = localMinX;
@@ -35,12 +35,12 @@ public final class SkillTreeCoordMapper {
 
     // model -> view (always non-negative)
     public Coordinates toView(Coordinates model) {
-        return new Coordinates(model.x - minX, model.y - minY);
+        return new Coordinates(model.getX() - minX, model.getY() - minY);
     }
 
     // view -> model
     public Coordinates toModel(Coordinates view) {
-        return new Coordinates(view.x + minX, view.y + minY);
+        return new Coordinates(view.getX() + minX, view.getY() + minY);
     }
 }
 

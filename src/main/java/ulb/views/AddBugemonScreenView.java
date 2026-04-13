@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.stage.FileChooser;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
+import ulb.models.bugemon.BugemonCreationRequest;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -81,9 +82,7 @@ public class AddBugemonScreenView extends View implements Initializable {
         super(Config.ADD_BUGEMON_FXML_PATH);
         this.listener = null;
         this.backButton.setOnAction((e -> this.listener.showTitleScreen()));
-        this.saveBugemonButton.setOnAction((e -> {
-            this.handleSave();
-        }));
+        this.saveBugemonButton.setOnAction((e -> this.handleSave()));
     }
 
     /**
@@ -165,15 +164,11 @@ public class AddBugemonScreenView extends View implements Initializable {
      * @return true if duplicate found, false otherwise
      */
     private boolean isDuplicate(Attack selected, ComboBox<Attack> source) {
-        if (selected == null)
-            return false;
-        if (source != attack1ComboBox && selected.equals(attack1ComboBox.getValue()))
-            return true;
-        if (source != attack2ComboBox && selected.equals(attack2ComboBox.getValue()))
-            return true;
-        if (source != attack3ComboBox && selected.equals(attack3ComboBox.getValue()))
-            return true;
-        return false;
+        return selected != null && (
+                (source != attack1ComboBox && selected.equals(attack1ComboBox.getValue())) ||
+                (source != attack2ComboBox && selected.equals(attack2ComboBox.getValue())) ||
+                (source != attack3ComboBox && selected.equals(attack3ComboBox.getValue()))
+        );
     }
 
     /**
@@ -220,10 +215,22 @@ public class AddBugemonScreenView extends View implements Initializable {
             int attack = Integer.parseInt(attackField.getText());
             int defense = Integer.parseInt(defenceField.getText());
             int initiative = Integer.parseInt(initiativeField.getText());
-            List<Attack> attacks = Arrays.asList((Attack) attack1ComboBox.getValue(), (Attack) attack2ComboBox.getValue(), (Attack) attack3ComboBox.getValue()).stream().filter(Objects::nonNull).toList();
-            String sprite = spriteField.getText();
+            List<Attack> attacks = Arrays.asList(attack1ComboBox.getValue(), attack2ComboBox.getValue(), attack3ComboBox.getValue()).stream().filter(Objects::nonNull).toList();
+            String spritePath = spriteField.getText();
             boolean isStarter = starterCheckBox.isSelected();
-            listener.createBugemon(name, type, hp, attack, defense, initiative, attacks, sprite, isStarter);
+
+            BugemonCreationRequest request = new BugemonCreationRequest(
+                    name,
+                    type,
+                    hp,
+                    attack,
+                    defense,
+                    initiative,
+                    attacks,
+                    spritePath,
+                    isStarter
+            );
+            listener.createBugemon(request);
         } catch (NumberFormatException e) {
             showError("Valeurs numériques invalides");
         }
@@ -273,6 +280,6 @@ public class AddBugemonScreenView extends View implements Initializable {
     public interface Listener {
 
         void showTitleScreen();
-        void createBugemon(String name, Type type, int hp, int attack, int defense, int initiative, List<Attack> attacks, String sprite, boolean isStarter);
+        void createBugemon(BugemonCreationRequest request);
     }
 }

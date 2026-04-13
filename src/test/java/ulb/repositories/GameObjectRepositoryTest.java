@@ -3,7 +3,6 @@ package ulb.repositories;
 import org.junit.Test;
 import ulb.models.GameObject;
 import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -38,22 +37,23 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseGameObjects_basicObject() throws Exception {
-        String json = "{\n" +
-                "  \"objets\": [\n" +
-                "      {\n" +
-                "        \"id\": \"baie_revigorante\",\n" +
-                "        \"nom\": \"Baie Revigorante\",\n" +
-                "        \"description\": \"Restaure 20 PV au Bugémon actif.\",\n" +
-                "        \"categorie\": \"soin\",\n" +
-                "        \"effet\": {\n" +
-                "          \"type\": \"soin\",\n" +
-                "          \"cible\": \"lanceur\",\n" +
-                "          \"valeur\": 20\n" +
-                "        },\n" +
-                "        \"sprite\": \"baie_revigorante.png\"\n" +
-                "      }\n" +
-                "  ]\n" +
-                "}";
+        String json = """
+                {
+                  "objets": [
+                      {
+                        "id": "baie_revigorante",
+                        "nom": "Baie Revigorante",
+                        "description": "Restaure 20 PV au Bugémon actif.",
+                        "categorie": "soin",
+                        "effet": {
+                          "type": "soin",
+                          "cible": "lanceur",
+                          "valeur": 20
+                        },
+                        "sprite": "baie_revigorante.png"
+                      }
+                  ]
+                }""";
 
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
@@ -69,24 +69,25 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseGameObjects_statModifier() throws Exception {
-        String json = "{\n" +
-                "  \"objets\": [\n" +
-                "    {\n" +
-                "      \"id\": \"serum_offensif\",\n" +
-                "      \"nom\": \"Sérum Offensif\",\n" +
-                "      \"description\": \"Augmente l'attaque du Bugémon actif de 10.\",\n" +
-                "      \"categorie\": \"boost\",\n" +
-                "      \"effet\": {\n" +
-                "        \"type\": \"stat_modifier\",\n" +
-                "        \"cible\": \"lanceur\",\n" +
-                "        \"stat\": \"attaque\",\n" +
-                "        \"modificateur\": 10,\n" +
-                "        \"duree\": \"permanent\"\n" +
-                "      },\n" +
-                "      \"sprite\": \"serum_offensif.png\"\n" +
-                "    }\n" +
-                "  ]\n" +
-                "}";
+        String json = """
+                {
+                  "objets": [
+                    {
+                      "id": "serum_offensif",
+                      "nom": "Sérum Offensif",
+                      "description": "Augmente l'attaque du Bugémon actif de 10.",
+                      "categorie": "boost",
+                      "effet": {
+                        "type": "stat_modifier",
+                        "cible": "lanceur",
+                        "stat": "attaque",
+                        "modificateur": 10,
+                        "duree": "permanent"
+                      },
+                      "sprite": "serum_offensif.png"
+                    }
+                  ]
+                }""";
 
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
@@ -98,33 +99,34 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseGameObjects_multipleObjects() throws Exception {
-        String json = "{\n" +
-                "  \"objets\": [\n" +
-                "    {\n" +
-                "      \"id\": \"potion\",\n" +
-                "      \"nom\": \"Potion\",\n" +
-                "      \"description\": \"Soigne\",\n" +
-                "      \"categorie\": \"consommable\",\n" +
-                "      \"sprite\": \"potion.png\",\n" +
-                "      \"effet\": {\n" +
-                "        \"type\": \"soin\",\n" +
-                "        \"cible\": \"lanceur\",\n" +
-                "        \"valeur\": 10\n" +
-                "      }\n" +
-                "    },\n" +
-                "    {\n" +
-                "      \"id\": \"antidote\",\n" +
-                "      \"nom\": \"Antidote\",\n" +
-                "      \"description\": \"Reset malus\",\n" +
-                "      \"categorie\": \"consommable\",\n" +
-                "      \"sprite\": \"antidote.png\",\n" +
-                "      \"effet\": {\n" +
-                "        \"type\": \"reset_malus\",\n" +
-                "        \"cible\": \"lanceur\"\n" +
-                "      }\n" +
-                "    }\n" +
-                "  ]\n" +
-                "}";
+        String json = """
+                {
+                  "objets": [
+                    {
+                      "id": "potion",
+                      "nom": "Potion",
+                      "description": "Soigne",
+                      "categorie": "consommable",
+                      "sprite": "potion.png",
+                      "effet": {
+                        "type": "soin",
+                        "cible": "lanceur",
+                        "valeur": 10
+                      }
+                    },
+                    {
+                      "id": "antidote",
+                      "nom": "Antidote",
+                      "description": "Reset malus",
+                      "categorie": "consommable",
+                      "sprite": "antidote.png",
+                      "effet": {
+                        "type": "reset_malus",
+                        "cible": "lanceur"
+                      }
+                    }
+                  ]
+                }""";
 
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
@@ -134,30 +136,32 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseStartingInventory_basic() throws Exception {
-        String jsonObjects = "{\n" +
-                "  \"objets\": [\n" +
-                "    {\n" +
-                "      \"id\": \"baume_reparateur\",\n" +
-                "      \"nom\": \"Baume Réparateur\",\n" +
-                "      \"description\": \"Annule tous les malus.\",\n" +
-                "      \"categorie\": \"soin\",\n" +
-                "      \"effet\": {\n" +
-                "        \"type\": \"reset_malus\",\n" +
-                "        \"cible\": \"lanceur\"\n" +
-                "      },\n" +
-                "      \"sprite\": \"baume_reparateur.png\"\n" +
-                "    }\n" +
-                "  ]\n" +
-                "}";
+        String jsonObjects = """
+                {
+                  "objets": [
+                    {
+                      "id": "baume_reparateur",
+                      "nom": "Baume Réparateur",
+                      "description": "Annule tous les malus.",
+                      "categorie": "soin",
+                      "effet": {
+                        "type": "reset_malus",
+                        "cible": "lanceur"
+                      },
+                      "sprite": "baume_reparateur.png"
+                    }
+                  ]
+                }""";
 
         File objectsFile = createTempJson(jsonObjects);
         Map<String, GameObject> objects = gameObjectRepository.findAll(objectsFile.toURI().toURL());
 
-        String jsonInventory = "{\n" +
-                "  \"inventaire_depart\": {\n" +
-                "    \"baume_reparateur\": 3\n" +
-                "  }\n" +
-                "}";
+        String jsonInventory = """
+                {
+                  "inventaire_depart": {
+                    "baume_reparateur": 3
+                  }
+                }""";
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =
@@ -172,31 +176,33 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseStartingInventory_multipleObjects() throws Exception {
-        String jsonObjects = "{\n" +
-                "  \"objets\": [\n" +
-                "    {\n" +
-                "      \"id\": \"potion\",\n" +
-                "      \"nom\": \"Potion\",\n" +
-                "      \"description\": \"Soigne\",\n" +
-                "      \"categorie\": \"consommable\",\n" +
-                "      \"sprite\": \"potion.png\",\n" +
-                "      \"effet\": {\n" +
-                "        \"type\": \"soin\",\n" +
-                "        \"cible\": \"lanceur\",\n" +
-                "        \"valeur\": 10\n" +
-                "      }\n" +
-                "    }\n" +
-                "  ]\n" +
-                "}";
+        String jsonObjects = """
+                {
+                  "objets": [
+                    {
+                      "id": "potion",
+                      "nom": "Potion",
+                      "description": "Soigne",
+                      "categorie": "consommable",
+                      "sprite": "potion.png",
+                      "effet": {
+                        "type": "soin",
+                        "cible": "lanceur",
+                        "valeur": 10
+                      }
+                    }
+                  ]
+                }""";
 
         File objectsFile = createTempJson(jsonObjects);
         Map<String, GameObject> objects = gameObjectRepository.findAll(objectsFile.toURI().toURL());
 
-        String jsonInventory = "{\n" +
-                "  \"inventaire_depart\": {\n" +
-                "    \"potion\": 5\n" +
-                "  }\n" +
-                "}";
+        String jsonInventory = """
+                {
+                  "inventaire_depart": {
+                    "potion": 5
+                  }
+                }""";
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =
@@ -207,16 +213,20 @@ public class GameObjectRepositoryTest {
 
     @Test
     public void testParseStartingInventory_unknownObjectIgnored() throws Exception {
-        String jsonObjects = "{\n  \"objets\": []\n}";
+        String jsonObjects = """
+                {
+                  "objets": []
+                }""";
 
         File objectsFile = createTempJson(jsonObjects);
         Map<String, GameObject> objects = gameObjectRepository.findAll(objectsFile.toURI().toURL());
 
-        String jsonInventory = "{\n" +
-                "  \"inventaire_depart\": {\n" +
-                "    \"objet_inconnu\": 2\n" +
-                "  }\n" +
-                "}";
+        String jsonInventory = """
+                {
+                  "inventaire_depart": {
+                    "objet_inconnu": 2
+                  }
+                }""";
 
         File inventoryFile = createTempJson(jsonInventory);
         Map<GameObject, Integer> inventory =

@@ -40,32 +40,31 @@ public class Bugemon {
     /**
      * Constructs a Bugemon with the specified attributes.
      *
-     * @param name the name of the Bugemon
-     * @param maxHP the maximum HP of the Bugemon
-     * @param attack the attack stat of the Bugemon
-     * @param defense the defense stat of the Bugemon
-     * @param initiative the initiative stat of the Bugemon
-     * @param type the type of the Bugemon
-     * @param imagePath the path to the Bugemon's image
+     * @param data immutable data object containing all Bugemon initialization parameters
      */
-    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
-        this.id = id;
-        this.name = name;
-        this.maxHP = maxHP;
+    public Bugemon(BugemonData data) {
+        this.id = data.id();
+        this.name = data.name();
+        this.maxHP = data.maxHP();
         // Start at full health
-        this.currentHP = maxHP;
-        this.attack = attack;
-        this.defense = defense;
-        this.initiative = initiative;
-        this.type = type;
+        this.currentHP = data.maxHP();
+        this.attack = data.attack();
+        this.defense = data.defense();
+        this.initiative = data.initiative();
+        this.type = data.type();
         this.moveSet = new ArrayList<>();
-        this.imagePath = imagePath;
-        this.baseHP = maxHP;
-        this.baseAttack = attack;
-        this.baseDefense = defense;
-        this.baseInitiative = initiative;
+        this.imagePath = data.imagePath();
+        this.baseHP = data.maxHP();
+        this.baseAttack = data.attack();
+        this.baseDefense = data.defense();
+        this.baseInitiative = data.initiative();
         this.levelData = new BugemonLevel();
         this.hasFought = false;
+    }
+
+    @SuppressWarnings("java:S107")
+    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
+        this(new BugemonData(id, name, maxHP, attack, defense, initiative, type, imagePath));
     }
 
     public Bugemon(String imagePath) {

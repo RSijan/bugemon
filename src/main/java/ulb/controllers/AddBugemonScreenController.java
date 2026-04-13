@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import ulb.config.Config;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
+import ulb.models.bugemon.BugemonCreationRequest;
 import ulb.services.AttackService;
 import ulb.services.BugemonService;
 import ulb.views.AddBugemonScreenView;
@@ -12,7 +13,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import static ulb.config.Config.ATTACKS_JSON_PATH;
 
 /**
  * Controller responsible for the Bugémon creation interface.
@@ -57,29 +57,21 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
     /**
      * Creates a new Bugemon after validating all inputs.
      *
-     * @param name       Bugemon name
-     * @param type       Bugemon type
-     * @param hp         health points
-     * @param attack     attack stat
-     * @param defence    defense stat
-     * @param initiative initiative stat
-     * @param attacks    list of selected attacks
-     * @param spritePath path to sprite image
-     * @param isStarter  whether the Bugemon is a starter
+     * @param request immutable form data used to create the Bugemon
      */
-    public void createBugemon(final String name, final Type type, final int hp, final int attack, final int defence, final int initiative, final List<Attack> attacks, final String spritePath, final boolean isStarter) {
-        if (!isvalidateName(name))
+    public void createBugemon(final BugemonCreationRequest request) {
+        if (!isvalidateName(request.name()))
             return;
-        if (!isvalidateType(type))
+        if (!isvalidateType(request.type()))
             return;
-        if (!isvalidateStats(hp, attack, defence, initiative))
+        if (!isvalidateStats(request.hp(), request.attack(), request.defense(), request.initiative()))
             return;
-        if (!validateAttacks(attacks))
+        if (!validateAttacks(request.attacks()))
             return;
-        if (!isvalidateSprite(spritePath))
+        if (!isvalidateSprite(request.spritePath()))
             return;
         try {
-            bugemonService.saveBugemon(name, type, hp, attack, defence, initiative, attacks, spritePath, isStarter);
+            bugemonService.saveBugemon(request);
             view.showSuccess("Bugemon crée !");
             view.resetFields();
         } catch (Exception e) {

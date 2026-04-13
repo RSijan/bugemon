@@ -59,7 +59,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return translated coordinates in view grid space
      */
     private Coordinates toView(Coordinates model) {
-        return new Coordinates(model.x - skillTreeFacade.getMinX(), model.y - skillTreeFacade.getMinY());
+        return new Coordinates(model.getX() - skillTreeFacade.getMinX(), model.getY() - skillTreeFacade.getMinY());
     }
 
     /**
@@ -69,7 +69,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return translated coordinates in model space
      */
     private Coordinates toModel(Coordinates view) {
-        return new Coordinates(view.x + skillTreeFacade.getMinX(), view.y + skillTreeFacade.getMinY());
+        return new Coordinates(view.getX() + skillTreeFacade.getMinX(), view.getY() + skillTreeFacade.getMinY());
     }
 
     /**
@@ -93,8 +93,8 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param viewCoords target node coordinates in view space
      */
     private void setNodeTypeLabel(Coordinates viewCoords) {
-        view.setNodeLabel(viewCoords.x, viewCoords.y, formatNodeLabel(viewCoords));
-        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
+        view.setNodeLabel(viewCoords.getX(), viewCoords.getY(), formatNodeLabel(viewCoords));
+        view.setNodeTooltip(viewCoords.getX(), viewCoords.getY(), getDescription(viewCoords));
     }
 
     /**
@@ -113,7 +113,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @param viewCoords node coordinates in view button grid
      */
     private void setNodeDescription(Coordinates viewCoords) {
-        view.setNodeTooltip(viewCoords.x, viewCoords.y, getDescription(viewCoords));
+        view.setNodeTooltip(viewCoords.getX(), viewCoords.getY(), getDescription(viewCoords));
     }
 
     /**

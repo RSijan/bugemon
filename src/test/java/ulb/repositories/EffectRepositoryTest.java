@@ -44,13 +44,4 @@ public class EffectRepositoryTest {
         assertEquals(Stat.ATTACK, effect.getStat());
         assertEquals(5, effect.getModifier());
     }
-
-//    @Test(expected = IllegalArgumentException.class) todo mettre en place le effectSource
-//    public void testObjectCannotTargetTeam() {
-//        JsonNode node = new ObjectMapper().createObjectNode()
-//                .put("type", "soin")
-//                .put("cible", "equipe");
-//
-//        repo.parseEffect(node, EffectSource.ITEM); // si tu passes source
-//    }
 }

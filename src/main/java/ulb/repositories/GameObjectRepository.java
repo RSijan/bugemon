@@ -4,10 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.models.Effect;
-import ulb.models.EffectDuration;
 import ulb.models.GameObject;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.utils.Log;
 
@@ -29,7 +26,7 @@ import java.util.Map;
  */
 @Singleton
 public class GameObjectRepository {
-    private final static Log LOG = new Log(GameObjectRepository.class);
+    private static final Log LOG = new Log(GameObjectRepository.class);
     private final ObjectMapper mapper = new ObjectMapper();
     private final EffectRepository effectRepository = new EffectRepository();
 

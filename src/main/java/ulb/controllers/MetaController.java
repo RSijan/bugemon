@@ -50,7 +50,7 @@ public class MetaController implements IMetaController {
     private final EditTeamController editTeamController;
 
     /**
-     * Constructs a meta controller by injecting the necessary dependencies.
+     * Constructs a meta-controller by injecting the necessary dependencies.
      * Initializes all sub-controllers for managing different scenes and game states.
      *
      * @param stage the JavaFX stage for displaying scenes

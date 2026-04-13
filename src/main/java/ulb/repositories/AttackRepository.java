@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.models.Effect;
-import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.*;
 import ulb.utils.Log;

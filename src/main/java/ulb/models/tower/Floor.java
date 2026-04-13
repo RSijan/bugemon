@@ -6,8 +6,8 @@ import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
+import java.util.List;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,17 +19,17 @@ import java.util.Map;
  * or a boss fight.
  */
 public class Floor {
-    private final static Log LOG = new Log(Floor.class);
+    private static final Log LOG = new Log(Floor.class);
 
-    private final int MAX_FLOOR = 10;
-    private final int MIN_FLOOR = 2;
-    private int floorNumber;
+    private static final int MAX_FLOOR = 10;
+    private static final int MIN_FLOOR = 2;
+    private final int floorNumber;
     private boolean isCompleted;
     private boolean isTowerCompleted;
-    private Map<Coordinates, Room> rooms = new HashMap<>();
+    private final Map<Coordinates, Room> rooms = new HashMap<>();
 
     @NonNull
-    private FloorGrid grid;
+    private final FloorGrid grid;
 
     /**
      * Creates a new floor starting at the minimum floor level.
@@ -89,22 +89,23 @@ public class Floor {
                 Coordinates coords = new Coordinates(x, y);
                 FloorGridCell cell = grid.getCell(coords);
                 Room room = null;
-                switch(cell.getRoomType()) {
-                    case COMBAT ->
-                        {
-                            room = new CombatRoom();
-                            LOG.log("Combat room at " + x + ", " + y);
-                        }
-                    case REWARD ->
-                        room = new CompensationRoom();
-                    case BOSS ->
-                        room = new BossRoom();
-                    case START ->
-                        room = new StartRoom();
-                    case EMPTY ->
-                        {
-                            continue;
-                        }
+                switch (cell.getRoomType()) {
+                    case COMBAT -> {
+                        room = new CombatRoom();
+                        LOG.log("Combat room at " + x + ", " + y);
+                    }
+                    case REWARD -> room = new CompensationRoom();
+                    case BOSS -> room = new BossRoom();
+                    case START -> room = new StartRoom();
+                    case EMPTY -> {
+                        // Intentionally empty: no room for EMPTY cells
+                    }
+                    default -> {
+                        // Unknown room type: skip
+                    }
+                }
+                if (room == null) {
+                    continue;
                 }
                 rooms.put(coords, room);
             }
@@ -161,7 +162,7 @@ public class Floor {
      *
      * @return this floor's branches
      */
-    public ArrayList<FloorGridBranch> getBranches() {
+    public List<FloorGridBranch> getBranches() {
         return grid.getBranches();
     }
 

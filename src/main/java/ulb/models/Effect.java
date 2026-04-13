@@ -6,8 +6,10 @@ import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 
+import java.util.Objects;
+
 /**
- * Represents the effect of an attack or an GameObject, which can target either the user, the enemy, or  the allyTeam (only for attack). The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long.
+ * Represents the effect of an attack or a GameObject, which can target either the user, the enemy, or the allyTeam (only for attack). The effect can be a stat modifier, a heal, or damage. If it's a stat modifier, it specifies which stat is affected and for how long.
  */
 public class Effect {
 
@@ -19,14 +21,14 @@ public class Effect {
     private final EffectDuration duration;
 
     /**
-     * Creates a new AttackEffect with the specified target type, effect type, affected stat, and duration.
+     * Creates a new Effect with the specified parameters.
      *
-     * @param effectType todo comment
-     * @param targetType
-     * @param stat
-     * @param value
-     * @param modifier
-     * @param duration
+     * @param effectType the type of effect (HEAL, STAT_MODIFIER, etc.)
+     * @param targetType who the effect targets (SELF, ENEMY, TEAM)
+     * @param stat       the stat affected (if applicable)
+     * @param value      numeric value (e.g. heal amount)
+     * @param modifier   stat modifier amount (if applicable)
+     * @param duration   duration of the effect
      */
     public Effect(EffectType effectType,
                   TargetType targetType,
@@ -44,9 +46,10 @@ public class Effect {
 
     /**
      * Applies the effect to the correct target.
-     * @param attacker
-     * @param defender
-     * @param attackerTeam
+     *
+     * @param attacker     the acting Bugemon (self)
+     * @param defender     the opposing Bugemon (enemy)
+     * @param attackerTeam the attacker's team (used for TEAM targets)
      */
     public void apply(Bugemon attacker, Bugemon defender, Team attackerTeam) {
         if (targetType == TargetType.TEAM && attackerTeam == null) {
@@ -70,11 +73,9 @@ public class Effect {
         switch (effectType) {
             case HEAL -> target.heal(value);
 
-            case STAT_MODIFIER -> {
-                if (stat != null) {
-                    target.updateStat(stat, modifier);
-                }
-            }
+            case STAT_MODIFIER ->
+            // apply stat change only when a stat is set
+            { if (stat != null) target.updateStat(stat, modifier); }
 
             case RESET_MALUS -> target.resetStatToBase();
         }
@@ -109,6 +110,11 @@ public class Effect {
                 && value == other.value
                 && modifier == other.modifier
                 && duration == other.duration;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(effectType, targetType, stat, value, modifier, duration);
     }
     /**
      * @return the effect type

@@ -5,12 +5,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import ulb.config.Config;
 import ulb.views.AbstractGridView;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.function.BiConsumer;
 
 
