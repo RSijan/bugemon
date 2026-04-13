@@ -43,6 +43,11 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         updateGrid();
     }
 
+    @Override
+    public void beforeShow() {
+        updateCellTypes();
+    }
+
     /**
      * Rebuilds the view grid using the current skill tree dimensions and then
      * refreshes node labels, styles, and visibility.
@@ -104,7 +109,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return a multi-line label containing node name and level progression
      */
     private String formatNodeLabel(Coordinates viewCoords) {
-        return getName(viewCoords) + "\n" + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
+        return getCost(viewCoords) == 0 ? getName(viewCoords) : getName(viewCoords) + "\n" + getCurrentLevel(viewCoords) + "/" + getMaxLevel(viewCoords);
     }
 
     /**
@@ -166,7 +171,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
         for (int x = 0; x < skillTreeFacade.getWidth(); x++) {
             for (int y = 0; y < skillTreeFacade.getHeight(); y++) {
                 Coordinates nodeViewCoords = new Coordinates(x, y);
-                if (!exists(nodeViewCoords)) {
+                if (isNoNodeAt(nodeViewCoords)) {
                     continue;
                 }
 
@@ -182,7 +187,7 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * @return {@code true} if there is no node at this position
      */
     private boolean isNodeEmpty(Coordinates viewCoords) {
-        return !exists(viewCoords);
+        return isNoNodeAt(viewCoords);
     }
 
     /**
@@ -297,10 +302,10 @@ public class SkillTreeController extends Controller<SkillTreeView>{
      * Checks whether a node exists at the given position.
      *
      * @param coordinates coordinates in view space
-     * @return {@code true} if a node exists at this position
+     * @return {@code true} if no node exists at this position
      */
-    private boolean exists(Coordinates coordinates) {
-        return skillTreeFacade.hasNode(toModel(coordinates));
+    private boolean isNoNodeAt(Coordinates coordinates) {
+        return !skillTreeFacade.hasNode(toModel(coordinates));
     }
 
     /**

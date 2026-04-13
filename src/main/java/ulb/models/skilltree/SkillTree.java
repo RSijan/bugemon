@@ -81,7 +81,7 @@ public class SkillTree {
      */
     public boolean removePoint(Coordinates coords) {
         Node node = getNodeByCoordinates(coords);
-        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0) {
+        if (node == null || node.getState() != NodeType.ACTIVE || node.getCurrentLevel() <= 0 || node.getCost() == 0) {
             return false;
         }
 
