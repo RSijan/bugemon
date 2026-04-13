@@ -1,5 +1,6 @@
 package ulb.views.combat;
 
+import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
@@ -368,7 +369,7 @@ public class CombatView extends View implements Initializable {
         isProcessingSteps = true;
         hideAllMenus();
         Timeline timeline = new Timeline();
-        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.setCycleCount(Animation.INDEFINITE);
         timeline.getKeyFrames().add(
                 new KeyFrame(Duration.seconds(0.5), e -> processSingleStep(timeline)));
         timeline.play();

@@ -25,8 +25,9 @@ import java.util.stream.Stream;
 public class Team {
     private static final Log LOG = new Log(Team.class);
     private static final int CAPACITY = 6;
-    private String name;
-    private List<Bugemon> members;
+    private static final Random RANDOM = new Random();
+    private final String name;
+    private final List<Bugemon> members;
     private Bugemon activeBugemon;
 
     /**
@@ -49,12 +50,7 @@ public class Team {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean addBugemon(final Bugemon b) {
-        /**
-         * @param A bugemon
-         * Adds a bugemon to the team
-         * @returns A boolean indicating if the bugemon has been successfully added or not
-         */
-        if (members.size() >= CAPACITY) {
+      if (members.size() >= CAPACITY) {
             LOG.warn("The team has reached max capacity!");
             return false;
         }
@@ -77,12 +73,7 @@ public class Team {
      * @return true if the Bugémon was successfully removed, false otherwise
      */
     public boolean removeBugemon(final Bugemon b) {
-        /**
-         * @param A bugemon
-         * Removes a bugemon from the team
-         * @returns A boolean indicating if the bugemon has been successfully removed or not
-         */
-        if (!members.contains(b)) {
+      if (!members.contains(b)) {
             LOG.warn("This Bugemon is not in the team!");
             return false;
         }
@@ -115,12 +106,7 @@ public class Team {
      * @return the new active Bugémon, or null if no alive Bugémons are available
      */
     public Bugemon switchToRandomAlive() {
-        /**
-         * @param A random seed
-         * Switch to a random bugemon alive upon the death of the active bugemon
-         * @returns A random alive bugemon, or null if all bugemons are dead
-         */
-        if (!hasAliveBugemon()) {
+      if (!hasAliveBugemon()) {
             return null;
         }
         List<Bugemon> aliveMembers = new ArrayList<>();
@@ -129,8 +115,7 @@ public class Team {
                 aliveMembers.add(b);
             }
         }
-        Random random = new Random();
-        this.activeBugemon = aliveMembers.get(random.nextInt(aliveMembers.size()));
+        this.activeBugemon = aliveMembers.get(RANDOM.nextInt(aliveMembers.size()));
         return this.activeBugemon;
     }
 
@@ -251,11 +236,10 @@ public class Team {
     public int getParticipatedNumber() {
         int total = 0;
         for (Bugemon b : members) {
-            if (b != null) {
-                if (b.hasParticipated() == true) {
+            if (b != null && b.hasParticipated()) {
                     total++;
                 }
-            }
+
         }
         return total;
     }
