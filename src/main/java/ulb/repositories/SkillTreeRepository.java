@@ -21,6 +21,7 @@ import java.util.List;
 @Singleton
 public class SkillTreeRepository {
     private static final Log LOG = new Log(SkillTreeRepository.class);
+    private static final String PREREQUIS_KEY = "prerequis";
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
@@ -71,43 +72,50 @@ public class SkillTreeRepository {
      * @return a new {@code Node} instance
      */
     private Node parseNode(final JsonNode nodeJson) {
-        final String id = nodeJson.has("id") ? nodeJson.get("id").asText() : "";
-        final String name = nodeJson.has("nom") ? nodeJson.get("nom").asText() : "";
-        final String description = nodeJson.has("description") ? nodeJson.get("description").asText() : "";
-        final int cost = nodeJson.has("cout") ? nodeJson.get("cout").asInt() : 0;
-        final int maxLevel = nodeJson.has("max_niveau") ? nodeJson.get("max_niveau").asInt() : 1;
+        final String id = getStringField(nodeJson, "id");
+        final String name = getStringField(nodeJson, "nom");
+        final String description = getStringField(nodeJson, "description");
+        final int cost = getIntField(nodeJson, "cout", 0);
+        final int maxLevel = getIntField(nodeJson, "max_niveau", 1);
         
-        Coordinates coordinates = new Coordinates(0, 0);
-        if (nodeJson.has("position")) {
-            final JsonNode position = nodeJson.get("position");
-            coordinates = new Coordinates(
-                position.has("x") ? position.get("x").asInt() : 0,
-                position.has("y") ? position.get("y").asInt() : 0
-            );
-        }
-
-        boolean isUnlocked = false;
-        if (nodeJson.has("deverrouille")) {
-            isUnlocked = nodeJson.get("deverrouille").asBoolean();
-        }
-
-        NodeType state = isUnlocked ? NodeType.ACCESSIBLE : NodeType.INACTIVE;
-
-        Skill effect = parseSkill(nodeJson.get("effet"));
-
-        List<String> prerequisiteIds = new ArrayList<>();
-        if (nodeJson.has("prerequis") && nodeJson.get("prerequis").isArray()) {
-            for (JsonNode prereqNode : nodeJson.get("prerequis")) {
-                prerequisiteIds.add(prereqNode.asText());
-            }
-        }
-
+        final Coordinates coordinates = parseCoordinates(nodeJson.get("position"));
+        final boolean isUnlocked = nodeJson.has("deverrouille") && nodeJson.get("deverrouille").asBoolean();
+        final NodeType state = isUnlocked ? NodeType.ACCESSIBLE : NodeType.INACTIVE;
+        final Skill effect = parseSkill(nodeJson.get("effet"));
+        final List<String> prerequisiteIds = parsePrerequisites(nodeJson);
+        
         Node parsedNode = new Node(state, id, name, description, cost, maxLevel, coordinates, effect, prerequisiteIds);
         if (isUnlocked) {
             parsedNode.unlockNode();
         }
-
         return parsedNode;
+    }
+
+    private String getStringField(final JsonNode node, final String fieldName) {
+        return node.has(fieldName) ? node.get(fieldName).asText() : "";
+    }
+
+    private int getIntField(final JsonNode node, final String fieldName, final int defaultValue) {
+        return node.has(fieldName) ? node.get(fieldName).asInt() : defaultValue;
+    }
+
+    private Coordinates parseCoordinates(final JsonNode positionNode) {
+        if (positionNode == null || positionNode.isNull()) {
+            return new Coordinates(0, 0);
+        }
+        final int x = getIntField(positionNode, "x", 0);
+        final int y = getIntField(positionNode, "y", 0);
+        return new Coordinates(x, y);
+    }
+
+    private List<String> parsePrerequisites(final JsonNode nodeJson) {
+        List<String> prerequisiteIds = new ArrayList<>();
+        if (nodeJson.has(PREREQUIS_KEY) && nodeJson.get(PREREQUIS_KEY).isArray()) {
+            for (JsonNode prereqNode : nodeJson.get(PREREQUIS_KEY)) {
+                prerequisiteIds.add(prereqNode.asText());
+            }
+        }
+        return prerequisiteIds;
     }
 
     private Skill parseSkill(final JsonNode effectNode) {
