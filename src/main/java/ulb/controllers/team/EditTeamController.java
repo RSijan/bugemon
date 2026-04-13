@@ -7,6 +7,7 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.team.SavedTeam;
 import ulb.services.TeamManagerService;
+import ulb.utils.Log;
 import ulb.views.team.EditTeamView;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ import java.util.Optional;
 @Singleton
 public class EditTeamController extends Controller<EditTeamView> implements EditTeamView.Listener {
 
+    private static final Log LOG = new Log(EditTeamController.class);
     private final TeamManagerService teamManagerService;
     private final TeamManagementController teamManagementController;
 
@@ -66,7 +68,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
     public void modifyTeam() {
         String selectedName = this.view.getSelectedTeam();
         if (selectedName != null) {
-            System.out.println("Modification of : " + selectedName);
+            LOG.log("Modification of : " + selectedName);
             teamManagementController.loadTeam(selectedName);
             teamManagementController.refreshUI();
             metaController.openTeamManagement();
@@ -98,7 +100,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
                     teamManagementController.saveTeam(cleanName);
                     teamManagerService.getTeams().removeIf(t -> t.name().equals(selectedName));
 
-                    System.out.println("Team renamed to : " + cleanName);
+                    LOG.log("Team renamed to : " + cleanName);
                     refresh();
                 }
             });
@@ -115,13 +117,13 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
         String selectedName = this.view.getSelectedTeam();
 
         if (selectedName != null) {
-            System.out.println("Preparing team : " + selectedName);
+            LOG.log("Preparing team : " + selectedName);
 
             teamManagementController.loadTeam(selectedName);
             teamManagementController.confirmTeam();
 
         } else {
-            System.out.println("Error : Select a team before starting the game.");
+            LOG.warn("Error : Select a team before starting the game.");
         }
     }
 
@@ -135,7 +137,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
         String selectedName = this.view.getSelectedTeam();
         if (selectedName != null) {
             teamManagerService.getTeams().removeIf(t -> t.name().equals(selectedName));
-            System.out.println("Team deleted : " + selectedName);
+            LOG.log("Team deleted : " + selectedName);
             refresh();
         }
     }
@@ -147,7 +149,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
      */
     @Override
     public void createNewTeam() {
-        System.out.println("Creation of a new team");
+        LOG.log("Creation of a new team");
         teamManagementController.reset();
         teamManagementController.refreshUI();
         metaController.openTeamManagement();
@@ -159,7 +161,7 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
      */
     @Override
     public void goBack() {
-        System.out.println("Return to Title Screen");
+        LOG.log("Return to Title Screen");
         metaController.returnTitleScreen();
     }
 }
