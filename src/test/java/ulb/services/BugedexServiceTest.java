@@ -129,7 +129,7 @@ public class BugedexServiceTest {
         assertFalse("Attack should not be unlocked before combat", playerBugedexService.isAttackUnlocked(targetAttackId));
 
         Team enemyTeam = new Team("EnemyTeam");
-        Bugemon enemy = new Bugemon(
+        Bugemon enemy = new Bugemon("Test",
                 targetEntry.getName(),
                 targetEntry.getHp(),
                 targetEntry.getAttack(),

@@ -44,8 +44,8 @@ public class TeamCompositionTest {
     public void testRemoveActiveBugemonSwitches() {
         Team team = new Team(team_name_test);
 
-        Bugemon b1 = new Bugemon("A", 100, 50, 30, 20, Type.FLORA, "test.png");
-        Bugemon b2 = new Bugemon("B", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b1 = new Bugemon("Test","A", 100, 50, 30, 20, Type.FLORA, "test.png");
+        Bugemon b2 = new Bugemon("Test","B", 100, 50, 30, 20, Type.FLORA, "test.png");
 
         team.addBugemon(b1);
         team.addBugemon(b2);

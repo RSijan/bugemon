@@ -27,7 +27,8 @@ public class TeamManagerServiceTest {
             @Provides
             @TeamFileName
             public String getFileName() {
-                return "teams-test-" + LocalDateTime.now() + "-" + new Random().nextInt() + ".json";
+                String safeDateTime = LocalDateTime.now().toString().replace(":", "-");
+                return "teams-test-" + safeDateTime + "-" + new Random().nextInt() + ".json";
             }
         });
     }

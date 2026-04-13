@@ -19,9 +19,6 @@ public class Bugemon {
     private static final Log LOG = new Log(Bugemon.class);
 
     private final String imagePath;
-    private final int defaultAttack;
-    private final int defaultDefense;
-    private final int defaultInitiative;
     private String id;
     private final int baseHP;
     private int baseAttack;
@@ -453,11 +450,12 @@ public class Bugemon {
     public int getIndexOfAttack(Attack attack){
         return this.moveSet.indexOf(attack);
     }
-}
-
 
     public String getId() {
         return id;
     }
 }
+
+
+
 

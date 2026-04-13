@@ -47,13 +47,7 @@ public class TitleScreenView extends View implements Initializable {
 
     @FXML private Button bonusItemsButton; // Le bouton "simple" sur l'écran principal
 
-    @FXML
-    private Button addBugemonButton;
-
     @FXML Button editTeamsButton;
-
-    @FXML
-    private Button quitButton;
 
     private List<ComboBox<GameObject>> bonusComboBoxes = new ArrayList<>();
 

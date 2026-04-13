@@ -125,11 +125,12 @@ public class BugemonSelector {
         List<Bugemon> bugemonsToRemove = new java.util.ArrayList<>(currentTeam.getMembers());
         bugemonsToRemove.forEach(this::unselectBugemon);
 
-        // La suite reste identique (ajout des nouveaux bugemons)
-        savedTeam.bugemonIds()
-                .stream()
-                .map(x -> availableBugemons.stream().filter(i -> i.getId().equals(x)).findFirst().orElseThrow())
-                .forEach(this::selectBugemon);
+        savedTeam.bugemonIds().forEach(savedId -> {
+            availableBugemons.stream()
+                    .filter(b -> b.getId().equals(savedId))
+                    .findFirst()
+                    .ifPresent(this::selectBugemon);
+        });
     }
 
 
