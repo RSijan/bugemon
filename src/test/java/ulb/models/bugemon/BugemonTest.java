@@ -9,12 +9,11 @@ import ulb.models.attack.Attack;
 import ulb.models.attack.Stat;
 
 import static org.junit.Assert.*;
-import static org.junit.Assert.assertEquals;
 
 public class BugemonTest {
 
     private Bugemon createBugemon() {
-        return new Bugemon("Testbug", 100, 10, 8, 5,  Type.PYRO,"sprite.png");
+        return new Bugemon("test", "Testbug", 100, 10, 8, 5,  Type.PYRO,"sprite.png");
     }
 
     @Test
@@ -122,7 +121,7 @@ public class BugemonTest {
     }
 
     @Test
-    public void testResetMalusRestoresDefaultStats() {
+    public void testResetStatToBaseRestoresDefaultStats() {
         Bugemon bugemon = createBugemon();
 
         bugemon.updateStat(Stat.ATTACK, -5);
@@ -130,7 +129,7 @@ public class BugemonTest {
         bugemon.updateStat(Stat.INITIATIVE, 3);
         bugemon.updateStat(Stat.INITIATIVE, -2);
 
-        bugemon.resetStatsToDefault();
+        bugemon.resetStatToBase();
 
         Assert.assertEquals(10, bugemon.getAttack());
         Assert.assertEquals(8, bugemon.getDefense());

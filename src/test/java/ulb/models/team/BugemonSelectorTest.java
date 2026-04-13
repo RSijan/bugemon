@@ -16,7 +16,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectUnavailableBugemonReturnsFalse() {
         BugemonSelector selector = createSelector();
-        Bugemon bug = new Bugemon("X", 100, 10, 10, 10, Type.FLORA, "x.png");
+        Bugemon bug = new Bugemon("Test", "X", 100, 10, 10, 10, Type.FLORA, "x.png");
 
         boolean result = selector.selectBugemon(bug);
 
@@ -35,7 +35,7 @@ public class BugemonSelectorTest {
     @Test
     public void testSelectAndUnselectUnavailableBugemonKeepsTeamEmpty() {
         BugemonSelector selector = createSelector();
-        Bugemon bug = new Bugemon("X", 100, 10, 10, 10, Type.FLORA, "x.png");
+        Bugemon bug = new Bugemon("Test","X", 100, 10, 10, 10, Type.FLORA, "x.png");
 
         assertFalse(selector.selectBugemon(bug));
         selector.unselectBugemon(bug);
@@ -44,11 +44,13 @@ public class BugemonSelectorTest {
     }
 
     @Test
-    public void testIsSelectedReturnsFalseForUnavailableBugemon() {
-        BugemonSelector selector = createSelector();
-        Bugemon bug = new Bugemon("X", 100, 10, 10, 10, Type.FLORA, "x.png");
+    public void testSelectUnavailableBugemon() {
+        BugemonSelector selector = new BugemonSelector();
+        Bugemon testBugemon = new Bugemon("test", "Testmon", 100, 50, 30, 20, Type.FLORA, "test_path.png");
 
-        assertFalse(selector.isSelected(bug));
+        selector.selectBugemon(testBugemon);
+
+        assertFalse(selector.isSelected(testBugemon));
     }
 
     @Test

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ChoiceRewardSkill extends Skill {
 
-    private int value;
+    private final int value;
 
     @JsonCreator
     public ChoiceRewardSkill(@JsonProperty("valeur") int value) {
@@ -17,7 +17,4 @@ public class ChoiceRewardSkill extends Skill {
         return value;
     }
 
-    public void setValue(int value) {
-        this.value = value;
-    }
 }

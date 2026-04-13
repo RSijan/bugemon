@@ -21,6 +21,8 @@ public interface IMetaController {
 
     void startNewGame();
 
+    void editTeams();
+
     void addBugemon();
 
     void returnTitleScreen();
@@ -28,6 +30,8 @@ public interface IMetaController {
     void quit();
 
     void selectTeam();
+
+    void openTeamManagement();
 
     void startCombat(Team playerTeam, Team enemyTeam);
 
@@ -46,4 +50,6 @@ public interface IMetaController {
     void accessSkillTree();
 
     Room getRoom();
+
+
 }

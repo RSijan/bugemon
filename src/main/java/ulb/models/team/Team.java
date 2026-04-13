@@ -1,8 +1,11 @@
 package ulb.models.team;
 
+import com.google.common.collect.ImmutableList;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.repositories.BugemonRepository;
 import ulb.utils.Log;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -255,5 +258,17 @@ public class Team {
             }
         }
         return total;
+    }
+
+    public static Team of(SavedTeam savedTeam, BugemonRepository bugemonRepository) {
+        var team = new Team(savedTeam.name());
+        for (var id : savedTeam.bugemonIds()) {
+            team.addBugemon(bugemonRepository.getByID(id));
+        }
+        return team;
+    }
+
+    public SavedTeam toSavedTeam(String name) {
+        return new SavedTeam(name, getMembers().stream().map(Bugemon::getId).collect(ImmutableList.toImmutableList()));
     }
 }

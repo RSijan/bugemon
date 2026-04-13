@@ -2,11 +2,9 @@ package ulb.models.combat;
 
 // Java imports
 
-import ulb.models.DamageCalculator;
-import ulb.models.EffectDuration;
-import ulb.models.GameObject;
-import ulb.models.Inventory;
+import ulb.models.*;
 import ulb.models.attack.Attack;
+import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
 import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
@@ -14,12 +12,10 @@ import ulb.models.team.Team;
 import ulb.services.PassiveSkillService;
 import ulb.utils.Log;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 // Project imports
+
 /**
  * Executes a turn-based combat between two teams.
  * The engine returns combat events as {@link CombatStep} objects.
@@ -33,6 +29,7 @@ public class CombatEngine {
     private CombatResult combatResult;
     private CombatState currentState;
     private boolean combatStarted = false;
+    private final List<ActiveEffect> activeEffects = new ArrayList<>();
 
     private PassiveSkillService passiveSkillService;
 
@@ -67,7 +64,7 @@ public class CombatEngine {
         if (playerTeam == null) return;
 
         for (Bugemon b : playerTeam.getMembers()) {
-            b.resetStatsToDefault();
+            b.resetStatToBase();
 
             b.updateStat(Stat.ATTACK, skillService.getStatBonus(Stat.ATTACK));
             b.updateStat(Stat.DEFENSE, skillService.getStatBonus(Stat.DEFENSE));
@@ -105,7 +102,7 @@ public class CombatEngine {
         if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
         currentState = CombatState.PROCESSING;
-        processTurn(attack);
+        processTurn(attack, null);
         // reset state
         if (currentState == CombatState.PROCESSING) {
             currentState = CombatState.WAITING_FOR_INPUT;
@@ -167,20 +164,18 @@ public class CombatEngine {
     }
 
     /**
-     * Uses an inventory item, logs the action, then lets the enemy act.
+     * Queues the use of an inventory item for the player and processes the turn.
      *
      * @param object item to use
-     * @param target targeted Bugemon for combat log context
      */
-    public void useItem(GameObject object, Bugemon target) {
+    public void queuePlayerItem(GameObject object) {
         if (currentState != CombatState.WAITING_FOR_INPUT)
             return;
+
         currentState = CombatState.PROCESSING;
-        final Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
-        playerInventory.useGameObject(object, playerBugemon, enemyBugemon);
-        addCombatStep(StepType.ITEM, "Vous utilisez " + object.getName() + " sur " + target.getName(), null, target, null);
-        queueEnemyTurn();
+
+        processTurn(null, object); // attaque = null, item = non-null
+
         if (currentState == CombatState.PROCESSING) {
             currentState = CombatState.WAITING_FOR_INPUT;
         }
@@ -209,24 +204,83 @@ public class CombatEngine {
      *
      * @param playerAttack attack selected by the player
      */
-    private void processTurn(Attack playerAttack) {
+    private void processTurn(Attack playerAttack, GameObject playerItem) {
+        addCombatStep(StepType.INFO, "========    Nouveau tour   =======", null, null, null);
+
+        processStartTurnEffects();
+
         final Bugemon playerBugemon = playerTeam.getActiveBugemon();
-        playerBugemon.markCombatParticipation();
         final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
+
+        playerBugemon.markCombatParticipation();
         final Attack enemyAttack = pickRandomAttack(enemyBugemon);
+
         // Determine who attacks first using initiative
         final Bugemon first = getFirstToHit(playerBugemon, enemyBugemon);
+
         if (first == playerBugemon) {
-            executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+
+            executePlayerAction(playerBugemon, enemyBugemon, playerAttack, playerItem);
+
             if (enemyBugemon.isAlive() && currentState != CombatState.FINISHED) {
                 executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
             }
         } else {
-            addCombatStep(StepType.INFO, enemyBugemon.getName() + " est plus rapide et attaque en premier !", enemyBugemon, playerBugemon, null);
+            addCombatStep(StepType.INFO, enemyBugemon.getName() + " est plus rapide et agit en premier !", enemyBugemon, playerBugemon, null);
             executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
             if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
-                executeAttackLogic(playerBugemon, enemyBugemon, playerAttack, false);
+                executePlayerAction(playerBugemon, enemyBugemon, playerAttack, playerItem);
             }
+        }
+        processEndtTurnEffects();
+        addCombatStep(StepType.INFO, "========    Fin du tour   =======", null, null, null);
+
+    }
+
+    //todo comment
+    private void processStartTurnEffects() {
+        for (ActiveEffect effect : activeEffects) {
+            effect.tick(); // décrémente MAIS NE SUPPRIME PAS
+        }
+    }
+
+    private void processEndtTurnEffects() {
+        Iterator<ActiveEffect> iterator = activeEffects.iterator();
+
+        while (iterator.hasNext()) {
+            ActiveEffect effect = iterator.next();
+
+            if (effect.isExpired()) {
+                effect.remove();
+
+                addCombatStep(
+                        StepType.INFO,
+                        effect.getTarget().getName() + " perd le bonus de " + effect.getStat().name().toLowerCase(),
+                        effect.getTarget(),
+                        null,
+                        null
+                );
+
+                iterator.remove();
+            }
+        }
+    }
+
+    private void executePlayerAction(Bugemon attacker, Bugemon defender, Attack attack, GameObject item) {
+        if ((attack == null) == (item == null)) {
+            throw new IllegalArgumentException("Action invalide");
+        }
+        if (attack != null) {
+            executeAttackLogic(attacker, defender, attack, false);
+            return;
+        }
+
+        if (item != null) {
+            playerInventory.useGameObject(item, attacker, defender);
+
+            addCombatStep(StepType.ITEM, "Vous utilisez " + item.getName() + " sur " + defender.getName(), attacker, defender, null);
+
+            logEffect(attacker, defender, item, false);
         }
     }
 
@@ -240,6 +294,7 @@ public class CombatEngine {
      */
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         final float multiplier = applyDamage(attacker, defender, attack, defenderIsPlayerTeam);
+
         applyAttackEffect(attacker, defender, attack, defenderIsPlayerTeam);
         logEffect(attacker, defender, attack, defenderIsPlayerTeam);
 
@@ -283,26 +338,172 @@ public class CombatEngine {
 
     //todo comment  and final
     private void applyAttackEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-        if (defenderIsPlayerTeam) {
-            attack.applyEffect(attacker, defender, enemyTeam);
-        } else {
-            attack.applyEffect(attacker, defender, playerTeam);
+        Effect effect = attack.getEffect();
+        if (effect == null) return;
+
+        Team attackerTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
+        effect.apply(attacker, defender, attackerTeam);
+
+
+        if (attack.getEffectType() != EffectType.STAT_MODIFIER && attack.getEffect().getDuration() == EffectDuration.ONE_TURN) {
+
+            Bugemon target = switch (attack.getEffect().getTargetType()) {
+                case SELF -> attacker;
+                case ENEMY -> defender;
+                case TEAM -> null;
+            };
+            if (target == null) return;
+            if (attack.getEffect().getDuration() == EffectDuration.ONE_TURN) {
+                activeEffects.add(new ActiveEffect(
+                        attack.getEffect().getStat(),
+                        attack.getEffect().getModifier(),
+                        attack.getEffect().getDuration(),
+                        target
+                ));
+            }
+        }
+
+    }
+
+    //todo clean ce log (utiliser pour debug)
+    private void logEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+
+        if (attack.getEffect() == null) return;
+
+        var effect = attack.getEffect();
+        TargetType targetType = effect.getTargetType();
+
+        Bugemon target = switch (targetType) {
+            case SELF -> attacker;
+            case ENEMY -> defender;
+            case TEAM -> null;
+        };
+
+        if (target == null) return;
+        if (effect.getStat() == null) {
+            addCombatStep(
+                    StepType.INFO,
+                    attack.getName() + " applique un effet spécial.",
+                    attacker,
+                    defender,
+                    null
+            );
+            return;
+        }
+
+        String statName = effect.getStat().name().toLowerCase();
+
+        // Message simple et clean
+        addCombatStep(
+                StepType.INFO,
+                attacker.getName() + " augmente " + statName + " de " + target.getName(),
+                attacker,
+                defender,
+                attack
+        );
+
+        int newValue = switch (effect.getStat()) {
+            case INITIATIVE -> target.getInitiative();
+            case ATTACK -> target.getAttack();
+            case DEFENSE -> target.getDefense();
+            case HP -> target.getCurrentHP();
+        };
+
+        addCombatStep(
+                StepType.INFO,
+                statName + " de " + target.getName() + " = " + newValue,
+                attacker,
+                defender,
+                attack
+        );
+
+        // 🔥 BONUS: log durée (important pour debug)
+        if (effect.getDuration() == EffectDuration.ONE_TURN) {
+            addCombatStep(
+                    StepType.INFO,
+                    "(Effet actif pour le prochain tour)",
+                    attacker,
+                    defender,
+                    attack
+            );
         }
     }
 
-    private void logEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-        if (attack.getEffect() == null) return; //todo clean
-        TargetType target = attack.getEffect().getTargetType();
-        Stat modifiedStat = attack.getEffect().getStat();
-        addCombatStep(StepType.INFO, attacker.getName() + " modifie le/la " + modifiedStat + " de " + target, attacker, defender, attack);
-        addCombatStep(StepType.INFO, "Le/la" + modifiedStat +  " passe à " + attacker.getInitiative(), attacker, defender, attack); //todo log pas bon
-    }//todo getinitiative  et demetter
+    //todo arranger
+    private void logEffect(Bugemon attacker, Bugemon defender, GameObject object, boolean defenderIsPlayerTeam) {
+        if (object.getEffect() == null)
+            return;
 
+        var effect = object.getEffect();
 
-    private void effectOneTurnOnly(Attack attack){
-        if (attack.getEffect().getDuration() == EffectDuration.ONE_TURN){
-            applyAttackEffect(null,null,attack,true);
-            //todo arranger ici
+        TargetType targetType = effect.getTargetType();
+        Bugemon target = switch (targetType) {
+            case SELF -> attacker;
+            case ENEMY -> defender;
+            case TEAM -> null;
+        };
+
+        if (target == null)
+            return;
+
+        switch (effect.getEffectType()) {
+
+            case HEAL -> {
+                addCombatStep(
+                        StepType.INFO,
+                        target.getName() + " récupère " + effect.getValue() + " PV",
+                        attacker,
+                        target,
+                        null
+                );
+            }
+
+            case STAT_MODIFIER -> {
+                String statName = effect.getStat().name().toLowerCase();
+
+                int newValue = switch (effect.getStat()) {
+                    case INITIATIVE -> target.getInitiative();
+                    case ATTACK -> target.getAttack();
+                    case DEFENSE -> target.getDefense();
+                    case HP -> target.getCurrentHP();
+                };
+
+                addCombatStep(
+                        StepType.INFO,
+                        target.getName() + " voit son " + statName + " modifié",
+                        attacker,
+                        target,
+                        null
+                );
+
+                addCombatStep(
+                        StepType.INFO,
+                        statName + " = " + newValue,
+                        attacker,
+                        target,
+                        null
+                );
+            }
+
+            default -> {
+                addCombatStep(
+                        StepType.INFO,
+                        "Effet inconnu appliqué",
+                        attacker,
+                        target,
+                        null
+                );
+            }
+        }
+    }
+
+    //todo comment
+    private void resetAttackeffect() {
+        for (Bugemon b : playerTeam.getMembers()) {
+            b.resetStatToBase();
+        }
+        for (Bugemon b : enemyTeam.getMembers()) {
+            b.resetStatToBase();
         }
     }
 
@@ -366,6 +567,9 @@ public class CombatEngine {
      */
     private void finishCombat(Team winningTeam, Team losingTeam) {
         currentState = CombatState.FINISHED;
+
+        resetAttackeffect();
+
         combatResult.setWinningTeam(winningTeam);
         combatResult.setLosingTeam(losingTeam);
         final String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
@@ -407,6 +611,7 @@ public class CombatEngine {
     }
 
     // Getters
+
     /**
      * Checks whether the player must choose a replacement Bugemon.
      *
@@ -471,6 +676,7 @@ public class CombatEngine {
     }
 
     // Setters
+
     /**
      * Returns the player's combat inventory.
      *

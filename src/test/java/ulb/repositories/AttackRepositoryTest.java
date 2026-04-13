@@ -1,9 +1,9 @@
 package ulb.repositories;
 
+import ulb.models.Effect;
 import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.AttackEffect;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.TargetType;
 
@@ -65,11 +65,11 @@ public class AttackRepositoryTest {
         File file = createTempJson(json);
         List<Attack> attacks = repo.findAll(file.toURI().toURL());
 
-        AttackEffect effect = attacks.get(0).getEffect();
+        Effect effect = attacks.get(0).getEffect();
 
+        assertNotNull(effect);
         assertEquals(EffectType.STAT_MODIFIER, effect.getEffectType());
         assertEquals(TargetType.ENEMY, effect.getTargetType());
-        assertEquals(EffectDuration.PERMANENT, effect.getDuration());
     }
 
     @Test

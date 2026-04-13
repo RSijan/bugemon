@@ -14,6 +14,7 @@ import ulb.controllers.reward.BugemonRewardScreenController;
 import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.skilltree.SkillTreeController;
+import ulb.controllers.team.EditTeamController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
@@ -46,6 +47,7 @@ public class MetaController implements IMetaController {
     private final VictoryController victoryController;
     private final DefeatController defeatController;
     private final SkillTreeController skillTreeController;
+    private final EditTeamController editTeamController;
 
     /**
      * Constructs a meta controller by injecting the necessary dependencies.
@@ -63,9 +65,10 @@ public class MetaController implements IMetaController {
      * @param defeatController the controller for defeat screens
      * @param addBugemonScreenController the controller for adding bugemons
      * @param bugemonLevelUpRewardScreenController the controller for level-up reward screens
+     * @param editTeamController the controller for edit the teams
      */
     @Inject
-    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController, SkillTreeController skillTreeController) {
+    public MetaController(@Nullable Stage stage, TowerFloorController towerFloorController, TitleScreenController titleScreenController, BugemonRewardScreenController bugemonRewardScreenController, ReplaceAttackScreenController replaceAttackScreenController, FloorRewardScreenController floorRewardScreenController, CombatController controlledCombatController, TeamManagementController teamManagementController, VictoryController victoryController, DefeatController defeatController, AddBugemonScreenController addBugemonScreenController, BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController, SkillTreeController skillTreeController, EditTeamController editTeamController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -79,6 +82,7 @@ public class MetaController implements IMetaController {
         this.defeatController = defeatController;
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
         this.skillTreeController = skillTreeController;
+        this.editTeamController = editTeamController;
     }
 
     /**
@@ -105,6 +109,7 @@ public class MetaController implements IMetaController {
             case Scenes.DEFEAT_SCREEN -> this.defeatController.show(this.stage);
             case Scenes.BUGEMON_LEVELUP_REWARD -> this.bugemonLevelUpRewardScreenController.show(this.stage);
             case Scenes.SKILL_TREE_SCREEN -> this.skillTreeController.show(this.stage);
+            case Scenes.EDIT_TEAMS_SCREEN -> this.editTeamController.show(this.stage);
             default -> throw new IllegalArgumentException("Unknown scene: " + scene);
         }
     }
@@ -115,8 +120,20 @@ public class MetaController implements IMetaController {
     @Override
     public void selectTeam() {
         this.teamManagementController.reset();
+        this.teamManagementController.prepareForNewGame();
         this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
     }
+
+    /**
+     * Opens the team management screen WITHOUT resetting the current selection.
+     */
+    @Override
+    public void openTeamManagement() {
+        this.teamManagementController.prepareForEdit();
+        this.teamManagementController.continueButtonVisibility();
+        this.switchScene(Scenes.TEAM_MANAGEMENT_SCREEN);
+    }
+
 
     /**
      * Starts a new game by switching to the tower floor screen.
@@ -125,6 +142,12 @@ public class MetaController implements IMetaController {
     public void startNewGame() {
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
+
+    /**
+     * Switches to edit teams screen
+     */
+    @Override
+    public void editTeams(){this.switchScene(Scenes.EDIT_TEAMS_SCREEN);}
 
     /**
      * Switches to the add bugemon screen.

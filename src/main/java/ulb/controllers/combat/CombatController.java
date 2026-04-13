@@ -121,8 +121,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     /**
      * Queues an item usage for the current player turn.
      */
-    public void useItem(GameObject object, Bugemon target) {
-        controlledCombatEngine.useItem(object, target);
+    public void executeItem(GameObject object) {
+        controlledCombatEngine.queuePlayerItem(object);
     }
 
     // ── Private helpers ──

@@ -108,6 +108,13 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     }
 
     /**
+     * Initiates team editing by delegating to the meta controller.
+     */
+    public void editTeams() {
+        this.metaController.editTeams();
+    }
+
+    /**
      * Opens the skill tree menu
      */
     @Override
