@@ -275,7 +275,7 @@ public class CombatEngine {
         }
         logger.logEffectiveness(multiplier, attacker, defender);
         if (!defender.isAlive()) {
-            resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
+            resolveKnockout(attacker, defender, defenderIsPlayerTeam);
         }
     }
 
@@ -329,10 +329,9 @@ public class CombatEngine {
      *
      * @param attacker             attacking Bugemon
      * @param defender             knocked out Bugemon
-     * @param attack               attack that caused the knockout
-     * @param defenderIsPlayerTeam whether knocked out Bugemon is on player team
+     * @param defenderIsPlayerTeam whether knocked-out Bugemon is on player team
      */
-    private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
+    private void resolveKnockout(Bugemon attacker, Bugemon defender, boolean defenderIsPlayerTeam) {
         logger.logKO(attacker,defender);
         final Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
         final Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
