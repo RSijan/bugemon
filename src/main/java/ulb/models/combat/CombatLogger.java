@@ -1,8 +1,10 @@
 package ulb.models.combat;
 
 import ulb.models.attack.Attack;
-import ulb.models.effect.*;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.Effect;
+import ulb.models.effect.EffectDuration;
+import ulb.models.effect.TargetType;
 import ulb.models.gameobject.GameObject;
 import ulb.models.team.Team;
 
@@ -93,15 +95,6 @@ public class CombatLogger {
                 target
         );
 
-        int newValue = getStatValue(target, effect.getStat());
-
-        addStep(
-                StepType.INFO,
-                statName + " de " + target.getName() + " = " + newValue,
-                attacker,
-                target
-        );
-
         if (effect.getDuration() == EffectDuration.ONE_TURN) {
             addStep(
                     StepType.INFO,
@@ -119,15 +112,6 @@ public class CombatLogger {
                 attacker,
                 target
         );
-    }
-
-    private int getStatValue(Bugemon target, Stat stat) {
-        return switch (stat) {
-            case INITIATIVE -> target.getInitiative();
-            case ATTACK -> target.getAttack();
-            case DEFENSE -> target.getDefense();
-            case HP -> target.getCurrentHP();
-        };
     }
 
     public void logAttack(Bugemon attacker, Bugemon defender, Attack attack, int damage) {
