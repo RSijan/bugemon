@@ -164,7 +164,7 @@ public abstract class AbstractGridView extends View {
      * @return center point as (x, y)
      */
     protected Tuple<Double, Double> getButtonPos(Coordinates buttonCoords, Pane targetPane) {
-        var button = buttons.get(buttonCoords.x).get(buttonCoords.y);
+        var button = buttons.get(buttonCoords.getX()).get(buttonCoords.getY());
         var boundsInScene = button.localToScene(button.getBoundsInLocal());
         var boundsInTargetPane = targetPane.sceneToLocal(boundsInScene);
         return new Tuple<>(boundsInTargetPane.getCenterX(), boundsInTargetPane.getCenterY());

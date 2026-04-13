@@ -2,8 +2,8 @@ package ulb.repositories;
 
 import org.junit.Test;
 import ulb.models.Type;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.Stat;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
 import ulb.models.skills.BonusObjectSkill;
@@ -54,8 +54,8 @@ public class SkillTreeRepositoryTest {
         assertEquals("Point de départ de l'arbre", node.getDescription());
         assertEquals(0, node.getCost());
         assertEquals(1, node.getMaxLevel());
-        assertEquals(0, node.getCoordinates().x);
-        assertEquals(0, node.getCoordinates().y);
+        assertEquals(0, node.getCoordinates().getX());
+        assertEquals(0, node.getCoordinates().getY());
         assertTrue(node.isUnlocked());
         assertEquals(NodeType.ACTIVE, node.getState());
         assertNull(node.getEffect());
@@ -86,8 +86,8 @@ public class SkillTreeRepositoryTest {
         assertEquals("hp_1", node.getId());
         assertEquals(1, node.getCost());
         assertEquals(3, node.getMaxLevel());
-        assertEquals(-1, node.getCoordinates().x);
-        assertEquals(1, node.getCoordinates().y);
+        assertEquals(-1, node.getCoordinates().getX());
+        assertEquals(1, node.getCoordinates().getY());
         assertFalse(node.isUnlocked());
         assertEquals(NodeType.INACTIVE, node.getState());
 
@@ -146,8 +146,8 @@ public class SkillTreeRepositoryTest {
         assertEquals("", node.getDescription());
         assertEquals(0, node.getCost());
         assertEquals(1, node.getMaxLevel());
-        assertEquals(0, node.getCoordinates().x); // Default position
-        assertEquals(0, node.getCoordinates().y);
+        assertEquals(0, node.getCoordinates().getX()); // Default position
+        assertEquals(0, node.getCoordinates().getY());
         assertFalse(node.isUnlocked()); // Default boolean
         assertEquals(NodeType.INACTIVE, node.getState());
         assertNull(node.getEffect());

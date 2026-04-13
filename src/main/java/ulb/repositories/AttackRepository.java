@@ -3,8 +3,8 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
-import ulb.models.Effect;
-import ulb.models.EffectDuration;
+import ulb.models.effect.Effect;
+import ulb.models.effect.EffectSource;
 import ulb.models.Type;
 import ulb.models.attack.*;
 import ulb.utils.Log;
@@ -71,7 +71,7 @@ public class AttackRepository {
             return new Attack(id, name, type, description, power, null);
         }
 
-        final Effect effect = effectRepository.parseEffect(effectNode.get(0));
+        final Effect effect = effectRepository.parseEffect(effectNode.get(0), EffectSource.ATTACK);
         return new Attack(id, name, type, description, power, effect);
     }
 

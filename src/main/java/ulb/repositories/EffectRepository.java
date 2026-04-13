@@ -2,11 +2,12 @@ package ulb.repositories;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.inject.Singleton;
-import ulb.models.Effect;
-import ulb.models.EffectDuration;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.effect.Effect;
+import ulb.models.effect.EffectDuration;
+import ulb.models.effect.EffectSource;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.Stat;
+import ulb.models.effect.TargetType;
 
 @Singleton
 public class EffectRepository {
@@ -17,7 +18,7 @@ public class EffectRepository {
      * @param effectNode the JSON node containing effect parameters like value, stat, and duration
      * @return a populated {@code Effect} instance
      */
-    public Effect parseEffect(JsonNode effectNode) {
+    public Effect parseEffect(JsonNode effectNode, EffectSource effectSource) {
         if (effectNode == null) return null;
 
         final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
@@ -27,6 +28,9 @@ public class EffectRepository {
         final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
         final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
 
+        if (targetType == TargetType.TEAM && effectSource == EffectSource.ITEM) {
+            throw new IllegalArgumentException("Un objet ne peut pas cibler une équipe");
+        }
         return new Effect(effectType, targetType, stat, value, modifier, effectDuration);
     }
 }

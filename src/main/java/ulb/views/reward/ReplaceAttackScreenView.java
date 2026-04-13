@@ -77,9 +77,9 @@ public class ReplaceAttackScreenView extends View implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        attackChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            replaceButton.setDisable(newValue == null);
-        });
+        attackChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) ->
+            replaceButton.setDisable(newValue == null)
+        );
     }
 
     @Override

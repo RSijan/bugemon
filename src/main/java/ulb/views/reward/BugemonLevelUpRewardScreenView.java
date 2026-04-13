@@ -7,8 +7,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import ulb.models.StatReward;
-import ulb.models.TargetedReward;
+import ulb.models.reward.StatReward;
+import ulb.models.reward.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 
@@ -80,6 +80,7 @@ public class BugemonLevelUpRewardScreenView extends View implements Initializabl
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        // No initialization needed: the view is fully configured after FXML loading.
     }
 
     /**

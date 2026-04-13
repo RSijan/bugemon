@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.damage;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
@@ -16,9 +16,9 @@ import java.util.Random;
  */
 public class DamageCalculator {
 
-    private final float BONUS_FACTOR_DAMAGE = 1.5f;
-    private final float DEFAULT_FACTOR_DAMAGE = 1f;
-    private final Random RANDOM = new Random();
+    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
+    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
+    private static final Random RANDOM = new Random();
     private final Bugemon defender;
     private final Attack attack;
     private final float attackFactor;

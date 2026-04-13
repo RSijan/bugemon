@@ -2,12 +2,13 @@ package ulb.models.combat;
 
 // Java imports
 
-import ulb.models.*;
 import ulb.models.attack.Attack;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.damage.DamageCalculator;
+import ulb.models.effect.Effect;
+import ulb.models.effect.Stat;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.gameobject.GameObject;
+import ulb.models.gameobject.Inventory;
 import ulb.models.team.Team;
 import ulb.services.PassiveSkillService;
 import ulb.utils.Log;
@@ -26,8 +27,10 @@ public class CombatEngine {
     private Team enemyTeam;
     private Inventory playerInventory;
     private Deque<CombatStep> pendingCombatSteps;
+    private CombatLogger logger;
     private CombatResult combatResult;
     private CombatState currentState;
+    private EffectProcessor effectProcessor;
     private boolean combatStarted = false;
     private final List<ActiveEffect> activeEffects = new ArrayList<>();
 
@@ -52,9 +55,11 @@ public class CombatEngine {
         this.playerTeam = new Team("playerTeam");
         this.enemyTeam = new Team("enemyTeam");
         this.pendingCombatSteps = new ArrayDeque<>();
+        this.logger = new CombatLogger(pendingCombatSteps);
         this.combatResult = new CombatResult(null, null);
         this.playerInventory = new Inventory();
         this.currentState = CombatState.WAITING_FOR_INPUT;
+        this.effectProcessor = new EffectProcessor(activeEffects, pendingCombatSteps);
     }
 
 
@@ -80,7 +85,7 @@ public class CombatEngine {
     public CombatStep nextStep() {
         if (!combatStarted && enemyTeam.getActiveBugemon() != null) {
             combatStarted = true;
-            addCombatStep(StepType.START, "Un " + enemyTeam.getNameBugemon() + " sauvage apparaît !", null, enemyTeam.getActiveBugemon(), null);
+            logger.logStart(enemyTeam);
         }
         if (!pendingCombatSteps.isEmpty()) {
             // if something in queue handle that first
@@ -123,7 +128,7 @@ public class CombatEngine {
         playerTeam.setActiveBugemon(newActiveBugemon);
         oldActiveBugemon.markCombatParticipation();
         newActiveBugemon.markCombatParticipation();
-        addCombatStep(StepType.SWITCH, "En avant " + newActiveBugemon.getName() + " !", newActiveBugemon, oldActiveBugemon, null);
+        logger.logSwitch(newActiveBugemon,oldActiveBugemon);
         if (!isForced) {
             // Enemy gets free hit on voluntary switch
             queueEnemyTurn();
@@ -141,7 +146,7 @@ public class CombatEngine {
         currentState = CombatState.FINISHED;
         combatResult.setWinningTeam(enemyTeam);
         combatResult.setLosingTeam(playerTeam);
-        addCombatStep(StepType.END, "Vous avez pris la fuite !", null, null, null);
+        logger.logFlee();
     }
 
     /**
@@ -205,9 +210,7 @@ public class CombatEngine {
      * @param playerAttack attack selected by the player
      */
     private void processTurn(Attack playerAttack, GameObject playerItem) {
-        addCombatStep(StepType.INFO, "========    Nouveau tour   =======", null, null, null);
-
-        processStartTurnEffects();
+        effectProcessor.processStartTurnEffects();
 
         final Bugemon playerBugemon = playerTeam.getActiveBugemon();
         final Bugemon enemyBugemon = enemyTeam.getActiveBugemon();
@@ -226,45 +229,15 @@ public class CombatEngine {
                 executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
             }
         } else {
-            addCombatStep(StepType.INFO, enemyBugemon.getName() + " est plus rapide et agit en premier !", enemyBugemon, playerBugemon, null);
+            logger.logInitiative(enemyBugemon,playerBugemon);
             executeAttackLogic(enemyBugemon, playerBugemon, enemyAttack, true);
             if (playerBugemon.isAlive() && currentState != CombatState.FINISHED) {
                 executePlayerAction(playerBugemon, enemyBugemon, playerAttack, playerItem);
             }
         }
-        processEndtTurnEffects();
-        addCombatStep(StepType.INFO, "========    Fin du tour   =======", null, null, null);
-
+        effectProcessor.processEndTurnEffects();
     }
 
-    //todo comment
-    private void processStartTurnEffects() {
-        for (ActiveEffect effect : activeEffects) {
-            effect.tick(); // décrémente MAIS NE SUPPRIME PAS
-        }
-    }
-
-    private void processEndtTurnEffects() {
-        Iterator<ActiveEffect> iterator = activeEffects.iterator();
-
-        while (iterator.hasNext()) {
-            ActiveEffect effect = iterator.next();
-
-            if (effect.isExpired()) {
-                effect.remove();
-
-                addCombatStep(
-                        StepType.INFO,
-                        effect.getTarget().getName() + " perd le bonus de " + effect.getStat().name().toLowerCase(),
-                        effect.getTarget(),
-                        null,
-                        null
-                );
-
-                iterator.remove();
-            }
-        }
-    }
 
     private void executePlayerAction(Bugemon attacker, Bugemon defender, Attack attack, GameObject item) {
         if ((attack == null) == (item == null)) {
@@ -278,9 +251,8 @@ public class CombatEngine {
         if (item != null) {
             playerInventory.useGameObject(item, attacker, defender);
 
-            addCombatStep(StepType.ITEM, "Vous utilisez " + item.getName() + " sur " + defender.getName(), attacker, defender, null);
-
-            logEffect(attacker, defender, item, false);
+            logger.logItem(attacker,defender,item);
+            logger.logEffect(attacker, defender, item.getEffect());
         }
     }
 
@@ -295,10 +267,13 @@ public class CombatEngine {
     private void executeAttackLogic(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
         final float multiplier = applyDamage(attacker, defender, attack, defenderIsPlayerTeam);
 
-        applyAttackEffect(attacker, defender, attack, defenderIsPlayerTeam);
-        logEffect(attacker, defender, attack, defenderIsPlayerTeam);
-
-        logEffectiveness(multiplier, attacker, defender, attack);
+        Team attackerTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
+        Effect effect = attack.getEffect();
+        if (effect != null) {
+            effectProcessor.applyAttackEffect(effect, attacker, defender, attackerTeam);
+            logger.logEffect(attacker, defender, effect);
+        }
+        logger.logEffectiveness(multiplier, attacker, defender);
         if (!defender.isAlive()) {
             resolveKnockout(attacker, defender, attack, defenderIsPlayerTeam);
         }
@@ -330,197 +305,22 @@ public class CombatEngine {
         final int damage = (int) damageCalculator.calculateDamage();
         defender.takeDamage(damage);
 
-        final String message = String.format("%s utilise %s ! %s perd %d PV.", attacker.getName(), attack.getName(), defender.getName(), damage);
-        addCombatStep(StepType.ATTACK, message, attacker, defender, attack);
-
-        return damageCalculator.getMultiplier(); // On retourne le multiplicateur natif pour le texte (Efficace/Pas efficace)
+        logger.logAttack(attacker,defender,attack,damage);
+        return damageCalculator.getMultiplier();
     }
 
-    //todo comment  and final
-    private void applyAttackEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-        Effect effect = attack.getEffect();
-        if (effect == null) return;
-
-        Team attackerTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
-        effect.apply(attacker, defender, attackerTeam);
 
 
-        if (attack.getEffectType() != EffectType.STAT_MODIFIER && attack.getEffect().getDuration() == EffectDuration.ONE_TURN) {
-
-            Bugemon target = switch (attack.getEffect().getTargetType()) {
-                case SELF -> attacker;
-                case ENEMY -> defender;
-                case TEAM -> null;
-            };
-            if (target == null) return;
-            if (attack.getEffect().getDuration() == EffectDuration.ONE_TURN) {
-                activeEffects.add(new ActiveEffect(
-                        attack.getEffect().getStat(),
-                        attack.getEffect().getModifier(),
-                        attack.getEffect().getDuration(),
-                        target
-                ));
-            }
-        }
-
-    }
-
-    //todo clean ce log (utiliser pour debug)
-    private void logEffect(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-
-        if (attack.getEffect() == null) return;
-
-        var effect = attack.getEffect();
-        TargetType targetType = effect.getTargetType();
-
-        Bugemon target = switch (targetType) {
-            case SELF -> attacker;
-            case ENEMY -> defender;
-            case TEAM -> null;
-        };
-
-        if (target == null) return;
-        if (effect.getStat() == null) {
-            addCombatStep(
-                    StepType.INFO,
-                    attack.getName() + " applique un effet spécial.",
-                    attacker,
-                    defender,
-                    null
-            );
-            return;
-        }
-
-        String statName = effect.getStat().name().toLowerCase();
-
-        // Message simple et clean
-        addCombatStep(
-                StepType.INFO,
-                attacker.getName() + " augmente " + statName + " de " + target.getName(),
-                attacker,
-                defender,
-                attack
-        );
-
-        int newValue = switch (effect.getStat()) {
-            case INITIATIVE -> target.getInitiative();
-            case ATTACK -> target.getAttack();
-            case DEFENSE -> target.getDefense();
-            case HP -> target.getCurrentHP();
-        };
-
-        addCombatStep(
-                StepType.INFO,
-                statName + " de " + target.getName() + " = " + newValue,
-                attacker,
-                defender,
-                attack
-        );
-
-        // 🔥 BONUS: log durée (important pour debug)
-        if (effect.getDuration() == EffectDuration.ONE_TURN) {
-            addCombatStep(
-                    StepType.INFO,
-                    "(Effet actif pour le prochain tour)",
-                    attacker,
-                    defender,
-                    attack
-            );
-        }
-    }
-
-    //todo arranger
-    private void logEffect(Bugemon attacker, Bugemon defender, GameObject object, boolean defenderIsPlayerTeam) {
-        if (object.getEffect() == null)
-            return;
-
-        var effect = object.getEffect();
-
-        TargetType targetType = effect.getTargetType();
-        Bugemon target = switch (targetType) {
-            case SELF -> attacker;
-            case ENEMY -> defender;
-            case TEAM -> null;
-        };
-
-        if (target == null)
-            return;
-
-        switch (effect.getEffectType()) {
-
-            case HEAL -> {
-                addCombatStep(
-                        StepType.INFO,
-                        target.getName() + " récupère " + effect.getValue() + " PV",
-                        attacker,
-                        target,
-                        null
-                );
-            }
-
-            case STAT_MODIFIER -> {
-                String statName = effect.getStat().name().toLowerCase();
-
-                int newValue = switch (effect.getStat()) {
-                    case INITIATIVE -> target.getInitiative();
-                    case ATTACK -> target.getAttack();
-                    case DEFENSE -> target.getDefense();
-                    case HP -> target.getCurrentHP();
-                };
-
-                addCombatStep(
-                        StepType.INFO,
-                        target.getName() + " voit son " + statName + " modifié",
-                        attacker,
-                        target,
-                        null
-                );
-
-                addCombatStep(
-                        StepType.INFO,
-                        statName + " = " + newValue,
-                        attacker,
-                        target,
-                        null
-                );
-            }
-
-            default -> {
-                addCombatStep(
-                        StepType.INFO,
-                        "Effet inconnu appliqué",
-                        attacker,
-                        target,
-                        null
-                );
-            }
-        }
-    }
-
-    //todo comment
-    private void resetAttackeffect() {
+    /**
+     * Resets all stat modifications for both teams.
+     * This method restores every Bugemon's stats to their base values,
+     */
+    private void resetAllStats() {
         for (Bugemon b : playerTeam.getMembers()) {
             b.resetStatToBase();
         }
         for (Bugemon b : enemyTeam.getMembers()) {
             b.resetStatToBase();
-        }
-    }
-
-
-    /**
-     * Adds effectiveness flavor text when multiplier is not neutral.
-     *
-     * @param multiplier computed type-effectiveness multiplier
-     * @param attacker   attacking Bugemon
-     * @param defender   defending Bugemon
-     * @param attack     attack used
-     */
-    private void logEffectiveness(float multiplier, Bugemon attacker, Bugemon defender, Attack attack) {
-        if (multiplier == 1.5f) {
-            addCombatStep(StepType.ATTACK, "C'est super efficace !", attacker, defender, attack);
-        } else if (multiplier == 0.75f) {
-            addCombatStep(StepType.ATTACK, "Ce n'est pas très efficace...", attacker, defender, attack);
         }
     }
 
@@ -533,7 +333,7 @@ public class CombatEngine {
      * @param defenderIsPlayerTeam whether knocked out Bugemon is on player team
      */
     private void resolveKnockout(Bugemon attacker, Bugemon defender, Attack attack, boolean defenderIsPlayerTeam) {
-        addCombatStep(StepType.KO, defender.getName() + " est K.O. !", attacker, defender, attack);
+        logger.logKO(attacker,defender);
         final Team losingTeam = defenderIsPlayerTeam ? playerTeam : enemyTeam;
         final Team winningTeam = defenderIsPlayerTeam ? enemyTeam : playerTeam;
         handleKnockout(winningTeam, losingTeam);
@@ -549,10 +349,10 @@ public class CombatEngine {
         if (losingTeam.hasAliveBugemon()) {
             if (losingTeam == enemyTeam) {
                 final Bugemon newBugemon = losingTeam.switchToRandomAlive();
-                addCombatStep(StepType.SWITCH, losingTeam.getName() + " envoie " + newBugemon.getName(), newBugemon, null, null);
+                logger.logSwitch(newBugemon,null);
             } else {
                 currentState = CombatState.WAITING_FOR_SWITCH;
-                addCombatStep(StepType.WAITING, "Votre Bugemon est K.O. ! Choisissez-en un autre !", null, null, null);
+                logger.logWaitingSwitch();
             }
         } else {
             finishCombat(winningTeam, losingTeam);
@@ -568,12 +368,11 @@ public class CombatEngine {
     private void finishCombat(Team winningTeam, Team losingTeam) {
         currentState = CombatState.FINISHED;
 
-        resetAttackeffect();
+        resetAllStats();
 
         combatResult.setWinningTeam(winningTeam);
         combatResult.setLosingTeam(losingTeam);
-        final String winMsg = winningTeam == playerTeam ? "Vous avez gagné !" : "Vous avez perdu !";
-        addCombatStep(StepType.END, winMsg, null, null, null);
+        logger.logEnd(winningTeam == playerTeam);
     }
 
     /**
@@ -586,19 +385,6 @@ public class CombatEngine {
         final Bugemon playerBugemon = playerTeam.getActiveBugemon();
         final Attack attack = pickRandomAttack(enemyBugemon);
         executeAttackLogic(enemyBugemon, playerBugemon, attack, true);
-    }
-
-    /**
-     * Appends a combat step to the pending step queue.
-     *
-     * @param type     step type
-     * @param message  text displayed in combat log
-     * @param attacker attacking Bugemon, if any
-     * @param defender defending Bugemon, if any
-     * @param attack   attack associated with the step, if any
-     */
-    private void addCombatStep(StepType type, String message, Bugemon attacker, Bugemon defender, Attack attack) {
-        pendingCombatSteps.addLast(new CombatStep(type, message, attacker, defender, attack));
     }
 
     /**

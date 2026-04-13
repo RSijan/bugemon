@@ -1,7 +1,7 @@
-package ulb.models;
+package ulb.models.gameobject;
 
 import ulb.config.Config;
-import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.Effect;
 
 import java.util.Objects;
 

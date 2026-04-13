@@ -3,12 +3,9 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
-import ulb.models.Effect;
-import ulb.models.EffectDuration;
-import ulb.models.GameObject;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.effect.Effect;
+import ulb.models.effect.EffectSource;
+import ulb.models.gameobject.GameObject;
 import ulb.utils.Log;
 
 import java.io.IOException;
@@ -116,10 +113,7 @@ public class GameObjectRepository {
             throw new IllegalArgumentException("Objet sans effet: " + id);
         }
 
-        final Effect effect = effectRepository.parseEffect(effectNode);
-        if (effect.getTargetType() == TargetType.TEAM) {
-            throw new IllegalArgumentException("Un objet ne peut pas cibler une équipe : " + id);
-        }
+        final Effect effect = effectRepository.parseEffect(effectNode, EffectSource.ITEM);
         return new GameObject(id, name, description, category, effect, sprite);
     }
 

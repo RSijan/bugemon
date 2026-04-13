@@ -41,7 +41,7 @@ public abstract class View {
         this.root = loader.load();
         this.scene = new Scene(root, Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);
 
-        // Ensure every scene has the shared app stylesheet (some FXML files do not declare it).
+        // Ensure every scene has the shared app stylesheet
         URL appCssUrl = View.class.getResource(Config.CSS_STYLE_PATH);
         if (appCssUrl != null) {
             String appCss = appCssUrl.toExternalForm();

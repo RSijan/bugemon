@@ -10,7 +10,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import ulb.config.Config;
-import ulb.models.GameObject;
+import ulb.models.gameobject.GameObject;
 import ulb.utils.Log;
 import ulb.utils.SpriteUtils;
 
@@ -90,8 +90,7 @@ public class TitleScreenView extends View implements Initializable {
     private void loadThreeRandomBugemonSprites() {
         try {
             URL resourcePath = getClass().getResource(Config.BUGEMON_SPRITES_PATH);
-            SpriteUtils spriteUtils = new SpriteUtils();
-            List<String> bugemons = spriteUtils.getRandomBugemonsSprites(resourcePath, 3);
+            List<String> bugemons = SpriteUtils.getRandomBugemonsSprites(resourcePath, 3);
             setImageFromBugemon(randomBugemonImage1, bugemons.get(0));
             setImageFromBugemon(randomBugemonImage2, bugemons.get(1));
             setImageFromBugemon(randomBugemonImage3, bugemons.get(2));

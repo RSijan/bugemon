@@ -1,12 +1,14 @@
-package ulb.models;
+package ulb.models.damage;
 
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.experimental.runners.Enclosed;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
+import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+
 import java.util.Arrays;
 import java.util.Collection;
 

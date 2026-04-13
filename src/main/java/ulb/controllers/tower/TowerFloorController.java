@@ -192,8 +192,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * @return true if the coordinates are within bounds, false otherwise
      */
     private boolean isInBounds(Coordinates coords) {
-        return coords.x >= 0 && coords.x < FloorGrid.WIDTH
-                && coords.y >= 0 && coords.y < FloorGrid.HEIGHT;
+        return coords.getX() >= 0 && coords.getX() < FloorGrid.WIDTH
+                && coords.getY() >= 0 && coords.getY() < FloorGrid.HEIGHT;
     }
 
     /**
@@ -207,7 +207,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
 
         int[][] deltas = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] d : deltas) {
-            Coordinates neighbor = new Coordinates(playerPos.x + d[0], playerPos.y + d[1]);
+            Coordinates neighbor = new Coordinates(playerPos.getX() + d[0], playerPos.getY() + d[1]);
             if (!isInBounds(neighbor)) continue;
             FloorGridCell neighborCell = floor.getCell(neighbor);
             if (isAccessibleFrom(currentCell, neighborCell)) {
@@ -311,8 +311,8 @@ public class TowerFloorController extends Controller<TowerFloorView> {
         }
 
         playerState.move(
-                target.x - playerState.getX(),
-                target.y - playerState.getY());
+                target.getX() - playerState.getX(),
+                target.getY() - playerState.getY());
 
         cursorPosition = null;
         updateCellTypes();
@@ -368,7 +368,7 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      */
     private void moveCursor(int dx, int dy) {
         Coordinates playerPos = new Coordinates(playerState.getX(), playerState.getY());
-        Coordinates target = new Coordinates(playerPos.x + dx, playerPos.y + dy);
+        Coordinates target = new Coordinates(playerPos.getX() + dx, playerPos.getY() + dy);
         if (isInBounds(target) && isCellAccessibleFromPlayer(target)) {
             cursorPosition = target;
             updateCellTypes();

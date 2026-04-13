@@ -28,6 +28,10 @@ import java.util.*;
  */
 public class SpriteUtils {
 
+    private SpriteUtils() {
+        throw new UnsupportedOperationException("Utility class cannot be instantiated");
+    }
+
     /**
      * Loads all Bugemon sprites from the default resource path defined in the configuration.
      *
@@ -54,27 +58,66 @@ public class SpriteUtils {
      */
     public static List<String> loadBugemonsSprites(URL resourcePath) throws URISyntaxException, IOException {
         Objects.requireNonNull(resourcePath);
-        // needed in order to work when packaged as a jar file
-        // https://stackoverflow.com/a/37730853/28911258
         URI resourcePathURI = resourcePath.toURI();
-        List<String> bugemons = new ArrayList<>();
-        Path spritesDirectory;
+        Path spritesDirectory = resolveSpritesDirectory(resourcePathURI);
+        return loadSpritesFromDirectory(spritesDirectory);
+    }
+
+    /**
+     * Resolves the sprites directory path, handling both JAR and filesystem environments.
+     *
+     * @param resourcePathURI the URI of the resource path
+     * @return the resolved Path to the sprites directory
+     * @throws IOException if the file system cannot be initialized
+     */
+    private static Path resolveSpritesDirectory(URI resourcePathURI) throws IOException {
         if (resourcePathURI.getScheme().equals("jar")) {
-            FileSystem fileSystem;
-            try {
-                fileSystem = FileSystems.getFileSystem(resourcePathURI);
-            } catch (FileSystemNotFoundException e) {
-                fileSystem = FileSystems.newFileSystem(resourcePathURI, Collections.emptyMap());
-            }
-            String[] uriSegments = resourcePathURI.toString().split("!");
-            spritesDirectory = fileSystem.getPath(uriSegments[1]);
+            return resolveJarPath(resourcePathURI);
         } else {
-            spritesDirectory = Paths.get(resourcePathURI);
+            return Paths.get(resourcePathURI);
         }
+    }
+
+    /**
+     * Resolves a path within a JAR file by initializing a FileSystem if necessary.
+     *
+     * @param resourcePathURI the JAR URI
+     * @return the resolved Path within the JAR
+     * @throws IOException if the file system cannot be initialized
+     */
+    private static Path resolveJarPath(URI resourcePathURI) throws IOException {
+        FileSystem fileSystem = getOrCreateFileSystem(resourcePathURI);
+        String[] uriSegments = resourcePathURI.toString().split("!");
+        return fileSystem.getPath(uriSegments[1]);
+    }
+
+    /**
+     * Gets an existing FileSystem or creates a new one for the given URI.
+     *
+     * @param resourcePathURI the JAR URI
+     * @return the FileSystem for the URI
+     * @throws IOException if the file system cannot be initialized
+     */
+    private static FileSystem getOrCreateFileSystem(URI resourcePathURI) throws IOException {
+        try {
+            return FileSystems.getFileSystem(resourcePathURI);
+        } catch (FileSystemNotFoundException e) {
+            return FileSystems.newFileSystem(resourcePathURI, Collections.emptyMap());
+        }
+    }
+
+    /**
+     * Loads all PNG sprite files from the specified directory.
+     *
+     * @param spritesDirectory the directory to scan for sprites
+     * @return a list of sprite URIs
+     * @throws IOException if the directory stream fails
+     */
+    private static List<String> loadSpritesFromDirectory(Path spritesDirectory) throws IOException {
+        List<String> bugemons = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(spritesDirectory)) {
             for (Path path : stream) {
-                String fileName = path.toString().toLowerCase();
-                if (fileName.endsWith(".png")) {
+                if (path.toString().toLowerCase().endsWith(".png")) {
                     bugemons.add(path.toUri().toString());
                 }
             }
@@ -117,8 +160,7 @@ public class SpriteUtils {
     public static Image generatePlaceholderSprite() {
         WritableImage writableImage = new WritableImage(1, 1);
         PixelWriter pixelWriter = writableImage.getPixelWriter();
-
-        Color color = Color.color(254, 0, 220, 100);
+        Color color = Color.color(254.0 / 255, 0.0 / 255, 220.0 / 255, 100.0 / 255);
         pixelWriter.setColor(0, 0, color);
         return writableImage;
     }

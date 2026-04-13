@@ -1,11 +1,10 @@
 package ulb.repositories;
 
-import ulb.models.Effect;
-import ulb.models.EffectDuration;
+import ulb.models.effect.Effect;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.TargetType;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.TargetType;
 
 import java.io.File;
 import java.io.FileWriter;

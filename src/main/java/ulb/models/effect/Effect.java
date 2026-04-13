@@ -1,8 +1,5 @@
-package ulb.models;
+package ulb.models.effect;
 
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 
@@ -21,7 +18,7 @@ public class Effect {
     /**
      * Creates a new AttackEffect with the specified target type, effect type, affected stat, and duration.
      *
-     * @param effectType todo comment
+     * @param effectType
      * @param targetType
      * @param stat
      * @param value
@@ -50,7 +47,7 @@ public class Effect {
      */
     public void apply(Bugemon attacker, Bugemon defender, Team attackerTeam) {
         if (targetType == TargetType.TEAM && attackerTeam == null) {
-            throw new IllegalStateException("Les objets ne peuvent pas cibler une équipe");
+            throw new IllegalStateException("Team target requires a non-null team");
         }
         switch (targetType) {
             case SELF -> applyEffect(attacker);

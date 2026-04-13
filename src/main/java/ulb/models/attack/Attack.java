@@ -1,9 +1,9 @@
 package ulb.models.attack;
 
-import ulb.models.Effect;
+import ulb.models.effect.Effect;
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.team.Team;
+import ulb.models.effect.EffectType;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
@@ -62,8 +62,6 @@ public class Attack {
 
     // Getters
     /**
-     * Returns the id of the attack.
-     *
      * @return the attack id
      */
     public String getId() {
@@ -71,8 +69,6 @@ public class Attack {
     }
 
     /**
-     * Returns the name of the attack.
-     *
      * @return the attack name
      */
     public String getName() {
@@ -80,8 +76,7 @@ public class Attack {
     }
 
     /**
-     * Returns the power of the attack.
-     *
+
      * @return the attack power
      */
     public int getPower() {
@@ -89,8 +84,6 @@ public class Attack {
     }
 
     /**
-     * Returns the type of the attack.
-     *
      * @return the attack type
      */
     public Type getType() {
@@ -98,14 +91,15 @@ public class Attack {
     }
 
     /**
-     * Returns the effect of the attack.
-     *
      * @return the attack effect
      */
     public Effect getEffect() {
         return effect;
     }
-    //todo comment
+
+    /**
+     * @return the typr of the effect of the attack
+     */
     public EffectType getEffectType() {
         return effect.getEffectType();
     }

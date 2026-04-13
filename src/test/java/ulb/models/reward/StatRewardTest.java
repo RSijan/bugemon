@@ -1,14 +1,16 @@
-package ulb.models;
+package ulb.models.reward;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.attack.Stat;
+import ulb.models.Type;
+import ulb.models.effect.Stat;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 
 public class StatRewardTest {
 
     private Bugemon createBugemon() {
-        return new Bugemon("test", "Testbug", 100, 10, 8, 5, Type.PYRO, "sprite.png");
+        return new Bugemon(new BugemonData("test", "Testbug", 100, 10, 8, 5, Type.PYRO, "sprite.png"));
     }
 
     @Test

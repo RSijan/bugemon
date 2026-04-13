@@ -1,10 +1,13 @@
-package ulb.models;
+package ulb.models.gameobject;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.TargetType;
+import ulb.models.Type;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.TargetType;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.Effect;
+
 import java.util.HashMap;
 import java.util.Map;
 

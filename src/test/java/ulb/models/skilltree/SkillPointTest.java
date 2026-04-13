@@ -24,8 +24,7 @@ public class SkillPointTest {
         playerState = new PlayerState(gameObjectService, skillTreeService);
     }
 
-    // Does not pass because of the default value of 100 skill points for demonstration
-    /*@Test
+    @Test
     public void testInitialSkillPointsAreZero() {
         Assert.assertEquals("A new player should start with 0 skill points",
                 0, playerState.getSkillPoints());
@@ -47,5 +46,26 @@ public class SkillPointTest {
 
         Assert.assertEquals("Each boss defeat should award 1 point (3 bosses → 3 points)",
                 3, playerState.getSkillPoints());
-    }*/
+    }
+
+    @Test
+    public void testMultipleEarningsStackCorrectly() {
+        // Earn points in multiple batches
+        for (int i = 0; i < 5; i++) {
+            playerState.earnSKillPoint();
+        }
+
+        Assert.assertEquals("Earning 5 skill points should result in exactly 5 points",
+                5, playerState.getSkillPoints());
+    }
+
+    @Test
+    public void testSkillPointsDoNotDecreaseUnexpectedly() {
+        int initialPoints = playerState.getSkillPoints();
+        playerState.earnSKillPoint();
+        int afterEarn = playerState.getSkillPoints();
+
+        Assert.assertTrue("Earning a skill point should increase the total",
+                afterEarn > initialPoints);
+    }
 }

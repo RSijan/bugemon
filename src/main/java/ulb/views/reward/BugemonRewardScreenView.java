@@ -5,7 +5,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.models.TargetedReward;
+import ulb.models.reward.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 import java.io.IOException;
@@ -54,9 +54,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
         super(Config.BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
-        confirmButton.setOnAction(e -> {
-            onConfirm();
-        });
+        confirmButton.setOnAction(e -> onConfirm());
     }
 
     /**
@@ -101,6 +99,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        // No initialization needed: constructor wiring and loadData() handle all setup.
     }
 
     /**

@@ -1,5 +1,6 @@
 package ulb.config;
 
+@SuppressWarnings({"java:S1075", "java:S1118"})
 public class Config {
 
     public static final double PLAYER_MOVE_ANIMATION_DURATION_SECONDS = 0.5;

@@ -6,7 +6,6 @@ import ulb.models.attack.Attack;
 import ulb.repositories.AttackRepository;
 import java.net.URL;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Service class that provides a high-level interface for accessing and managing attacks.
@@ -36,17 +35,5 @@ public class AttackService {
      */
     public List<Attack> getAllAttacks(final URL filePath) {
         return attackRepository.findAll(filePath);
-    }
-
-    /**
-     * Picks a random attack from the given JSON resource.
-     *
-     * @param filePath URL pointing to the attacks JSON file
-     * @return randomly selected attack
-     */
-    public Attack getRandomAttack(final URL filePath) {
-        List<Attack> allAttacks = attackRepository.findAll(filePath);
-        Random random = new Random();
-        return allAttacks.get(random.nextInt(allAttacks.size()));
     }
 }

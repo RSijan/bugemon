@@ -11,8 +11,8 @@ import static org.junit.Assert.assertTrue;
 
 public class FloorGridTest {
 
-    public final static int HEIGHT = 5;
-    public final static int WIDTH = 5;
+    public static final int HEIGHT = 5;
+    public static final int WIDTH = 5;
 
 
     private int getSize(List<?> grid) {

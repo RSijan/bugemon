@@ -27,7 +27,7 @@ import java.util.List;
  */
 @Singleton
 public class BugemonSelector {
-    private final static Log LOG = new Log(BugemonSelector.class);
+    private static final Log LOG = new Log(BugemonSelector.class);
     private final BugedexService bugedexService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
@@ -125,12 +125,11 @@ public class BugemonSelector {
         List<Bugemon> bugemonsToRemove = new java.util.ArrayList<>(currentTeam.getMembers());
         bugemonsToRemove.forEach(this::unselectBugemon);
 
-        savedTeam.bugemonIds().forEach(savedId -> {
+        savedTeam.bugemonIds().forEach(savedId ->
             availableBugemons.stream()
                     .filter(b -> b.getId().equals(savedId))
                     .findFirst()
-                    .ifPresent(this::selectBugemon);
-        });
+                    .ifPresent(this::selectBugemon));
     }
 
 

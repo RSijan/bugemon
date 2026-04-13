@@ -1,6 +1,8 @@
-package ulb.models;
+package ulb.models.gameobject;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.Effect;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,24 +14,24 @@ import java.util.Map;
  * container. It provides the core logic for acquiring, consuming, and
  * auditing resources, including the execution of item effects on combatants
  * through the {@code useGameObject} method, which handles both effect
- * application and subsequent inventory depletion.
+ * application and later inventory depletion.
  * </p>
  */
 public class Inventory {
 
-    private final Map<GameObject, Integer> inventory;
+    private final Map<GameObject, Integer> items;
 
     /**
      * Creates an inventory with an initial set of game objects and quantities.
      *
-     * @param inventory the map containing game objects and their quantities
+     * @param items the map containing game objects and their quantities
      */
-    public Inventory(final Map<GameObject, Integer> inventory) {
-        this.inventory = inventory;
+    public Inventory(final Map<GameObject, Integer> items) {
+        this.items = items;
     }
 
     public Inventory() {
-        this.inventory = new HashMap<>();
+        this.items = new HashMap<>();
     }
 
     /**
@@ -39,7 +41,7 @@ public class Inventory {
      * @return true if the object exists in the inventory, false otherwise
      */
     public boolean hasGameObject(final GameObject gameObject) {
-        return inventory.containsKey(gameObject);
+        return items.containsKey(gameObject);
     }
 
     /**
@@ -48,7 +50,7 @@ public class Inventory {
      * @param gameObject the object to add
      */
     public void addGameObject(final GameObject gameObject) {
-        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + 1);
+        items.put(gameObject, items.getOrDefault(gameObject, 0) + 1);
     }
 
     /**
@@ -60,7 +62,7 @@ public class Inventory {
     public void addGameObject(final GameObject gameObject, final int quantity) {
         if (quantity <= 0)
             return;
-        inventory.put(gameObject, inventory.getOrDefault(gameObject, 0) + quantity);
+        items.put(gameObject, items.getOrDefault(gameObject, 0) + quantity);
     }
 
     /**
@@ -73,9 +75,9 @@ public class Inventory {
             return;
         int current = getQuantity(gameObject);
         if (current <= 1) {
-            inventory.remove(gameObject);
+            items.remove(gameObject);
         } else {
-            inventory.put(gameObject, current - 1);
+            items.put(gameObject, current - 1);
         }
     }
 
@@ -101,13 +103,13 @@ public class Inventory {
      * @return a map containing game objects and their quantities
      */
     public Map<GameObject, Integer> getInventory() {
-        return inventory;
+        return items;
     }
 
     /**
      * @return the quantity of an object on the inventory
      */
     public int getQuantity(final GameObject object) {
-        return inventory.getOrDefault(object, 0);
+        return items.getOrDefault(object, 0);
     }
 }

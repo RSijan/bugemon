@@ -1,9 +1,8 @@
 package ulb.repositories;
 
 import org.junit.Test;
-import ulb.models.GameObject;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
+import ulb.models.gameobject.GameObject;
+import ulb.models.effect.EffectType;
 
 import java.io.File;
 import java.io.FileWriter;
