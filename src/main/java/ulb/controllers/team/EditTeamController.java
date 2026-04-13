@@ -165,4 +165,9 @@ public class EditTeamController extends Controller<EditTeamView> implements Edit
         LOGGER.info("Return to Title Screen");
         metaController.returnTitleScreen();
     }
+
+    @Override
+    public void beforeShow(){
+        refresh();
+    }
 }
