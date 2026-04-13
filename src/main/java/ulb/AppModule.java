@@ -10,9 +10,10 @@ import ulb.config.Config;
 /**
  * Guice module responsible for configuring application-wide dependency bindings.
  * <p>
- * This module primarily handles the injection of the primary JavaFX {@link Stage},
+ * This module notably handles the injection of the primary JavaFX {@link Stage},
  * allowing the application to distinguish between a graphical environment and
- * a headless environment (such as during unit testing).
+ * a headless environment (such as during unit testing). It also includes methods
+ * relevant for providing certain values.
  * </p>
  */
 public class AppModule extends AbstractModule {
