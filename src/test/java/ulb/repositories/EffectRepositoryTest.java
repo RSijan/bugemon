@@ -3,10 +3,7 @@ package ulb.repositories;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Test;
-import ulb.models.Effect;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.effect.*;
 
 import static org.junit.Assert.assertEquals;
 
@@ -21,7 +18,7 @@ public class EffectRepositoryTest {
                 .put("cible", "lanceur")
                 .put("valeur", 20);
 
-        Effect effect = repo.parseEffect(node);
+        Effect effect = repo.parseEffect(node, EffectSource.ITEM);
 
         assertEquals(EffectType.HEAL, effect.getEffectType());
         assertEquals(TargetType.SELF, effect.getTargetType());
@@ -37,11 +34,20 @@ public class EffectRepositoryTest {
                 .put("modificateur", 5)
                 .put("duree", "permanent");
 
-        Effect effect = repo.parseEffect(node);
+        Effect effect = repo.parseEffect(node,EffectSource.ATTACK);
 
         assertEquals(EffectType.STAT_MODIFIER, effect.getEffectType());
         assertEquals(TargetType.ENEMY, effect.getTargetType());
         assertEquals(Stat.ATTACK, effect.getStat());
         assertEquals(5, effect.getModifier());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testObjectCannotTargetTeam() {
+        JsonNode node = new ObjectMapper().createObjectNode()
+                .put("type", "soin")
+                .put("cible", "equipe");
+
+        repo.parseEffect(node, EffectSource.ITEM); // si tu passes source
     }
 }

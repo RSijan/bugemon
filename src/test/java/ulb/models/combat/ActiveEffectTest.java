@@ -2,9 +2,9 @@ package ulb.models.combat;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.EffectDuration;
+import ulb.models.effect.EffectDuration;
 import ulb.models.Type;
-import ulb.models.attack.Stat;
+import ulb.models.effect.Stat;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonData;
 

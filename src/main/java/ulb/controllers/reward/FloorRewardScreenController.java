@@ -6,9 +6,9 @@ import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
-import ulb.models.GameObjectReward;
-import ulb.models.Reward;
-import ulb.models.TargetedReward;
+import ulb.models.reward.GameObjectReward;
+import ulb.models.reward.Reward;
+import ulb.models.reward.TargetedReward;
 import ulb.views.reward.FloorRewardSelectionScreenView;
 
 import java.io.IOException;

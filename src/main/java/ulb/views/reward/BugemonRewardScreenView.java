@@ -5,7 +5,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
-import ulb.models.TargetedReward;
+import ulb.models.reward.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
 import java.io.IOException;

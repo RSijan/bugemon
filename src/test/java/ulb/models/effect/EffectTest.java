@@ -1,10 +1,8 @@
-package ulb.models;
+package ulb.models.effect;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
-import ulb.models.attack.TargetType;
+import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonData;
 

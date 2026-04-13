@@ -1,9 +1,9 @@
-package ulb.models;
+package ulb.models.reward;
 
 import javafx.scene.image.Image;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import ulb.config.Config;
-import ulb.models.attack.Stat;
+import ulb.models.effect.Stat;
 import ulb.models.bugemon.Bugemon;
 import ulb.utils.Log;
 

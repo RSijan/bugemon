@@ -5,7 +5,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import ulb.models.Reward;
+import ulb.models.reward.Reward;
 import ulb.utils.SpriteUtils;
 import ulb.views.View;
 import java.io.IOException;
