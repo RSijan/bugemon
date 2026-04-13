@@ -8,14 +8,15 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import ulb.config.Config;
 import ulb.models.bugemon.Bugemon;
 import ulb.views.View;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import ulb.config.Config;
 
 /**
  * View responsible for the team management interface.
@@ -39,6 +40,9 @@ public class TeamManagementView extends View implements Initializable {
     private Button continueButton;
 
     @FXML
+    private Button titleScreenButton;
+
+    @FXML
     private Button saveButton;
 
     @FXML
@@ -49,6 +53,10 @@ public class TeamManagementView extends View implements Initializable {
         this.continueButton.setOnAction(e -> {
             if (listener != null)
                 listener.confirmTeam();
+        });
+        this.titleScreenButton.setOnAction(e -> {
+            if (listener != null)
+                listener.returnTitleScreen();
         });
         this.saveButton.setOnAction(e -> {
             if (listener != null)
@@ -123,14 +131,12 @@ public class TeamManagementView extends View implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(selectedName -> {
-            if (selectedName != null) {
-                final boolean success = listener.loadTeam(selectedName);
-                if (success) {
-                    reset();
-                    showAlert(Alert.AlertType.INFORMATION,"Chargement réussi !",  "L'équipe \"" + selectedName + "\" a bien été chargée.");
-                } else {
-                    showAlert(Alert.AlertType.ERROR,"Erreur de chargement",  "Impossible de charger l'équipe \"" + selectedName + "\".");
-                }
+            final boolean success = listener.loadTeam(selectedName);
+            if (success) {
+                reset();
+                showAlert(Alert.AlertType.INFORMATION, "Chargement réussi !", "L'équipe \"" + selectedName + "\" a bien été chargée.");
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Erreur de chargement", "Impossible de charger l'équipe \"" + selectedName + "\".");
             }
         });
     }
@@ -327,6 +333,8 @@ public class TeamManagementView extends View implements Initializable {
     }
 
     public interface Listener {
+
+        void returnTitleScreen();
 
         /**
          * Confirms the current team composition and proceeds.
