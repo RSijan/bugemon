@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class PostCombatRegenSkill extends Skill {
-    private int value;
+    private final int value;
 
     @JsonCreator
     public PostCombatRegenSkill(@JsonProperty("valeur_pourcent") int value) {
@@ -16,7 +16,4 @@ public class PostCombatRegenSkill extends Skill {
         return value;
     }
 
-    public void setValue(int value) {
-        this.value = value;
-    }
 }

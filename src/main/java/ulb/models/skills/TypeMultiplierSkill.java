@@ -6,7 +6,7 @@ import ulb.models.Type;
 
 public class TypeMultiplierSkill extends Skill {
     private final Type targetedType;
-    private double modifier;
+    private final double modifier;
 
 
     @JsonCreator
@@ -24,7 +24,4 @@ public class TypeMultiplierSkill extends Skill {
         return modifier;
     }
 
-    public void setModifier(double modifier) {
-        this.modifier = modifier;
-    }
 }
