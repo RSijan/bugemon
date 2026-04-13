@@ -1,16 +1,18 @@
-package ulb.models;
+package ulb.repositories;
 
 import org.junit.Test;
+import ulb.models.GameObject;
 import ulb.models.attack.EffectType;
 import ulb.models.attack.Stat;
-import ulb.repositories.GameObjectRepository;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert;
+
 import static org.junit.Assert.assertTrue;
+
 
 public class GameObjectRepositoryTest {
         private final GameObjectRepository gameObjectRepository = new GameObjectRepository();
@@ -23,9 +25,15 @@ public class GameObjectRepositoryTest {
         return tempFile;
     }
 
-    // ------------------------
-    // Tests parseGameObjects
-    // ------------------------
+    @Test
+    public void testInvalidJsonReturnsEmptyMap() throws Exception {
+        File file = createTempJson("invalid json");
+
+        Map<String, GameObject> objects =
+                gameObjectRepository.findAll(file.toURI().toURL());
+
+        assertTrue(objects.isEmpty());
+    }
 
     @Test
     public void testParseGameObjects_basicObject() throws Exception {
@@ -49,13 +57,13 @@ public class GameObjectRepositoryTest {
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
-        assertEquals(1, objects.size());
+        Assert.assertEquals(1, objects.size());
         assertTrue(objects.containsKey("baie_revigorante"));
 
         GameObject obj = objects.get("baie_revigorante");
 
-        assertEquals("Baie Revigorante", obj.getName());
-        assertEquals(EffectType.HEAL, obj.getEffect().getType());
+        Assert.assertEquals("Baie Revigorante", obj.getName());
+        Assert.assertEquals(EffectType.HEAL, obj.getEffect().getEffectType());
     }
 
     @Test
@@ -84,9 +92,9 @@ public class GameObjectRepositoryTest {
 
         GameObject obj = objects.get("serum_offensif");
 
-        assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getType());
-        assertEquals(Stat.ATTACK, obj.getEffect().getStat());
-        assertEquals(10, obj.getEffect().getModifier());
+        Assert.assertEquals(EffectType.STAT_MODIFIER, obj.getEffect().getEffectType());
+        Assert.assertEquals(Stat.ATTACK, obj.getEffect().getStat());
+        Assert.assertEquals(10, obj.getEffect().getModifier());
     }
 
     @Test
@@ -122,12 +130,8 @@ public class GameObjectRepositoryTest {
         File file = createTempJson(json);
         Map<String, GameObject> objects = gameObjectRepository.findAll(file.toURI().toURL());
 
-        assertEquals(2, objects.size());
+       Assert.assertEquals(2, objects.size());
     }
-
-    // ------------------------
-    // Tests parseStartingInventory
-    // ------------------------
 
     @Test
     public void testParseStartingInventory_basic() throws Exception {
@@ -160,11 +164,11 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        assertEquals(1, inventory.size());
+        Assert.assertEquals(1, inventory.size());
 
         GameObject potion = objects.get("baume_reparateur");
         // Utilisation de .intValue() pour éviter l'ambiguïté assertEquals(Object, Object) vs assertEquals(long, long)
-        assertEquals(3, inventory.get(potion).intValue());
+        Assert.assertEquals(3, inventory.get(potion).intValue());
     }
 
     @Test
@@ -199,7 +203,7 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        assertEquals(5, inventory.values().iterator().next().intValue());
+        Assert.assertEquals(5, inventory.values().iterator().next().intValue());
     }
 
     @Test
@@ -219,6 +223,6 @@ public class GameObjectRepositoryTest {
         Map<GameObject, Integer> inventory =
                 gameObjectRepository.findStartingInventory(inventoryFile.toURI().toURL(), objects);
 
-        assertEquals(0, inventory.size());
+        Assert.assertEquals(0, inventory.size());
     }
 }

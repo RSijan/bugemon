@@ -5,61 +5,116 @@ import com.google.inject.Singleton;
 import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
+import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.PlayerBugedexService;
+import ulb.services.AttackService;
+import ulb.services.BugedexService;
 import ulb.services.BugemonService;
-
-import java.util.List;
-import java.util.Random;
 import ulb.utils.Log;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
+/**
+ * Model class responsible for managing the selection and composition of a player's team.
+ * <p>
+ * This class serves as a draft manager for the "Bugedex," allowing players to pick
+ * from a list of available Bugémons to build their current {@link Team}. It enforces
+ * selection rules, such as ensuring only existing Bugémons from the repository are
+ * added, and provides a clean state management through its reset functionality to
+ * ensure team health and composition are handled correctly between game sessions.
+ * </p>
+ */
 @Singleton
 public class BugemonSelector {
+    private final static Log LOG = new Log(BugemonSelector.class);
+    private final BugedexService bugedexService;
     private List<Bugemon> availableBugemons;
     private Team currentTeam;
-    private final BugemonService bugemonService;
 
     public BugemonSelector() {
-        this(new BugemonService(new BugemonRepository(new AttackRepository())));
+        this(new BugedexService(
+            new BugemonService(new BugemonRepository(new AttackRepository())),
+            new PlayerBugedexService(new PlayerBugedexRepository()),
+            new AttackService(new AttackRepository())
+        ));
     }
 
     @Inject
-    public BugemonSelector(BugemonService bugemonService) {
-        this.bugemonService = bugemonService;
+    public BugemonSelector(final BugedexService bugedexService) {
+        this.bugedexService = bugedexService;
         this.currentTeam = new Team("");
-        this.availableBugemons = bugemonService.getBugedex(); // Contient tout les bugemons, temporaire en attendant le vrai bugedex
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
-    public boolean selectBugemon(Bugemon b) {
+    /**
+     * Selects a Bugémon to add to the current team.
+     * Checks if the Bugémon is available before adding it.
+     *
+     * @param b the Bugémon to select
+     * @return true if the Bugémon was successfully added, false otherwise
+     */
+    public boolean selectBugemon(final Bugemon b) {
         if (!availableBugemons.contains(b)) {
-            Log.warn("The selected bugemon is not available");
+            LOG.warn("The selected bugemon is not available");
             return false;
         }
-
         return currentTeam.addBugemon(b);
     }
 
-    public boolean unselectBugemon(Bugemon b) {
+    /**
+     * Unselects a Bugémon by removing it from the current team.
+     *
+     * @param b the Bugémon to unselect
+     * @return true if the Bugémon was successfully removed, false otherwise
+     */
+    public boolean unselectBugemon(final Bugemon b) {
         return currentTeam.removeBugemon(b);
     }
 
-    void selectRandomBugemon() {
-        int availableBugemonsSize = availableBugemons.size();
-
-        Random random = new Random();
-        int randomBugemonIndex = random.nextInt(availableBugemonsSize);
-        Bugemon randomBugemon = availableBugemons.get(randomBugemonIndex);
-
-        selectBugemon(randomBugemon);
-    }
-
+    /**
+     * Resets the selector by restoring the team's HP, creating a new empty team, and reloading available Bugémons.
+     */
     public void reset() {
         this.currentTeam.restoreFullHP();
         this.currentTeam = new Team("");
-        this.availableBugemons = bugemonService.getBugedex();
-
+        this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
-    public List<Bugemon> getAvailableBugemons() { return availableBugemons; }
-    public Team          getCurrentTeam()       { return currentTeam; }
-    public boolean       isSelected(Bugemon b)  { return currentTeam.teamContains(b); }
+    /**
+     * Retrieves the list of available Bugémons that can be selected.
+     *
+     * @return the list of available Bugémons
+     */
+    public List<Bugemon> getAvailableBugemons() {
+        return availableBugemons;
+    }
+
+    /**
+     * Retrieves the current team being built.
+     *
+     * @return the current team
+     */
+    public Team getCurrentTeam() {
+        return currentTeam;
+    }
+
+    /**
+     * Retrieves an unmodifiable list of the current team members.
+     *
+     * @return the list of current team members
+     */
+    public List<Bugemon> getCurrentTeamMembers(){
+        return Collections.unmodifiableList(this.currentTeam.getMembers());}
+
+    /**
+     * Checks if a Bugémon is currently selected in the team.
+     *
+     * @param b the Bugémon to check
+     * @return true if the Bugémon is selected, false otherwise
+     */
+    public boolean isSelected(final Bugemon b) {
+        return currentTeam.teamContains(b);
+    }
 }

@@ -8,6 +8,7 @@ import ulb.controllers.MetaController;
 import ulb.controllers.Scenes;
 
 public class App extends Application {
+
     public static void main(String[] args) {
         launch(args);
     }
@@ -16,11 +17,7 @@ public class App extends Application {
     public void start(Stage stage) {
         stage.setTitle("Bugémon");
         stage.setResizable(false);
-
-        Injector injector = Guice.createInjector(
-            new AppModule(stage)
-        );
-
+        Injector injector = Guice.createInjector(new AppModule(stage));
         injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);
     }
 }

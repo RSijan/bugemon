@@ -10,44 +10,60 @@ import ulb.models.bugemon.Bugemon;
 import java.util.Arrays;
 import java.util.Collection;
 
+import static org.junit.Assert.assertTrue;
+
 @RunWith(Enclosed.class)
 public class DamageCalculatorTest {
 
     @Test
-    public void multiplicatorReflectsTypeEffectiveness() {
+    public void testMultiplicatorReflectsTypeEffectiveness() {
         Bugemon attacker = new Bugemon("Attacker", 50, 30, 10, 20, Type.FLORA, "attacker.png");
         Bugemon defender = new Bugemon("Defender",  40, 20, 8, 10, Type.AQUA,"defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", 30, Type.FLORA, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,null,30, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         // FLORA vs AQUA = bonus 1.5
         Assert.assertEquals(1.5f, dmg.getMultiplier(), 0.0001);
     }
 
     @Test
-    public void calculateDamageIsPositive() {
+    public void testCalculateDamageIsPositive() {
         Bugemon attacker = new Bugemon("Attacker", 50, 30, 10, 20, Type.PYRO, "attacker.png");
         Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", 30, Type.FLORA, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,null,30, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         float damage = dmg.calculateDamage();
 
-        Assert.assertTrue(damage > 0);
+        assertTrue(damage > 0);
     }
 
     @Test
-    public void criticalHitReturnsEitherDefaultOrBonus() {
+    public void testCalculateDamageReflectsAttackAndDefense() {
+        Bugemon attacker = new Bugemon("A", 100, 100, 10, 10, Type.PYRO, "a.png");
+        Bugemon defender = new Bugemon("D", 100, 10, 100, 10, Type.FLORA, "d.png");
+
+        Attack attack = new Attack("test", "Test", Type.PYRO,null,50, null);
+
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
+
+        float damage = dmg.calculateDamage();
+
+        assertTrue("Damage should be influenced by attack stats", damage > 10);
+    }
+
+    @Test
+    public void testCriticalHitReturnsEitherDefaultOrBonus() {
         Bugemon attacker = new Bugemon("Attacker", 50, 30, 10, 20, Type.AQUA, "attacker.png");
         Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, Type.PYRO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", 40, Type.FLORA, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA,null, 40, null);
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
         float critical = dmg.criticalHitCalculation();
-        Assert.assertTrue(critical == 1f || critical == 1.5f);
+        assertTrue(critical == 1f || critical == 1.5f);
     }
 
     @RunWith(Parameterized.class)
@@ -84,14 +100,14 @@ public class DamageCalculatorTest {
         }
 
         @Test
-        public void multiplicatorMatchesTypeChart() {
+        public void testMultiplicatorMatchesTypeChart() {
 
             Bugemon attacker = new Bugemon("Attacker", 50, 30, 10, 20, attackType, "attacker.png");
             Bugemon defender = new Bugemon("Defender", 40, 20, 8, 10, defenderType, "defender.png");
 
-            Attack attack = new Attack("testAttack", "TestAttack", 30, attackType, null);
+            Attack attack = new Attack("testAttack", "TestAttack", attackType,null,30, null);
 
-            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack);
+            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0 , 0);
 
             Assert.assertEquals(expected, dmg.getMultiplier(), 0.0001);
         }
