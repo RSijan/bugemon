@@ -3,7 +3,7 @@ package ulb.models.bugemon;
 import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
-import ulb.models.attack.Stat;
+import ulb.models.effect.Stat;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.utils.Log;
 

@@ -2,8 +2,8 @@ package ulb.repositories;
 
 import org.junit.Test;
 import ulb.models.Type;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.Stat;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.Stat;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
 import ulb.models.skills.BonusObjectSkill;

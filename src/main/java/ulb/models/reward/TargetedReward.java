@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.reward;
 
 import ulb.models.bugemon.Bugemon;
 

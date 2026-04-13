@@ -1,8 +1,9 @@
 package ulb.models.attack;
 
-import ulb.models.Effect;
+import ulb.models.effect.Effect;
 import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.EffectType;
 
 /**
  * Represents an attack that a Bugemon can use in battle. Each attack has an id, name, power, type, and an effect.
@@ -19,14 +20,14 @@ public class Attack {
     /**
      * Creates a new Attack with the specified id, name, power, type, and effect.
      *
-     * @param id the attack id
-     * @param name the attack name
-     * @param type the attack type
-     * @param description the attack description
-     * @param power the attack power
-     * @param effect the attack effect
+     * @param id
+     * @param name
+     * @param type
+     * @param description
+     * @param power
+     * @param effect
      */
-    public Attack(String id, String name, Type type, String description, int power, Effect effect) {
+    public Attack(String id, String name, Type type,String description, int power, Effect effect) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -55,19 +56,12 @@ public class Attack {
     }
 
     @Override
-    public int hashCode() {
-        return this.id.hashCode();
-    }
-
-    @Override
     public String toString() {
         return name + " (" + type + ", " + power + " de puissance)";
     }
 
     // Getters
     /**
-     * Returns the id of the attack.
-     *
      * @return the attack id
      */
     public String getId() {
@@ -75,8 +69,6 @@ public class Attack {
     }
 
     /**
-     * Returns the name of the attack.
-     *
      * @return the attack name
      */
     public String getName() {
@@ -84,8 +76,7 @@ public class Attack {
     }
 
     /**
-     * Returns the power of the attack.
-     *
+
      * @return the attack power
      */
     public int getPower() {
@@ -93,8 +84,6 @@ public class Attack {
     }
 
     /**
-     * Returns the type of the attack.
-     *
      * @return the attack type
      */
     public Type getType() {
@@ -102,14 +91,15 @@ public class Attack {
     }
 
     /**
-     * Returns the effect of the attack.
-     *
      * @return the attack effect
      */
     public Effect getEffect() {
         return effect;
     }
 
+    /**
+     * @return the typr of the effect of the attack
+     */
     public EffectType getEffectType() {
         return effect.getEffectType();
     }

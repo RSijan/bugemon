@@ -1,19 +1,17 @@
-package ulb.models;
+package ulb.models.gameobject;
 
 import org.junit.Assert;
 import org.junit.Test;
-import ulb.models.attack.EffectType;
-import ulb.models.attack.TargetType;
+import ulb.models.Type;
+import ulb.models.effect.EffectType;
+import ulb.models.effect.TargetType;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.bugemon.BugemonData;
+import ulb.models.effect.Effect;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class InventoryTest {
-
-    private Bugemon createBugemon(String id, String name, int hp, int attack, int defense, int initiative, Type type, String imagePath) {
-        return new Bugemon(new BugemonData(id, name, hp, attack, defense, initiative, type, imagePath));
-    }
 
     private GameObject createPotion() {
         Effect effect = new Effect(
@@ -110,14 +108,15 @@ public class InventoryTest {
 
         Inventory inventory = new Inventory(map);
 
-        Bugemon ally = createBugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = createBugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
         ally.takeDamage(30);
 
         inventory.useGameObject(potion,ally,enemy);
 
         Assert.assertFalse(inventory.hasGameObject(potion));
+        //Assert.assertTrue(ally.getCurrentHP() > 70);
     }
 
     @Test
@@ -125,7 +124,7 @@ public class InventoryTest {
         Inventory inventory = new Inventory();
         GameObject potion = createPotion();
 
-        Bugemon ally = createBugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
 
         ally.takeDamage(30);
 

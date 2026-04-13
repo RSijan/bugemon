@@ -1,7 +1,8 @@
-package ulb.models;
+package ulb.models.reward;
 
 import javafx.scene.image.Image;
 import ulb.config.Config;
+import ulb.models.gameobject.GameObject;
 import ulb.repositories.GameObjectRepository;
 import ulb.services.GameObjectService;
 import java.util.Collections;

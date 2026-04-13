@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.effect;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 

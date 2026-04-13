@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.reward;
 
 import javafx.scene.image.Image;
 import org.checkerframework.checker.nullness.qual.Nullable;

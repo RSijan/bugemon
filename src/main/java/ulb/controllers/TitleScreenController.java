@@ -3,7 +3,7 @@ package ulb.controllers;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.PlayerState;
-import ulb.models.GameObject;
+import ulb.models.gameobject.GameObject;
 import ulb.services.GameObjectService;
 import ulb.services.PassiveSkillService;
 import ulb.utils.Log;

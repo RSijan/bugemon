@@ -2,7 +2,7 @@ package ulb.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import ulb.models.GameObject;
+import ulb.models.gameobject.GameObject;
 import ulb.repositories.GameObjectRepository;
 import java.net.URL;
 import java.util.Map;

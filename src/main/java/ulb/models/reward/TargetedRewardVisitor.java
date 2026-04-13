@@ -1,4 +1,4 @@
-package ulb.models;
+package ulb.models.reward;
 
 /**
  * Visitor interface for targeted rewards.

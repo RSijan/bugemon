@@ -10,7 +10,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import ulb.config.Config;
-import ulb.models.GameObject;
+import ulb.models.gameobject.GameObject;
 import ulb.utils.Log;
 import ulb.utils.SpriteUtils;
 
