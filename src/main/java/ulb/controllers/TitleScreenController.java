@@ -64,7 +64,7 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
             if (objectsUrl != null) {
                 List<GameObject> healingItems = gameObjectService.getAllGameObjects(objectsUrl).values().stream()
                         .filter(obj -> "soin".equals(obj.getCategory()))
-                        .collect(Collectors.toList());
+                        .toList();
 
                 view.populateBonusMenu(healingItems, quantity);
             }
