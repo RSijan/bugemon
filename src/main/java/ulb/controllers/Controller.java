@@ -24,7 +24,7 @@ public abstract class Controller<T extends View> {
      * @param metaController the meta controller for managing scene transitions and game flow
      * @param view the view associated with this controller
      */
-    public Controller(IMetaController metaController, T view) {
+    protected Controller(IMetaController metaController, T view) {
         this.metaController = metaController;
         this.view = view;
     }

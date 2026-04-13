@@ -115,7 +115,7 @@ public class FloorGrid {
      * @return matching cell from the grid
      */
     public FloorGridCell getCell(Coordinates coordinates) {
-        return grid.get(coordinates.y).get(coordinates.x);
+        return grid.get(coordinates.getY()).get(coordinates.getX());
     }
 
     /**
@@ -197,7 +197,7 @@ public class FloorGrid {
      * @return true if the cell can be used, false otherwise
      */
     private boolean isValidCell(Coordinates coordinates) {
-        if (!(coordinates.x >= 0 && coordinates.x < WIDTH && coordinates.y >= 0 && coordinates.y < HEIGHT)) {
+        if (!(coordinates.getX() >= 0 && coordinates.getX() < WIDTH && coordinates.getY() >= 0 && coordinates.getY() < HEIGHT)) {
             return false;
         }
         return (getCell(coordinates).isAvailable());

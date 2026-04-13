@@ -1,5 +1,6 @@
 package ulb.views.combat;
 
+import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
@@ -17,7 +18,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import ulb.config.Config;
-import ulb.models.DamageCalculator;
 import ulb.models.GameObject;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
@@ -71,14 +71,27 @@ public class CombatView extends View implements Initializable {
     @FXML
     private GridPane attackMenu;
     @FXML
-    private Button btnAtk1, btnAtk2, btnAtk3;
+    private Button btnAtk1;
+    @FXML
+    private Button btnAtk2;
+    @FXML
+    private Button btnAtk3;
     @FXML
     private Label effectivenessLabel;
     @FXML
     private GridPane switchMenuPane;
     @FXML
-    private Button btnSwitch1, btnSwitch2, btnSwitch3,
-            btnSwitch4, btnSwitch5, btnSwitch6;
+    private Button btnSwitch1;
+    @FXML
+    private Button btnSwitch2;
+    @FXML
+    private Button btnSwitch3;
+    @FXML
+    private Button btnSwitch4;
+    @FXML
+    private Button btnSwitch5;
+    @FXML
+    private Button btnSwitch6;
     @FXML
     private VBox itemMenu;
     @FXML
@@ -211,9 +224,12 @@ public class CombatView extends View implements Initializable {
      */
     private void updateTypeIcon(Type type, ImageView typeIcon) {
         String path = getTypeImagePath(type);
-        typeIcon.setImage(path != null
-                ? new Image(getClass().getResource(path).toExternalForm())
-                : null);
+        if (path == null) {
+            typeIcon.setImage(null);
+            return;
+        }
+        URL resource = getClass().getResource(path);
+        typeIcon.setImage(resource != null ? new Image(resource.toExternalForm()) : null);
     }
 
     /**
@@ -239,7 +255,6 @@ public class CombatView extends View implements Initializable {
             case FLORA -> Config.TYPE_FLORA_PATH;
             case AQUA -> Config.TYPE_AQUA_PATH;
             case LITHO -> Config.TYPE_LITHO_PATH;
-            default -> null;
         };
     }
 
@@ -262,7 +277,12 @@ public class CombatView extends View implements Initializable {
     private void applyTypeIcon(Button button, final Type type) {
         String path = getTypeImagePath(type);
         if (path == null) return;
-        ImageView icon = new ImageView(new Image(getClass().getResource(path).toExternalForm()));
+        URL resource = getClass().getResource(path);
+        if (resource == null) {
+            button.setGraphic(null);
+            return;
+        }
+        ImageView icon = new ImageView(new Image(resource.toExternalForm()));
         icon.setFitWidth(16);
         icon.setFitHeight(16);
         button.setGraphic(icon);
@@ -328,7 +348,7 @@ public class CombatView extends View implements Initializable {
         isProcessingSteps = true;
         hideAllMenus();
         Timeline timeline = new Timeline();
-        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.setCycleCount(Animation.INDEFINITE);
         timeline.getKeyFrames().add(
                 new KeyFrame(Duration.seconds(0.5), e -> processSingleStep(timeline)));
         timeline.play();
@@ -551,7 +571,9 @@ public class CombatView extends View implements Initializable {
      */
     @FXML
     public void onAttackButtonClicked(ActionEvent event) {
-        int index = attackButtons.indexOf((Button) event.getSource());
+        if (!(event.getSource() instanceof Button sourceButton))
+            return;
+        int index = attackButtons.indexOf(sourceButton);
         List<Attack> attacks = listener.getPlayerAttacks();
         if (index < 0 || index >= attacks.size())
             return;
@@ -573,7 +595,9 @@ public class CombatView extends View implements Initializable {
      */
     @FXML
     public void onSwitchButtonClicked(ActionEvent event) {
-        int index = switchButtons.indexOf((Button) event.getSource());
+        if (!(event.getSource() instanceof Button sourceButton))
+            return;
+        int index = switchButtons.indexOf(sourceButton);
         List<Bugemon> team = listener.getPlayerTeamBugemon();
         if (index < 0 || index >= team.size()) return;
         Bugemon active = listener.getActivePlayerBugemon();

@@ -64,17 +64,7 @@ public class BugemonService {
      * @throws BugemonNameUsedException when a bugemon with same name already exists
      */
     public void saveBugemon(final BugemonCreationRequest request) throws IOException, BugemonNameUsedException {
-        bugemonRepository.save(
-                request.name(),
-                request.type(),
-                request.hp(),
-                request.attack(),
-                request.defense(),
-                request.initiative(),
-                request.attacks(),
-                request.spritePath(),
-                request.starter()
-        );
+        bugemonRepository.save(request);
     }
 
     /**

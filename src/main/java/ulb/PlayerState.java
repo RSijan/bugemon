@@ -68,7 +68,7 @@ public class PlayerState {
      * @param delta motion vector
      */
     public void move(Coordinates delta) {
-        LOG.log("Player moved to : (" + delta.x + ", " + delta.y + ")");
+        LOG.log("Player moved to : (" + delta.getX() + ", " + delta.getY() + ")");
         position = position.add(delta);
     }
 
@@ -88,11 +88,11 @@ public class PlayerState {
     }
 
     public int getX() {
-        return position.x;
+        return position.getX();
     }
 
     public int getY() {
-        return position.y;
+        return position.getY();
     }
 
     public Coordinates getPosition() {

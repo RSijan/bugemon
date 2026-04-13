@@ -54,9 +54,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
         super(Config.BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.listener = null;
         choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
-        confirmButton.setOnAction(e -> {
-            onConfirm();
-        });
+        confirmButton.setOnAction(e -> onConfirm());
     }
 
     /**

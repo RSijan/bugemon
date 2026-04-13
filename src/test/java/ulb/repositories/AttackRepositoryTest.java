@@ -1,7 +1,6 @@
 package ulb.repositories;
 
 import ulb.models.Effect;
-import ulb.models.EffectDuration;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.attack.EffectType;

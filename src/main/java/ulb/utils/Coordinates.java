@@ -12,11 +12,11 @@ public class Coordinates {
     /**
      * Horizontal position.
      */
-    public int x;
+    private final int x;
     /**
      * Vertical position.
      */
-    public int y;
+    private final int y;
 
     /**
      * Creates a new coordinate pair.
@@ -37,6 +37,14 @@ public class Coordinates {
      */
     public Coordinates add(final Coordinates other) {
         return new Coordinates(this.x + other.x, this.y + other.y);
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
     }
 
     /**

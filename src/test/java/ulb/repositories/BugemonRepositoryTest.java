@@ -2,7 +2,9 @@ package ulb.repositories;
 
 import org.junit.Before;
 import org.junit.Test;
+import ulb.models.Type;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonCreationRequest;
 
 import java.util.List;
 
@@ -61,13 +63,13 @@ public class BugemonRepositoryTest {
 
     @Test(expected = Exception.class)
     public void testSaveDuplicateNameThrowsException() throws Exception {
-        repository.save(
+        repository.save(new BugemonCreationRequest(
                 "Florachu", // déjà existant
-                ulb.models.Type.FLORA,
+                Type.FLORA,
                 100, 50, 50, 50,
                 List.of(),
                 "sprite.png",
                 false
-        );
+        ));
     }
 }

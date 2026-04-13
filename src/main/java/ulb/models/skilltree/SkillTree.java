@@ -88,8 +88,8 @@ public class SkillTree {
         for (Node node : nodesById.values()) {
             if (node.getCoordinates() != null) {
                 hasCoordinates = true;
-                int x = node.getCoordinates().x;
-                int y = node.getCoordinates().y;
+                int x = node.getCoordinates().getX();
+                int y = node.getCoordinates().getY();
 
                 if (x < currentMinX) currentMinX = x;
                 if (x > currentMaxX) currentMaxX = x;
@@ -218,8 +218,8 @@ public class SkillTree {
         if (coords == null) return null;
         for (Node node : nodesById.values()) {
             if (node.getCoordinates() != null &&
-                    node.getCoordinates().x == coords.x &&
-                    node.getCoordinates().y == coords.y) {
+                    node.getCoordinates().getX() == coords.getX() &&
+                    node.getCoordinates().getY() == coords.getY()) {
                 return node;
             }
         }
