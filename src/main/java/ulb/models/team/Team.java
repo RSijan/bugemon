@@ -24,7 +24,7 @@ import java.util.stream.Stream;
  */
 public class Team {
     private static final Log LOG = new Log(Team.class);
-    private final int CAPACITY = 6;
+    private static final int CAPACITY = 6;
     private String name;
     private List<Bugemon> members;
     private Bugemon activeBugemon;
