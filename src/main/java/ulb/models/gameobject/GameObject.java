@@ -22,7 +22,6 @@ public class GameObject {
     private final String description;
     private final String category;
     private final Effect effect;
-    private final String sprite;
 
     /**
      * Creates a game object with its properties and associated effect.
@@ -32,15 +31,13 @@ public class GameObject {
      * @param description the description of the object
      * @param category    the category of the object
      * @param effect      the effect applied when the object is used
-     * @param sprite      the sprite representing the object
      */
-    public GameObject(final String id, final String name, final String description, final String category, final Effect effect, final String sprite) {
+    public GameObject(final String id, final String name, final String description, final String category, final Effect effect) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.category = category;
         this.effect = effect;
-        this.sprite = sprite;
     }
 
     /**

@@ -28,8 +28,7 @@ public class InventoryTest {
                 "Potion",
                 "Heals 20 HP",
                 "consumable",
-                effect,
-                "potion.png"
+                effect
         );
     }
 

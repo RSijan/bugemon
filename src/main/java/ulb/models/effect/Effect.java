@@ -62,6 +62,7 @@ public class Effect {
      * Applies the effect logic to the selected Bugemon.
      * @param target the Bugemon receiving the effect
      */
+    @SuppressWarnings("java:S6916")
     private void applyEffect(Bugemon target) {
         if (target == null)
             return;

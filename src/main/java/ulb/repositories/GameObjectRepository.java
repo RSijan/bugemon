@@ -106,7 +106,6 @@ public class GameObjectRepository {
         final String name = node.get("nom").asText();
         final String description = node.get("description").asText();
         final String category = node.get("categorie").asText();
-        final String sprite = node.get("sprite").asText();
 
         JsonNode effectNode = node.get("effet");
         if (effectNode == null) {
@@ -114,7 +113,7 @@ public class GameObjectRepository {
         }
 
         final Effect effect = effectRepository.parseEffect(effectNode, EffectSource.ITEM);
-        return new GameObject(id, name, description, category, effect, sprite);
+        return new GameObject(id, name, description, category, effect);
     }
 
 
