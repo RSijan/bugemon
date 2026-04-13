@@ -22,6 +22,7 @@ public class EditTeamView extends View implements Initializable {
     @FXML private Button btnRename;
     @FXML private Button btnModify;
     @FXML private Button btnDelete;
+    @FXML private Button btnContinue;
 
     public EditTeamView() throws IOException {
         super(Config.EDIT_TEAM_FXML_PATH);
@@ -39,6 +40,7 @@ public class EditTeamView extends View implements Initializable {
         btnRename.setOnAction(e -> { if (listener != null) listener.renameTeam(); });
         btnModify.setOnAction(e -> { if (listener != null) listener.modifyTeam(); });
         btnDelete.setOnAction(e -> { if (listener != null) listener.deleteTeam(); });
+        btnContinue.setOnAction( e -> { if (listener != null) listener.playGame(); });
     }
 
     public String getSelectedTeam() {
@@ -59,6 +61,7 @@ public class EditTeamView extends View implements Initializable {
         void modifyTeam();
         void renameTeam();
         void deleteTeam();
+        void playGame();
         void createNewTeam();
         void goBack();
     }

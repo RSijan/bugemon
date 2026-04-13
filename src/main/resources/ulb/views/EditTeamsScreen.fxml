@@ -41,6 +41,11 @@
                                         style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand;" text="Supprimer">
                                     <font><Font name="System Bold" size="14.0" /></font>
                                 </Button>
+
+                                <Button fx:id="btnContinue" mnemonicParsing="false" prefWidth="160.0"
+                                        style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-cursor: hand;" text="Nouvelle partie">
+                                    <font><Font name="System Bold" size="14.0" /></font>
+                                </Button>
                             </children>
                         </VBox>
                     </children>

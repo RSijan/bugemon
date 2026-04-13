@@ -65,21 +65,14 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         }
     }
 
+
     /**
      * Saves a team.
-     * Check if the name of the team is already existing.
      */
     public boolean saveTeam(String name) {
-        boolean nameAlreadyExists = teamManagerService.getTeams()
-                .stream()
-                .anyMatch(t -> t.name().equals(name));
-
-        if (!nameAlreadyExists) {
-            SavedTeam team = this.bugemonSelector.getCurrentTeam().toSavedTeam(name);
-            return teamManagerService.getTeams().add(team);
-        }
-
-        return false;
+        teamManagerService.getTeams().removeIf(t -> t.name().equals(name));
+        SavedTeam team = this.bugemonSelector.getCurrentTeam().toSavedTeam(name);
+        return teamManagerService.getTeams().add(team);
     }
 
     public boolean loadTeam(String selectedName) {
@@ -156,6 +149,24 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
         return bugemonSelector.getAvailableBugemons();
     }
 
+    public void prepareForEdit() {
+        this.view.setManagementButtonsVisible(false);
+    }
+
+    public void prepareForNewGame() {
+        this.view.setManagementButtonsVisible(true);
+    }
+
+    public void continueButtonVisibility(){
+        this.view.setManagementContinueButtonVisible(true);
+    }
+
+    /**
+     * Force la vue à se redessiner avec les données actuelles du modèle.
+     */
+    public void refreshUI() {
+        this.view.reset();
+    }
     /**
      * Checks if a Bugémon is currently selected in the team.
      *
