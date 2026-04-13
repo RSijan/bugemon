@@ -18,10 +18,37 @@ public class SkillTreeTest {
 
     @Before
     public void setUp() {
-        rootNode = new Node(NodeType.INACTIVE, "start", "Root", "Root desc", 0, 1, new Coordinates(0, 0), null, null);
-        childNode1 = new Node(NodeType.INACTIVE, "child1", "Child 1", "Child 1 desc", 1, 1, new Coordinates(-1, 1), null, List.of("start"));
-        childNode2 = new Node(NodeType.INACTIVE, "child2", "Child 2", "Child 2 desc", 1, 1, new Coordinates(1, 1), null, List.of("start"));
-        leafNode = new Node(NodeType.INACTIVE, "leaf", "Leaf", "Leaf desc", 1, 1, new Coordinates(0, 2), null, List.of("child1", "child2"));
+        rootNode = new Node.Builder("start", "Root")
+            .state(NodeType.INACTIVE)
+            .description("Root desc")
+            .cost(0)
+            .maxLevel(1)
+            .coordinates(new Coordinates(0, 0))
+            .build();
+        childNode1 = new Node.Builder("child1", "Child 1")
+            .state(NodeType.INACTIVE)
+            .description("Child 1 desc")
+            .cost(1)
+            .maxLevel(1)
+            .coordinates(new Coordinates(-1, 1))
+            .prerequisiteIds(List.of("start"))
+            .build();
+        childNode2 = new Node.Builder("child2", "Child 2")
+            .state(NodeType.INACTIVE)
+            .description("Child 2 desc")
+            .cost(1)
+            .maxLevel(1)
+            .coordinates(new Coordinates(1, 1))
+            .prerequisiteIds(List.of("start"))
+            .build();
+        leafNode = new Node.Builder("leaf", "Leaf")
+            .state(NodeType.INACTIVE)
+            .description("Leaf desc")
+            .cost(1)
+            .maxLevel(1)
+            .coordinates(new Coordinates(0, 2))
+            .prerequisiteIds(List.of("child1", "child2"))
+            .build();
     }
 
     @Test

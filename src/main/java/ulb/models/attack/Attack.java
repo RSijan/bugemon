@@ -56,6 +56,11 @@ public class Attack {
     }
 
     @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
+    @Override
     public String toString() {
         return name + " (" + type + ", " + power + " de puissance)";
     }

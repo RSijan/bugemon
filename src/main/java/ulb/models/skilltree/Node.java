@@ -23,16 +23,16 @@ public class Node {
     private Coordinates coordinates;
     private Skill effect;
 
-    public Node(NodeType state, String id, String name, String description, int cost, int maxLevel, Coordinates coordinates, Skill effect, List<String> prerequisiteIds) {
-        this.state = state;
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.cost = cost;
-        this.maxLevel = maxLevel;
-        this.coordinates = coordinates;
-        this.effect = effect;
-        this.prerequisiteIds = prerequisiteIds;
+    private Node(Builder builder) {
+        this.state = builder.state;
+        this.id = builder.id;
+        this.name = builder.name;
+        this.description = builder.description;
+        this.cost = builder.cost;
+        this.maxLevel = builder.maxLevel;
+        this.coordinates = builder.coordinates;
+        this.effect = builder.effect;
+        this.prerequisiteIds = builder.prerequisiteIds;
 
         this.parents = new ArrayList<>();
         this.children = new ArrayList<>();
@@ -43,6 +43,65 @@ public class Node {
         } else {
             this.isUnlocked = false;
             this.currentLevel = 0;
+        }
+    }
+
+    /**
+     * Builder class for constructing Node instances with cleaner API.
+     */
+    public static class Builder {
+        private final String id;
+        private final String name;
+        private String description = "";
+        private NodeType state = NodeType.INACTIVE;
+        private int cost = 0;
+        private int maxLevel = 1;
+        private Coordinates coordinates;
+        private Skill effect;
+        private List<String> prerequisiteIds = new ArrayList<>();
+
+        public Builder(String id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public Builder state(NodeType state) {
+            this.state = state;
+            return this;
+        }
+
+        public Builder description(String description) {
+            this.description = description;
+            return this;
+        }
+
+        public Builder cost(int cost) {
+            this.cost = cost;
+            return this;
+        }
+
+        public Builder maxLevel(int maxLevel) {
+            this.maxLevel = maxLevel;
+            return this;
+        }
+
+        public Builder coordinates(Coordinates coordinates) {
+            this.coordinates = coordinates;
+            return this;
+        }
+
+        public Builder effect(Skill effect) {
+            this.effect = effect;
+            return this;
+        }
+
+        public Builder prerequisiteIds(List<String> prerequisiteIds) {
+            this.prerequisiteIds = prerequisiteIds;
+            return this;
+        }
+
+        public Node build() {
+            return new Node(this);
         }
     }
 

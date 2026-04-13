@@ -84,7 +84,15 @@ public class SkillTreeRepository {
         final Skill effect = parseSkill(nodeJson.get("effet"));
         final List<String> prerequisiteIds = parsePrerequisites(nodeJson);
         
-        Node parsedNode = new Node(state, id, name, description, cost, maxLevel, coordinates, effect, prerequisiteIds);
+        Node parsedNode = new Node.Builder(id, name)
+            .state(state)
+            .description(description)
+            .cost(cost)
+            .maxLevel(maxLevel)
+            .coordinates(coordinates)
+            .effect(effect)
+            .prerequisiteIds(prerequisiteIds)
+            .build();
         if (isUnlocked) {
             parsedNode.unlockNode();
         }

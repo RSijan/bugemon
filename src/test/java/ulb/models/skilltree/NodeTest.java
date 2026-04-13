@@ -16,8 +16,22 @@ public class NodeTest {
     @Before
     public void setUp() {
         // Initialize nodes for each test
-        inactiveNode = new Node(NodeType.INACTIVE, "test_1", "Test Node", "A test node", 1, 3, new Coordinates(0, 1), null, new ArrayList<>());
-        startingNode = new Node(NodeType.ACCESSIBLE, "start", "Start Node", "The starting node", 0, 1, new Coordinates(0, 0), null, new ArrayList<>());
+        inactiveNode = new Node.Builder("test_1", "Test Node")
+            .state(NodeType.INACTIVE)
+            .description("A test node")
+            .cost(1)
+            .maxLevel(3)
+            .coordinates(new Coordinates(0, 1))
+            .prerequisiteIds(new ArrayList<>())
+            .build();
+        startingNode = new Node.Builder("start", "Start Node")
+            .state(NodeType.ACCESSIBLE)
+            .description("The starting node")
+            .cost(0)
+            .maxLevel(1)
+            .coordinates(new Coordinates(0, 0))
+            .prerequisiteIds(new ArrayList<>())
+            .build();
     }
 
     @Test
