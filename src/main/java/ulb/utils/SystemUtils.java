@@ -1,6 +1,5 @@
 package ulb.utils;
 
-import javafx.application.Platform;
 import ulb.config.Config;
 
 import java.io.File;

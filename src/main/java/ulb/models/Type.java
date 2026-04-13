@@ -2,12 +2,14 @@ package ulb.models;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
+import java.util.Map;
+
 public enum Type {
 
     FLORA, PYRO, AQUA, LITHO;
-    private final float BONUS_FACTOR_DAMAGE = 1.5f;
-    private final float MALUS_FACTOR_DAMAGE = 0.75f;
-    private final float DEFAULT_FACTOR_DAMAGE = 1f;
+    private static final float BONUS_FACTOR_DAMAGE = 1.5f;
+    private static final float MALUS_FACTOR_DAMAGE = 0.75f;
+    private static final float DEFAULT_FACTOR_DAMAGE = 1f;
 
     @JsonCreator
     public static Type fromString(String key) {
@@ -19,32 +21,27 @@ public enum Type {
     }
 
     public float effectivenessAgainst(Type other) {
-        switch(this) {
-            case FLORA:
-                if (other == AQUA)
-                    return BONUS_FACTOR_DAMAGE;
-                if (other == LITHO)
-                    return MALUS_FACTOR_DAMAGE;
-                break;
-            case AQUA:
-                if (other == PYRO)
-                    return BONUS_FACTOR_DAMAGE;
-                if (other == FLORA)
-                    return MALUS_FACTOR_DAMAGE;
-                break;
-            case PYRO:
-                if (other == LITHO)
-                    return BONUS_FACTOR_DAMAGE;
-                if (other == AQUA)
-                    return MALUS_FACTOR_DAMAGE;
-                break;
-            case LITHO:
-                if (other == FLORA)
-                    return BONUS_FACTOR_DAMAGE;
-                if (other == PYRO)
-                    return MALUS_FACTOR_DAMAGE;
-                break;
-        }
-        return DEFAULT_FACTOR_DAMAGE;
+        return effectivenessMap
+                .getOrDefault(this, Map.of())
+                .getOrDefault(other, DEFAULT_FACTOR_DAMAGE);
     }
+
+    private static final Map<Type, Map<Type, Float>> effectivenessMap = Map.of(
+            Type.FLORA, Map.of(
+                    Type.AQUA, BONUS_FACTOR_DAMAGE,
+                    Type.LITHO, MALUS_FACTOR_DAMAGE
+            ),
+            Type.AQUA, Map.of(
+                    Type.PYRO, BONUS_FACTOR_DAMAGE,
+                    Type.FLORA, MALUS_FACTOR_DAMAGE
+            ),
+            Type.PYRO, Map.of(
+                    Type.LITHO, BONUS_FACTOR_DAMAGE,
+                    Type.AQUA, MALUS_FACTOR_DAMAGE
+            ),
+            Type.LITHO, Map.of(
+                    Type.FLORA, BONUS_FACTOR_DAMAGE,
+                    Type.PYRO, MALUS_FACTOR_DAMAGE
+            )
+    );
 }

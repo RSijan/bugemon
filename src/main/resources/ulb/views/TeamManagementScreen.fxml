@@ -11,6 +11,8 @@
            AnchorPane.leftAnchor="0.0"
            AnchorPane.rightAnchor="0.0"
            alignment="CENTER"/>
+    <Button fx:id="titleScreenButton" text="Retour" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0"
+            style="-fx-font-size: 14px; -fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;" />
 
     <GridPane fx:id="teamGrid" hgap="15" vgap="10" alignment="CENTER"
               AnchorPane.topAnchor="60.0"

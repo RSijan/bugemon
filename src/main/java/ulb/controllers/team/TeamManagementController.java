@@ -15,7 +15,6 @@ import ulb.views.team.TeamManagementView;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Controller responsible for managing the team selection process before starting a game.
@@ -63,6 +62,11 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
             playerState.setPlayerTeam(this.bugemonSelector.getCurrentTeam());
             metaController.startNewGame();
         }
+    }
+
+    @Override
+    public void returnTitleScreen() {
+        metaController.returnTitleScreen();
     }
 
 
@@ -132,15 +136,6 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     }
 
     /**
-     * Retrieves a stream of Bugémons currently in the team.
-     *
-     * @return a stream of current team members
-     */
-    public Stream<Bugemon> getCurrentTeamStream(){
-        return getCurrentTeam().stream();
-    }
-
-    /**
      * Retrieves the list of all available Bugémons that can be added to the team.
      *
      * @return the list of available Bugémons (bugedex)
@@ -162,7 +157,7 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     }
 
     /**
-     * Force la vue à se redessiner avec les données actuelles du modèle.
+     * Forces the view to refresh itself
      */
     public void refreshUI() {
         this.view.reset();

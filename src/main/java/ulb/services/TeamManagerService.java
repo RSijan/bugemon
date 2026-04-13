@@ -21,7 +21,7 @@ import java.io.IOException;
  */
 @Singleton
 public class TeamManagerService {
-    private final Log LOG = new Log(TeamManagerService.class);
+    private static final Log LOG = new Log(TeamManagerService.class);
     private final String teamFileName;
     private final ObservableList<SavedTeam> teams;
 

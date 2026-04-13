@@ -46,9 +46,9 @@ public class VictoryView extends View {
      * @param listener the listener that handles the post-victory logic.
      */
     public void setListener(Listener listener) {
-        this.continueButton.setOnAction(e -> {
-            listener.continueGame();
-        });
+        this.continueButton.setOnAction(e ->
+            listener.continueGame()
+        );
     }
 
     /**
