@@ -2,7 +2,7 @@ package ulb.models.skills;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import ulb.models.attack.Stat;
+import ulb.models.effect.Stat;
 
 public class StatBonusSkill extends Skill {
     private final Stat targetedStat;

@@ -6,7 +6,7 @@ import ulb.PlayerState;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
 import ulb.models.skills.*;
-import ulb.models.attack.Stat;
+import ulb.models.effect.Stat;
 import ulb.models.Type;
 
 /**

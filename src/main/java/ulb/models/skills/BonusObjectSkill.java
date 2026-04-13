@@ -2,7 +2,7 @@ package ulb.models.skills;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import ulb.models.attack.EffectType;
+import ulb.models.effect.EffectType;
 
 public class BonusObjectSkill extends Skill {
     private final int quantity;

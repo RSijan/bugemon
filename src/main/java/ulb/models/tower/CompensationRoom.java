@@ -1,6 +1,9 @@
 package ulb.models.tower;
 
-import ulb.models.*;
+import ulb.models.reward.AttackReward;
+import ulb.models.reward.GameObjectReward;
+import ulb.models.reward.Reward;
+import ulb.models.reward.StatReward;
 
 import java.util.ArrayList;
 import java.util.List;

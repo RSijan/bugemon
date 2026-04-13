@@ -1,6 +1,8 @@
-package ulb.models;
+package ulb.models.gameobject;
 
 import ulb.models.bugemon.Bugemon;
+import ulb.models.effect.Effect;
+
 import java.util.HashMap;
 import java.util.Map;
 
