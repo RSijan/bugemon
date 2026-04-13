@@ -17,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = TypeMultiplierSkill.class, name = "type_multiplicateur"),
         @JsonSubTypes.Type(value = ChoiceRewardSkill.class, name = "recompense_choix")
 })
+
 abstract public class Skill {
     private final SkillType type;
 
@@ -27,6 +28,4 @@ abstract public class Skill {
     public SkillType getType() {
         return type;
     }
-
-    //TODO, make a useSkill() abstract method
 }
