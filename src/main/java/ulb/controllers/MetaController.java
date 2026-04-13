@@ -52,25 +52,37 @@ public class MetaController implements IMetaController {
     /**
      * Constructs a meta-controller by injecting the necessary dependencies.
      * Initializes all sub-controllers for managing different scenes and game states.
-     *
-     * @param builder the JavaFX stage for displaying scenes
      */
     @Inject
-    private MetaController(Builder builder) {
-        this.stage = builder.stage;
-        this.towerFloorController = builder.towerFloorController;
-        this.titleScreenController = builder.titleScreenController;
-        this.bugemonRewardScreenController = builder.bugemonRewardScreenController;
-        this.replaceAttackScreenController = builder.replaceAttackScreenController;
-        this.floorRewardScreenController = builder.floorRewardScreenController;
-        this.controlledCombatController = builder.controlledCombatController;
-        this.teamManagementController = builder.teamManagementController;
-        this.victoryController = builder.victoryController;
-        this.defeatController = builder.defeatController;
-        this.addBugemonScreenController = builder.addBugemonScreenController;
-        this.bugemonLevelUpRewardScreenController = builder.bugemonLevelUpRewardScreenController;
-        this.skillTreeController = builder.skillTreeController;
-        this.editTeamController = builder.editTeamController;
+    public MetaController(
+            Stage stage,
+            TowerFloorController towerFloorController,
+            TitleScreenController titleScreenController,
+            BugemonRewardScreenController bugemonRewardScreenController,
+            ReplaceAttackScreenController replaceAttackScreenController,
+            FloorRewardScreenController floorRewardScreenController,
+            CombatController controlledCombatController,
+            TeamManagementController teamManagementController,
+            VictoryController victoryController,
+            DefeatController defeatController,
+            AddBugemonScreenController addBugemonScreenController,
+            BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController,
+            SkillTreeController skillTreeController,
+            EditTeamController editTeamController) {
+        this.stage = stage;
+        this.towerFloorController = towerFloorController;
+        this.titleScreenController = titleScreenController;
+        this.bugemonRewardScreenController = bugemonRewardScreenController;
+        this.replaceAttackScreenController = replaceAttackScreenController;
+        this.floorRewardScreenController = floorRewardScreenController;
+        this.controlledCombatController = controlledCombatController;
+        this.teamManagementController = teamManagementController;
+        this.victoryController = victoryController;
+        this.defeatController = defeatController;
+        this.addBugemonScreenController = addBugemonScreenController;
+        this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
+        this.skillTreeController = skillTreeController;
+        this.editTeamController = editTeamController;
     }
 
     public static class Builder {
@@ -160,7 +172,10 @@ public class MetaController implements IMetaController {
         }
 
         public MetaController build() {
-            return new MetaController(this);
+            return new MetaController(stage, towerFloorController, titleScreenController, bugemonRewardScreenController,
+                    replaceAttackScreenController, floorRewardScreenController, controlledCombatController,
+                    teamManagementController, victoryController, defeatController, addBugemonScreenController,
+                    bugemonLevelUpRewardScreenController, skillTreeController, editTeamController);
         }
     }
 
