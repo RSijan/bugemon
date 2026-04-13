@@ -20,7 +20,7 @@ public class Bugemon {
 
     private final String imagePath;
     private String id;
-    private final int baseHP;
+    private int baseHP;
     private int baseAttack;
     private int baseDefense;
     private int baseInitiative;
@@ -30,9 +30,9 @@ public class Bugemon {
     private int attack;
     private int defense;
     private int initiative;
-    private Type type;
-    private List<Attack> moveSet;
-    private BugemonLevel levelData;
+    private final Type type;
+    private final List<Attack> moveSet;
+    private final BugemonLevel levelData;
     private boolean hasFought;
 
 
@@ -204,7 +204,10 @@ public class Bugemon {
                 baseInitiative = verifyValue(baseInitiative + value);
                 initiative = verifyValue(initiative + value);
             }
-            case HP -> increaseMaxHP(value);
+            case HP -> {
+                baseHP += value;
+                increaseMaxHP(value);
+            }
         }
     }
 
@@ -227,6 +230,7 @@ public class Bugemon {
         attack = baseAttack;
         defense = baseDefense;
         initiative = baseInitiative;
+        currentHP = Math.min(currentHP, maxHP);
     }
 
     /**
@@ -331,7 +335,7 @@ public class Bugemon {
      * @return the valid value (>0)
      */
     private int verifyValue(int value) {
-        return (value < 0) ? 0 : value;
+        return Math.max(value, 0);
     }
 
     /**

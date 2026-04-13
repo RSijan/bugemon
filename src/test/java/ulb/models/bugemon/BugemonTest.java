@@ -136,4 +136,36 @@ public class BugemonTest {
         Assert.assertEquals(5, bugemon.getInitiative());
 
     }
+
+    @Test
+    public void testResetStatToBaseCapsCurrentHP() {
+        Bugemon bugemon = createBugemon();
+        int initialHP = bugemon.getMaxHP();
+
+        bugemon.updateStat(Stat.HP, 50);
+
+        Assert.assertEquals(initialHP + 50, bugemon.getMaxHP());
+        Assert.assertEquals(initialHP + 50, bugemon.getCurrentHP());
+
+        bugemon.resetStatToBase();
+
+        Assert.assertEquals(initialHP, bugemon.getMaxHP());
+        Assert.assertEquals(initialHP, bugemon.getCurrentHP());
+    }
+    
+    @Test
+    public void testUpdateStatPermanentlyIncreasesBaseHP() {
+        Bugemon bugemon = createBugemon();
+        int initialHP = bugemon.getMaxHP();
+
+        bugemon.updateStatPermanently(Stat.HP, 20);
+
+        Assert.assertEquals(initialHP + 20, bugemon.getMaxHP());
+        Assert.assertEquals(initialHP + 20, bugemon.getCurrentHP());
+
+        bugemon.resetStatToBase();
+
+        Assert.assertEquals(initialHP + 20, bugemon.getMaxHP());
+        Assert.assertEquals(initialHP + 20, bugemon.getCurrentHP());
+    }
 }
