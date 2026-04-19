@@ -51,5 +51,5 @@ public interface IMetaController {
 
     Room getRoom();
 
-
+    void openBugedex();
 }

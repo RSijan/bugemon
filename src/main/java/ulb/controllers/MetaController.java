@@ -6,6 +6,8 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import ulb.controllers.bugedex.AddBugemonScreenController;
+import ulb.controllers.bugedex.BugedexScreenController;
 import ulb.controllers.combat.CombatController;
 import ulb.controllers.combat.DefeatController;
 import ulb.controllers.combat.VictoryController;
@@ -48,6 +50,7 @@ public class MetaController implements IMetaController {
     private final DefeatController defeatController;
     private final SkillTreeController skillTreeController;
     private final EditTeamController editTeamController;
+    private final BugedexScreenController bugedexScreenController;
 
     /**
      * Constructs a meta-controller by using the Builder pattern.
@@ -67,6 +70,7 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = builder.bugemonLevelUpRewardScreenController;
         this.skillTreeController = builder.skillTreeController;
         this.editTeamController = builder.editTeamController;
+        this.bugedexScreenController = builder.bugedexScreenController; // <-- NOUVEAU
     }
 
     public static class Builder {
@@ -84,6 +88,7 @@ public class MetaController implements IMetaController {
         @Inject private BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController;
         @Inject private SkillTreeController skillTreeController;
         @Inject private EditTeamController editTeamController;
+        @Inject private BugedexScreenController bugedexScreenController;
 
         public Builder withStage(Stage stage) {
             this.stage = stage;
@@ -155,6 +160,11 @@ public class MetaController implements IMetaController {
             return this;
         }
 
+        public Builder withBugedexScreenController(BugedexScreenController bugedexScreenController) {
+            this.bugedexScreenController = bugedexScreenController;
+            return this;
+        }
+
         public MetaController build() {
             return new MetaController(this);
         }
@@ -185,6 +195,7 @@ public class MetaController implements IMetaController {
             case Scenes.BUGEMON_LEVELUP_REWARD -> this.bugemonLevelUpRewardScreenController.show(this.stage);
             case Scenes.SKILL_TREE_SCREEN -> this.skillTreeController.show(this.stage);
             case Scenes.EDIT_TEAMS_SCREEN -> this.editTeamController.show(this.stage);
+            case Scenes.BUGEDEX_SCREEN -> this.bugedexScreenController.show(this.stage);
             default -> throw new IllegalArgumentException("Unknown scene: " + scene);
         }
     }
@@ -230,6 +241,11 @@ public class MetaController implements IMetaController {
     @Override
     public void addBugemon() {
         this.switchScene(Scenes.ADD_BUGEMON_SCREEN);
+    }
+
+    @Override
+    public void openBugedex() {
+        this.switchScene(Scenes.BUGEDEX_SCREEN);
     }
 
     /**

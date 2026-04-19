@@ -1,15 +1,17 @@
-package ulb.controllers;
+package ulb.controllers.bugedex;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.controllers.Controller;
+import ulb.controllers.IMetaController;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.BugemonCreationRequest;
 import ulb.services.AttackService;
 import ulb.services.BugemonService;
 import ulb.services.PlayerBugedexService;
-import ulb.views.AddBugemonScreenView;
+import ulb.views.bugedex.AddBugemonScreenView;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -66,15 +68,7 @@ public class AddBugemonScreenController extends Controller<AddBugemonScreenView>
      * requiring an application restart.
      * </p>
      *
-     * @param name       Bugemon name
-     * @param type       Bugemon type
-     * @param hp         health points
-     * @param attack     attack stat
-     * @param defence    defense stat
-     * @param initiative initiative stat
-     * @param attacks    list of selected attacks
-     * @param spritePath path to sprite image
-     * @param isStarter  whether the Bugemon is a starter
+     * @param request includes all bugemon information
      */
     public void createBugemon(final BugemonCreationRequest request) {
         if (!isvalidateName(request.name()))
