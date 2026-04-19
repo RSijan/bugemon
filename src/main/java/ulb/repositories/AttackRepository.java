@@ -64,14 +64,15 @@ public class AttackRepository {
         final String name = node.get("nom").asText();
         final Type type = Type.fromString(node.get("type").asText());
         final int power = node.get("puissance").asInt();
+        final String description = node.get("description").asText();
 
         final JsonNode effectNode = node.get("effets");
         if (effectNode == null || !effectNode.isArray() || effectNode.isEmpty()) {
-            return new Attack(id, name, type, power, null);
+            return new Attack(id, name, type, power, null, description);
         }
 
         final Effect effect = effectRepository.parseEffect(effectNode.get(0), EffectSource.ATTACK);
-        return new Attack(id, name, type, power, effect);
+        return new Attack(id, name, type, power, effect, description);
     }
 
 

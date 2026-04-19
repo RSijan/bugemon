@@ -15,6 +15,7 @@ public class Attack {
     private final Type type;
     private final int power;
     private final Effect effect;
+    private final String description;
 
     /**
      * Creates a new Attack with the specified id, name, power, type, and effect.
@@ -24,13 +25,15 @@ public class Attack {
      * @param type
      * @param power
      * @param effect
+     * @param description
      */
-    public Attack(String id, String name, Type type, int power, Effect effect) {
+    public Attack(String id, String name, Type type, int power, Effect effect, String description) {
         this.id = id;
         this.name = name;
         this.type = type;
         this.power = power;
         this.effect = effect;
+        this.description = description;
     }
 
     /**
@@ -100,9 +103,14 @@ public class Attack {
     }
 
     /**
-     * @return the typr of the effect of the attack
+     * @return the type of the effect of the attack
      */
     public EffectType getEffectType() {
         return effect.getEffectType();
     }
+
+    /**
+     * @return the description of the attack
+     * */
+    public String getDescription() { return description; }
 }

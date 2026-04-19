@@ -7,10 +7,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -164,13 +161,12 @@ public class CombatView extends View implements Initializable {
     @FXML
     @SuppressWarnings("unused")
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel,
-                playerSprite, playerTypeIcon);
-        enemyUI = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel,
-                enemySprite, enemyTypeIcon);
+        playerUI = new BugemonUI(playerNameLabel, playerHpBar, playerHpLabel, playerSprite, playerTypeIcon);
+        enemyUI  = new BugemonUI(enemyNameLabel, enemyHpBar, enemyHpLabel, enemySprite, enemyTypeIcon);
+
         attackButtons = List.of(btnAtk1, btnAtk2, btnAtk3);
-        switchButtons = List.of(btnSwitch1, btnSwitch2, btnSwitch3,
-                btnSwitch4, btnSwitch5, btnSwitch6);
+        switchButtons = List.of(btnSwitch1, btnSwitch2, btnSwitch3, btnSwitch4, btnSwitch5, btnSwitch6);
+
         switchMenu = new SwitchMenu(switchMenuPane, switchButtons);
     }
 
@@ -295,6 +291,11 @@ public class CombatView extends View implements Initializable {
         button.setText(attack.getName());
         applyTypeIcon(button, attack.getType());
         button.setVisible(true);
+
+        Tooltip attackTooltip = new Tooltip(buildAttackTooltipText(attack));
+        attackTooltip.setStyle("-fx-font-size: 12px; -fx-background-color: rgba(30, 30, 30, 0.9); -fx-text-fill: white; -fx-padding: 10px;");
+        attackTooltip.setShowDelay(Duration.millis(200));
+        button.setTooltip(attackTooltip);
     }
 
     /**
@@ -478,6 +479,14 @@ public class CombatView extends View implements Initializable {
         nameLabel.setStyle("-fx-font-size:14px;");
         row.getChildren().addAll(icon, nameLabel);
         row.setOnMouseClicked(e -> selectItem(row, item));
+
+        Tooltip itemTooltip = new Tooltip(buildItemTooltipText(item));
+        itemTooltip.setStyle("-fx-font-size: 13px; -fx-background-color: rgba(20, 20, 20, 0.95); -fx-text-fill: white; -fx-padding: 10px;");
+        itemTooltip.setShowDelay(Duration.millis(150));
+        itemTooltip.setWrapText(true);
+        itemTooltip.setMaxWidth(250);
+        Tooltip.install(row, itemTooltip);
+
         return row;
     }
 
@@ -605,6 +614,30 @@ public class CombatView extends View implements Initializable {
         onBackClicked();
         listener.executeAttack(attacks.get(index));
         processNextStepWithDelay();
+    }
+
+    /**
+     * Builds the description tooltip for an attack
+     */
+    private String buildAttackTooltipText(Attack attack) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(attack.getName()).append(" (Type : ").append(attack.getType()).append(")\n");
+        sb.append("--------------------------\n");
+        sb.append("Puissance : ").append(attack.getPower()).append("\n");
+        sb.append("--------------------------\n");
+        sb.append(attack.getDescription());
+        return sb.toString();
+    }
+
+    /**
+     * Builds the description tooltip for an object
+     */
+    private String buildItemTooltipText(GameObject item) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(item.getName()).append(" (Catégorie : ").append(item.getCategory()).append(")\n");
+        sb.append("--------------------------\n");
+        sb.append(item.getDescription());
+        return sb.toString();
     }
 
     /**

@@ -21,7 +21,7 @@ public class DamageCalculatorTest {
     public void multiplicatorReflectsTypeEffectiveness() {
         Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.FLORA, "attacker.png");
         Bugemon defender = new Bugemon("defender", "Defender",  40, 20, 8, 10, Type.AQUA,"defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null, "");
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
@@ -33,7 +33,7 @@ public class DamageCalculatorTest {
     public void calculateDamageIsPositive() {
         Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.PYRO, "attacker.png");
         Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null, "");
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack,0, 0);
 
@@ -47,7 +47,7 @@ public class DamageCalculatorTest {
         Bugemon attacker = new Bugemon("Test","A", 100, 100, 10, 10, Type.PYRO, "a.png");
         Bugemon defender = new Bugemon("Test","D", 100, 10, 100, 10, Type.FLORA, "d.png");
 
-        Attack attack = new Attack("test", "Test", Type.PYRO,50, null);
+        Attack attack = new Attack("test", "Test", Type.PYRO,50, null, "");
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
@@ -60,7 +60,7 @@ public class DamageCalculatorTest {
     public void criticalHitReturnsEitherDefaultOrBonus() {
         Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.AQUA, "attacker.png");
         Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, Type.PYRO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,40, null);
+        Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,40, null, "");
 
         DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
 
@@ -107,7 +107,7 @@ public class DamageCalculatorTest {
             Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, attackType, "attacker.png");
             Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, defenderType, "defender.png");
 
-            Attack attack = new Attack("testAttack", "TestAttack", attackType,30, null);
+            Attack attack = new Attack("testAttack", "TestAttack", attackType,30, null, "");
 
             DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0 , 0);
 

@@ -81,7 +81,7 @@ public class BugemonTest {
     @Test
     public void testLearnAttackAddsAttackToMoveSet() throws MoveSetFullException {
         Bugemon bugemon = createBugemon();
-        Attack attack = new Attack("A1", "Fire", Type.PYRO,10,null);
+        Attack attack = new Attack("A1", "Fire", Type.PYRO,10,null, "");
 
         bugemon.learnAttack(attack);
 
@@ -92,12 +92,12 @@ public class BugemonTest {
     public void testLearnAttackThrowsWhenMoveSetFull() throws MoveSetFullException {
         Bugemon bugemon = createBugemon();
 
-        bugemon.learnAttack(new Attack("A1", "A", Type.PYRO,10,null));
-        bugemon.learnAttack(new Attack("A2", "B", Type.PYRO,10,null));
-        bugemon.learnAttack(new Attack("A3", "C", Type.PYRO,10,null));
+        bugemon.learnAttack(new Attack("A1", "A", Type.PYRO,10,null, ""));
+        bugemon.learnAttack(new Attack("A2", "B", Type.PYRO,10,null, ""));
+        bugemon.learnAttack(new Attack("A3", "C", Type.PYRO,10,null, ""));
 
         assertThrows(MoveSetFullException.class, () ->
-                bugemon.learnAttack(new Attack("A4", "D", Type.PYRO,10,null))
+                bugemon.learnAttack(new Attack("A4", "D", Type.PYRO,10,null, ""))
         );
     }
 
