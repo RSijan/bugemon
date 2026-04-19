@@ -20,8 +20,7 @@
                 </children>
             </HBox>
             <Label fx:id="playerHpLabel" text="HP: --/--"/>
-            <ProgressBar fx:id="playerHpBar" progress="1.0"/>
-
+            <ProgressBar fx:id="playerHpBar" minHeight="15.0" prefHeight="15.0" prefWidth="160.0" progress="1.0" />
         </VBox>
         <VBox prefHeight="242.0" prefWidth="25.0">
             <children>
@@ -40,7 +39,7 @@
                     <ImageView fx:id="enemyTypeIcon" fitHeight="20.0" fitWidth="20.0" preserveRatio="true"/>
                 </children>
             </HBox>
-            <ProgressBar fx:id="enemyHpBar" progress="1.0"/>
+            <ProgressBar fx:id="enemyHpBar" minHeight="15.0" prefHeight="15.0" prefWidth="160.0" progress="1.0" />
             <Label fx:id="enemyHpLabel" text="HP: --/--"/>
             <ImageView fx:id="enemySprite" fitHeight="160" fitWidth="160" preserveRatio="true"/>
         </VBox>
