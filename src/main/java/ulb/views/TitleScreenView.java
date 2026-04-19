@@ -39,13 +39,13 @@ public class TitleScreenView extends View implements Initializable {
     @FXML private Button newGameButton;
     @FXML private Button addBugemonButton;
     @FXML private Button skillTreeButton;
+    @FXML private Button bugedexButton;
     @FXML private Button quitButton;
 
     @FXML private VBox bonusMenuContainer;
     @FXML private VBox itemsSelectionBox;
     @FXML private Button confirmBonusButton;
-
-    @FXML private Button bonusItemsButton; // Le bouton "simple" sur l'écran principal
+    @FXML private Button bonusItemsButton;
 
     @FXML Button editTeamsButton;
 
@@ -69,6 +69,9 @@ public class TitleScreenView extends View implements Initializable {
         this.quitButton.setOnAction(e -> this.listener.quitGame());
         this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
 
+        if (this.bugedexButton != null) {
+            this.bugedexButton.setOnAction(e -> this.listener.openBugedex());
+        }
         this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
 
         if (this.bonusItemsButton != null) {
@@ -190,6 +193,7 @@ public class TitleScreenView extends View implements Initializable {
         void editTeams();
         void addBugemon();
         void accessSkillTree();
-        void applyBonusChoices(); // Remplacé claimBonusItems par applyBonusChoices
+        void openBugedex();
+        void applyBonusChoices();
     }
 }

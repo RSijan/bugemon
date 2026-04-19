@@ -14,6 +14,7 @@ import ulb.services.TeamManagerService;
 import ulb.views.team.TeamManagementView;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -140,7 +141,7 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
      *
      * @return the list of available Bugémons (bugedex)
      */
-    public List<Bugemon> getBugedex() {
+    public HashMap<Bugemon, Boolean> getBugedex() {
         return bugemonSelector.getAvailableBugemons();
     }
 

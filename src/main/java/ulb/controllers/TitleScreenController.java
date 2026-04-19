@@ -2,12 +2,14 @@ package ulb.controllers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import javafx.scene.Scene;
 import ulb.PlayerState;
 import ulb.models.gameobject.GameObject;
 import ulb.services.GameObjectService;
 import ulb.services.PassiveSkillService;
 import ulb.utils.Log;
 import ulb.views.TitleScreenView;
+import ulb.views.team.TeamManagementView;
 
 import java.io.IOException;
 import java.net.URL;
@@ -71,6 +73,11 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
         } else {
             removeAllBonusItems();
         }
+    }
+
+    @Override
+    public void openBugedex() {
+        this.metaController.openBugedex();
     }
 
     @Override

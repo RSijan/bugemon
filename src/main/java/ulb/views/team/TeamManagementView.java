@@ -14,9 +14,7 @@ import ulb.views.View;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * View responsible for the team management interface.
@@ -189,7 +187,7 @@ public class TeamManagementView extends View implements Initializable {
     }
 
     /**
-     * Populates the grid containing all available Bugemons from the player's collection.
+     * Populates the grid containing all unlocked Bugemons, displays the name and description of the bugemons
      * <p>
      * Sets up click listeners for each cell to handle selection logic and applies
      * styles based on whether a Bugemon is currently in the team.
@@ -197,28 +195,75 @@ public class TeamManagementView extends View implements Initializable {
      */
     private void displayCatalog() {
         availableGrid.getChildren().clear();
-        final List<Bugemon> bugedex = this.listener.getBugedex();
+        final HashMap<Bugemon, Boolean> bugedex = this.listener.getBugedex();
         int col = 0;
         int row = 0;
-        for (final Bugemon b : bugedex) {
+        for (final Map.Entry<Bugemon, Boolean> entry : bugedex.entrySet()) {
+            final Bugemon b = entry.getKey();
+            final boolean unlocked = entry.getValue();
+
+            if (!unlocked) { continue; }
+
             final VBox vbox = new VBox(3);
             vbox.setAlignment(javafx.geometry.Pos.CENTER);
-            final ImageView sprite = new ImageView(new Image(Objects.requireNonNull(getClass().getResource(b.getImagePath())).toExternalForm()));
-            sprite.setFitWidth(50);
-            sprite.setFitHeight(50);
+
+            URL imageUrl = getClass().getResource(b.getImagePath());
+            if (imageUrl != null) {
+                final ImageView sprite = new ImageView(new Image(imageUrl.toExternalForm()));
+                sprite.setFitWidth(50);
+                sprite.setFitHeight(50);
+                vbox.getChildren().add(sprite);
+            }
+
             final Label nameLabel = new Label(b.getName());
             nameLabel.setStyle("-fx-font-size: 9px;");
-            vbox.getChildren().addAll(sprite, nameLabel);
+            vbox.getChildren().add(nameLabel);
+
             final StackPane cell = new StackPane(vbox);
             cell.setPadding(new javafx.geometry.Insets(5));
+
             updateCellStyle(cell, b);
+
             cell.setOnMouseClicked(event -> handleSelection(b, cell));
+
+            Tooltip infoTooltip = new Tooltip(buildBugemonTooltipText(b));
+            infoTooltip.setStyle("-fx-font-size: 12px; -fx-background-color: rgba(30, 30, 30, 0.9); -fx-text-fill: white; -fx-padding: 10px;");
+            infoTooltip.setShowDelay(javafx.util.Duration.millis(200));
+            Tooltip.install(cell, infoTooltip);
+
             availableGrid.add(cell, col++, row);
             if (col > 9) {
                 col = 0;
                 row++;
             }
         }
+    }
+
+    /**
+     * Builds the tooltip displayed when hovering the mouse on a bugemon
+     *
+     * @param b the bugemon hovered
+     */
+    private String buildBugemonTooltipText(Bugemon b) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(b.getName()).append(" (Type : ").append(b.getType()).append(")\n");
+        sb.append("--------------------------\n");
+        sb.append("PV : ").append(b.getMaxHP()).append("\n");
+        sb.append("Attaque : ").append(b.getAttack()).append("\n");
+        sb.append("Défense : ").append(b.getDefense()).append("\n");
+        sb.append("Initiative : ").append(b.getInitiative()).append("\n");
+        sb.append("--------------------------\n");
+        sb.append("Attaques :\n");
+
+        if (b.getMoveSet() != null && !b.getMoveSet().isEmpty()) {
+            for (var attack : b.getMoveSet()) {
+                sb.append("- ").append(attack.getName()).append("\n");
+            }
+        } else {
+            sb.append("Aucune attaque connue.");
+        }
+
+        return sb.toString();
     }
 
     /**
@@ -351,7 +396,7 @@ public class TeamManagementView extends View implements Initializable {
          * Retrieves the full collection of available Bugemons.
          * * @return a {@code List} of all {@link Bugemon} in the dex.
          */
-        List<Bugemon> getBugedex();
+        HashMap<Bugemon, Boolean> getBugedex();
 
         /**
          * Checks if a Bugemon of the same species/type is already selected.

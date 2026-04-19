@@ -1,4 +1,4 @@
-package ulb.views;
+package ulb.views.bugedex;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -16,7 +16,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
+
 import ulb.config.Config;
+import ulb.views.View;
 
 /**
  * View class providing a graphical interface for creating and registering new Bugémons.
@@ -215,7 +218,8 @@ public class AddBugemonScreenView extends View implements Initializable {
             int attack = Integer.parseInt(attackField.getText());
             int defense = Integer.parseInt(defenceField.getText());
             int initiative = Integer.parseInt(initiativeField.getText());
-            List<Attack> attacks = Arrays.asList(attack1ComboBox.getValue(), attack2ComboBox.getValue(), attack3ComboBox.getValue()).stream().filter(Objects::nonNull).toList();
+            List<Attack> attacks = Stream.of(attack1ComboBox.getValue(), attack2ComboBox.getValue(),
+                    attack3ComboBox.getValue()).filter(Objects::nonNull).toList();
             String spritePath = spriteField.getText();
             boolean isStarter = starterCheckBox.isSelected();
 

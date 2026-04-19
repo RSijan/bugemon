@@ -8,10 +8,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Orchestrates Bugedex-related gameplay logic.
@@ -42,21 +39,29 @@ public class BugedexService {
     /**
      * Returns Bugemons that can be selected at game start.
      *
-     * @return selectable Bugemons filtered by unlocked Bugemon ids
+     * @return selectable Bugemons filtered by unlocked Bugemon ids, sorted by Type
      */
-    public List<Bugemon> getSelectableAtGameStart() {
+    public HashMap<Bugemon, Boolean> getSelectableAtGameStart() {
         final Set<String> unlockedIds = playerBugedexService.getUnlockedBugemonIds();
         final List<Bugemon> allBugemons = bugemonService.getBugedex();
 
-        // Bugemon class does not expose its id, so map by name -> master entry id
-        final List<Bugemon> selectable = new ArrayList<>();
+        // Sorts by type
+        allBugemons.sort(Comparator.comparing(Bugemon::getType).thenComparing(Bugemon::getName));
+
+        // Using linked hash map to keep order
+        final LinkedHashMap<Bugemon, Boolean> selectable = new LinkedHashMap<>();
 
         for (final Bugemon b : allBugemons) {
             final BugemonMasterEntry entry = bugemonService.findMasterEntryByName(b.getName()).orElse(null);
-            if (entry != null && unlockedIds.contains(entry.getId())) {
-                selectable.add(b);
+            if (entry == null) { continue; }
+
+            if (unlockedIds.contains(entry.getId())) {
+                selectable.put(b, true);
+            } else {
+                selectable.put(b, false);
             }
         }
+
         return selectable;
     }
 

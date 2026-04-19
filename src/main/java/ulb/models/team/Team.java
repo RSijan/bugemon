@@ -50,17 +50,20 @@ public class Team {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean addBugemon(final Bugemon b) {
-      if (members.size() >= CAPACITY) {
+        if (members.size() >= CAPACITY) {
             LOG.warn("The team has reached max capacity!");
             return false;
         }
+
         if (members.contains(b)) {
             LOG.warn("The same Bugemon can not be added twice!");
             return false;
         }
+
         if (activeBugemon == null) {
             activeBugemon = b;
         }
+
         members.add(b);
         return true;
     }
@@ -73,15 +76,17 @@ public class Team {
      * @return true if the Bugémon was successfully removed, false otherwise
      */
     public boolean removeBugemon(final Bugemon b) {
-      if (!members.contains(b)) {
+        if (!members.contains(b)) {
             LOG.warn("This Bugemon is not in the team!");
             return false;
         }
+
         members.remove(b);
         if (b.equals(activeBugemon)) {
             this.activeBugemon = null;
             switchToRandomAlive();
         }
+
         return true;
     }
 
