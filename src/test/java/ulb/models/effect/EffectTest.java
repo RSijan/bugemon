@@ -102,7 +102,7 @@ public class EffectTest {
         Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
         Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
 
-        ally.updateStat(Stat.ATTACK, -10);
+        ally.updateStatTemporarily(Stat.ATTACK, -10);
 
         Effect effect = new Effect(
                 EffectType.RESET_MALUS,
@@ -123,7 +123,7 @@ public class EffectTest {
         Bugemon ally = createBugemon("Test", "Ally", 100, 50, 20, 10, Type.FLORA, "a.png");
         Bugemon enemy = createBugemon("Test", "Enemy", 100, 40, 20, 10, Type.PYRO, "e.png");
 
-        enemy.updateStat(Stat.DEFENSE, -10);
+        enemy.updateStatTemporarily(Stat.DEFENSE, -10);
 
         Effect effect = new Effect(
                 EffectType.RESET_MALUS,

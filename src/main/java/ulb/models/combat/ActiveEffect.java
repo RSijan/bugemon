@@ -56,7 +56,7 @@ public class ActiveEffect {
      * This method reverts the stat modification previously applied.
      */
     public void remove() {
-        target.updateStat(stat, -modifier);
+        target.updateStatTemporarily(stat, -modifier);
     }
 
     public Stat getStat() {
