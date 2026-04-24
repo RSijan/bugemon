@@ -102,20 +102,20 @@ public class BugemonTest {
     }
 
     @Test
-    public void testUpdateStatChangesAttack() {
+    public void testUpdateStatTemporarilyChangesAttack() {
         Bugemon bugemon = createBugemon();
 
-        bugemon.updateStat(Stat.ATTACK, 5);
+        bugemon.updateStatTemporarily(Stat.ATTACK, 5);
 
         Assert.assertEquals(15, bugemon.getAttack());
     }
 
     @Test
-    public void testUpdateStatChangesInitiative() {
+    public void testUpdateStatTemporarilyChangesInitiative() {
         Bugemon bugemon = createBugemon();
 
-        bugemon.updateStat(Stat.INITIATIVE, 10);
-        bugemon.updateStat(Stat.INITIATIVE, -3);
+        bugemon.updateStatTemporarily(Stat.INITIATIVE, 10);
+        bugemon.updateStatTemporarily(Stat.INITIATIVE, -3);
 
         Assert.assertEquals(12, bugemon.getInitiative());
     }
@@ -124,10 +124,10 @@ public class BugemonTest {
     public void testResetStatToBaseRestoresDefaultStats() {
         Bugemon bugemon = createBugemon();
 
-        bugemon.updateStat(Stat.ATTACK, -5);
-        bugemon.updateStat(Stat.DEFENSE, -3);
-        bugemon.updateStat(Stat.INITIATIVE, 3);
-        bugemon.updateStat(Stat.INITIATIVE, -2);
+        bugemon.updateStatTemporarily(Stat.ATTACK, -5);
+        bugemon.updateStatTemporarily(Stat.DEFENSE, -3);
+        bugemon.updateStatTemporarily(Stat.INITIATIVE, 3);
+        bugemon.updateStatTemporarily(Stat.INITIATIVE, -2);
 
         bugemon.resetStatToBase();
 
@@ -142,7 +142,7 @@ public class BugemonTest {
         Bugemon bugemon = createBugemon();
         int initialHP = bugemon.getMaxHP();
 
-        bugemon.updateStat(Stat.HP, 50);
+        bugemon.updateStatTemporarily(Stat.HP, 50);
 
         Assert.assertEquals(initialHP + 50, bugemon.getMaxHP());
         Assert.assertEquals(initialHP + 50, bugemon.getCurrentHP());
@@ -154,7 +154,7 @@ public class BugemonTest {
     }
     
     @Test
-    public void testUpdateStatPermanentlyIncreasesBaseHP() {
+    public void testUpdateStatTemporarilyPermanentlyIncreasesBaseHP() {
         Bugemon bugemon = createBugemon();
         int initialHP = bugemon.getMaxHP();
 

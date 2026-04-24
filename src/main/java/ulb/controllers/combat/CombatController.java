@@ -67,7 +67,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.setPlayerTeam(playerTeam);
         controlledCombatEngine.setEnemyTeam(enemyTeam);
         controlledCombatEngine.initializeInventory(this.playerInventory);
-        controlledCombatEngine.initialize(this.passiveSkillService);
+        controlledCombatEngine.initializeSkillTreeBonuses(this.passiveSkillService);
 
         view.initializeUI();
     }

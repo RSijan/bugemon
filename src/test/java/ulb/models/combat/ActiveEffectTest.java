@@ -50,7 +50,7 @@ public class ActiveEffectTest {
 
         int baseAttack = bugemon.getAttack();
 
-        bugemon.updateStat(Stat.ATTACK, 10);
+        bugemon.updateStatTemporarily(Stat.ATTACK, 10);
 
         ActiveEffect effect = new ActiveEffect(
                 Stat.ATTACK,
@@ -71,7 +71,7 @@ public class ActiveEffectTest {
 
         int baseDefense = bugemon.getDefense();
 
-        bugemon.updateStat(Stat.DEFENSE, -5);
+        bugemon.updateStatTemporarily(Stat.DEFENSE, -5);
 
         ActiveEffect effect = new ActiveEffect(
                 Stat.DEFENSE,
