@@ -12,8 +12,8 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
-import ulb.utils.Log;
+import ulb.services.combat.CombatOutcomeService;
+import ulb.services.combat.CombatSessionService;
 import ulb.views.combat.CombatView;
 import java.io.IOException;
 import java.util.List;
@@ -28,13 +28,13 @@ import java.util.Map;
  */
 @Singleton
 public class CombatController extends Controller<CombatView> implements CombatView.Listener {
-    private static final Log LOG = new Log(CombatController.class);
     private final PlayerState playerState;
+    private final CombatSessionService combatSessionService;
+    private final CombatOutcomeService combatOutcomeService;
     private CombatEngine controlledCombatEngine;
     private Team playerTeam;
     private Team enemyTeam;
     private Inventory playerInventory;
-    private final PassiveSkillService passiveSkillService;
 
     /**
      * Constructs a combat controller by injecting the necessary dependencies.
@@ -45,12 +45,18 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
-    public CombatController(IMetaController metaController, PlayerState playerState, PassiveSkillService passiveSkillService) throws IOException {
+    public CombatController(
+            IMetaController metaController,
+            PlayerState playerState,
+            CombatSessionService combatSessionService,
+            CombatOutcomeService combatOutcomeService
+    ) throws IOException {
         super(metaController, new CombatView());
         this.view.setListener(this);
         this.playerState = playerState;
-        this.controlledCombatEngine = new CombatEngine();
-        this.passiveSkillService = passiveSkillService;
+        this.combatSessionService = combatSessionService;
+        this.combatOutcomeService = combatOutcomeService;
+        this.controlledCombatEngine = combatSessionService.createCombatEngine();
     }
 
     /**
@@ -63,11 +69,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         this.playerTeam = playerTeam;
         this.enemyTeam = enemyTeam;
         this.playerInventory = playerState.getInventory();
-        preparePlayerTeam();
-        controlledCombatEngine.setPlayerTeam(playerTeam);
-        controlledCombatEngine.setEnemyTeam(enemyTeam);
-        controlledCombatEngine.initializeInventory(this.playerInventory);
-        controlledCombatEngine.initializeSkillTreeBonuses(this.passiveSkillService);
+        combatSessionService.preparePlayerTeam(playerTeam);
+        combatSessionService.initializeCombatSession(controlledCombatEngine, playerTeam, enemyTeam, this.playerInventory);
 
         view.initializeUI();
     }
@@ -77,16 +80,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      */
     public void endCombat() {
         if (controlledCombatEngine.hasPlayerWon()) {
-            int regenPercent = passiveSkillService.getPostCombatRegenPercentage();
-            if (regenPercent > 0) {
-                for (Bugemon bugemon : playerTeam.getMembers()) {
-                    if (bugemon.isAlive()) {
-                        int healAmount = (bugemon.getMaxHP() * regenPercent) / 100;
-                        bugemon.heal(healAmount);
-                        LOG.log(bugemon.getName() + " has healed " + healAmount + " due to skill tree bonuses.");
-                    }
-                }
-            }
+            combatOutcomeService.applyPostCombatRegenIfEnabled(playerTeam);
             metaController.playerWonGame();
         } else {
             metaController.playerLostGame();
@@ -97,7 +91,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Resets the combat engine, discarding any ongoing combat state.
      */
     public void resetCombatEngine() {
-        controlledCombatEngine = new CombatEngine();
+        controlledCombatEngine = combatSessionService.createCombatEngine();
         playerTeam = null;
         enemyTeam = null;
         playerInventory = null;
@@ -125,19 +119,6 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.queuePlayerItem(object);
     }
 
-    // ── Private helpers ──
-    /**
-     * Resets combat-participation flags for the whole team and marks the active
-     * member.
-     */
-    private void preparePlayerTeam() {
-        playerTeam.resetCombatParticipationForAll();
-        Bugemon activeBugemon = playerTeam.getActiveBugemon();
-        if (activeBugemon == null)
-            return;
-        activeBugemon.markCombatParticipation();
-        LOG.log("Starting combat – level " + activeBugemon.getLevel() + ", xp " + activeBugemon.getXp());
-    }
 
     // ── Combat state queries ──
     /**
@@ -174,7 +155,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Returns the move-set of the player's currently active Bugémon.
      */
     public List<Attack> getPlayerAttacks() {
-        return playerTeam.getPlayerAttacks();
+        return combatSessionService.getPlayerAttacks(playerTeam);
     }
 
     /**
@@ -203,6 +184,6 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Returns the display name of every Bugémon in the player's team.
      */
     public List<String> getPlayerTeamNames() {
-        return getPlayerTeamBugemon().stream().map(b -> b.getName() + " (Lv. " + b.getLevel() + ")").toList();
+        return combatSessionService.getPlayerTeamDisplayNames(playerTeam);
     }
 }
