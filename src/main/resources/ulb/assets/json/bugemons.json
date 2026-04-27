@@ -311,5 +311,5 @@
     "attaques" : [ "fracas_rocheux", "jet_de_pierres", "avalanche" ],
     "sprite" : "obsidian.png",
     "starter" : false
-  } ]
+  }]
 }

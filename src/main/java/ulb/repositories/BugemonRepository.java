@@ -41,6 +41,7 @@ import java.util.*;
 public class BugemonRepository {
     private static final Log LOG = new Log(BugemonRepository.class);
     private static final String BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/bugemons.json";
+    private static final String ADD_BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/add_bugemons.json";
     private static final String BUGEMONS_KEY = "bugemons";
     private static final String ATTACKS_KEY = "attaques";
     private static final String STATS_KEY = "stats";
@@ -117,12 +118,12 @@ public class BugemonRepository {
      */
     public void save(BugemonCreationRequest request) throws IOException, BugemonNameUsedException {
         ObjectMapper mapper = new ObjectMapper();
-        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(BUGEMONS_JSON_FILE));
+        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(ADD_BUGEMONS_JSON_FILE));
         ArrayNode bugemons = (ArrayNode) root.get(BUGEMONS_KEY);
 
         ensureNameIsAvailable(request.name(), bugemons);
         bugemons.add(buildBugemonNode(mapper, request));
-        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(BUGEMONS_JSON_FILE), root);
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(ADD_BUGEMONS_JSON_FILE), root);
     }
 
     /**
@@ -141,15 +142,39 @@ public class BugemonRepository {
     }
 
     /**
-     * Reads the Bugemon JSON file and extracts the main array of Bugemon data.
+     * Reads the Bugemon JSON files (default and added) and merges their data.
      *
-     * @return a {@code JSONArray} containing Bugemon definitions.
-     * @throws IOException if the file cannot be read
+     * <p>This method loads the main Bugemon file and, if it exists, an additional
+     * file containing user-added Bugemons. The two arrays are then combined into
+     * a single {@code JSONArray}.
+     *
+     * @return a {@code JSONArray} containing all Bugemon definitions from both files
+     * @throws IOException if the main file cannot be read
      */
     private JSONArray readBugemonArray() throws IOException {
-        String content = new String(Files.readAllBytes(Paths.get(BUGEMONS_JSON_FILE)));
-        JSONObject root = new JSONObject(content);
-        return root.getJSONArray(BUGEMONS_KEY);
+        String contentMain = new String(Files.readAllBytes(Paths.get(BUGEMONS_JSON_FILE)));
+        JSONObject rootMain = new JSONObject(contentMain);
+        JSONArray mainArray = rootMain.getJSONArray(BUGEMONS_KEY);
+
+        JSONArray addedArray = new JSONArray();
+
+        if (Files.exists(Paths.get(ADD_BUGEMONS_JSON_FILE))) {
+            String contentAdded = new String(Files.readAllBytes(Paths.get(ADD_BUGEMONS_JSON_FILE)));
+            JSONObject rootAdded = new JSONObject(contentAdded);
+            addedArray = rootAdded.getJSONArray(BUGEMONS_KEY);
+        }
+
+        JSONArray mergedArray = new JSONArray();
+
+        for (int i = 0; i < mainArray.length(); i++) {
+            mergedArray.put(mainArray.get(i));
+        }
+
+        for (int i = 0; i < addedArray.length(); i++) {
+            mergedArray.put(addedArray.get(i));
+        }
+
+        return mergedArray;
     }
 
     /**
