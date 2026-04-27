@@ -10,6 +10,12 @@ import ulb.utils.Coordinates;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Encapsulates movement rules on a tower floor grid.
+ *
+ * <p>This service validates coordinates, computes reachable neighboring cells,
+ * and updates room state when the player enters a room.</p>
+ */
 @Singleton
 public class TowerMovementService {
 
@@ -17,6 +23,10 @@ public class TowerMovementService {
      * A cell counts as generated (and therefore visible) when it is either the
      * START room or if it belongs to one of the generated branches (branchNumber > 0).
      * Plain EMPTY cells that were never assigned to a branch are hidden.
+     *
+     * @param coords coordinates of the cell to inspect
+     * @param floor floor containing the grid cell
+     * @return {@code true} when the cell is part of the generated map, otherwise {@code false}
      */
     public boolean isCellGenerated(Coordinates coords, Floor floor) {
         FloorGridCell cell = floor.getCell(coords);
@@ -27,7 +37,7 @@ public class TowerMovementService {
      * Checks if the given coordinates are within the bounds of the floor grid.
      *
      * @param coords the coordinates to check
-     * @return true if the coordinates are within bounds, false otherwise
+     * @return {@code true} if the coordinates are within bounds, otherwise {@code false}
      */
     public boolean isInBounds(Coordinates coords) {
         return coords.getX() >= 0 && coords.getX() < FloorGrid.WIDTH
@@ -36,6 +46,13 @@ public class TowerMovementService {
 
     /**
      * Returns all cells that the player can move to from their current position.
+     *
+     * <p>Only orthogonal neighbors are considered, and each candidate must satisfy
+     * {@link #isAccessibleFrom(FloorGridCell, FloorGridCell)}.</p>
+     *
+     * @param floor floor on which movement is evaluated
+     * @param playerPos current player coordinates
+     * @return list of reachable neighboring coordinates
      */
     public List<Coordinates> getAccessibleCells(Floor floor, Coordinates playerPos) {
         FloorGridCell currentCell = floor.getCell(playerPos);
@@ -57,9 +74,10 @@ public class TowerMovementService {
      * Determines if a movement between two rooms is valid based on the dungeon's
      * branching structure and the player's progression.
      *
-     * @param from The starting room.
-     * @param to   The destination room.
-     * @return True if the move is allowed, false otherwise.
+     * @param from the source cell
+     * @param to the destination cell
+     * @return {@code true} if movement from {@code from} to {@code to} is allowed,
+     *         otherwise {@code false}
      */
     private boolean isAccessibleFrom(FloorGridCell from, FloorGridCell to) {
         // Ignore ungenerated empty cells
@@ -100,7 +118,9 @@ public class TowerMovementService {
      * Checks if a cell at the given coordinates is accessible from the player's current position.
      *
      * @param coords the coordinates of the cell to check
-     * @return true if the cell is accessible, false otherwise
+     * @param floor floor on which movement is evaluated
+     * @param playerPos current player coordinates
+     * @return {@code true} if the cell is reachable in one move, otherwise {@code false}
      */
     public boolean isCellAccessibleFromPlayer(Coordinates coords, Floor floor, Coordinates playerPos) {
         return getAccessibleCells(floor, playerPos).contains(coords);
@@ -108,6 +128,11 @@ public class TowerMovementService {
 
     /**
      * Marks any non-start room reached by the player as visited.
+     *
+     * <p>This method mutates the room type of the target cell when applicable.</p>
+     *
+     * @param target coordinates of the reached cell
+     * @param floor floor containing the cell to update
      */
     public void markVisitedOnArrival(Coordinates target, Floor floor) {
         FloorGridCell cell = floor.getCell(target);
