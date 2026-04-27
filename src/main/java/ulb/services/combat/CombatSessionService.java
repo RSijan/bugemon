@@ -46,7 +46,7 @@ public class CombatSessionService {
         engine.setPlayerTeam(playerTeam);
         engine.setEnemyTeam(enemyTeam);
         engine.initializeInventory(playerInventory);
-        engine.initialize(this.passiveSkillService);
+        engine.initializeSkillTreeBonuses(this.passiveSkillService);
     }
 
     /**
