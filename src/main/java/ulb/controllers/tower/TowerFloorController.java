@@ -52,6 +52,10 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * @param view the tower floor view for displaying the grid and player
      * @param playerState the player's state, including position and team
      * @param floorRewardScreenController the controller for handling floor reward screens
+     * @param bugedexService the service for managing bugedex data
+     * @param towerMovementService the service for managing tower movement logic
+     * @param towerFloorProgressionService the service for managing tower floor progression
+     * @param towerRoomService the service for managing tower room interactions
      */
     @Inject
     public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState, FloorRewardScreenController floorRewardScreenController, BugedexService bugedexService, TowerMovementService towerMovementService, TowerFloorProgressionService towerFloorProgressionService, TowerRoomService towerRoomService) {
