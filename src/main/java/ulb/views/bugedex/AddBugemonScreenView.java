@@ -192,13 +192,14 @@ public class AddBugemonScreenView extends View implements Initializable {
             return;
         Path filePath = file.toPath().normalize();
         Path pngPath = pngFolder.toPath().toAbsolutePath().normalize();
-        Path forbiddenPath = pngPath.resolve("typeImages").normalize();
+        Path forbiddenTypeImages = pngPath.resolve("typeImages").normalize();
+        Path forbiddenOther = pngPath.resolve("other").normalize();
         if (!filePath.startsWith(pngPath)) {
             showError("Le sprite doit être dans le dossier png");
             return;
         }
-        if (filePath.startsWith(forbiddenPath)) {
-            showError("Le sprite ne doit pas être dans le dossier png/typeImages");
+        if (filePath.startsWith(forbiddenTypeImages) || filePath.startsWith(forbiddenOther)) {
+            showError("Le sprite ne doit pas être dans le dossier png/typeImages ou png/other");
             return;
         }
         Path relativePath = pngPath.relativize(filePath);
