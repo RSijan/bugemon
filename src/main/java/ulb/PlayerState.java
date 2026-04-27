@@ -111,6 +111,15 @@ public class PlayerState {
         return inventory;
     }
 
+    /**
+     * Adds a game object to the player's inventory.
+     *
+     * @param object game object to add
+     */
+    public void addGameObjectToInventory(GameObject object) {
+        this.inventory.addGameObject(object);
+    }
+
     public int getPlayerTeamSize() {
         return playerTeam.getCurrentSize();
     }
