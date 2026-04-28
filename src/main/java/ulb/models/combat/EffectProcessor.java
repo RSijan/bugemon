@@ -42,7 +42,7 @@ public class EffectProcessor {
 
                 steps.addLast(new CombatStep(
                         StepType.INFO,
-                        effect.getTarget().getName() + " perd le bonus de " +
+                        effect.getTarget().getName() + " perd le bonus/malus de " +
                                 effect.getStat().name().toLowerCase(),
                         effect.getTarget(),
                         null,

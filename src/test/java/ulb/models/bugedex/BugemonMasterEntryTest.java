@@ -4,6 +4,7 @@ import ulb.models.Type;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -20,13 +21,15 @@ public class BugemonMasterEntryTest {
     }
 
     @Test
-    public void testConstructorWithAllParameters() {
+    public void testShouldCreateValidEntry() {
+        List<String> attacks = List.of("atk_001", "atk_002");
+
         BugemonMasterEntry entry = new BugemonMasterEntry(
                 "bug_001",
                 "Florachu",
                 Type.FLORA,
                 stats,
-                List.of("atk_001", "atk_002"),
+                attacks,
                 spriteFileName,
                 true);
 
@@ -37,44 +40,13 @@ public class BugemonMasterEntryTest {
         assertEquals(50, entry.getAttack());
         assertEquals(40, entry.getDefense());
         assertEquals(60, entry.getInitiative());
-        assertEquals(List.of("atk_001", "atk_002"), entry.getAttackIds());
+        assertEquals(attacks, entry.getAttackIds());
         assertEquals(spriteFileName, entry.getSprite());
         assertTrue(entry.isStarter());
     }
 
     @Test
-    public void testStatsGetters() {
-        BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_002",
-                "Exceflam",
-                Type.PYRO,
-                stats,
-                List.of(),
-                spriteFileName,
-                true);
-
-        assertEquals(100, entry.getHp());
-        assertEquals(50, entry.getAttack());
-        assertEquals(40, entry.getDefense());
-        assertEquals(60, entry.getInitiative());
-    }
-
-    @Test
-    public void testNonStarterBugemon() {
-        BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_999",
-                "Legendarymon",
-                Type.FLORA,
-                stats,
-                List.of(),
-                spriteFileName,
-                false);
-
-        assertFalse(entry.isStarter());
-    }
-
-    @Test
-    public void testEmptyAttackList() {
+    public void testShouldHandleEmptyAttackList() {
         BugemonMasterEntry entry = new BugemonMasterEntry(
                 "bug_003",
                 "Babymon",
@@ -86,31 +58,12 @@ public class BugemonMasterEntryTest {
 
         assertTrue(entry.getAttackIds().isEmpty());
     }
-
     @Test
-    public void testMultipleAttacks() {
-        List<String> attacks = List.of("atk_001", "atk_002", "atk_003", "atk_004");
-
-        BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_004",
-                "Powermon",
-                Type.FLORA,
-                stats,
-                attacks,
-                spriteFileName,
-                false);
-
-        assertEquals(4, entry.getAttackIds().size());
-        assertTrue(entry.getAttackIds().contains("atk_001"));
-        assertTrue(entry.getAttackIds().contains("atk_004"));
-    }
-
-    @Test
-    public void testDifferentTypes() {
+    public void testShouldSupportAllTypes() {
         for (Type type : Type.values()) {
             BugemonMasterEntry entry = new BugemonMasterEntry(
-                    "bug_type_" + type.name(),
-                    type.name() + "mon",
+                    "id",
+                    "name",
                     type,
                     stats,
                     List.of(),
@@ -122,46 +75,81 @@ public class BugemonMasterEntryTest {
     }
 
     @Test
-    public void testIdNotNull() {
+    public void testShouldReturnUnmodifiableAttackList() {
         BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_test",
-                "Testmon",
+                "bug_001",
+                "Florachu",
                 Type.FLORA,
                 stats,
-                List.of(),
+                List.of("atk_001"),
                 spriteFileName,
-                false);
+                true);
 
-        assertNotNull(entry.getId());
-        assertFalse(entry.getId().isEmpty());
+        List<String> attacks = entry.getAttackIds();
+
+        assertThrows(UnsupportedOperationException.class, () -> {
+            attacks.add("atk_999");
+        });
     }
 
     @Test
-    public void testNameNotNull() {
+    public void testShouldNotBeAffectedByExternalListModification() {
+        List<String> attacks = new ArrayList<>();
+        attacks.add("atk_001");
+
         BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_test",
-                "Testmon",
+                "bug_001",
+                "Florachu",
                 Type.FLORA,
                 stats,
-                List.of(),
+                attacks,
                 spriteFileName,
-                false);
+                true);
 
-        assertNotNull(entry.getName());
-        assertFalse(entry.getName().isEmpty());
+        attacks.add("atk_999");
+
+        assertEquals(1, entry.getAttackIds().size());
+        assertFalse(entry.getAttackIds().contains("atk_999"));
     }
 
     @Test
-    public void testSpriteUrlNotNull() {
+    public void testShouldHandleMultipleAttacksCorrectly() {
+        List<String> attacks = List.of("atk_001", "atk_002", "atk_003");
+
         BugemonMasterEntry entry = new BugemonMasterEntry(
-                "bug_test",
-                "Testmon",
+                "bug_004",
+                "Powermon",
+                Type.FLORA,
+                stats,
+                attacks,
+                spriteFileName,
+                false);
+
+        assertEquals(3, entry.getAttackIds().size());
+        assertEquals(attacks, entry.getAttackIds());
+    }
+
+    @Test
+    public void testShouldRespectStarterFlag() {
+        BugemonMasterEntry starter = new BugemonMasterEntry(
+                "bug_001",
+                "Startermon",
+                Type.FLORA,
+                stats,
+                List.of(),
+                spriteFileName,
+                true);
+
+        BugemonMasterEntry nonStarter = new BugemonMasterEntry(
+                "bug_002",
+                "Wildmon",
                 Type.FLORA,
                 stats,
                 List.of(),
                 spriteFileName,
                 false);
 
-        assertNotNull(entry.getSprite());
+        assertTrue(starter.isStarter());
+        assertFalse(nonStarter.isStarter());
     }
 }
