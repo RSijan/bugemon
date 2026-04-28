@@ -17,55 +17,67 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Enclosed.class)
 public class DamageCalculatorTest {
 
+    private static Bugemon createBugemon(String name, Type type, int atk, int def) {
+        return new Bugemon("id", name, 100, atk, def, 10, type, name + ".png");
+    }
+
+    private  static Attack createAttack(Type type, int power) {
+        return new Attack("id", "Attack", type, power, null, "");
+    }
+
+    private static DamageCalculator createDmg(Bugemon a, Bugemon d, Attack atk) {
+        return new DamageCalculator(a, d, atk, 0, 0);
+    }
+
     @Test
-    public void multiplicatorReflectsTypeEffectiveness() {
-        Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.FLORA, "attacker.png");
-        Bugemon defender = new Bugemon("defender", "Defender",  40, 20, 8, 10, Type.AQUA,"defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null, "");
+    public void testMultiplierReflectsTypeEffectiveness() {
+        Bugemon attacker = createBugemon("attacker",Type.FLORA,30,10);
+        Bugemon defender = createBugemon("defender",Type.AQUA,20,8);
+        DamageCalculator dmg = createDmg(attacker, defender,createAttack(Type.FLORA,30));
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
-
-        // FLORA vs AQUA = bonus 1.5
         Assert.assertEquals(1.5f, dmg.getMultiplier(), 0.0001);
     }
 
     @Test
-    public void calculateDamageIsPositive() {
-        Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.PYRO, "attacker.png");
-        Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, Type.LITHO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade", Type.FLORA, 30, null, "");
-
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack,0, 0);
+    public void testCalculateDamageAlwaysPositive() {
+        Bugemon attacker = createBugemon("attacker",Type.PYRO,30,10);
+        Bugemon defender = createBugemon("defender",Type.LITHO,20,8);
+        DamageCalculator dmg = createDmg(attacker, defender, createAttack(Type.FLORA,30));
 
         float damage = dmg.calculateDamage();
 
-        assertTrue(damage > 0);
+        Assert.assertTrue("Damage should always be positive",damage > 0);
     }
 
     @Test
     public void testCalculateDamageReflectsAttackAndDefense() {
-        Bugemon attacker = new Bugemon("Test","A", 100, 100, 10, 10, Type.PYRO, "a.png");
-        Bugemon defender = new Bugemon("Test","D", 100, 10, 100, 10, Type.FLORA, "d.png");
-
-        Attack attack = new Attack("test", "Test", Type.PYRO,50, null, "");
-
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
+        Bugemon strongAttacker = createBugemon("attacker",Type.PYRO,100,10);
+        Bugemon weakDefender = createBugemon("defender",Type.FLORA,10,100);
+        DamageCalculator dmg = createDmg(strongAttacker, weakDefender,createAttack(Type.PYRO,50));
 
         float damage = dmg.calculateDamage();
 
-        assertTrue("Damage should be influenced by attack stats", damage > 10);
+        Assert.assertTrue("Damage should be influenced by attack stats", damage > 10);
     }
 
     @Test
-    public void criticalHitReturnsEitherDefaultOrBonus() {
-        Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, Type.AQUA, "attacker.png");
-        Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, Type.PYRO, "defender.png");
-        Attack attack = new Attack("leaf blade", "Leaf Blade",  Type.FLORA,40, null, "");
+    public void testCriticalHitProducesBothOutcomes() {
+        Bugemon attacker = createBugemon("attacker",Type.AQUA,30,10);
+        Bugemon defender = createBugemon("defender",Type.PYRO,20,8);
+        DamageCalculator dmg = createDmg(attacker, defender,createAttack(Type.PYRO,50));
 
-        DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0, 0);
+        boolean foundCrit = false;
+        boolean foundNormal = false;
 
-        float critical = dmg.criticalHitCalculation();
-        assertTrue(critical == 1f || critical == 1.5f);
+        for (int i = 0; i < 100; i++) {
+            float c = dmg.criticalHitCalculation();
+            if (c == 1.5f) foundCrit = true;
+            if (c == 1f) foundNormal = true;
+        }
+
+        Assert.assertTrue("Should sometimes crit", foundCrit);
+        Assert.assertTrue("Should sometimes not crit", foundNormal);
+
     }
 
     @RunWith(Parameterized.class)
@@ -104,14 +116,11 @@ public class DamageCalculatorTest {
         @Test
         public void testMultiplicatorMatchesTypeChart() {
 
-            Bugemon attacker = new Bugemon("attacker", "Attacker", 50, 30, 10, 20, attackType, "attacker.png");
-            Bugemon defender = new Bugemon("defender", "Defender", 40, 20, 8, 10, defenderType, "defender.png");
+            Bugemon attacker = createBugemon("attacker", attackType, 30, 10);
+            Bugemon defender = createBugemon("defender", defenderType, 20, 8);
+            DamageCalculator dmg = createDmg(attacker, defender, createAttack(attackType, 30));
 
-            Attack attack = new Attack("testAttack", "TestAttack", attackType,30, null, "");
-
-            DamageCalculator dmg = new DamageCalculator(attacker, defender, attack, 0 , 0);
-
-            Assert.assertEquals(expected, dmg.getMultiplier(), 0.0001);
+            Assert.assertEquals("Wrong multiplier for " + attackType + " vs " + defenderType,expected, dmg.getMultiplier(), 0.0001);
         }
     }
 }
