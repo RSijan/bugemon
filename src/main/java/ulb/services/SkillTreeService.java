@@ -2,30 +2,31 @@ package ulb.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import ulb.models.skilltree.Node;
+import ulb.models.skilltree.SkillTree;
+import ulb.models.skilltree.SkillTreeBuilder;
 import ulb.repositories.SkillTreeRepository;
 
-import java.util.List;
-
 /**
- * Service class that provides a high-level interface for accessing and managing the skill tree.
+ * Service providing high-level access and management for the skill tree.
  */
 @Singleton
 public class SkillTreeService {
 
     private final SkillTreeRepository skillTreeRepository;
+    private final SkillTreeBuilder skillTreeBuilder;
 
     @Inject
-    public SkillTreeService(final SkillTreeRepository skillTreeRepository) {
+    public SkillTreeService(SkillTreeRepository skillTreeRepository, SkillTreeBuilder skillTreeBuilder) {
         this.skillTreeRepository = skillTreeRepository;
+        this.skillTreeBuilder = skillTreeBuilder;
     }
 
     /**
-     * Returns all skill tree nodes available.
+     * Retrieves all raw nodes and builds a fully initialized SkillTree using the builder instance.
      *
-     * @return list of parsed nodes
+     * @return a completely built and connected SkillTree instance
      */
-    public List<Node> getAllNodes() {
-        return skillTreeRepository.findAll();
+    public SkillTree buildInitialSkillTree() {
+        return skillTreeBuilder.build(skillTreeRepository.findAll());
     }
 }

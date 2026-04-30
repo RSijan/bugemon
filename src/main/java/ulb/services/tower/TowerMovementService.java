@@ -1,7 +1,7 @@
 package ulb.services.tower;
 
 import com.google.inject.Singleton;
-import ulb.models.floorgenerator.FloorGrid;
+import ulb.models.floorgenerator.FloorGenerator;
 import ulb.models.floorgenerator.FloorGridCell;
 import ulb.models.tower.Floor;
 import ulb.models.tower.RoomType;
@@ -40,8 +40,8 @@ public class TowerMovementService {
      * @return {@code true} if the coordinates are within bounds, otherwise {@code false}
      */
     public boolean isInBounds(Coordinates coords) {
-        return coords.getX() >= 0 && coords.getX() < FloorGrid.WIDTH
-                && coords.getY() >= 0 && coords.getY() < FloorGrid.HEIGHT;
+        return coords.getX() >= 0 && coords.getX() < FloorGenerator.WIDTH
+                && coords.getY() >= 0 && coords.getY() < FloorGenerator.HEIGHT;
     }
 
     /**

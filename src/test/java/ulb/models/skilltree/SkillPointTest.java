@@ -18,8 +18,9 @@ public class SkillPointTest {
     public void setUp() {
         GameObjectRepository gameObjectRepository = new GameObjectRepository();
         SkillTreeRepository skillTreeRepository   = new SkillTreeRepository();
+        SkillTreeBuilder skillTreeBuilder = new SkillTreeBuilder();
         GameObjectService gameObjectService = new GameObjectService(gameObjectRepository);
-        SkillTreeService skillTreeService   = new SkillTreeService(skillTreeRepository);
+        SkillTreeService skillTreeService   = new SkillTreeService(skillTreeRepository, skillTreeBuilder);
 
         playerState = new PlayerState(gameObjectService, skillTreeService);
     }
