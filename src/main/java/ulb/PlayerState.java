@@ -3,11 +3,13 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.models.floorgenerator.FloorGenerator;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.skilltree.SkillTree;
+import ulb.models.skilltree.SkillTreeBuilder;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
 import ulb.services.SkillTreeService;
@@ -41,14 +43,14 @@ public class PlayerState {
         this.gameObjectService = gameObjectService;
         inventory  = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
-        position   = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position   = new Coordinates(FloorGenerator.START_ROOM_X, FloorGenerator.START_ROOM_Y);
 
-        this.skillTree = new SkillTree(skillTreeService.getAllNodes());
+        this.skillTree = skillTreeService.buildInitialSkillTree();
         this.skillPoints = 0;
     }
 
     public void resetPosition() {
-        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position = new Coordinates(FloorGenerator.START_ROOM_X, FloorGenerator.START_ROOM_Y);
     }
 
     /**

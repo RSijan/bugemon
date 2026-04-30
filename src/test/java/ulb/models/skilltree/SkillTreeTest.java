@@ -11,6 +11,7 @@ import static org.junit.Assert.*;
 
 public class SkillTreeTest {
 
+    private SkillTreeBuilder skillTreeBuilder;
     private Node rootNode;
     private Node childNode1;
     private Node childNode2;
@@ -18,43 +19,46 @@ public class SkillTreeTest {
 
     @Before
     public void setUp() {
+        skillTreeBuilder = new SkillTreeBuilder();
+
         rootNode = new Node.Builder("start", "Root")
-            .state(NodeType.INACTIVE)
-            .description("Root desc")
-            .cost(0)
-            .maxLevel(1)
-            .coordinates(new Coordinates(0, 0))
-            .build();
+                .state(NodeType.INACTIVE)
+                .description("Root desc")
+                .cost(0)
+                .maxLevel(1)
+                .coordinates(new Coordinates(0, 0))
+                .build();
         childNode1 = new Node.Builder("child1", "Child 1")
-            .state(NodeType.INACTIVE)
-            .description("Child 1 desc")
-            .cost(1)
-            .maxLevel(1)
-            .coordinates(new Coordinates(-1, 1))
-            .prerequisiteIds(List.of("start"))
-            .build();
+                .state(NodeType.INACTIVE)
+                .description("Child 1 desc")
+                .cost(1)
+                .maxLevel(1)
+                .coordinates(new Coordinates(-1, 1))
+                .prerequisiteIds(List.of("start"))
+                .build();
         childNode2 = new Node.Builder("child2", "Child 2")
-            .state(NodeType.INACTIVE)
-            .description("Child 2 desc")
-            .cost(1)
-            .maxLevel(1)
-            .coordinates(new Coordinates(1, 1))
-            .prerequisiteIds(List.of("start"))
-            .build();
+                .state(NodeType.INACTIVE)
+                .description("Child 2 desc")
+                .cost(1)
+                .maxLevel(1)
+                .coordinates(new Coordinates(1, 1))
+                .prerequisiteIds(List.of("start"))
+                .build();
         leafNode = new Node.Builder("leaf", "Leaf")
-            .state(NodeType.INACTIVE)
-            .description("Leaf desc")
-            .cost(1)
-            .maxLevel(1)
-            .coordinates(new Coordinates(0, 2))
-            .prerequisiteIds(List.of("child1", "child2"))
-            .build();
+                .state(NodeType.INACTIVE)
+                .description("Leaf desc")
+                .cost(1)
+                .maxLevel(1)
+                .coordinates(new Coordinates(0, 2))
+                .prerequisiteIds(List.of("child1", "child2"))
+                .build();
     }
 
     @Test
     public void testTreeInitializationAndPrerequisites() {
         List<Node> rawNodes = Arrays.asList(rootNode, childNode1, childNode2, leafNode);
-        SkillTree skillTree = new SkillTree(rawNodes);
+
+        SkillTree skillTree = skillTreeBuilder.build(rawNodes);
 
         assertEquals("The tree should automatically detect the root node", rootNode, skillTree.getRoot());
 
@@ -77,11 +81,12 @@ public class SkillTreeTest {
     @Test
     public void testUpdateTreeLogic() {
         List<Node> rawNodes = Arrays.asList(rootNode, childNode1, childNode2, leafNode);
-        SkillTree skillTree = new SkillTree(rawNodes);
+
+        SkillTree skillTree = skillTreeBuilder.build(rawNodes);
 
         // to simulate purchasing the root node.
         rootNode.unlockNode();
-        
+
         // children should become ACCESSIBLE
         skillTree.updateTree();
 
@@ -112,7 +117,8 @@ public class SkillTreeTest {
     @Test
     public void testTreeDimensionsAndOffsets() {
         List<Node> rawNodes = Arrays.asList(rootNode, childNode1, childNode2, leafNode);
-        SkillTree skillTree = new SkillTree(rawNodes);
+
+        SkillTree skillTree = skillTreeBuilder.build(rawNodes);
 
         assertEquals("Minimum X coordinate should be -1", -1, skillTree.getMinX());
         assertEquals("Tree width should be 3", 3, skillTree.getTreeWidth());

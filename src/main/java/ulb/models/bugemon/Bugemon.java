@@ -72,21 +72,16 @@ public class Bugemon {
      * Adds an attack to the current move set
      */
     public void learnAttack(Attack newAttack) throws MoveSetFullException {
-        if (newAttack == null) {
-            throw new IllegalArgumentException("Attack cannot be null");
-        }
-        if (moveSet.size() >= 3) {
-            throw new MoveSetFullException(this.baseData.name() + " has reached the limit of moves.");
-        }
-        if (!moveSet.contains(newAttack)) {
+        if (!this.moveSet.contains(newAttack) && this.moveSet.size() < 3) {
             moveSet.add(newAttack);
+        } else if (this.moveSet.size() >= 3) {
+            throw new MoveSetFullException(this.baseData.name() + " has reached the limit of moves.");
         }
     }
 
     /**
      * Replaces an attack currently in the moveset by a new one
-     *
-     * @param i      the index of the attack to be replaced
+     * @param i the index of the attack to be replaced
      * @param attack the new attack to be learned
      */
     public void replaceAttack(int i, Attack attack) {
@@ -103,15 +98,14 @@ public class Bugemon {
     public void updateStatTemporarily(Stat stat, int value) {
         switch (stat) {
             case HP -> increaseMaxHP(value, false);
-            case ATTACK -> attack.boostTemporarily(value);
-            case DEFENSE -> defense.boostTemporarily(value);
+            case ATTACK     -> attack.boostTemporarily(value);
+            case DEFENSE    -> defense.boostTemporarily(value);
             case INITIATIVE -> initiative.boostTemporarily(value);
         }
     }
 
     /**
      * Updates the value of the specified stat by adding the given value permanently.
-     *
      * @param stat  the stat to update (HP, ATTACK, DEFENSE, or INITIATIVE)
      * @param value the value to add to the selected stat
      */
@@ -119,18 +113,15 @@ public class Bugemon {
     public void updateStatPermanently(Stat stat, int value) {
         switch (stat) {
             case HP -> increaseMaxHP(value, true);
-            case ATTACK -> attack.boostPermanently(value);
-            case DEFENSE -> defense.boostPermanently(value);
+            case ATTACK     -> attack.boostPermanently(value);
+            case DEFENSE    -> defense.boostPermanently(value);
             case INITIATIVE -> initiative.boostPermanently(value);
         }
     }
 
     private void increaseMaxHP(int value, boolean isPermanent) {
-        if (isPermanent) {
-            maxHP.boostPermanently(value);
-        } else {
-            maxHP.boostTemporarily(value);
-        }
+        if (isPermanent) { maxHP.boostPermanently(value); }
+        else             { maxHP.boostTemporarily(value); }
 
         this.currentHP += value;
     }
@@ -147,100 +138,36 @@ public class Bugemon {
         LOG.log(this.baseData.name() + " earned XP with multiplier " + xpMultiplier);
         this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated, xpMultiplier);
     }
+    public void resetLeveledUp()  { levelData.resetLeveledUp(); }
+    public void markLeveledUp()   { levelData.markLeveledUp(); }
+    public boolean hasLeveledUp() { return levelData.hasLeveledUp(); }
+    public int getLevel()         { return this.levelData.getLevel(); }
+    public int getXp()            { return this.levelData.getXp(); }
 
-    public void resetLeveledUp() {
-        levelData.resetLeveledUp();
-    }
-
-    public void markLeveledUp() {
-        levelData.markLeveledUp();
-    }
-
-    public boolean hasLeveledUp() {
-        return levelData.hasLeveledUp();
-    }
-
-    public int getLevel() {
-        return this.levelData.getLevel();
-    }
-
-    public int getXp() {
-        return this.levelData.getXp();
-    }
-
-    public void restoreFullHP() {
-        this.currentHP = this.maxHP.getCurrentValue();
-    }
-
-    public void resetCombatParticipation() {
-        this.hasFought = false;
-    }
-
-    public void markCombatParticipation() {
-        this.hasFought = true;
-    }
-
-    public boolean hasParticipated() {
-        return this.hasFought;
-    }
-
-    public boolean isAlive() {
-        return this.currentHP > 0;
-    }
+    public void restoreFullHP() { this.currentHP = this.maxHP.getCurrentValue(); }
+    public void resetCombatParticipation() { this.hasFought = false; }
+    public void markCombatParticipation() { this.hasFought = true; }
+    public boolean hasParticipated() { return this.hasFought; }
+    public boolean isAlive() { return this.currentHP > 0; }
 
     // Getters
 
-    public String getName() {
-        return this.baseData.name();
-    }
+    public String getName() { return this.baseData.name(); }
+    public String getId() { return baseData.id(); }
+    public String getImagePath() { return baseData.imagePath(); }
+    public Type getType() { return baseData.type(); }
 
-    public String getId() {
-        return baseData.id();
-    }
+    public int getCurrentHP()  { return this.currentHP; }
+    public int getMaxHP()      { return this.maxHP.getCurrentValue(); }
+    public int getAttack()     { return this.attack.getCurrentValue(); }
+    public int getDefense()    { return this.defense.getCurrentValue(); }
+    public int getInitiative() { return this.initiative.getCurrentValue(); }
 
-    public String getImagePath() {
-        return baseData.imagePath();
-    }
+    public float getAttackFactor()  { return (this.attack.getCurrentValue() + 100f) / 100f; }
+    public float getDefenseFactor() { return 100f / (100f + this.defense.getCurrentValue()); }
 
-    public Type getType() {
-        return baseData.type();
-    }
-
-    public int getCurrentHP() {
-        return this.currentHP;
-    }
-
-    public int getMaxHP() {
-        return this.maxHP.getCurrentValue();
-    }
-
-    public int getAttack() {
-        return this.attack.getCurrentValue();
-    }
-
-    public int getDefense() {
-        return this.defense.getCurrentValue();
-    }
-
-    public int getInitiative() {
-        return this.initiative.getCurrentValue();
-    }
-
-    public float getAttackFactor() {
-        return (this.attack.getCurrentValue() + 100f) / 100f;
-    }
-
-    public float getDefenseFactor() {
-        return 100f / (100f + this.defense.getCurrentValue());
-    }
-
-    public List<Attack> getMoveSet() {
-        return Collections.unmodifiableList(this.moveSet);
-    }
-
-    public int getIndexOfAttack(Attack attack) {
-        return this.moveSet.indexOf(attack);
-    }
+    public List<Attack> getMoveSet() { return Collections.unmodifiableList(this.moveSet); }
+    public int getIndexOfAttack(Attack attack) { return this.moveSet.indexOf(attack); }
 
     @Override
     public boolean equals(Object o) {
@@ -251,12 +178,8 @@ public class Bugemon {
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(this.baseData.name());
-    }
+    public int hashCode() { return Objects.hash(this.baseData.name()); }
 
     @Override
-    public String toString() {
-        return getName() + " (Lv." + getLevel() + ")";
-    }
+    public String toString() { return getName() + " (Lv." + getLevel() + ")"; }
 }
