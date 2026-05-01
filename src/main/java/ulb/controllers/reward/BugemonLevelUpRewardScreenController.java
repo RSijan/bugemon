@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
+import ulb.models.reward.StatReward;
 import ulb.models.reward.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.services.BugemonLevelUpRewardService;
@@ -29,7 +30,7 @@ public class BugemonLevelUpRewardScreenController extends Controller<BugemonLeve
     private final PlayerState playerState;
     private final Queue<Bugemon> pendingBugemons;
     private Bugemon currentBugemon;
-    private List<List<TargetedReward>> chosenRewards;
+    private List<List<StatReward>> chosenRewards;
     private final BugemonLevelUpRewardService bugemonLevelUpRewardService;
 
     /**
