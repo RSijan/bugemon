@@ -42,6 +42,17 @@ public class Team {
         this.activeBugemon = null;
     }
 
+    public Team(final String name, List<Bugemon> bugemonList) {
+        if (bugemonList.size() > 6 || bugemonList.isEmpty()) {
+            throw new IllegalArgumentException("Une équipe doit contenir entre 1 à 6 bugemons");
+        }
+
+        this.name = name;
+        this.members = new ArrayList<>();
+        this.members.addAll(bugemonList);
+        this.activeBugemon = bugemonList.getFirst();
+    }
+
     /**
      * Adds a Bugémon to the team if the team is not full and the Bugémon is not already in the team.
      * Sets the added Bugémon as active if it's the first one.
