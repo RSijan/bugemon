@@ -3,6 +3,7 @@ package ulb.models.gameobject;
 import org.junit.Assert;
 import org.junit.Test;
 import ulb.models.Type;
+import ulb.models.bugemon.BugemonData;
 import ulb.models.effect.EffectType;
 import ulb.models.effect.TargetType;
 import ulb.models.bugemon.Bugemon;
@@ -107,8 +108,10 @@ public class InventoryTest {
 
         Inventory inventory = new Inventory(map);
 
-        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
-        Bugemon enemy = new Bugemon("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png");
+        Bugemon ally = new Bugemon(
+                new BugemonData("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png"));
+        Bugemon enemy = new Bugemon(
+                new BugemonData("enemy", "Enemy", 100, 40, 20, 10, Type.PYRO, "enemy.png"));
 
         ally.takeDamage(30);
 
@@ -122,7 +125,8 @@ public class InventoryTest {
         Inventory inventory = new Inventory();
         GameObject potion = createPotion();
 
-        Bugemon ally = new Bugemon("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png");
+        Bugemon ally = new Bugemon(
+                new BugemonData("ally", "Ally", 100, 50, 20, 10, Type.FLORA, "ally.png"));
 
         ally.takeDamage(30);
 

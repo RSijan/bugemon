@@ -8,17 +8,16 @@ import org.junit.runners.Parameterized;
 import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.bugemon.BugemonData;
 
 import java.util.Arrays;
 import java.util.Collection;
-
-import static org.junit.Assert.assertTrue;
 
 @RunWith(Enclosed.class)
 public class DamageCalculatorTest {
 
     private static Bugemon createBugemon(String name, Type type, int atk, int def) {
-        return new Bugemon("id", name, 100, atk, def, 10, type, name + ".png");
+        return new Bugemon(new BugemonData("id", name, 100, atk, def, 10, type, name + ".png"));
     }
 
     private  static Attack createAttack(Type type, int power) {

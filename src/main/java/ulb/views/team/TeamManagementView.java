@@ -11,8 +11,8 @@ import ulb.views.View;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 /**
@@ -25,8 +25,8 @@ public class TeamManagementView extends View implements Initializable, CatalogRe
 
     private Listener listener;
     private TeamDialogManager dialogManager;
-    private ActiveTeamRenderer activeTeamRenderer;
-    private CatalogRenderer catalogRenderer;
+    private final ActiveTeamRenderer activeTeamRenderer;
+    private final CatalogRenderer catalogRenderer;
 
     @FXML private GridPane teamGrid;
     @FXML private GridPane availableGrid;
@@ -40,19 +40,6 @@ public class TeamManagementView extends View implements Initializable, CatalogRe
 
         this.activeTeamRenderer = new ActiveTeamRenderer(teamGrid);
         this.catalogRenderer = new CatalogRenderer(availableGrid, this);
-
-        this.continueButton.setOnAction(e -> {
-            if (listener != null) listener.confirmTeam();
-        });
-        this.titleScreenButton.setOnAction(e -> {
-            if (listener != null) listener.returnTitleScreen();
-        });
-        this.saveButton.setOnAction(e -> {
-            if (dialogManager != null) dialogManager.showSaveDialog();
-        });
-        this.loadButton.setOnAction(e -> {
-            if (dialogManager != null) dialogManager.showLoadDialog();
-        });
     }
 
     public void reset() {
@@ -107,7 +94,20 @@ public class TeamManagementView extends View implements Initializable, CatalogRe
     }
 
     @Override
-    public void initialize(final URL url, final ResourceBundle resourceBundle) {}
+    public void initialize(final URL url, final ResourceBundle resourceBundle) {
+        this.continueButton.setOnAction(e -> {
+            if (listener != null) listener.confirmTeam();
+        });
+        this.titleScreenButton.setOnAction(e -> {
+            if (listener != null) listener.returnTitleScreen();
+        });
+        this.saveButton.setOnAction(e -> {
+            if (dialogManager != null) dialogManager.showSaveDialog();
+        });
+        this.loadButton.setOnAction(e -> {
+            if (dialogManager != null) dialogManager.showLoadDialog();
+        });
+    }
 
     @Override
     protected String getTitle() {
@@ -125,7 +125,7 @@ public class TeamManagementView extends View implements Initializable, CatalogRe
         void confirmTeam();
         List<Bugemon> getCurrentTeam();
         List<String> getSavedTeams();
-        HashMap<Bugemon, Boolean> getBugedex();
+        Map<Bugemon, Boolean> getBugedex();
         boolean isSelected(Bugemon b);
         boolean removeBugemon(Bugemon b);
         boolean addBugemon(Bugemon b);
