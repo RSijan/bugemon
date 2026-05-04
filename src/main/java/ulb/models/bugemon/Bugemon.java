@@ -48,10 +48,6 @@ public class Bugemon {
         this.hasFought = false;
     }
 
-    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
-        this(new BugemonData(id, name, maxHP, attack, defense, initiative, type, imagePath));
-    }
-
     /**
      * Reduces the damage taken from the current HP
      */

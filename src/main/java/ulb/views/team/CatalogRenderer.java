@@ -14,7 +14,6 @@ import javafx.util.Duration;
 import ulb.models.bugemon.Bugemon;
 
 import java.net.URL;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -49,7 +48,7 @@ public class CatalogRenderer {
      *
      * @param bugedex the map of all Bugemons and their unlock status
      */
-    public void render(HashMap<Bugemon, Boolean> bugedex) {
+    public void render(Map<Bugemon, Boolean> bugedex) {
         availableGrid.getChildren().clear();
         int col = 0;
         int row = 0;

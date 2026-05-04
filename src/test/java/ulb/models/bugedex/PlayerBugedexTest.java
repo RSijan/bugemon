@@ -96,9 +96,12 @@ public class PlayerBugedexTest {
         playerBugedex.unlockBugemon("bug_001");
         Set<String> ids = playerBugedex.getUnlockedBugemonIds();
 
-        try {
-            ids.add("bug_999");
-        } catch (Exception ignored) {}
+        assertThrows(
+                "La collection retournée doit être en lecture seule",
+                UnsupportedOperationException.class,
+                () -> ids.add("bug_999")
+        );
+
         assertFalse(playerBugedex.isBugemonUnlocked("bug_999"));
     }
 }

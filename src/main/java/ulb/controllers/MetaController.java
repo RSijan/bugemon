@@ -55,6 +55,7 @@ public class MetaController implements IMetaController {
     /**
      * Constructs a meta-controller using Guice Constructor Injection.
      */
+    @SuppressWarnings("java:S107") // this warning does not support @com.google.inject.Inject, which should be exempted
     @Inject
     public MetaController(@Nullable Stage stage,
                           TowerFloorController towerFloorController,
@@ -87,10 +88,6 @@ public class MetaController implements IMetaController {
         this.editTeamController = editTeamController;
         this.bugedexScreenController = bugedexScreenController;
     }
-
-    public ReplaceAttackScreenController getReplaceAttackScreenController() { return replaceAttackScreenController; }
-    public BugemonRewardScreenController getBugemonRewardScreenController() { return bugemonRewardScreenController; }
-    public FloorRewardScreenController getFloorRewardScreenController() { return floorRewardScreenController; }
 
     /**
      * Switches to the specified scene by showing the corresponding controller's view.

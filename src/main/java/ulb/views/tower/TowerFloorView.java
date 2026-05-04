@@ -13,7 +13,6 @@ import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 import ulb.config.Config;
 import ulb.controllers.tower.PlayerAction;
-import ulb.controllers.tower.TowerFloorController;
 import ulb.models.tower.RoomType;
 import ulb.utils.Coordinates;
 import ulb.utils.Tuple;
@@ -120,21 +119,23 @@ public class TowerFloorView extends AbstractGridView implements Initializable {
      * @param isPlayer whether the player is currently located on this cell
      */
     public void updateCellAppearance(int x, int y, RoomType type, boolean isAccessible, boolean isCursor, boolean isPlayer) {
+        final String prefix = "room-";
+
         if (isPlayer) {
             buttons.get(x).get(y).setText("Joueur");
-            replaceCellStyleClass(x, y, "room-", "room-player");
+            replaceCellStyleClass(x, y, prefix, "room-player");
             return;
         }
 
         if (isCursor) {
             buttons.get(x).get(y).setText(getLabelForRoomType(type));
-            replaceCellStyleClass(x, y, "room-", "room-selected");
+            replaceCellStyleClass(x, y, prefix, "room-selected");
             return;
         }
 
         buttons.get(x).get(y).setText(getLabelForRoomType(type));
         String baseStyle = getStyleForRoomType(type);
-        replaceCellStyleClass(x, y, "room-", isAccessible ? baseStyle + "-accessible" : baseStyle);
+        replaceCellStyleClass(x, y, prefix, isAccessible ? baseStyle + "-accessible" : baseStyle);
     }
 
     private String getLabelForRoomType(RoomType type) {

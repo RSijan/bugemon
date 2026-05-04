@@ -58,11 +58,11 @@ public class BugemonLevelTest {
 
     @Test
     public void testEarnXpShouldKeepRemainingXp() {
-        BugemonLevel level = new BugemonLevel();
+        BugemonLevel bugemonLevel = new BugemonLevel();
 
-        level.earnXp(2, 1, false, 1, 1); // 60 XP → lvl 2 (50 used, 10 left)
+        bugemonLevel.earnXp(2, 1, false, 1, 1); // 60 XP → lvl 2 (50 used, 10 left)
 
-        assertEquals(10, level.getXp());
+        assertEquals(10, bugemonLevel.getXp());
     }
 
     @Test
@@ -83,11 +83,11 @@ public class BugemonLevelTest {
 
     @Test
     public void testMarkLeveledUp() {
-        BugemonLevel level = new BugemonLevel();
-        assertFalse(level.hasLeveledUp());
+        BugemonLevel bugemonLevel = new BugemonLevel();
+        assertFalse(bugemonLevel.hasLeveledUp());
 
-        level.markLeveledUp();
+        bugemonLevel.markLeveledUp();
 
-        assertTrue(level.hasLeveledUp());
+        assertTrue(bugemonLevel.hasLeveledUp());
     }
 }
