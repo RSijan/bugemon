@@ -41,7 +41,7 @@ public class BugedexService {
      *
      * @return selectable Bugemons filtered by unlocked Bugemon ids, sorted by Type
      */
-    public HashMap<Bugemon, Boolean> getSelectableAtGameStart() {
+    public Map<Bugemon, Boolean> getSelectableAtGameStart() {
         final Set<String> unlockedIds = playerBugedexService.getUnlockedBugemonIds();
         final List<Bugemon> allBugemons = bugemonService.getBugedex();
 
@@ -55,11 +55,8 @@ public class BugedexService {
             final BugemonMasterEntry entry = bugemonService.findMasterEntryByName(b.getName()).orElse(null);
             if (entry == null) { continue; }
 
-            if (unlockedIds.contains(entry.getId())) {
-                selectable.put(b, true);
-            } else {
-                selectable.put(b, false);
-            }
+            boolean bugemonIsUnlocked = unlockedIds.contains(entry.getId());
+            selectable.put(b, bugemonIsUnlocked);
         }
 
         return selectable;

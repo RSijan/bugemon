@@ -13,7 +13,6 @@ import ulb.services.BugemonService;
 import ulb.utils.Log;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +30,7 @@ import java.util.Map;
 public class BugemonSelector {
     private static final Log LOG = new Log(BugemonSelector.class);
     private final BugedexService bugedexService;
-    private HashMap<Bugemon, Boolean> availableBugemons;
+    private Map<Bugemon, Boolean> availableBugemons;
     private Team currentTeam;
 
     public BugemonSelector() {
@@ -57,7 +56,8 @@ public class BugemonSelector {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean selectBugemon(final Bugemon b) {
-        if (availableBugemons.getOrDefault(b, false) == false) {
+        Boolean bugemonIsAvailable = availableBugemons.getOrDefault(b, false);
+        if (Boolean.FALSE.equals(bugemonIsAvailable)) {
             LOG.warn("The selected bugemon is not available");
             return false;
         }
@@ -91,9 +91,9 @@ public class BugemonSelector {
     /**
      * Retrieves the list of available Bugémons that can be selected.
      *
-     * @return the list of available Bugémons
+     * @return the map of available Bugémons
      */
-    public HashMap<Bugemon, Boolean> getAvailableBugemons() {
+    public Map<Bugemon, Boolean> getAvailableBugemons() {
         return availableBugemons;
     }
 

@@ -1,0 +1,12 @@
+package ulb.models.combat_actions;
+
+import ulb.models.combat.CombatLogger;
+import ulb.models.combat.EffectProcessor;
+import ulb.services.PassiveSkillService;
+
+public record CombatContext(
+        PassiveSkillService passiveSkillService,
+        CombatLogger logger,
+        EffectProcessor effectProcessor
+) {
+}

@@ -1,0 +1,34 @@
+package ulb.network.messages.dto;
+
+/**
+ * Data Transfer Object representing a player's chosen action for the current turn.
+ * Covers all three possible action types: attacking, switching the active Bugemon, or using an item.
+ * Field semantics vary by {@link ActionType}.
+ */
+public class CombatActionDTO {
+
+    public enum ActionType { ATTACK, SWITCH, USE_ITEM }
+
+    private final ActionType actionType;
+    private final String sourceId;
+    private final String targetId;
+    private final String specificActionId;
+
+    /**
+     * @param actionType       the type of action being performed
+     * @param sourceId         the ID of the acting Bugemon
+     * @param targetId         the ID of the target Bugemon, or null for SWITCH
+     * @param specificActionId the ID of the attack or item, or null for SWITCH
+     */
+    public CombatActionDTO(ActionType actionType, String sourceId, String targetId, String specificActionId) {
+        this.actionType = actionType;
+        this.sourceId = sourceId;
+        this.targetId = targetId;
+        this.specificActionId = specificActionId;
+    }
+
+    public ActionType getActionType()     { return actionType; }
+    public String getSourceId()           { return sourceId; }
+    public String getTargetId()           { return targetId; }
+    public String getSpecificActionId()   { return specificActionId; }
+}

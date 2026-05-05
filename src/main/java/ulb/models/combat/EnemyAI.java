@@ -4,6 +4,7 @@ import ulb.models.combat_actions.AttackAction;
 import ulb.models.combat_actions.CombatAction;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.combat_actions.CombatContext;
 import ulb.models.team.Team;
 import ulb.services.PassiveSkillService;
 
@@ -37,9 +38,9 @@ public class EnemyAI {
         Bugemon defender = playerTeam.getActiveBugemon();
 
         Attack attack = pickRandomAttack(attacker);
-
+        CombatContext combatContext = new CombatContext(skillService, logger, effectProcessor);
         return new AttackAction(
-                attacker, defender, attack, false, skillService, logger, effectProcessor, enemyTeam
+                attacker, defender, attack, false, combatContext, enemyTeam
         );
     }
 

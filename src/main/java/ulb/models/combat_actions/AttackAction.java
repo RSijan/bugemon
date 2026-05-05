@@ -28,15 +28,14 @@ public class AttackAction implements CombatAction {
     private final Team attackerTeam;
 
     public AttackAction(Bugemon attacker, Bugemon defender, Attack attack, boolean isAttackerPlayer,
-                        PassiveSkillService passiveSkillService, CombatLogger logger,
-                        EffectProcessor effectProcessor, Team attackerTeam) {
+                        CombatContext combatContext, Team attackerTeam) {
         this.attacker = attacker;
         this.defender = defender;
         this.attack = attack;
         this.isAttackerPlayer = isAttackerPlayer;
-        this.passiveSkillService = passiveSkillService;
-        this.logger = logger;
-        this.effectProcessor = effectProcessor;
+        this.passiveSkillService = combatContext.passiveSkillService();
+        this.logger = combatContext.logger();
+        this.effectProcessor = combatContext.effectProcessor();
         this.attackerTeam = attackerTeam;
     }
 

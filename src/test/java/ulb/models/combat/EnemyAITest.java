@@ -26,45 +26,46 @@ public class EnemyAITest {
         logger = new CombatLogger(new ArrayDeque<>());
     }
 
-    private Bugemon createBugemon(String name, int hp, int attack, int defense, int initiative, Type type) {
-        return new Bugemon(new BugemonData("id", name, hp, attack, defense, initiative, type, name + ".png"));
+    private Bugemon createBugemon(String name, int attack, int defense, int initiative, Type type) {
+        return new Bugemon(new BugemonData("id", name, 100, attack, defense, initiative, type, name + ".png"));
     }
-    private static Attack createAttack(Type type, int power) {
-        return new Attack("id", "Attack", type, power, null, "desc");
+    private static Attack createAttack() {
+        return new Attack("id", "Attack", Type.AQUA, 1, null, "desc");
     }
 
     @Test
     public void testNullAttackerThrows() {
         Team enemyTeam = new Team("Enemy");
+        Team playerTeam = new Team("Player");
 
         assertThrows(IllegalStateException.class,
-                () -> enemyAI.decideAction(enemyTeam, new Team("Player"), null, logger, null));
-
+                () -> enemyAI.decideAction(enemyTeam, playerTeam, null, logger, null));
     }
 
     @Test
     public void testNoMovesThrows() {
         Team enemyTeam = new Team("Enemy");
-        Bugemon attacker = createBugemon("NoMovesMon", 100, 20, 20, 20, Type.PYRO);
+        Bugemon attacker = createBugemon("NoMovesMon", 20, 20, 20, Type.PYRO);
 
         enemyTeam.addBugemon(attacker);
         enemyTeam.setActiveBugemon(attacker);
 
-        assertThrows(IllegalStateException.class,
-                () -> enemyAI.decideAction(enemyTeam, new Team("Player"), null, logger, null));
+        Team playerTeam = new Team("Player");
 
+        assertThrows(IllegalStateException.class,
+                () -> enemyAI.decideAction(enemyTeam, playerTeam, null, logger, null));
     }
 
     @Test
     public void testSingleMoveReturnAction() throws MoveSetFullException {
-        Bugemon attacker = createBugemon("Bugikarp", 100, 20, 20, 20, Type.AQUA);
-        attacker.learnAttack(createAttack(Type.AQUA, 1));
+        Bugemon attacker = createBugemon("Bugikarp", 20, 20, 20, Type.AQUA);
+        attacker.learnAttack(createAttack());
 
         Team enemyTeam = new Team("Enemy");
         enemyTeam.addBugemon(attacker);
         enemyTeam.setActiveBugemon(attacker);
 
-        Bugemon defender = createBugemon("Target", 100, 10, 10, 10, Type.PYRO);
+        Bugemon defender = createBugemon("Target", 10, 10, 10, Type.PYRO);
         Team playerTeam = new Team("Player");
         playerTeam.addBugemon(defender);
         playerTeam.setActiveBugemon(defender);
