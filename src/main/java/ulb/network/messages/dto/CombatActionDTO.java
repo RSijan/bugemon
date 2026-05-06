@@ -13,22 +13,26 @@ public class CombatActionDTO {
     private final String sourceId;
     private final String targetId;
     private final String specificActionId;
+    private final String opponentId;
 
     /**
      * @param actionType       the type of action being performed
      * @param sourceId         the ID of the acting Bugemon
      * @param targetId         the ID of the target Bugemon, or null for SWITCH
      * @param specificActionId the ID of the attack or item, or null for SWITCH
+     * @param opponentId       the ID of the opponent player to route the message to
      */
-    public CombatActionDTO(ActionType actionType, String sourceId, String targetId, String specificActionId) {
+    public CombatActionDTO(ActionType actionType, String sourceId, String targetId, String specificActionId, String opponentId) {
         this.actionType = actionType;
         this.sourceId = sourceId;
         this.targetId = targetId;
         this.specificActionId = specificActionId;
+        this.opponentId = opponentId;
     }
 
     public ActionType getActionType()     { return actionType; }
     public String getSourceId()           { return sourceId; }
     public String getTargetId()           { return targetId; }
     public String getSpecificActionId()   { return specificActionId; }
+    public String getOpponentId()         { return opponentId; }
 }

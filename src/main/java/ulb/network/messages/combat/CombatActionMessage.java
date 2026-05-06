@@ -1,14 +1,15 @@
 package ulb.network.messages.combat;
 
-import ulb.network.messages.dto.CombatActionDTO;
-import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.TargetedMessage;
+import ulb.network.messages.dto.CombatActionDTO;
 
 /**
  * Message sent during a battle to communicate a player's chosen action for the current turn.
  * It wraps a {@link CombatActionDTO} which contains the actual action parameters.
  */
-public class CombatActionMessage extends NetworkMessage {
+public class CombatActionMessage extends NetworkMessage implements TargetedMessage {
 
     private final CombatActionDTO combatAction;
 
@@ -25,5 +26,10 @@ public class CombatActionMessage extends NetworkMessage {
      */
     public CombatActionDTO getCombatAction() {
         return combatAction;
+    }
+
+    @Override
+    public String getTargetPlayerId() {
+        return combatAction.getOpponentId();
     }
 }
