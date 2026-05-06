@@ -1,12 +1,13 @@
 package ulb.network.messages.challenges;
 
-import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.TargetedMessage;
 
 /**
  * Represents a network message sent to reject a combat challenge initiated by another player.
  */
-public class DeclineChallengeMessage extends NetworkMessage {
+public class DeclineChallengeMessage extends NetworkMessage implements TargetedMessage {
 
     private final String playerChallengingID;
 
@@ -27,5 +28,10 @@ public class DeclineChallengeMessage extends NetworkMessage {
      */
     public String getPlayerChallengingID() {
         return this.playerChallengingID;
+    }
+
+    @Override
+    public String getTargetPlayerId() {
+        return getPlayerChallengingID();
     }
 }

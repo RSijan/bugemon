@@ -12,11 +12,11 @@ import java.util.concurrent.TimeUnit;
  * TCP client transport that connects to a host, sends length-prefixed raw payloads,
  * and forwards received bytes to a listener.
  */
-public class TcpClientTransport extends Transport {
+public class TcpClientTransport extends Transport<ClientTransportListener> {
     private Socket socket;
     private DataInputStream input;
     private DataOutputStream output;
-    private TransportListener listener;
+    private ClientTransportListener listener;
     private final CountDownLatch readyLatch = new CountDownLatch(1);
 
     /**
@@ -77,7 +77,7 @@ public class TcpClientTransport extends Transport {
      * Blocks and forwards received payloads to the provided listener.
      */
     @Override
-    public void startListening(TransportListener listener) {
+    public void startListening(ClientTransportListener listener) {
         this.listener = listener;
         if (!awaitReady() || socket == null || input == null) {
             notifyStatus(ConnectionStatus.DISCONNECTED);

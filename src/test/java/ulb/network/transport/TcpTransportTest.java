@@ -94,7 +94,7 @@ public class TcpTransportTest {
     /**
      * Runs the blocking listen loop on a daemon thread and captures any failures.
      */
-    private static void startListeningAsync(Transport transport, TransportListener listener, AtomicReference<Throwable> errorRef) {
+    private static <L> void startListeningAsync(Transport<L> transport, L listener, AtomicReference<Throwable> errorRef) {
         Thread thread = new Thread(() -> {
             try {
                 transport.startListening(listener);
@@ -128,7 +128,7 @@ public class TcpTransportTest {
     /**
      * Test-only listener that records status transitions and raw payloads.
      */
-    private static class TestListener extends TransportListener {
+    private static class TestListener implements ClientTransportListener, ServerTransportListener {
         private final CountDownLatch connectedLatch = new CountDownLatch(1);
         private final CountDownLatch messageLatch;
         private final List<byte[]> messages = Collections.synchronizedList(new ArrayList<>());
@@ -157,6 +157,16 @@ public class TcpTransportTest {
         public void onRawMessageReceived(byte[] payload) {
             messages.add(payload);
             messageLatch.countDown();
+        }
+
+        @Override
+        public void onStatusChanged(ClientConnection connection, ConnectionStatus status) {
+            onStatusChanged(status);
+        }
+
+        @Override
+        public void onRawMessageReceived(ClientConnection connection, byte[] payload) {
+            onRawMessageReceived(payload);
         }
 
         /**

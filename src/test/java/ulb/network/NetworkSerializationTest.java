@@ -10,12 +10,12 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonData;
 import ulb.models.team.Team;
+import ulb.network.messages.MessageParser;
+import ulb.network.messages.challenges.SendChallengeMessage;
+import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
+import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.BugemonDTO;
 import ulb.network.messages.dto.CombatActionDTO;
-import ulb.network.messages.MessageParser;
-import ulb.network.messages.combat.CombatActionMessage;
-import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
-import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.repositories.AttackRepository;
 import ulb.services.network.TeamMapper;
 
@@ -67,7 +67,7 @@ public class NetworkSerializationTest {
         BugemonDTO dto = new BugemonDTO(originalBugemon.getBaseData(), attackIds, originalBugemon.getLevel(),
                 originalBugemon.getCurrentHP());
 
-        SendCustomsBugemonsMessage originalMessage = new SendCustomsBugemonsMessage(List.of(dto));
+        SendCustomsBugemonsMessage originalMessage = new SendCustomsBugemonsMessage(List.of(dto), "opponent_1");
 
         // Serialization from DTO to JSON
         String json = gson.toJson(originalMessage);
@@ -141,7 +141,7 @@ public class NetworkSerializationTest {
 
     @Test
     public void testCombatActionSerializationPipeline() {
-        CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.ATTACK, "bug_1", "bug_2", "atk_1");
+        CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.ATTACK, "bug_1", "bug_2", "atk_1", "opponent_1");
         CombatActionMessage originalMessage = new CombatActionMessage(dto);
 
         String json = gson.toJson(originalMessage);

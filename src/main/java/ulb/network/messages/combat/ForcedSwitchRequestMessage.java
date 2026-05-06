@@ -1,13 +1,14 @@
 package ulb.network.messages.combat;
 
-import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.TargetedMessage;
 
 /**
  * Message sent by the server to request a player to switch their active Bugemon,
  * typically after their current Bugemon is knocked out.
  */
-public class ForcedSwitchRequestMessage extends NetworkMessage {
+public class ForcedSwitchRequestMessage extends NetworkMessage implements TargetedMessage {
 
     private final String playerId;
 
@@ -27,6 +28,11 @@ public class ForcedSwitchRequestMessage extends NetworkMessage {
      * @return the player ID
      */
     public String getPlayerId() {
+        return playerId;
+    }
+
+    @Override
+    public String getTargetPlayerId() {
         return playerId;
     }
 }

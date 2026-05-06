@@ -3,10 +3,10 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.floorgenerator.FloorGenerator;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
-import ulb.models.bugemon.Bugemon;
 import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
@@ -16,6 +16,7 @@ import ulb.utils.Log;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -35,6 +36,7 @@ public class PlayerState {
     private final SkillTree skillTree;
     private int skillPoints;
     private List<GameObject> bonusItemsChoices = new ArrayList<>();
+    private final String playerId;
 
     @Inject
     public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
@@ -45,6 +47,11 @@ public class PlayerState {
 
         this.skillTree = skillTreeService.buildInitialSkillTree();
         this.skillPoints = 0;
+        this.playerId = UUID.randomUUID().toString();
+    }
+
+    public String getPlayerId() {
+        return playerId;
     }
 
     public void resetPosition() {

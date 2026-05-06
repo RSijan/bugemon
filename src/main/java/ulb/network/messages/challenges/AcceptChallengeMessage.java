@@ -1,8 +1,9 @@
 package ulb.network.messages.challenges;
 
-import ulb.network.messages.dto.BugemonDTO;
-import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.TargetedMessage;
+import ulb.network.messages.dto.BugemonDTO;
 
 import java.util.List;
 
@@ -11,7 +12,7 @@ import java.util.List;
  * Carries the accepting player's team serialized as {@link BugemonDTO}s,
  * along with the team name and the ID of the player who issued the challenge.
  */
-public class AcceptChallengeMessage extends NetworkMessage {
+public class AcceptChallengeMessage extends NetworkMessage implements TargetedMessage {
     private final String playerChallengingID;
     private final String teamName;
     private final List<BugemonDTO> teamAsBugemonDTOs;
@@ -41,5 +42,10 @@ public class AcceptChallengeMessage extends NetworkMessage {
     /** @return the unique ID of the player who issued the challenge */
     public String getPlayerChallengingID() {
         return this.playerChallengingID;
+    }
+
+    @Override
+    public String getTargetPlayerId() {
+        return getPlayerChallengingID();
     }
 }
