@@ -20,12 +20,6 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
     private final CountDownLatch readyLatch = new CountDownLatch(1);
 
     /**
-     * Creates a client transport with no active connection.
-     */
-    public TcpClientTransport() {
-    }
-
-    /**
      * Notifies the listener about a connection status change.
      */
     private void notifyStatus(ConnectionStatus status) {

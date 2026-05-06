@@ -16,10 +16,7 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
     private ServerTransportListener listener;
     private ServerSocket serverSocket;
     private volatile boolean running;
-    private final List<ClientConnection> connections = new CopyOnWriteArrayList<>(); // cause it's thread-safe
-
-    public TcpServerTransport() {
-    }
+    private final List<ClientConnection> connections = new CopyOnWriteArrayList<>();
 
     /**
      * Starts the server socket on the specified port.
@@ -52,19 +49,19 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
             notifyListenerStatus(null, ConnectionStatus.DISCONNECTED);
             return;
         }
-        
+
         while (running) {
             try {
                 Socket clientSocket = serverSocket.accept();
                 if (NetworkConfig.READ_TIMEOUT_MS > 0) {
                     clientSocket.setSoTimeout(NetworkConfig.READ_TIMEOUT_MS);
                 }
-                
+
                 LOG.log("Client connected at: " + clientSocket.getRemoteSocketAddress());
                 ClientConnection clientConnection = new ClientConnection(clientSocket);
                 connections.add(clientConnection);
                 notifyListenerStatus(clientConnection, ConnectionStatus.CONNECTED);
-                
+
                 new Thread(() -> {
                     try {
                         clientConnection.listen(listener);
@@ -76,7 +73,7 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
                         LOG.log("Client disconnected: " + clientSocket.getRemoteSocketAddress());
                     }
                 }).start();
-                
+
             } catch (IOException e) {
                 if (running) {
                     LOG.error("Error accepting client connection.", e);

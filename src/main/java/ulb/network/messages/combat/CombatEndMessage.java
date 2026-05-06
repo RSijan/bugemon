@@ -46,10 +46,6 @@ public class CombatEndMessage extends NetworkMessage implements TargetedMessage 
         return loserId;
     }
 
-    public String getOpponentId() {
-        return opponentId;
-    }
-
     @Override
     public String getTargetPlayerId() {
         return opponentId;

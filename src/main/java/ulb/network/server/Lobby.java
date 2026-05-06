@@ -61,4 +61,8 @@ public class Lobby {
         byte[] payload = gson.toJson(syncMessage).getBytes(StandardCharsets.UTF_8);
         sessionRegistry.broadcast(payload);
     }
+
+    public String getHostId() {
+        return hostId;
+    }
 }

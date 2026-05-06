@@ -22,15 +22,6 @@ public class ForcedSwitchRequestMessage extends NetworkMessage implements Target
         this.playerId = playerId;
     }
 
-    /**
-     * Returns the identifier of the player who must switch.
-     *
-     * @return the player ID
-     */
-    public String getPlayerId() {
-        return playerId;
-    }
-
     @Override
     public String getTargetPlayerId() {
         return playerId;
