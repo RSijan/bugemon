@@ -18,11 +18,13 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
     private DataOutputStream output;
     private ClientTransportListener listener;
     private final CountDownLatch readyLatch = new CountDownLatch(1);
+    private ConnectionStatus currentStatus = ConnectionStatus.DISCONNECTED;
 
     /**
      * Notifies the listener about a connection status change.
      */
     private void notifyStatus(ConnectionStatus status) {
+        this.currentStatus = status;
         if (listener != null) listener.onStatusChanged(status);
     }
 
@@ -73,6 +75,11 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
     @Override
     public void startListening(ClientTransportListener listener) {
         this.listener = listener;
+
+        if (currentStatus != ConnectionStatus.DISCONNECTED) {
+            listener.onStatusChanged(currentStatus);
+        }
+
         if (!awaitReady() || socket == null || input == null) {
             notifyStatus(ConnectionStatus.DISCONNECTED);
             return;
