@@ -61,24 +61,41 @@ public class BugemonRepository {
     }
 
     /**
-     * Reads all bugemons from persistence.
+     * Retrieves all available Bugemons by combining
+     * both default and custom Bugemons.
      *
-     * @return list of all bugemons available in the bugedex source file
+     * @return the merged list of all Bugemons
      */
     public List<Bugemon> findAll() {
-        final List<Bugemon> bugedex = new ArrayList<>();
-        try {
-            final JSONArray jsonArray = readBugemonArray();
-            for (int i = 0; i < jsonArray.length(); i++) {
-                final JSONObject obj = jsonArray.getJSONObject(i);
-                final Bugemon bugemon = createBugemonFromJson(obj);
-                applyAttacks(bugemon, obj.getJSONArray(ATTACKS_KEY));
-                bugedex.add(bugemon);
-            }
-        } catch (Exception e) {
-            LOG.error("Error while reading bugemons.json", e);
-        }
-        return bugedex;
+
+        List<Bugemon> all = new ArrayList<>();
+
+        all.addAll(findBaseBugemons());
+        all.addAll(findCustomBugemons());
+
+        return all;
+    }
+
+    /**
+     * Retrieves all default Bugemons available in the main game assets.
+     *
+     * @return the list of base Bugemons loaded from the default JSON file
+     */
+    public List<Bugemon> findBaseBugemons() {
+        return readBugemonsFromFile(
+                BUGEMONS_JSON_FILE
+        );
+    }
+
+    /**
+     * Retrieves all custom Bugemons created by players.
+     *
+     * @return the list of custom Bugemons loaded from the additional JSON file
+     */
+    public List<Bugemon> findCustomBugemons() {
+        return readBugemonsFromFile(
+                ADD_BUGEMONS_JSON_FILE
+        );
     }
 
     /**
@@ -139,6 +156,49 @@ public class BugemonRepository {
         }
 
         return mergedArray;
+    }
+
+    /**
+     * Reads and reconstructs Bugemons from the given JSON file.
+     * <p>
+     * The file must contain a JSON object with a {@code "bugemons"} array.
+     * Each Bugemon is rebuilt from its base data and associated attacks.
+     * </p>
+     *
+     * @param path the path of the JSON file to read
+     * @return the list of reconstructed Bugemons
+     */
+    private List<Bugemon> readBugemonsFromFile(String path) {
+        final List<Bugemon> bugemons = new ArrayList<>();
+
+        try {
+            String content =
+                    new String(Files.readAllBytes(Paths.get(path)));
+
+            JSONObject root = new JSONObject(content);
+
+            JSONArray array = root.getJSONArray(BUGEMONS_KEY);
+
+            for (int i = 0; i < array.length(); i++) {
+
+                JSONObject obj = array.getJSONObject(i);
+
+                Bugemon bugemon =
+                        createBugemonFromJson(obj);
+
+                applyAttacks(
+                        bugemon,
+                        obj.getJSONArray(ATTACKS_KEY)
+                );
+
+                bugemons.add(bugemon);
+            }
+
+        } catch (Exception e) {
+            LOG.error("Error while reading bugemons", e);
+        }
+
+        return bugemons;
     }
 
     /**
