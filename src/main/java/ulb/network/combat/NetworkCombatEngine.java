@@ -1,5 +1,8 @@
-package ulb.models.combat;
+package ulb.network.combat;
 
+import ulb.models.combat.CombatEngine;
+import ulb.models.combat.CombatStep;
+import ulb.models.combat.TeamCombatManager;
 import ulb.models.combat_actions.CombatAction;
 import ulb.network.messages.dto.CombatStepDTO;
 import ulb.services.network.CombatStepDTOConverter;
