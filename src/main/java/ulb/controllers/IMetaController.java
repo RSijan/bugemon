@@ -27,6 +27,12 @@ public interface IMetaController {
 
     void returnTitleScreen();
 
+    void playOnline();
+
+    void hostGame();
+
+    void lobbyScreen();
+
     void quit();
 
     void selectTeam();

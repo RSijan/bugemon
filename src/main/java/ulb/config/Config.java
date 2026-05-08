@@ -14,6 +14,9 @@ public class Config {
 
     public static final String TOWER_FLOOR_FXML_PATH = "/ulb/views/TowerFloor.fxml";
     public static final String ADD_BUGEMON_FXML_PATH = "/ulb/views/AddBugemonScreen.fxml";
+    public static final String PLAY_ONLINE_FXML_PATH = "/ulb/views/PlayOnlineScreen.fxml";
+    public static final String HOST_GAME_FXML_PATH = "/ulb/views/HostGame.fxml";
+    public static final String LOBBY_FXML_PATH = "/ulb/views/LobbyScreen.fxml";
     public static final String COMBAT_FXML_PATH = "/ulb/views/CombatScreen.fxml";
     public static final String TEAM_MANAGEMENT_FXML_PATH = "/ulb/views/TeamManagementScreen.fxml";
     public static final String EDIT_TEAM_FXML_PATH = "/ulb/views/EditTeamsScreen.fxml";
