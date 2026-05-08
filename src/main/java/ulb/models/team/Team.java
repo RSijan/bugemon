@@ -27,19 +27,21 @@ public class Team {
     private static final int CAPACITY = 6;
     private static final Random RANDOM = new Random();
     private final String name;
+    private String playerId;
     private final List<Bugemon> members;
     private Bugemon activeBugemon;
 
     /**
-     * Constructs a Team with the specified name.
-     * Initializes an empty list of members and no active Bugémon.
+     * Constructs a Team with the specified name and player ID.
      *
      * @param name the name of the team
+     * @param playerId the ID of the player owning the team
      */
     public Team(final String name) {
         this.name = name;
         this.members = new ArrayList<>();
         this.activeBugemon = null;
+        this.playerId = null;
     }
 
     public Team(final String name, List<Bugemon> bugemonList) {
@@ -270,5 +272,13 @@ public class Team {
 
     public SavedTeam toSavedTeam(String name) {
         return new SavedTeam(name, getMembers().stream().map(Bugemon::getId).collect(ImmutableList.toImmutableList()));
+    }
+
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public void setPlayerId(String playerId) {
+        this.playerId = playerId;
     }
 }

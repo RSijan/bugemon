@@ -19,18 +19,18 @@ import java.util.Random;
  * Executes a turn-based combat between two teams.
  * The engine returns combat events as {@link CombatStep} objects.
  */
-public class CombatEngine {
-    private final Deque<CombatStep> pendingCombatSteps;
-    private final CombatLogger logger;
-    private final EffectProcessor effectProcessor;
+public class CombatEngine implements ICombatEngine {
+    protected final Deque<CombatStep> pendingCombatSteps;
+    protected final CombatLogger logger;
+    protected final EffectProcessor effectProcessor;
 
-    private final TeamCombatManager teamManager;
-    private final TurnProcessor turnProcessor;
+    protected final TeamCombatManager teamManager;
+    protected final TurnProcessor turnProcessor;
     private final EnemyAI enemyAI;
 
-    private Inventory playerInventory;
-    private PassiveSkillService passiveSkillService;
-    private boolean combatStarted = false;
+    protected Inventory playerInventory;
+    protected PassiveSkillService passiveSkillService;
+    protected boolean combatStarted = false;
 
     public CombatEngine(final Random random) {
         this.pendingCombatSteps = new ArrayDeque<>();
@@ -156,7 +156,7 @@ public class CombatEngine {
      * Internal method that retrieves the enemy's decision and delegates the round execution to the TurnProcessor.
      * @param playerAction The action already chosen and encapsulated for the player.
      */
-    private void processRound(CombatAction playerAction) {
+    protected void processRound(CombatAction playerAction) {
         CombatAction enemyAction = enemyAI.decideAction(
                 teamManager.getEnemyTeam(), teamManager.getPlayerTeam(), passiveSkillService, logger, effectProcessor
         );
