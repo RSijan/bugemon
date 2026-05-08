@@ -1,33 +1,96 @@
 package ulb.models.combat;
 
 import ulb.models.combat_actions.CombatAction;
+import ulb.network.messages.dto.CombatStepDTO;
+import ulb.services.network.CombatStepDTOConverter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
+/**
+ * Networked implementation of CombatEngine for handling 1v1 multiplayer battles.
+ * 
+ * - Receives actions from both players
+ * - Validates actions before execution
+ * - Processes turns once both actions are confirmed
+ * - Broadcasts results to both clients via DTOs
+ */
 public class NetworkCombatEngine extends CombatEngine {
 
     private CombatAction player1Action;
     private CombatAction player2Action;
+    private boolean player1ActionReady = false;
+    private boolean player2ActionReady = false;
+
+    private final NetworkCombatActionValidator validator;
+    private final CombatStepDTOConverter stepConverter;
 
     public NetworkCombatEngine(long randomSeed) {
         super(new Random(randomSeed));
+        this.validator = new NetworkCombatActionValidator();
+        this.stepConverter = new CombatStepDTOConverter();
     }
 
+    /**
+     * Registers a player's action for the current turn.
+     * Validates the action before storing it.
+     *
+     * @param playerId the unique identifier of the player sending the action
+     * @param action   the combat action to execute
+     * @throws IllegalArgumentException if the action is invalid
+     */
     public void setPlayerAction(String playerId, CombatAction action) {
-        if (getPlayerTeam().getPlayerId().equals(playerId)) {
-            this.player1Action = action;
-        } else {
-            this.player2Action = action;
+        if (teamManager.getPlayerTeam().getPlayerId() == null) {
+            throw new IllegalArgumentException("Player team does not have an associated player ID");
+        }
+
+        try {
+            // Validate the action before storing it
+            validator.validateAction(action, teamManager.getPlayerTeam(), teamManager.getEnemyTeam());
+
+            if (teamManager.getPlayerTeam().getPlayerId().equals(playerId)) {
+                this.player1Action = action;
+                this.player1ActionReady = true;
+            } else if (teamManager.getEnemyTeam().getPlayerId().equals(playerId)) {
+                this.player2Action = action;
+                this.player2ActionReady = true;
+            } else {
+                throw new IllegalArgumentException("Player ID does not match either team: " + playerId);
+            }
+        } catch (Exception e) {
+            // Reset the flag if validation fails
+            if (teamManager.getPlayerTeam().getPlayerId().equals(playerId)) {
+                this.player1ActionReady = false;
+            } else {
+                this.player2ActionReady = false;
+            }
+            throw e;
         }
     }
 
+    /**
+     * Checks if both players have submitted valid actions for the current turn.
+     *
+     * @return true if both actions are ready, false otherwise
+     */
     public boolean areBothActionsReady() {
-        return player1Action != null && player2Action != null;
+        return player1ActionReady && player2ActionReady;
     }
 
+    /**
+     * Processes a complete turn once both players' actions have been received and validated.
+     * 
+     * 1. Ensures both actions are ready
+     * 2. Executes the turn using the standard TurnProcessor
+     * 3. Checks for game-ending conditions
+     * 4. Resets actions for the next turn
+     * 
+     * @throws IllegalStateException if both actions are not ready
+     */
     public void processNetworkRound() {
         if (!areBothActionsReady()) {
-            return;
+            throw new IllegalStateException("Both player actions must be ready before processing a round");
         }
 
         turnProcessor.processRound(
@@ -36,18 +99,50 @@ public class NetworkCombatEngine extends CombatEngine {
                 teamManager.getEnemyTeam().getActiveBugemon()
         );
 
+        // Reset state for next turn
         if (teamManager.getState() == TeamCombatManager.CombatState.PROCESSING) {
             teamManager.setState(TeamCombatManager.CombatState.WAITING_FOR_INPUT);
         }
 
-        // Reset actions for the next turn
-        player1Action = null;
-        player2Action = null;
+        resetActionsForNextTurn();
     }
 
+    /**
+     * Retrieves all pending combat steps from the queue and converts them to DTOs
+     * for network transmission.
+     *
+     * @return a list of CombatStepDTOs ready to be sent to clients
+     */
+    public List<CombatStepDTO> getTurnResultsAsDTO() {
+        List<CombatStep> steps = new ArrayList<>();
+        CombatStep step;
+        
+        while ((step = nextStep()) != null) {
+            steps.add(step);
+        }
+
+        return stepConverter.convertSteps(steps);
+    }
+
+    /**
+     * Resets action tracking for the next turn.
+     * Called after a round is processed.
+     */
+    private void resetActionsForNextTurn() {
+        this.player1Action = null;
+        this.player2Action = null;
+        this.player1ActionReady = false;
+        this.player2ActionReady = false;
+    }
+
+    /**
+     * Overrides the single-player processRound to prevent unintended use.
+     * Network combat uses processNetworkRound instead.
+     */
     @Override
     protected void processRound(CombatAction playerAction) {
-        // This method is for single player, so we override it to do nothing in the network engine.
-        // The logic is handled by processNetworkRound when both actions are received.
+        throw new UnsupportedOperationException(
+            "NetworkCombatEngine does not support single-action rounds. Use processNetworkRound() instead."
+        );
     }
 }
