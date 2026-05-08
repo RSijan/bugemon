@@ -109,6 +109,9 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
         this.metaController.accessSkillTree();
     }
 
+    @Override
+    public void playOnline() { this.metaController.playOnline();}
+
     /**
      * Quits the game by delegating to the meta controller.
      */

@@ -49,6 +49,7 @@
 
                 <Button fx:id="skillTreeButton" alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
                 <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
+                <Button fx:id="playOnlineButton" alignment="CENTER" maxWidth="Infinity" text="Jouer en ligne"/>
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>

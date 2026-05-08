@@ -40,6 +40,7 @@ public class TitleScreenView extends View implements Initializable {
     @FXML private Button addBugemonButton;
     @FXML private Button skillTreeButton;
     @FXML private Button bugedexButton;
+    @FXML private Button playOnlineButton;
     @FXML private Button quitButton;
 
     @FXML private VBox bonusMenuContainer;
@@ -68,6 +69,7 @@ public class TitleScreenView extends View implements Initializable {
         this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
         this.quitButton.setOnAction(e -> this.listener.quitGame());
         this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
+        this.playOnlineButton.setOnAction(e -> this.listener.playOnline()); //todo arranger
 
         if (this.bugedexButton != null) {
             this.bugedexButton.setOnAction(e -> this.listener.openBugedex());
@@ -190,6 +192,7 @@ public class TitleScreenView extends View implements Initializable {
     public interface Listener {
         void selectTeam();
         void quitGame();
+        void playOnline();
         void editTeams();
         void addBugemon();
         void accessSkillTree();
