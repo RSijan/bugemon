@@ -1,9 +1,6 @@
 package ulb.models.combat;
 
-import ulb.models.combat_actions.AttackAction;
-import ulb.models.combat_actions.CombatAction;
-import ulb.models.combat_actions.SwitchAction;
-import ulb.models.combat_actions.UseItemAction;
+import ulb.models.combat_actions.*;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.effect.Stat;
@@ -90,11 +87,11 @@ public class CombatEngine {
         if (teamManager.getState() != TeamCombatManager.CombatState.WAITING_FOR_INPUT) return;
 
         teamManager.setState(TeamCombatManager.CombatState.PROCESSING);
-
+        CombatContext combatContext = new CombatContext(passiveSkillService, logger, effectProcessor);
         CombatAction playerAction = new AttackAction(
                 teamManager.getPlayerTeam().getActiveBugemon(),
                 teamManager.getEnemyTeam().getActiveBugemon(),
-                attack, true, passiveSkillService, logger, effectProcessor, teamManager.getPlayerTeam()
+                attack, true, combatContext, teamManager.getPlayerTeam()
         );
 
         processRound(playerAction);
@@ -178,14 +175,11 @@ public class CombatEngine {
     public boolean hasPlayerWon() { return teamManager.getCombatResult().hasPlayerWon(teamManager.getPlayerTeam()); }
     public boolean isCombatFinished() { return teamManager.isCombatFinished(); }
     public boolean isWaitingForSwitch() { return teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_SWITCH; }
-    public boolean isWaitingForInput() { return teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_INPUT; }
 
     public CombatResult getCombatResult() { return teamManager.getCombatResult(); }
     public Team getPlayerTeam() { return teamManager.getPlayerTeam(); }
     public void setPlayerTeam(Team playerTeam) { teamManager.setPlayerTeam(playerTeam); }
     public Team getEnemyTeam() { return teamManager.getEnemyTeam(); }
     public void setEnemyTeam(Team enemyTeam) { teamManager.setEnemyTeam(enemyTeam); }
-    public Inventory getPlayerInventory() { return playerInventory; }
     public void initializeInventory(final Inventory inventory) { this.playerInventory = inventory; }
-    public void setPassiveSkillService(PassiveSkillService passiveSkillService) { this.passiveSkillService = passiveSkillService; }
 }

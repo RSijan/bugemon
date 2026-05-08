@@ -48,10 +48,6 @@ public class Bugemon {
         this.hasFought = false;
     }
 
-    public Bugemon(String id, String name, int maxHP, int attack, int defense, int initiative, Type type, String imagePath) {
-        this(new BugemonData(id, name, maxHP, attack, defense, initiative, type, imagePath));
-    }
-
     /**
      * Reduces the damage taken from the current HP
      */
@@ -94,7 +90,6 @@ public class Bugemon {
      * @param stat  the stat to update (HP, ATTACK, DEFENSE, or INITIATIVE)
      * @param value the value to add to the selected stat
      */
-
     public void updateStatTemporarily(Stat stat, int value) {
         switch (stat) {
             case HP -> increaseMaxHP(value, false);
@@ -109,7 +104,6 @@ public class Bugemon {
      * @param stat  the stat to update (HP, ATTACK, DEFENSE, or INITIATIVE)
      * @param value the value to add to the selected stat
      */
-
     public void updateStatPermanently(Stat stat, int value) {
         switch (stat) {
             case HP -> increaseMaxHP(value, true);
@@ -122,7 +116,6 @@ public class Bugemon {
     private void increaseMaxHP(int value, boolean isPermanent) {
         if (isPermanent) { maxHP.boostPermanently(value); }
         else             { maxHP.boostTemporarily(value); }
-
         this.currentHP += value;
     }
 
@@ -138,6 +131,15 @@ public class Bugemon {
         LOG.log(this.baseData.name() + " earned XP with multiplier " + xpMultiplier);
         this.levelData.earnXp(floorNumber, enemyNumber, isBossFight, totalParticipated, xpMultiplier);
     }
+
+    /**
+     * Restores the Bugemon's level to a previously known value, as received over the network.
+     * XP within the restored level is set to zero (only level is transmitted in the DTO).
+     *
+     * @param level the level to restore; must be >= 1
+     */
+    public void restoreLevel(int level) { levelData.restoreLevel(level); }
+
     public void resetLeveledUp()  { levelData.resetLeveledUp(); }
     public void markLeveledUp()   { levelData.markLeveledUp(); }
     public boolean hasLeveledUp() { return levelData.hasLeveledUp(); }
@@ -152,6 +154,7 @@ public class Bugemon {
 
     // Getters
 
+    public BugemonData getBaseData() { return this.baseData; }
     public String getName() { return this.baseData.name(); }
     public String getId() { return baseData.id(); }
     public String getImagePath() { return baseData.imagePath(); }

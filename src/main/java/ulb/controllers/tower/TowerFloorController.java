@@ -47,11 +47,12 @@ public class TowerFloorController extends Controller<TowerFloorView> {
      * @param view the view associated with this controller
      * @param playerState the player's overarching state
      * @param floorRewardScreenController controller for handling floor rewards
-     * @param bugedexService service for unlocking bugdex entries
+     * @param bugedexService service for unlocking bugedex entries
      * @param towerMovementService service handling grid navigation rules
      * @param towerFloorProgressionService service handling floor creation and progression
      * @param towerRoomService service handling room-specific events upon arrival
      */
+    @SuppressWarnings("java:S107") // this warning does not support @com.google.inject.Inject, which should be exempted
     @Inject
     public TowerFloorController(IMetaController metaController, TowerFloorView view, PlayerState playerState,
                                 FloorRewardScreenController floorRewardScreenController, BugedexService bugedexService,

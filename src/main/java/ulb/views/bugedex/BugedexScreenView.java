@@ -16,7 +16,6 @@ import ulb.views.View;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -29,14 +28,10 @@ public class BugedexScreenView extends View implements Initializable {
 
     public BugedexScreenView() throws IOException {
         super(Config.BUGEDEX_FXML_PATH);
-
-        this.titleScreenButton.setOnAction(e -> {
-            if (listener != null) listener.returnTitleScreen();
-        });
     }
 
-    public void displayCatalog(HashMap<Bugemon, Boolean> bugedex) {
-        availableGrid.getChildren().clear();
+    public void displayCatalog(Map<Bugemon, Boolean> bugedex) {
+        this.availableGrid.getChildren().clear();
         int col = 0;
         int row = 0;
 
@@ -114,7 +109,11 @@ public class BugedexScreenView extends View implements Initializable {
     }
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {}
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        this.titleScreenButton.setOnAction(e -> {
+            if (listener != null) listener.returnTitleScreen();
+        });
+    }
 
     @Override
     protected String getTitle() { return "Bugédex"; }
