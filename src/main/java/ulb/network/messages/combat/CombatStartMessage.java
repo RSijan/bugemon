@@ -33,11 +33,7 @@ public class CombatStartMessage extends NetworkMessage implements TargetedMessag
     public long getRandomSeed() {
         return randomSeed;
     }
-
-    public String getOpponentId() {
-        return opponentId;
-    }
-
+    
     @Override
     public String getTargetPlayerId() {
         return opponentId;
