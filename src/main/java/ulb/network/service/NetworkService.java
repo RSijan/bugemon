@@ -38,17 +38,26 @@ public class NetworkService implements ClientTransportListener {
     }
 
     public void connect(String ip, int port){
-        new Thread(() -> {
+
+        Thread connectionThread = new Thread(() -> {
             transport = new TcpClientTransport();
             transport.connect(ip, port);
 
+            // 2. Thread d'envoi
             senderThread = new SenderThread(transport);
-            new Thread(senderThread, "Sender-Thread").start();
+            Thread sender = new Thread(senderThread, "Sender-Thread");
+            sender.setDaemon(true);
+            sender.start();
 
             ListenerThread listenerThread = new ListenerThread(transport, this);
-            new Thread(listenerThread, "Listener-Thread").start();
+            Thread listener = new Thread(listenerThread, "Listener-Thread");
+            listener.setDaemon(true);
+            listener.start();
 
-        }).start();
+        });
+
+        connectionThread.setDaemon(true);
+        connectionThread.start();
     }
 
     /**
@@ -78,7 +87,7 @@ public class NetworkService implements ClientTransportListener {
     @Override
     public void onRawMessageReceived(byte[] payload){
         String receivedJson = new String(payload, StandardCharsets.UTF_8);
-
+        System.out.println("Le client a reçu : " + receivedJson);
         NetworkMessage message = parser.parse(receivedJson);
 
         if (message == null) {
