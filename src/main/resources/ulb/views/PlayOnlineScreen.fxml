@@ -2,7 +2,9 @@
 
 <?import javafx.geometry.Pos?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0"
@@ -27,11 +29,23 @@
                         prefHeight="45.0"
                         text="Créer une partie" />
 
-                <Button fx:id="joinGameButton"
-                        mnemonicParsing="false"
-                        prefWidth="220.0"
-                        prefHeight="45.0"
-                        text="Rejoindre une partie" />
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+
+                        <TextField fx:id="ipField"
+                                   prefWidth="180.0"
+                                   prefHeight="45.0"
+                                   promptText="Adresse IP" />
+
+                        <Button fx:id="joinGameButton"
+                                mnemonicParsing="false"
+                                prefWidth="220.0"
+                                prefHeight="45.0"
+                                text="Rejoindre une partie" />
+
+                    </children>
+
+                </HBox>
 
                 <Button fx:id="backButton"
                         mnemonicParsing="false"

@@ -24,41 +24,5 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
     public void showTitleScreen() {
         this.metaController.returnTitleScreen();
     }
-    public void showHostGameScreen() {
-        try {
-
-            ulb.network.server.Server server = new ulb.network.server.Server();
-
-            Thread serverThread = new Thread(() -> {
-                server.start(SERVER_PORT);
-            }, "Server-Thread");
-
-            serverThread.setDaemon(true);
-            serverThread.start();
-
-            Thread.sleep(100);
-
-            // Se connecter sois meme
-            ulb.network.service.NetworkService.getInstance().connect("127.0.0.1", 8080);
-
-            ulb.network.messages.lobby.HostRequestMessage msg =
-                    new ulb.network.messages.lobby.HostRequestMessage("MonPseudoHote");
-            ulb.network.service.NetworkService.getInstance().sendMessage(msg);
-            System.out.println("Connecté au serveur");
-
-            // 5. CHANGER D'ÉCRAN
-            this.metaController.hostGame();
-
-        } catch (Exception e) {
-            System.err.println("Erreur : " + e.getMessage());
-        }
-    }
-    public void showLobbyScreen() {// 1. On lance la connexion avant d'y aller
-        System.out.println("Connexion au serveur pour rejoindre...");
-        NetworkService.getInstance().connect(SERVER_IP, SERVER_PORT);
-        System.out.println("Connecté au serveur ");
-
-
-        // 2. On change d'écran
-        this.metaController.lobbyScreen();}
+    public void showLobbyScreen() {this.metaController.lobbyScreen();}
 }
