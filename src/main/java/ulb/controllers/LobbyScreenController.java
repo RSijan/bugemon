@@ -6,12 +6,15 @@ import ulb.network.messages.MessageType;
 import ulb.network.messages.lobby.SyncLobbyMessage;
 import ulb.network.service.NetworkService;
 import ulb.network.ClientNetworkListener;
+import ulb.utils.Log;
 import ulb.views.LobbyScreenView;
 
 import java.io.IOException;
 
 public class LobbyScreenController extends Controller<LobbyScreenView>
         implements LobbyScreenView.Listener, ClientNetworkListener {
+
+    private static final Log LOG = new Log(LobbyScreenController.class);
 
     @Inject
     public LobbyScreenController(final IMetaController metaController) throws IOException {
@@ -23,8 +26,12 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Override
     public void onMessageReceived(NetworkMessage message) {
+        if (message == null) {
+            LOG.warn("Received null message, ignoring.");
+            return;
+        }
         if (message instanceof SyncLobbyMessage syncMsg) {
-            System.out.println("Mise à jour reçue ! Joueurs : " + syncMsg.getLobbyPlayerIDs());
+            LOG.log("Lobby updated -> players: " + syncMsg.getLobbyPlayerIDs());
         }
     }
 
