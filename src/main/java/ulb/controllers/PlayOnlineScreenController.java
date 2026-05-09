@@ -1,15 +1,15 @@
 package ulb.controllers;
 
 import com.google.inject.Inject;
-import ulb.views.PlayOnlineScreenView;
+import ulb.network.messages.lobby.HostRequestMessage;
+import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.service.NetworkService;
+import ulb.views.PlayOnlineScreenView;
 
 import java.io.IOException;
 
 public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView> implements PlayOnlineScreenView.Listener {
 
-    // TODO : a modifier ou enlever
-    private static final String SERVER_IP = "127.0.0.1"; // 127.0.0.1 = Ton propre ordinateur (localhost)
     private static final int SERVER_PORT = 8080;
 
     @Inject
@@ -18,11 +18,39 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
         this.view.setListener(this);
     }
 
-    /**
-     * Navigates back to the title screen and resets the form.
-     */
+    @Override
+    public void showLobbyScreen() {
+        try {
+            ulb.network.server.Server server = new ulb.network.server.Server();
+            Thread serverThread = new Thread(() -> server.start(SERVER_PORT));
+            serverThread.setDaemon(true);
+            serverThread.start();
+
+            Thread.sleep(100);
+
+            NetworkService.getInstance().connect("127.0.0.1", SERVER_PORT);
+
+            this.metaController.lobbyScreen();
+
+            HostRequestMessage msg = new HostRequestMessage("Hote_" + (int)(Math.random()*100));
+            NetworkService.getInstance().sendMessage(msg);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public void onJoinGame(String ip) {
+        NetworkService.getInstance().connect(ip, SERVER_PORT);
+
+        this.metaController.lobbyScreen();
+
+        JoinRequestMessage msg = new JoinRequestMessage("Joueur_", "0");
+        NetworkService.getInstance().sendMessage(msg);
+    }
+
     public void showTitleScreen() {
         this.metaController.returnTitleScreen();
     }
-    public void showLobbyScreen() {this.metaController.lobbyScreen();}
 }
