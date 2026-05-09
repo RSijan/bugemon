@@ -3,6 +3,8 @@ package ulb.network.service;
 import ulb.network.ClientNetworkListener;
 import ulb.network.ListenerThread;
 import ulb.network.SenderThread;
+import ulb.network.exceptions.MalformedMessageException;
+import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.server.Server;
@@ -19,7 +21,7 @@ import java.util.List;
 
 public class NetworkService implements ClientTransportListener {
 
-    private static final Log LOG = new Log(Server.class);
+    private static final Log LOG = new Log(NetworkService.class);
 
     private static NetworkService instance;
     private TcpClientTransport transport;
@@ -79,20 +81,30 @@ public class NetworkService implements ClientTransportListener {
     @Override
     public void onStatusChanged(ConnectionStatus status) {
         if (status == ConnectionStatus.DISCONNECTED) {
-            // TODO: deconnection, erreur ou affichage a mettre, FIRASSE
-            System.err.println(" La connexion a été perdue !");
+            LOG.warn("Connection lost -> status: " + status);
         }
     }
 
     @Override
     public void onRawMessageReceived(byte[] payload){
-        String receivedJson = new String(payload, StandardCharsets.UTF_8);
-        System.out.println("Le client a reçu : " + receivedJson);
-        NetworkMessage message = parser.parse(receivedJson);
-
-        if (message == null) {
-            LOG.warn("Unable to parse the JSON: " + receivedJson);
+        if (payload == null || payload.length == 0) {
+            LOG.warn("Received null or empty payload, ignoring.");
+            return;
         }
+        String receivedJson = new String(payload, StandardCharsets.UTF_8);
+        LOG.log("Message received: " + receivedJson);
+
+        NetworkMessage message;
+        try {
+            message = parser.parse(receivedJson);
+        } catch (MalformedMessageException e) {
+            LOG.warn("Malformed message received: " + e.getMessage());
+            return;
+        } catch (UnknownMessageTypeException e) {
+            LOG.warn("Unknown message type received: " + e.getMessage());
+            return;
+        }
+
 
         Platform.runLater(() -> {
 
