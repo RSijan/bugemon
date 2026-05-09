@@ -1,5 +1,7 @@
 package ulb.network.server;
 
+import ulb.network.exceptions.MalformedMessageException;
+import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.TargetedMessage;
@@ -49,6 +51,13 @@ public class Server implements ServerTransportListener {
         LOG.log("Server stopped.");
     }
 
+    /**
+     * Handles a client connection status change.
+     * Cleans up the session and lobby state if the player disconnected.
+     *
+     * @param connection the affected {@link ClientConnection}, or {@code null} for server-level events
+     * @param status     the new {@link ConnectionStatus}
+     */
     @Override
     public void onStatusChanged(ClientConnection connection, ConnectionStatus status) {
         if (status == ConnectionStatus.DISCONNECTED && connection != null) {
@@ -60,16 +69,32 @@ public class Server implements ServerTransportListener {
         }
     }
 
+    /**
+     * Parses and routes an incoming raw message from a client.
+     *
+     * @param connection the {@link ClientConnection} that sent the message
+     * @param payload    the raw bytes received from the network
+     */
     @Override
     public void onRawMessageReceived(ClientConnection connection, byte[] payload) {
+        if (payload == null || payload.length == 0) {
+            LOG.warn("Received null or empty payload, ignoring.");
+            return;
+        }
         String receivedJson = new String(payload, StandardCharsets.UTF_8);
-        NetworkMessage message = messageParser.parse(receivedJson);
 
-        if (message == null) {
-            LOG.warn("Unable to parse the JSON: " + receivedJson);
+        NetworkMessage message;
+        try {
+            message = messageParser.parse(receivedJson);
+        } catch (MalformedMessageException e) {
+            LOG.warn("Malformed message received: " + e.getMessage());
+            return;
+        } catch (UnknownMessageTypeException e) {
+            LOG.warn("Unknown message type received: " + e.getMessage());
+            return;
         }
         // auto routing for messages that implements TargetedMessage
-        else if (message instanceof TargetedMessage targetedMessage) {
+        if (message instanceof TargetedMessage targetedMessage) {
             String targetId = targetedMessage.getTargetPlayerId();
             if (targetId != null) {
                 sessionRegistry.sendToPlayer(targetId, payload);
@@ -87,20 +112,46 @@ public class Server implements ServerTransportListener {
         }
     }
 
+    /**
+     * Handles a host request by registering the session and creating the lobby.
+     *
+     * @param connection the client connection of the host
+     * @param message    the received {@link HostRequestMessage}
+     */
     private void handleHostRequest(ClientConnection connection, HostRequestMessage message) {
         String playerId = message.getPlayerID();
+        if (playerId == null || playerId.isBlank()) {
+            LOG.warn("Received HOST_REQUEST with missing player ID, ignoring.");
+            return;
+        }
         sessionRegistry.registerSession(playerId, connection);
         lobby.createLobby(playerId);
     }
 
+    /**
+     * Handles a join request by registering the session and adding the player to the lobby.
+     *
+     * @param connection the client connection of the joining player
+     * @param message    the received {@link JoinRequestMessage}
+     */
     private void handleJoinRequest(ClientConnection connection, JoinRequestMessage message) {
         String playerId = message.getPlayerID();
         sessionRegistry.registerSession(playerId, connection);
         lobby.addPlayer(playerId);
     }
 
+
+    /**
+     * Handles a leave request by removing the player from the lobby and unregistering their session.
+     *
+     * @param message the received {@link LeaveLobbyMessage}
+     */
     private void handleLeaveRequest(LeaveLobbyMessage message) {
         String playerId = message.getPlayerID();
+        if (playerId == null || playerId.isBlank()) {
+            LOG.warn("Received LEAVE_REQUEST with missing player ID, ignoring.");
+            return;
+        }
         lobby.removePlayer(playerId);
         sessionRegistry.unregisterSession(playerId);
     }

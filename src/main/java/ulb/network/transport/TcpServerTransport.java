@@ -1,6 +1,8 @@
 package ulb.network.transport;
 
 import ulb.config.NetworkConfig;
+import ulb.network.exceptions.ConnectionException;
+import ulb.network.exceptions.PlayerDisconnectedException;
 import ulb.utils.Log;
 
 import java.io.IOException;
@@ -20,6 +22,11 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
 
     /**
      * Starts the server socket on the specified port.
+     *
+     * <p>Notifies the listener with {@link ConnectionStatus#FAILED} if the
+     * server socket cannot be created.</p>
+     *
+     * @param port the port number to listen on
      */
     public void startServer(int port) {
         try {
@@ -32,15 +39,25 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
         }
     }
 
+
     /**
-     * Notifies the listener about a connection status change.
+     * Notifies the listener about a connection status change for a given client.
+     *
+     * @param conn   the {@link ClientConnection} concerned, or {@code null} for server-level events
+     * @param status the new {@link ConnectionStatus} to report
      */
     private void notifyListenerStatus(ClientConnection conn, ConnectionStatus status) {
         if (listener != null) listener.onStatusChanged(conn, status);
     }
 
     /**
-     * Accepts client connections in a loop and starts a listener thread for each.
+     * Accepts incoming client connections in a loop and starts a dedicated listener thread for each.
+     *
+     * <p>Each client is wrapped in a {@link ClientConnection} and registered in the active
+     * connections list. The listener thread distinguishes between player disconnections
+     * and general I/O errors, notifying the listener accordingly.</p>
+     *
+     * @param listener the {@link ServerTransportListener} to receive connection and message events
      */
     @Override
     public void startListening(ServerTransportListener listener) {
@@ -65,8 +82,12 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
                 new Thread(() -> {
                     try {
                         clientConnection.listen(listener);
-                    } catch (IOException e) {
+                    } catch (PlayerDisconnectedException e) {
+                        LOG.warn("Player disconnected: " + clientSocket.getRemoteSocketAddress());
                         notifyListenerStatus(clientConnection, ConnectionStatus.DISCONNECTED);
+                    } catch (ConnectionException e) {
+                        LOG.error("Connection error with client: " + clientSocket.getRemoteSocketAddress(), e.getCause());
+                        notifyListenerStatus(clientConnection, ConnectionStatus.FAILED);
                     } finally {
                         connections.remove(clientConnection);
                         clientConnection.close();
@@ -84,8 +105,12 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
     }
 
     /**
-     * Sends a raw payload to all connected clients.
-     * Note: Targeted messaging should be done via SessionRegistry using specific ClientConnections.
+     * Sends a raw payload to all currently connected clients.
+     *
+     * <p>Failed sends are logged individually without interrupting the broadcast to other clients.
+     * For targeted messaging, use {@code SessionRegistry} directly.</p>
+     *
+     * @param payload the raw bytes to broadcast
      */
     @Override
     public void sendRaw(byte[] payload) {
@@ -93,14 +118,16 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
         for (ClientConnection connectedClient : connections) {
             try {
                 connectedClient.send(payload);
-            } catch (IOException e) {
+            } catch (ConnectionException e) {
                 LOG.warn("Failed to send message to client. : " + connectedClient.getRemoteSocketAddress());
             }
         }
     }
 
     /**
-     * Stops the server and closes all active client connections.
+     * Stops the server, closes the server socket, and disconnects all active clients.
+     *
+     * <p>Notifies the listener with {@link ConnectionStatus#DISCONNECTED} after cleanup.</p>
      */
     @Override
     public void close() {
@@ -108,8 +135,8 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
         running = false;
         try {
             if (serverSocket != null) serverSocket.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            LOG.warn("Failed to close server socket: " + e.getMessage());
         }
         for (ClientConnection connectedClient : connections) {
             connectedClient.close();
