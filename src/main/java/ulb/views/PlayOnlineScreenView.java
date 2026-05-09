@@ -31,11 +31,17 @@ public class PlayOnlineScreenView extends View implements Initializable {
     public PlayOnlineScreenView() throws IOException {
         super(Config.PLAY_ONLINE_FXML_PATH);
         this.listener = null;
-        this.hostGameButton.setOnAction(e -> listener.showLobbyScreen());
-        joinGameButton.setOnAction(e -> {
-            if (ipField.getText().equals(hostIPTest)) {listener.showLobbyScreen();}
+        this.hostGameButton.setOnAction(e -> {
+            if (listener != null) listener.showLobbyScreen();
         });
-        this.backButton.setOnAction(e -> listener.showTitleScreen());
+        joinGameButton.setOnAction(e -> {
+            if (listener != null && ipField.getText().equals(hostIPTest)) {
+                listener.showLobbyScreen();
+            }
+        });
+        this.backButton.setOnAction(e -> {
+            if (listener != null) listener.showTitleScreen();
+        });
 
     }
 
@@ -60,6 +66,9 @@ public class PlayOnlineScreenView extends View implements Initializable {
      * @param listener the AddBugemonScreenController instance
      */
     public void setListener(PlayOnlineScreenView.Listener listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("Listener cannot be null");
+        }
         this.listener = listener;
     }
 
