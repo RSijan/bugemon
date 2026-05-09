@@ -1,26 +1,10 @@
 package ulb.network;
-import java.net.*;
-import java.io.*;
 
+import ulb.network.messages.NetworkMessage;
 
+public interface ClientNetworkListener {
 
-public class ClientNetworkListener {
-
-    //Constructeur
-    // TODO : bsn socket pour se connecter
-    public ClientNetworkListener(){
-        ListenerThread listenerThread = new ListenerThread();
-        SenderThread senderThread = new SenderThread();
-        listenerThread.start();
-        senderThread.start();
-
-    }
-
-    
-
-
-
-
+    void onMessageReceived(NetworkMessage message);
 
 
 }
