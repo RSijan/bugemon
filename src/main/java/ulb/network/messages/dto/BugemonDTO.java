@@ -20,6 +20,18 @@ public class BugemonDTO {
     private final int level;
 
     public BugemonDTO(BugemonData baseData, List<String> attackIds, int currentHP, int level) {
+        if (baseData == null) {
+            throw new IllegalArgumentException("BugemonData cannot be null");
+        }
+        if (attackIds == null) {
+            throw new IllegalArgumentException("Attack IDs list cannot be null");
+        }
+        if (currentHP < 0) {
+            throw new IllegalArgumentException("Current HP cannot be negative");
+        }
+        if (level <= 0) {
+            throw new IllegalArgumentException("Level must be greater than zero");
+        }
         this.baseData = baseData;
         this.attackIds = attackIds;
         this.currentHP = currentHP;

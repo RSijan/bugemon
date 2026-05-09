@@ -19,6 +19,12 @@ public class JoinRequestMessage extends NetworkMessage {
      */
     public JoinRequestMessage(String playerID, String hostID) {
         super(MessageType.JOIN_REQUEST);
+        if (playerID == null || playerID.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
+        if (hostID == null || hostID.isBlank()) {
+            throw new IllegalArgumentException("Host ID cannot be null or blank");
+        }
         this.playerID = playerID;
         this.hostID = hostID;
     }

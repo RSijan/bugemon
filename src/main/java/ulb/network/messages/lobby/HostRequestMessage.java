@@ -17,6 +17,9 @@ public class HostRequestMessage extends NetworkMessage {
      */
     public HostRequestMessage(String playerID) {
         super(MessageType.HOST_REQUEST);
+        if (playerID == null || playerID.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
         this.playerID = playerID;
     }
 

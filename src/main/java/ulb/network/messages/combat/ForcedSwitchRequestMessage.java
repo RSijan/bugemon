@@ -16,9 +16,13 @@ public class ForcedSwitchRequestMessage extends NetworkMessage implements Target
      * Constructs a new ForcedSwitchRequestMessage.
      *
      * @param playerId the unique identifier of the player required to switch their Bugemon
+     * @throws IllegalArgumentException if playerId is null or blank
      */
     public ForcedSwitchRequestMessage(String playerId) {
         super(MessageType.FORCED_SWITCH_REQUEST);
+        if (playerId == null || playerId.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
         this.playerId = playerId;
     }
 

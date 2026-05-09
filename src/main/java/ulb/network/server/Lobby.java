@@ -27,6 +27,9 @@ public class Lobby {
      * Called when the host creates the lobby.
      */
     public void createLobby(String hostId) {
+        if (hostId == null || hostId.isBlank()) {
+            throw new IllegalArgumentException("Host ID cannot be null or blank");
+        }
         this.hostId = hostId;
         addPlayer(hostId);
         LOG.log("Lobby created by host: " + hostId);
@@ -36,6 +39,9 @@ public class Lobby {
      * Adds a player to the lobby and broadcasts the updated state.
      */
     public void addPlayer(String playerId) {
+        if (playerId == null || playerId.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
         if (!playersInLobby.contains(playerId)) {
             playersInLobby.add(playerId);
             broadcastSync();
@@ -47,6 +53,9 @@ public class Lobby {
      * Removes a player from the lobby and broadcasts the updated state.
      */
     public void removePlayer(String playerId) {
+        if (playerId == null || playerId.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
         if (playersInLobby.remove(playerId)) {
             broadcastSync();
             LOG.log("Player " + playerId + " removed from lobby. Total players: " + playersInLobby.size());

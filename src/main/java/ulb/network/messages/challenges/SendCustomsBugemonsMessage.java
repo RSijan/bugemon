@@ -18,9 +18,17 @@ public class SendCustomsBugemonsMessage extends NetworkMessage implements Target
     /**
      * @param customsBugemons the list of custom Bugemons serialized as DTOs
      * @param opponentId      the ID of the opponent player to route the message to
+     * @throws IllegalArgumentException if {@code customsBugemons} is null or empty,
+     * or if {@code opponentId} is null or blank
      */
     public SendCustomsBugemonsMessage(List<BugemonDTO> customsBugemons, String opponentId) {
         super(MessageType.SEND_CUSTOMS_BUGEMONS);
+        if (customsBugemons == null || customsBugemons.isEmpty()) {
+            throw new IllegalArgumentException("Bugemon list cannot be null or empty");
+        }
+        if (opponentId == null || opponentId.isBlank()) {
+            throw new IllegalArgumentException("Opponent ID cannot be null or blank");
+        }
         this.customsBugemonsDTOs = customsBugemons;
         this.opponentId = opponentId;
     }

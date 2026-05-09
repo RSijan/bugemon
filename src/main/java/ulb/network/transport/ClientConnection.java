@@ -1,8 +1,12 @@
 package ulb.network.transport;
 
+import ulb.network.exceptions.ConnectionException;
+import ulb.network.exceptions.PlayerDisconnectedException;
+
 import java.io.*;
 import java.net.Socket;
 import java.net.SocketAddress;
+import java.util.logging.Logger;
 
 /**
  * ClientConnection class manages the connection between the client and the server.
@@ -12,6 +16,7 @@ public class ClientConnection {
     private final Socket socket;
     private final DataInputStream input;
     private final DataOutputStream output;
+    private static final Logger logger = Logger.getLogger(ClientConnection.class.getName());
     private String playerId;
 
     /**
@@ -38,19 +43,30 @@ public class ClientConnection {
      * Blocks and forwards each received raw payload to the listener.
      *
      * @param listener the listener that will handle the received messages
-     * @throws IOException if an I/O error occurs while listening for messages
+     * @throws PlayerDisconnectedException if the client disconnects unexpectedly
+     * @throws ConnectionException         if an I/O error occurs while listening
      */
-    public void listen(ServerTransportListener listener) throws IOException {
-        while (!socket.isClosed()) {
-            int length = input.readInt();
-            if (length <= 0) {
-                continue;
+    public void listen(ServerTransportListener listener)
+            throws PlayerDisconnectedException, ConnectionException {
+        try {
+            while (!socket.isClosed()) {
+                int length = input.readInt();
+                if (length <= 0) continue;
+
+                byte[] payload = new byte[length];
+                input.readFully(payload);
+
+                if (listener != null) {
+                    listener.onRawMessageReceived(this, payload);
+                }
             }
-            byte[] payload = new byte[length];
-            input.readFully(payload);
-            if (listener != null) {
-                listener.onRawMessageReceived(this, payload);
-            }
+        } catch (EOFException e) {
+            // EOF = déconnexion propre du client
+            throw new PlayerDisconnectedException(
+                    "Player " + playerId + " disconnected", e);
+        } catch (IOException e) {
+            throw new ConnectionException(
+                    "I/O error while listening to player " + playerId, e);
         }
     }
 
@@ -58,35 +74,38 @@ public class ClientConnection {
      * Sends a raw payload length-prefixed over the socket.
      *
      * @param payload the message payload to be sent
-     * @throws IOException if an I/O error occurs while sending the message
+     * @throws ConnectionException if an I/O error occurs while sending
      */
-    public void send(byte[] payload) throws IOException {
-        if (payload == null) {
-            return;
+    public void send(byte[] payload) throws ConnectionException {
+        if (payload == null) return;
+        try {
+            output.writeInt(payload.length);
+            output.write(payload);
+            output.flush();
+        } catch (IOException e) {
+            throw new ConnectionException(
+                    "Failed to send message to player " + playerId, e);
         }
-        output.writeInt(payload.length);
-        output.write(payload);
-        output.flush();
     }
 
     /**
-     * Closes streams and the underlying socket.
+     * Closes streams and the underlying socket, logging any errors encountered.
      */
     public void close() {
         try {
             input.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            logger.warning("Failed to close input stream: " + e.getMessage());
         }
         try {
             output.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            logger.warning("Failed to close output stream: " + e.getMessage());
         }
         try {
             socket.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            logger.warning("Failed to close socket: " + e.getMessage());
         }
     }
 
