@@ -3,6 +3,7 @@ package ulb.views;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
 import ulb.config.Config;
 
 import java.io.IOException;
@@ -13,8 +14,13 @@ public class PlayOnlineScreenView extends View implements Initializable {
 
     private PlayOnlineScreenView.Listener listener;
 
+    private static final String hostIPTest = "192.168.0.1";
+
     @FXML
     private Button hostGameButton;
+
+    @FXML
+    private TextField ipField;
 
     @FXML
     private Button joinGameButton;
@@ -25,8 +31,10 @@ public class PlayOnlineScreenView extends View implements Initializable {
     public PlayOnlineScreenView() throws IOException {
         super(Config.PLAY_ONLINE_FXML_PATH);
         this.listener = null;
-        this.hostGameButton.setOnAction(e -> listener.showHostGameScreen());
-        this.joinGameButton.setOnAction(e -> listener.showLobbyScreen());
+        this.hostGameButton.setOnAction(e -> listener.showLobbyScreen());
+        joinGameButton.setOnAction(e -> {
+            if (ipField.getText().equals(hostIPTest)) {listener.showLobbyScreen();}
+        });
         this.backButton.setOnAction(e -> listener.showTitleScreen());
 
     }
@@ -34,7 +42,11 @@ public class PlayOnlineScreenView extends View implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-
+        joinGameButton.setDisable(true);
+        ipField.textProperty().addListener((observable, oldValue, newValue) -> {
+            boolean validIp = newValue.equals(hostIPTest);
+            joinGameButton.setDisable(!validIp);
+        });
     }
 
     @Override
@@ -53,7 +65,7 @@ public class PlayOnlineScreenView extends View implements Initializable {
 
     public interface Listener {
         void showTitleScreen();
-        void showHostGameScreen();
+
         void showLobbyScreen();
     }
 }
