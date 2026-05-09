@@ -1,10 +1,12 @@
 package ulb.network.transport;
 
 import ulb.config.NetworkConfig;
+import ulb.utils.Log;
 
 import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -18,6 +20,7 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
     private DataOutputStream output;
     private ClientTransportListener listener;
     private final CountDownLatch readyLatch = new CountDownLatch(1);
+    private static final Log LOG = new Log(TcpClientTransport.class);
     private ConnectionStatus currentStatus = ConnectionStatus.DISCONNECTED;
 
     /**
@@ -47,8 +50,16 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
         }
     }
 
+
     /**
-     * Connects to the specified host and port using the configured timeouts.
+     * Connects to the specified host and port using the configured connection timeout.
+     *
+     * <p>Sets the read timeout on the socket if configured. Notifies the listener
+     * with {@link ConnectionStatus#CONNECTED} on success, or {@link ConnectionStatus#FAILED}
+     * if the connection times out or an I/O error occurs.</p>
+     *
+     * @param host the remote hostname or IP address
+     * @param port the remote port number
      */
     @Override
     public void connect(String host, int port) {
@@ -63,14 +74,26 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
             output = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
             readyLatch.countDown();
             notifyStatus(ConnectionStatus.CONNECTED);
+        } catch (SocketTimeoutException e) {
+            LOG.warn("Connection timed out to " + host + ":" + port);
+            readyLatch.countDown();
+            notifyStatus(ConnectionStatus.FAILED);
         } catch (IOException e) {
+            LOG.error("Failed to connect to " + host + ":" + port, e);
             readyLatch.countDown();
             notifyStatus(ConnectionStatus.FAILED);
         }
     }
 
+
     /**
-     * Blocks and forwards received payloads to the provided listener.
+     * Blocks and forwards each received raw payload to the provided listener.
+     *
+     * <p>Waits for the connection to be ready before starting the read loop.
+     * Distinguishes between server-side disconnection (EOF), read timeout,
+     * and general I/O errors, notifying the listener accordingly.</p>
+     *
+     * @param listener the {@link ClientTransportListener} to receive incoming messages and status updates
      */
     @Override
     public void startListening(ClientTransportListener listener) {
@@ -92,13 +115,25 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
                 input.readFully(payload);
                 notifyMessage(payload);
             }
+        } catch (EOFException e) {
+            LOG.warn("Server disconnected (EOF)");
+            notifyStatus(ConnectionStatus.DISCONNECTED);
+        } catch (SocketTimeoutException e) {
+            LOG.warn("Read timeout -> server unreachable");
+            notifyStatus(ConnectionStatus.FAILED);
         } catch (IOException e) {
+            LOG.error("I/O error while listening", e);
             notifyStatus(ConnectionStatus.DISCONNECTED);
         }
     }
 
     /**
-     * Sends a raw payload to the connected server.
+     * Sends a length-prefixed raw payload to the connected server.
+     *
+     * <p>Does nothing if the output stream is not initialized or the payload is null.
+     * Logs and notifies disconnection if the send operation fails.</p>
+     *
+     * @param payload the raw bytes to send
      */
     @Override
     public void sendRaw(byte[] payload) {
@@ -108,29 +143,33 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
             output.write(payload);
             output.flush();
         } catch (IOException e) {
+            LOG.error("Failed to send payload to server", e);
             notifyStatus(ConnectionStatus.DISCONNECTED);
         }
     }
 
     /**
-     * Closes the client socket and associated streams.
+     * Closes the input stream, output stream, and underlying socket, logging any errors encountered.
+     *
+     * <p>Notifies the listener with {@link ConnectionStatus#DISCONNECTED} after cleanup,
+     * regardless of whether any stream failed to close.</p>
      */
     @Override
     public void close() {
         try {
             if (input != null) input.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            LOG.warn("Failed to close input stream: " + e.getMessage());
         }
         try {
             if (output != null) output.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            LOG.warn("Failed to close output stream: " + e.getMessage());
         }
         try {
             if (socket != null) socket.close();
-        } catch (IOException ignored) {
-            // ignore
+        } catch (IOException e) {
+            LOG.warn("Failed to close socket: " + e.getMessage());
         }
         notifyStatus(ConnectionStatus.DISCONNECTED);
     }

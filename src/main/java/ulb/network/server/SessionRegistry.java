@@ -1,10 +1,10 @@
 package ulb.network.server;
 
+import ulb.network.exceptions.ConnectionException;
 import ulb.network.transport.ClientConnection;
 
 import ulb.utils.Log;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,8 +17,18 @@ public class SessionRegistry {
 
     /**
      * Associates a player ID with a specific ClientConnection.
+     *
+     * @param playerId   the unique identifier of the player
+     * @param connection the {@link ClientConnection} to associate
+     * @throws IllegalArgumentException if playerId is null/blank or connection is null
      */
     public void registerSession(String playerId, ClientConnection connection) {
+        if (playerId == null || playerId.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
+        if (connection == null) {
+            throw new IllegalArgumentException("ClientConnection cannot be null");
+        }
         connection.setPlayerId(playerId);
         activeSessions.put(playerId, connection);
         LOG.log("Player " + playerId + " registered in SessionRegistry.");
@@ -49,7 +59,7 @@ public class SessionRegistry {
         if (connection != null) {
             try {
                 connection.send(payload);
-            } catch (IOException e) {
+            } catch (ConnectionException e) {
                 LOG.warn("Failed to send message to player " + playerId + ": " + e.getMessage());
             }
         } else {
@@ -64,7 +74,7 @@ public class SessionRegistry {
         for (ClientConnection connection : activeSessions.values()) {
             try {
                 connection.send(payload);
-            } catch (IOException e) {
+            } catch (ConnectionException e) {
                 LOG.warn("Failed to broadcast message to player " + connection.getPlayerId());
             }
         }

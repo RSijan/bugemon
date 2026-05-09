@@ -25,6 +25,12 @@ public class CombatStepDTO {
      * @param attackId   the unique identifier or name of the used attack (or null)
      */
     public CombatStepDTO(StepType stepType, String message, String attackerId, String targetId, String attackId) {
+        if (stepType == null) {
+            throw new IllegalArgumentException("Step type cannot be null");
+        }
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("Message cannot be null or blank");
+        }
         this.stepType = stepType;
         this.message = message;
         this.attackerId = attackerId;
