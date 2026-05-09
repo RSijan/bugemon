@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import ulb.network.messages.lobby.HostRequestMessage;
 import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.service.NetworkService;
+import ulb.utils.Log;
 import ulb.views.PlayOnlineScreenView;
 
 import java.io.IOException;
@@ -11,9 +12,10 @@ import java.io.IOException;
 public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView> implements PlayOnlineScreenView.Listener {
 
     private static final int SERVER_PORT = 8080;
+    private static final Log LOG = new Log(PlayOnlineScreenController.class);
 
     @Inject
-    public PlayOnlineScreenController(final IMetaController metaController) throws IOException{
+    public PlayOnlineScreenController(final IMetaController metaController) throws IOException {
         super(metaController, new PlayOnlineScreenView());
         this.view.setListener(this);
     }
@@ -36,13 +38,20 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
             HostRequestMessage msg = new HostRequestMessage("Hote_" + (int)(Math.random()*100));
             NetworkService.getInstance().sendMessage(msg);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        LOG.warn("Server startup interrupted: " + e.getMessage());
+    } catch (Exception e) {
+        LOG.error("Failed to start server or connect", e);
+    }
     }
 
 
     public void onJoinGame(String ip) {
+        if (ip == null || ip.isBlank()) {
+            LOG.warn("Cannot join game — IP address is null or blank.");
+            return;
+        }
         NetworkService.getInstance().connect(ip, SERVER_PORT);
 
         this.metaController.lobbyScreen();
