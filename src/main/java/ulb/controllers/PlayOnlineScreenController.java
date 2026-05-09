@@ -32,6 +32,7 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
             this.metaController.lobbyScreen();
 
+            //TODO : corriger ajt playerID et hostID
             HostRequestMessage msg = new HostRequestMessage("Hote_" + (int)(Math.random()*100));
             NetworkService.getInstance().sendMessage(msg);
 
