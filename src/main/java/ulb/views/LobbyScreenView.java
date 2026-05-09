@@ -29,7 +29,9 @@ public class LobbyScreenView extends View implements Initializable {
         this.listener = null;
 
         ipLabel.setText("IP de la partie : " + hostIPTest);
-        backButton.setOnAction(e -> listener.showPlayOnlineScreen());
+        backButton.setOnAction(e -> {
+            if (listener != null) listener.showPlayOnlineScreen();
+        });
 //        startButton.setOnAction(e -> ); TODO start Game
     }
 
@@ -50,6 +52,9 @@ public class LobbyScreenView extends View implements Initializable {
      * @param listener the AddBugemonScreenController instance
      */
     public void setListener(LobbyScreenView.Listener listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("Listener cannot be null");
+        }
         this.listener = listener;
     }
 
