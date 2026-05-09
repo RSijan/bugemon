@@ -19,6 +19,5 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
     public void showTitleScreen() {
         this.metaController.returnTitleScreen();
     }
-    public void showHostGameScreen() {this.metaController.hostGame();}
     public void showLobbyScreen() {this.metaController.lobbyScreen();}
 }
