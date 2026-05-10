@@ -1,37 +1,52 @@
 package ulb.network.messages.lobby;
 
-import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
 
-import java.util.List;
+import java.util.Map;
 
 /**
- * Represents a network message broadcasted by the server to update clients
- * with the current list of players connected to the lobby.
+ * Represents a network message broadcasted by the server
+ * to synchronize the current lobby state with all clients.
+ *
+ * <p>
+ * The message contains all players currently connected
+ * to the lobby, mapped as:
+ * </p>
+ *
+ * <pre>
+ * playerId -> displayName
+ * </pre>
  */
 public class SyncLobbyMessage extends NetworkMessage {
 
-    private final List<String> lobbyPlayerIDs;
+    private final Map<String, String> lobbyPlayers;
 
     /**
      * Constructs a new SyncLobbyMessage.
      *
-     * @param lobby the updated list of player IDs currently in the lobby
+     * @param lobbyPlayers the current players in the lobby
      */
-    public SyncLobbyMessage(List<String> lobby) {
+    public SyncLobbyMessage(Map<String, String> lobbyPlayers) {
+
         super(MessageType.SYNC_LOBBY);
-        if (lobby == null) {
-            throw new IllegalArgumentException("Lobby player IDs list cannot be null");
+
+        if (lobbyPlayers == null) {
+            throw new IllegalArgumentException(
+                    "Lobby players map cannot be null"
+            );
         }
-        this.lobbyPlayerIDs = lobby;
+
+        this.lobbyPlayers = lobbyPlayers;
     }
 
     /**
-     * Retrieves the list of player IDs currently in the lobby.
+     * Returns all players currently in the lobby.
      *
-     * @return a list of player IDs
+     * @return the lobby players map
      */
-    public List<String> getLobbyPlayerIDs() {
-        return this.lobbyPlayerIDs;
+    public Map<String, String> getLobbyPlayers() {
+
+        return lobbyPlayers;
     }
 }

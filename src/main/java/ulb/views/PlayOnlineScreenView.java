@@ -26,6 +26,9 @@ public class PlayOnlineScreenView extends View implements Initializable {
     private TextField portField;
 
     @FXML
+    private TextField usernameField;
+
+    @FXML
     private Button joinGameButton;
 
     @FXML
@@ -63,29 +66,33 @@ public class PlayOnlineScreenView extends View implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-
+        hostGameButton.setDisable(true);
         joinGameButton.setDisable(true);
 
-        ipField.textProperty().addListener((observable, oldValue, newValue) -> {
-            updateJoinButtonState();
-        });
+        Runnable updateButtonsState = () -> {
+            boolean validUsername =
+                    usernameField.getText() != null
+                            && !usernameField.getText().isBlank();
+            boolean validIp = isValidIPAddress(ipField.getText());
+            boolean validPort = isValidPort(portField.getText());
 
-        portField.textProperty().addListener((observable, oldValue, newValue) -> {
-            updateJoinButtonState();
-        });
+            hostGameButton.setDisable(!validUsername);
+            joinGameButton.setDisable(!(validUsername && validIp && validPort));
+        };
+        usernameField.textProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        updateButtonsState.run()
+        );
+        ipField.textProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        updateButtonsState.run()
+        );
+        portField.textProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        updateButtonsState.run()
+        );
     }
 
-    /**
-     * Updates the join button state depending on
-     * whether the IP and port are valid.
-     */
-    private void updateJoinButtonState() {
-
-        boolean validIp = isValidIPAddress(ipField.getText());
-        boolean validPort = isValidPort(portField.getText());
-
-        joinGameButton.setDisable(!(validIp && validPort));
-    }
 
     /**
      * Checks whether the given string is a valid IPv4 address.
@@ -152,6 +159,16 @@ public class PlayOnlineScreenView extends View implements Initializable {
         }
 
         this.listener = listener;
+    }
+
+    /**
+     * Returns the entered username.
+     *
+     * @return the username entered by the user
+     */
+    public String getUsername() {
+
+        return usernameField.getText().trim();
     }
 
     public interface Listener {
