@@ -54,34 +54,66 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
     /**
      * Connects to the specified host and port using the configured connection timeout.
      *
-     * <p>Sets the read timeout on the socket if configured. Notifies the listener
-     * with {@link ConnectionStatus#CONNECTED} on success, or {@link ConnectionStatus#FAILED}
-     * if the connection times out or an I/O error occurs.</p>
+     * <p>
+     * Sets the read timeout on the socket if configured.
+     * Notifies the listener with {@link ConnectionStatus#CONNECTED} on success,
+     * or {@link ConnectionStatus#FAILED} if the connection fails.
+     * </p>
      *
      * @param host the remote hostname or IP address
      * @param port the remote port number
+     *
+     * @throws IOException if the connection fails or times out
      */
     @Override
-    public void connect(String host, int port) {
+    public void connect(String host, int port) throws IOException {
+
         notifyStatus(ConnectionStatus.CONNECTING);
+
         try {
+
             socket = new Socket();
-            socket.connect(new InetSocketAddress(host, port), NetworkConfig.CONNECT_TIMEOUT_MS);
+
+            socket.connect(
+                    new InetSocketAddress(host, port),
+                    NetworkConfig.CONNECT_TIMEOUT_MS
+            );
+
             if (NetworkConfig.READ_TIMEOUT_MS > 0) {
                 socket.setSoTimeout(NetworkConfig.READ_TIMEOUT_MS);
             }
-            input = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
-            output = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+
+            input = new DataInputStream(
+                    new BufferedInputStream(socket.getInputStream())
+            );
+
+            output = new DataOutputStream(
+                    new BufferedOutputStream(socket.getOutputStream())
+            );
+
             readyLatch.countDown();
+
             notifyStatus(ConnectionStatus.CONNECTED);
+
         } catch (SocketTimeoutException e) {
+
             LOG.warn("Connection timed out to " + host + ":" + port);
+
             readyLatch.countDown();
+
             notifyStatus(ConnectionStatus.FAILED);
+
+            throw e;
+
         } catch (IOException e) {
+
             LOG.error("Failed to connect to " + host + ":" + port, e);
+
             readyLatch.countDown();
+
             notifyStatus(ConnectionStatus.FAILED);
+
+            throw e;
         }
     }
 
