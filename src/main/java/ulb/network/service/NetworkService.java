@@ -13,6 +13,8 @@ import ulb.network.transport.TcpClientTransport;
 import ulb.utils.Log;
 
 import javafx.application.Platform;
+
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,7 @@ public class NetworkService implements ClientTransportListener {
     private static NetworkService instance;
     private TcpClientTransport transport;
     private SenderThread senderThread;
+    private String localPlayerId;
 
     private final MessageParser parser = new MessageParser();
 
@@ -50,29 +53,60 @@ public class NetworkService implements ClientTransportListener {
     }
 
     /**
-     * Initializes a connection to a server and starts the I/O threads.
-     * All threads are set as Daemons to ensure they close when the app terminates.
-     * @param ip The target server IP address.
-     * @param port The target server port.
+     * Connects to a remote server and starts the networking threads.
+     * <p>
+     * This method establishes a TCP connection to the specified host.
+     * If the connection succeeds, the sender and listener threads
+     * are started automatically.
+     * </p>
+     *
+     * <p>
+     * All spawned threads are configured as daemon threads so they
+     * terminate automatically when the application exits.
+     * </p>
+     *
+     * @param ip the target server IP address
+     * @param port the target server port
+     *
+     * @throws IOException if the connection to the server fails
      */
-    public void connect(String ip, int port){
-        Thread connectionThread = new Thread(() -> {
-            transport = new TcpClientTransport();
-            transport.connect(ip, port);
+    public void connect(String ip, int port) throws IOException {
 
-            senderThread = new SenderThread(transport);
-            Thread sender = new Thread(senderThread, "Sender-Thread");
-            sender.setDaemon(true);
-            sender.start();
+        transport = new TcpClientTransport();
 
-            ListenerThread listenerThread = new ListenerThread(transport, this);
-            Thread listener = new Thread(listenerThread, "Listener-Thread");
-            listener.setDaemon(true);
-            listener.start();
-        });
+        /*
+         * This can throw IOException if:
+         * - the host does not exist
+         * - the server is offline
+         * - the port is incorrect
+         * - the connection times out
+         */
+        transport.connect(ip, port);
 
-        connectionThread.setDaemon(true);
-        connectionThread.start();
+        senderThread = new SenderThread(transport);
+
+        Thread sender = new Thread(senderThread, "Sender-Thread");
+        sender.setDaemon(true);
+        sender.start();
+
+        ListenerThread listenerThread =
+                new ListenerThread(transport, this);
+
+        Thread listener =
+                new Thread(listenerThread, "Listener-Thread");
+
+        listener.setDaemon(true);
+        listener.start();
+    }
+
+    /**
+     * Sets the local player identifier.
+     *
+     * @param playerId the local player ID
+     */
+    public void setLocalPlayerId(String playerId) {
+
+        this.localPlayerId = playerId;
     }
 
     /**
@@ -139,5 +173,15 @@ public class NetworkService implements ClientTransportListener {
                 listener.onMessageReceived(message);
             }
         });
+    }
+
+    /**
+     * Returns the local player identifier.
+     *
+     * @return the local player ID
+     */
+    public String getLocalPlayerId() {
+
+        return localPlayerId;
     }
 }
