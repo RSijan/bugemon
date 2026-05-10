@@ -182,4 +182,6 @@ public class CombatEngine implements ICombatEngine {
     public Team getEnemyTeam() { return teamManager.getEnemyTeam(); }
     public void setEnemyTeam(Team enemyTeam) { teamManager.setEnemyTeam(enemyTeam); }
     public void initializeInventory(final Inventory inventory) { this.playerInventory = inventory; }
+    public CombatLogger getLogger() { return logger; }
+    public EffectProcessor getEffectProcessor() { return effectProcessor; }
 }

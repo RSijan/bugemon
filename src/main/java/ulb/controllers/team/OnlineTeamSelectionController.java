@@ -175,8 +175,11 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
             enemyTeam = team2;
         }
 
+        myTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id()) ? start.getPlayer2Id() : start.getPlayer1Id());
+        enemyTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id()) ? start.getPlayer1Id() : start.getPlayer2Id());
+
         metaController.switchScene(Scenes.COMBAT_SCREEN);
-        metaController.startCombat(myTeam, enemyTeam);
+        metaController.startNetworkCombat(myTeam, enemyTeam, start.getRandomSeed(), opponentIdFromMessage);
     }
 
     public boolean isReadyLocked() {

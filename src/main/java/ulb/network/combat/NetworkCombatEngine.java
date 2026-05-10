@@ -4,6 +4,13 @@ import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.combat.TeamCombatManager;
 import ulb.models.combat_actions.CombatAction;
+import ulb.models.combat_actions.AttackAction;
+import ulb.models.combat_actions.SwitchAction;
+import ulb.models.combat_actions.UseItemAction;
+import ulb.models.combat_actions.CombatContext;
+import ulb.models.attack.Attack;
+import ulb.models.gameobject.GameObject;
+import ulb.models.bugemon.Bugemon;
 import ulb.network.messages.dto.CombatStepDTO;
 import ulb.services.network.CombatStepDTOConverter;
 
@@ -136,6 +143,52 @@ public class NetworkCombatEngine extends CombatEngine {
         this.player2Action = null;
         this.player1ActionReady = false;
         this.player2ActionReady = false;
+    }
+
+    @Override
+    public void queuePlayerAttack(final Attack attack) {
+        if (!isWaitingForInput()) return;
+
+        CombatContext combatContext = new CombatContext(passiveSkillService, logger, effectProcessor);
+        submitPlayerAction(new AttackAction(
+                teamManager.getPlayerTeam().getActiveBugemon(),
+                teamManager.getEnemyTeam().getActiveBugemon(),
+                attack, true, combatContext, teamManager.getPlayerTeam()
+        ));
+    }
+
+    @Override
+    public void queuePlayerItem(GameObject object) {
+        if (!isWaitingForInput()) return;
+
+        submitPlayerAction(new UseItemAction(
+                playerInventory, object,
+                teamManager.getPlayerTeam().getActiveBugemon(),
+                teamManager.getEnemyTeam().getActiveBugemon(), logger
+        ));
+    }
+
+    @Override
+    public void queuePlayerBugemonSwitch(final Bugemon newActiveBugemon) {
+        if (!canSwitchBugemon()) return;
+
+        submitPlayerAction(new SwitchAction(
+                teamManager.getPlayerTeam(), newActiveBugemon, logger
+        ));
+    }
+
+    private boolean isWaitingForInput() {
+        return teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_INPUT;
+    }
+
+    private boolean canSwitchBugemon() {
+        TeamCombatManager.CombatState state = teamManager.getState();
+        return state == TeamCombatManager.CombatState.WAITING_FOR_INPUT 
+            || state == TeamCombatManager.CombatState.WAITING_FOR_SWITCH;
+    }
+
+    private void submitPlayerAction(CombatAction action) {
+        setPlayerAction(teamManager.getPlayerTeam().getPlayerId(), action);
     }
 
     /**

@@ -193,6 +193,11 @@ public class MetaController implements IMetaController {
     public void startCombat(Team playerTeam, Team enemyTeam) { this.controlledCombatController.startCombat(playerTeam, enemyTeam); }
 
     @Override
+    public void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId) {
+        this.controlledCombatController.startNetworkCombat(playerTeam, enemyTeam, seed, opponentId);
+    }
+
+    @Override
     public void resetCombatEngine() {
         this.controlledCombatController.resetCombatEngine();
     }

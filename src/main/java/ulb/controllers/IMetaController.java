@@ -39,6 +39,8 @@ public interface IMetaController {
 
     void startCombat(Team playerTeam, Team enemyTeam);
 
+    void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId);
+
     void resetCombatEngine();
 
     void onCombatFinished(boolean playerWon);

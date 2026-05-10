@@ -50,6 +50,13 @@ public class GameObject {
     }
 
     /**
+     * @return the unique identifier of the game object
+     */
+    public String getId() {
+        return this.id;
+    }
+
+    /**
      * Returns the file path for the object's visual sprite.
      * <p>
      * Note: Currently defaults to a placeholder path due to missing assets.
