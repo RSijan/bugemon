@@ -11,8 +11,8 @@ import ulb.models.team.Team;
 import ulb.network.messages.MessageType;
 import ulb.network.messages.combat.CombatStartMessage;
 import ulb.network.messages.match.TeamReadyMessage;
+import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
-import ulb.services.network.NetworkClientService;
 import ulb.services.network.TeamDtoMapper;
 import ulb.services.network.TeamMapper;
 import ulb.views.team.TeamManagementView;
@@ -30,7 +30,6 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     implements TeamManagementView.Listener {
 
     private final BugemonSelector bugemonSelector;
-    private final NetworkClientService networkClientService;
     private final AttackRepository attackRepository;
 
     private String opponentId;
@@ -40,18 +39,20 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public OnlineTeamSelectionController(
             IMetaController metaController,
             BugemonSelector bugemonSelector,
-            NetworkClientService networkClientService,
             AttackRepository attackRepository
     ) throws IOException {
         super(metaController, new TeamManagementView());
         this.bugemonSelector = bugemonSelector;
-        this.networkClientService = networkClientService;
         this.attackRepository = attackRepository;
 
         this.view.setListener(this);
 
         // Register once; handler runs on JavaFX thread when available.
-        this.networkClientService.on(MessageType.COMBAT_START, msg -> onCombatStart((CombatStartMessage) msg));
+        NetworkService.getInstance().addObserver(message -> {
+            if (message.getType() == MessageType.COMBAT_START) {
+                onCombatStart((CombatStartMessage) message);
+            }
+        });
     }
 
     /**
@@ -121,7 +122,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         readyLocked = true;
         view.setContinueButtonEnabled(false);
 
-        networkClientService.send(new TeamReadyMessage(
+        NetworkService.getInstance().sendMessage(new TeamReadyMessage(
                 opponentId,
                 (selected.getName() == null || selected.getName().isBlank()) ? "Online Team" : selected.getName(),
                 TeamDtoMapper.toBugemonDTOs(selected)
