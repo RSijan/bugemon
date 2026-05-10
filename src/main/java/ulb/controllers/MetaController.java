@@ -17,6 +17,7 @@ import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.skilltree.SkillTreeController;
 import ulb.controllers.team.EditTeamController;
+import ulb.controllers.team.OnlineTeamSelectionController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
@@ -50,6 +51,7 @@ public class MetaController implements IMetaController {
     private final DefeatController defeatController;
     private final SkillTreeController skillTreeController;
     private final EditTeamController editTeamController;
+    private final OnlineTeamSelectionController onlineTeamSelectionController;
     private final PlayOnlineScreenController playOnlineScreenController;
     private final HostGameController hostGameController;
     private final LobbyScreenController lobbyScreenController;
@@ -77,7 +79,8 @@ public class MetaController implements IMetaController {
                           PlayOnlineScreenController playOnlineScreenController,
                           HostGameController hostGameController,
                           LobbyScreenController lobbyScreenController,
-                          BugedexScreenController bugedexScreenController) {
+                          BugedexScreenController bugedexScreenController,
+                          OnlineTeamSelectionController onlineTeamSelectionController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -92,6 +95,7 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
         this.skillTreeController = skillTreeController;
         this.editTeamController = editTeamController;
+        this.onlineTeamSelectionController = onlineTeamSelectionController;
         this.playOnlineScreenController = playOnlineScreenController;
         this.hostGameController = hostGameController;
         this.lobbyScreenController = lobbyScreenController;
@@ -123,6 +127,7 @@ public class MetaController implements IMetaController {
             case HOST_GAME_SCREEN ->  this.hostGameController.show(this.stage);
             case LOBBY_SCREEN -> this.lobbyScreenController.show(this.stage);
             case BUGEDEX_SCREEN -> this.bugedexScreenController.show(this.stage);
+            case ONLINE_TEAM_SELECTION_SCREEN -> this.onlineTeamSelectionController.show(this.stage);
             case VICTORY_SCREEN -> {
                 this.victoryController.initVictoryScreen();
                 this.victoryController.show(this.stage);
@@ -157,6 +162,12 @@ public class MetaController implements IMetaController {
 
     @Override
     public void openBugedex() { this.switchScene(Scenes.BUGEDEX_SCREEN); }
+
+    @Override
+    public void onlineTeamSelection(String opponentId) {
+        this.onlineTeamSelectionController.beginForOpponent(opponentId);
+        this.switchScene(Scenes.ONLINE_TEAM_SELECTION_SCREEN);
+    }
 
     @Override
     public void returnTitleScreen() { this.switchScene(Scenes.TITLE_SCREEN); }

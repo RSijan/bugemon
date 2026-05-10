@@ -33,6 +33,9 @@ public enum MessageType {
     /** Sent by the client to specify the chosen action (attack, switch, use item) for the current combat turn. */
     COMBAT_ACTION,
 
+    /** Sent by the client when their online team selection is complete and they are ready. */
+    TEAM_READY,
+
     /** Sent by the server to signal the start of a combat and share the random seed for synchronization. */
     COMBAT_START,
 

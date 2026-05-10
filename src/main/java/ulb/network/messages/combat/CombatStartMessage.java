@@ -13,6 +13,9 @@ public class CombatStartMessage extends NetworkMessage implements TargetedMessag
     private final long randomSeed;
     private final String opponentId;
 
+    /** Optional payload: when provided, clients can reconstruct both teams immediately. */
+    private final CombatStartData data;
+
     /**
      * Constructs a new CombatStartMessage.
      *
@@ -23,6 +26,14 @@ public class CombatStartMessage extends NetworkMessage implements TargetedMessag
         super(MessageType.COMBAT_START);
         this.randomSeed = randomSeed;
         this.opponentId = opponentId;
+        this.data = null;
+    }
+
+    public CombatStartMessage(long randomSeed, String opponentId, CombatStartData data) {
+        super(MessageType.COMBAT_START);
+        this.randomSeed = randomSeed;
+        this.opponentId = opponentId;
+        this.data = data;
     }
 
     /**
@@ -32,6 +43,30 @@ public class CombatStartMessage extends NetworkMessage implements TargetedMessag
      */
     public long getRandomSeed() {
         return randomSeed;
+    }
+
+    public String getPlayer1Id() {
+        return data == null ? null : data.player1Id();
+    }
+
+    public String getPlayer2Id() {
+        return data == null ? null : data.player2Id();
+    }
+
+    public String getPlayer1TeamName() {
+        return data == null ? null : data.player1TeamName();
+    }
+
+    public java.util.List<ulb.network.messages.dto.BugemonDTO> getPlayer1Team() {
+        return data == null ? null : data.player1Team();
+    }
+
+    public String getPlayer2TeamName() {
+        return data == null ? null : data.player2TeamName();
+    }
+
+    public java.util.List<ulb.network.messages.dto.BugemonDTO> getPlayer2Team() {
+        return data == null ? null : data.player2Team();
     }
     
     @Override

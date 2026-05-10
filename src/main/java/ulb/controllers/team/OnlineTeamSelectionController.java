@@ -1,0 +1,184 @@
+package ulb.controllers.team;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import ulb.controllers.Controller;
+import ulb.controllers.IMetaController;
+import ulb.controllers.Scenes;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.team.BugemonSelector;
+import ulb.models.team.Team;
+import ulb.network.messages.MessageType;
+import ulb.network.messages.combat.CombatStartMessage;
+import ulb.network.messages.match.TeamReadyMessage;
+import ulb.repositories.AttackRepository;
+import ulb.services.network.NetworkClientService;
+import ulb.services.network.TeamDtoMapper;
+import ulb.services.network.TeamMapper;
+import ulb.views.team.TeamManagementView;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Controller for the online team selection screen.
+ * Sends TEAM_READY to the server and waits for COMBAT_START to launch combat.
+ */
+@Singleton
+public class OnlineTeamSelectionController extends Controller<TeamManagementView>
+    implements TeamManagementView.Listener {
+
+    private final BugemonSelector bugemonSelector;
+    private final NetworkClientService networkClientService;
+    private final AttackRepository attackRepository;
+
+    private String opponentId;
+    private boolean readyLocked;
+
+    @Inject
+    public OnlineTeamSelectionController(
+            IMetaController metaController,
+            BugemonSelector bugemonSelector,
+            NetworkClientService networkClientService,
+            AttackRepository attackRepository
+    ) throws IOException {
+        super(metaController, new TeamManagementView());
+        this.bugemonSelector = bugemonSelector;
+        this.networkClientService = networkClientService;
+        this.attackRepository = attackRepository;
+
+        this.view.setListener(this);
+
+        // Register once; handler runs on JavaFX thread when available.
+        this.networkClientService.on(MessageType.COMBAT_START, msg -> onCombatStart((CombatStartMessage) msg));
+    }
+
+    /**
+     * Called by the meta-controller right before switching to this scene.
+     */
+    public void beginForOpponent(String opponentId) {
+        this.opponentId = opponentId;
+        this.readyLocked = false;
+        this.bugemonSelector.reset();
+    }
+
+    @Override
+    public void beforeShow() {
+        // Reuse the existing team selection UI, but adapt it to online "Ready" flow.
+        view.setPersistenceButtonsVisible(false);
+        view.setContinueButtonText("Prêt");
+        view.reset();
+
+        view.setContinueButtonEnabled(!readyLocked && !bugemonSelector.getCurrentTeam().isEmpty());
+    }
+
+    @Override
+    public List<Bugemon> getCurrentTeam() {
+        return bugemonSelector.getCurrentTeamMembers();
+    }
+
+    @Override
+    public Map<Bugemon, Boolean> getBugedex() {
+        return bugemonSelector.getAvailableBugemons();
+    }
+
+    @Override
+    public boolean isSelected(Bugemon b) {
+        return bugemonSelector.isSelected(b);
+    }
+
+    @Override
+    public boolean removeBugemon(Bugemon b) {
+        boolean ok = bugemonSelector.unselectBugemon(b);
+        view.reset();
+        view.setContinueButtonEnabled(!readyLocked && !bugemonSelector.getCurrentTeam().isEmpty());
+        return ok;
+    }
+
+    @Override
+    public boolean addBugemon(Bugemon b) {
+        boolean ok = bugemonSelector.selectBugemon(b);
+        view.reset();
+        view.setContinueButtonEnabled(!readyLocked && !bugemonSelector.getCurrentTeam().isEmpty());
+        return ok;
+    }
+
+    @Override
+    public void confirmTeam() {
+        if (opponentId == null || opponentId.isBlank()) {
+            // Minimal feedback: disable the button by locking ready.
+            readyLocked = true;
+            view.setContinueButtonEnabled(false);
+            return;
+        }
+
+        Team selected = bugemonSelector.getCurrentTeam();
+        if (selected == null || selected.isEmpty()) {
+            return;
+        }
+
+        readyLocked = true;
+        view.setContinueButtonEnabled(false);
+
+        networkClientService.send(new TeamReadyMessage(
+                opponentId,
+                (selected.getName() == null || selected.getName().isBlank()) ? "Online Team" : selected.getName(),
+                TeamDtoMapper.toBugemonDTOs(selected)
+        ));
+    }
+
+    @Override
+    public void returnTitleScreen() {
+        // Keep it simple: go back to lobby.
+        metaController.lobbyScreen();
+    }
+
+    @Override
+    public List<String> getSavedTeams() {
+        // Not used in online mode (save/load hidden). Return empty list.
+        return List.of();
+    }
+
+    @Override
+    public boolean saveTeam(String name) {
+        return false;
+    }
+
+    @Override
+    public boolean loadTeam(String name) {
+        return false;
+    }
+
+    private void onCombatStart(CombatStartMessage start) {
+        if (start.getPlayer1Team() == null || start.getPlayer2Team() == null) {
+            return;
+        }
+
+        Team team1 = TeamMapper.toTeam(start.getPlayer1TeamName(), start.getPlayer1Team(), attackRepository);
+        Team team2 = TeamMapper.toTeam(start.getPlayer2TeamName(), start.getPlayer2Team(), attackRepository);
+
+        // We can infer the local side from the opponentId embedded in the message.
+        String opponentIdFromMessage = start.getTargetPlayerId();
+
+        Team myTeam;
+        Team enemyTeam;
+
+        if (opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id())) {
+            // Opponent is player1 => local is player2
+            myTeam = team2;
+            enemyTeam = team1;
+        } else {
+            // Default: local is player1
+            myTeam = team1;
+            enemyTeam = team2;
+        }
+
+        metaController.switchScene(Scenes.COMBAT_SCREEN);
+        metaController.startCombat(myTeam, enemyTeam);
+    }
+
+    public boolean isReadyLocked() {
+        return readyLocked;
+    }
+}

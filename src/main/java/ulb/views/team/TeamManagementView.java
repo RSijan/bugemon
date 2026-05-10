@@ -88,6 +88,21 @@ public class TeamManagementView extends View implements Initializable, CatalogRe
         this.continueButton.setManaged(visible);
     }
 
+    public void setPersistenceButtonsVisible(boolean visible) {
+        this.saveButton.setVisible(visible);
+        this.saveButton.setManaged(visible);
+        this.loadButton.setVisible(visible);
+        this.loadButton.setManaged(visible);
+    }
+
+    public void setContinueButtonText(String text) {
+        this.continueButton.setText(text);
+    }
+
+    public void setContinueButtonEnabled(boolean enabled) {
+        this.continueButton.setDisable(!enabled);
+    }
+
     public void setManagementContinueButtonVisible(boolean visible){
         this.continueButton.setVisible(visible);
         this.continueButton.setManaged(visible);

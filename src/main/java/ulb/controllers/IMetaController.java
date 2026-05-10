@@ -58,4 +58,6 @@ public interface IMetaController {
     Room getRoom();
 
     void openBugedex();
+
+    void onlineTeamSelection(String opponentId);
 }

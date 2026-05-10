@@ -56,6 +56,13 @@ public class Team {
     }
 
     /**
+     * Returns the maximum number of Bugemons that can be placed in a team.
+     */
+    public static int getCapacity() {
+        return CAPACITY;
+    }
+
+    /**
      * Adds a Bugémon to the team if the team is not full and the Bugémon is not already in the team.
      * Sets the added Bugémon as active if it's the first one.
      *
