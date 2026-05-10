@@ -7,18 +7,20 @@ import ulb.network.exceptions.MalformedMessageException;
 import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.NetworkMessage;
-import ulb.network.server.Server;
 import ulb.network.transport.ClientTransportListener;
 import ulb.network.transport.ConnectionStatus;
 import ulb.network.transport.TcpClientTransport;
 import ulb.utils.Log;
-
 
 import javafx.application.Platform;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Singleton service managing network communications on the client side.
+ * Acts as the bridge between raw transport threads and the JavaFX application logic.
+ */
 public class NetworkService implements ClientTransportListener {
 
     private static final Log LOG = new Log(NetworkService.class);
@@ -28,10 +30,18 @@ public class NetworkService implements ClientTransportListener {
     private SenderThread senderThread;
 
     private final MessageParser parser = new MessageParser();
+
+    /** List of observers (controllers) listening for network messages */
     private final List<ClientNetworkListener> registerListener = new ArrayList<>();
 
+    /**
+     * Private constructor for Singleton pattern.
+     */
     private NetworkService(){}
 
+    /**
+     * Returns the global instance of the NetworkService.
+     */
     public static NetworkService getInstance(){
         if(instance == null){
             instance = new NetworkService();
@@ -39,13 +49,17 @@ public class NetworkService implements ClientTransportListener {
         return instance;
     }
 
+    /**
+     * Initializes a connection to a server and starts the I/O threads.
+     * All threads are set as Daemons to ensure they close when the app terminates.
+     * @param ip The target server IP address.
+     * @param port The target server port.
+     */
     public void connect(String ip, int port){
-
         Thread connectionThread = new Thread(() -> {
             transport = new TcpClientTransport();
             transport.connect(ip, port);
 
-            // 2. Thread d'envoi
             senderThread = new SenderThread(transport);
             Thread sender = new Thread(senderThread, "Sender-Thread");
             sender.setDaemon(true);
@@ -55,7 +69,6 @@ public class NetworkService implements ClientTransportListener {
             Thread listener = new Thread(listenerThread, "Listener-Thread");
             listener.setDaemon(true);
             listener.start();
-
         });
 
         connectionThread.setDaemon(true);
@@ -63,7 +76,8 @@ public class NetworkService implements ClientTransportListener {
     }
 
     /**
-     * Queues the message for sending by the sender thread.
+     * Queues a message to be sent asynchronously by the sender thread.
+     * @param message The NetworkMessage object to send.
      */
     public void sendMessage(NetworkMessage message){
         if(senderThread != null){
@@ -71,13 +85,19 @@ public class NetworkService implements ClientTransportListener {
         }
     }
 
-
+    /**
+     * Registers a new observer to receive parsed network messages.
+     * @param listener A controller implementing the ClientNetworkListener interface.
+     */
     public void addObserver(ClientNetworkListener listener) {
         if (!registerListener.contains(listener)) {
             registerListener.add(listener);
         }
     }
 
+    /**
+     * Callback for connection status updates from the transport layer.
+     */
     @Override
     public void onStatusChanged(ConnectionStatus status) {
         if (status == ConnectionStatus.DISCONNECTED) {
@@ -85,12 +105,18 @@ public class NetworkService implements ClientTransportListener {
         }
     }
 
+    /**
+     * Processes raw bytes received from the ListenerThread.
+     * Translates bytes into a JSON string, then into a NetworkMessage object.
+     * Finally, broadcasts the message to all observers on the JavaFX Application Thread.
+     */
     @Override
     public void onRawMessageReceived(byte[] payload){
         if (payload == null || payload.length == 0) {
             LOG.warn("Received null or empty payload, ignoring.");
             return;
         }
+
         String receivedJson = new String(payload, StandardCharsets.UTF_8);
         LOG.log("Message received: " + receivedJson);
 
@@ -105,16 +131,13 @@ public class NetworkService implements ClientTransportListener {
             return;
         }
 
-
         Platform.runLater(() -> {
-
             List<ClientNetworkListener> currentSubscribers = new ArrayList<>(registerListener);
 
+            // Broadcast the parsed message to all registered observers (controllers)
             for (ClientNetworkListener listener : currentSubscribers) {
                 listener.onMessageReceived(message);
             }
-
         });
     }
-
 }
