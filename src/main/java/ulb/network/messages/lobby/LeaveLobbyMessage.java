@@ -17,6 +17,9 @@ public class LeaveLobbyMessage extends NetworkMessage {
      */
     public LeaveLobbyMessage(String playerID) {
         super(MessageType.LEAVE_REQUEST);
+        if (playerID == null || playerID.isBlank()) {
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
+        }
         this.playerID = playerID;
     }
 

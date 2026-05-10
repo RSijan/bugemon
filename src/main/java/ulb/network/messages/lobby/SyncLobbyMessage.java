@@ -20,6 +20,9 @@ public class SyncLobbyMessage extends NetworkMessage {
      */
     public SyncLobbyMessage(List<String> lobby) {
         super(MessageType.SYNC_LOBBY);
+        if (lobby == null) {
+            throw new IllegalArgumentException("Lobby player IDs list cannot be null");
+        }
         this.lobbyPlayerIDs = lobby;
     }
 

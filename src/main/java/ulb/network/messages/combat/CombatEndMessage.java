@@ -23,6 +23,15 @@ public class CombatEndMessage extends NetworkMessage implements TargetedMessage 
      */
     public CombatEndMessage(String winnerId, String loserId, String opponentId) {
         super(MessageType.COMBAT_END);
+        if (winnerId == null || winnerId.isBlank()) {
+            throw new IllegalArgumentException("Winner ID cannot be null or blank");
+        }
+        if (loserId == null || loserId.isBlank()) {
+            throw new IllegalArgumentException("Loser ID cannot be null or blank");
+        }
+        if (opponentId == null || opponentId.isBlank()) {
+            throw new IllegalArgumentException("Opponent ID cannot be null or blank");
+        }
         this.winnerId = winnerId;
         this.loserId = loserId;
         this.opponentId = opponentId;

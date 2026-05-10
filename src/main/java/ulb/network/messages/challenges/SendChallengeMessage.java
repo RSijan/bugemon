@@ -27,10 +27,15 @@ public class SendChallengeMessage extends NetworkMessage implements TargetedMess
      */
     public SendChallengeMessage(String playerChallengedID, String teamName, List<BugemonDTO> bugemonList) {
         super(MessageType.SEND_CHALLENGE);
+        if (playerChallengedID == null || playerChallengedID.isBlank()) {
+            throw new IllegalArgumentException("Player challenged ID cannot be null or blank");
+        }
+        if (teamName == null || teamName.isBlank()) {
+            throw new IllegalArgumentException("Team name cannot be null or blank");
+        }
         if (bugemonList == null || bugemonList.isEmpty() || bugemonList.size() > MAX_TEAM_SIZE) {
             throw new IllegalArgumentException(
-                    "La liste de bugemons doit contenir entre 1 et " + MAX_TEAM_SIZE + " éléments."
-            );
+                    "Bugemon list must contain between 1 and " + MAX_TEAM_SIZE + " entries");
         }
         this.playerChallengedID = playerChallengedID;
         this.teamAsBugemonDTOs = bugemonList;
