@@ -9,6 +9,8 @@ import ulb.network.transport.ClientTransportListener;
 import ulb.network.transport.ConnectionStatus;
 import ulb.network.transport.TcpClientTransport;
 
+import ulb.network.exceptions.MalformedMessageException;
+import ulb.network.exceptions.UnknownMessageTypeException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -79,7 +81,16 @@ public class NetworkClientService implements ClientTransportListener {
             return;
         }
         String receivedJson = new String(payload, StandardCharsets.UTF_8);
-        NetworkMessage message = parser.parse(receivedJson);
+
+        NetworkMessage message;
+        try {
+            message = parser.parse(receivedJson);
+        } catch (MalformedMessageException | UnknownMessageTypeException e) {
+            // Catch the exceptions and abort processing this payload
+            System.err.println("Failed to parse incoming message: " + e.getMessage());
+            return;
+        }
+
         if (message == null) {
             return;
         }

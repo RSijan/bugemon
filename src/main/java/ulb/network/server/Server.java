@@ -116,6 +116,15 @@ public class Server implements ServerTransportListener {
         }
     }
 
+    private void handleTeamReady(ClientConnection connection, TeamReadyMessage message) {
+        String playerId = connection.getPlayerId();
+        if (playerId == null) {
+            LOG.warn("TEAM_READY received from an unregistered connection");
+            return;
+        }
+        matchCoordinator.onTeamReady(playerId, message);
+    }
+
     /**
      * Handles a host request by registering the session and creating the lobby.
      *
