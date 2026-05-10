@@ -1,6 +1,7 @@
 package ulb.controllers;
 
 import com.google.inject.Inject;
+import ulb.PlayerState;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.lobby.SyncLobbyMessage;
 import ulb.network.service.NetworkService;
@@ -18,22 +19,40 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         implements LobbyScreenView.Listener, ClientNetworkListener {
 
     private static final Log LOG = new Log(LobbyScreenController.class);
+    private final PlayerState playerState;
 
     @Inject
-    public LobbyScreenController(final IMetaController metaController) throws IOException {
+    public LobbyScreenController(final IMetaController metaController, PlayerState playerState)
+            throws IOException {
+
         super(metaController, new LobbyScreenView());
+
         this.view.setListener(this);
+        this.playerState = playerState;
 
         // Register this controller to listen for incoming network messages
         NetworkService.getInstance().addObserver(this);
     }
 
     /**
+     * Updates the displayed lobby connection address.
+     *
+     * @param ip the host IP address
+     * @param port the host port
+     */
+    public void setLobbyAddress(String ip, int port) {
+
+        view.setLobbyAddress(ip, port);
+    }
+
+    /**
      * Callback triggered when a new network message is received.
+     *
      * @param message The received network message.
      */
     @Override
     public void onMessageReceived(NetworkMessage message) {
+
         if (message == null) {
             LOG.warn("Received null message, ignoring.");
             return;
@@ -41,7 +60,11 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
         // Handle lobby synchronization messages
         if (message instanceof SyncLobbyMessage syncMsg) {
-            LOG.log("Lobby updated -> players: " + syncMsg.getLobbyPlayerIDs());
+            String localPlayerId = playerState.getPlayerId();
+            LOG.log("Lobby updated -> players: "
+                    + syncMsg.getLobbyPlayerIDs());
+
+            view.updatePlayersList(syncMsg.getLobbyPlayerIDs(), localPlayerId);
         }
     }
 
@@ -50,6 +73,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
      */
     @Override
     public void showPlayOnlineScreen() {
+
         this.metaController.playOnline();
     }
 }

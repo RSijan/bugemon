@@ -155,4 +155,8 @@ public class Server implements ServerTransportListener {
         lobby.removePlayer(playerId);
         sessionRegistry.unregisterSession(playerId);
     }
+
+    public int getPort() {
+        return transport.getPort();
+    }
 }
