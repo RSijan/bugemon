@@ -29,7 +29,7 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
             serverThread.start();
 
             Thread.sleep(100);
-
+            // TODO : adresse ip a gerer
             NetworkService.getInstance().connect("127.0.0.1", SERVER_PORT);
 
             this.metaController.lobbyScreen();
