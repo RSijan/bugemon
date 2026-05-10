@@ -37,8 +37,7 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
 
             running = true;
 
-            LOG.log("Server started on port "
-                    + serverSocket.getLocalPort());
+            LOG.log("Server started on port " + serverSocket.getLocalPort());
 
         } catch (IOException e) {
 

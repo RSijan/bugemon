@@ -6,6 +6,7 @@ import ulb.network.exceptions.PlayerDisconnectedException;
 import java.io.*;
 import java.net.Socket;
 import java.net.SocketAddress;
+import java.net.SocketException;
 import java.util.logging.Logger;
 
 /**
@@ -43,30 +44,58 @@ public class ClientConnection {
      * Blocks and forwards each received raw payload to the listener.
      *
      * @param listener the listener that will handle the received messages
+     *
      * @throws PlayerDisconnectedException if the client disconnects unexpectedly
-     * @throws ConnectionException         if an I/O error occurs while listening
+     * @throws ConnectionException if an I/O error occurs while listening
      */
     public void listen(ServerTransportListener listener)
             throws PlayerDisconnectedException, ConnectionException {
+
         try {
+
             while (!socket.isClosed()) {
+
                 int length = input.readInt();
-                if (length <= 0) continue;
+
+                if (length <= 0) {
+                    continue;
+                }
 
                 byte[] payload = new byte[length];
+
                 input.readFully(payload);
 
                 if (listener != null) {
                     listener.onRawMessageReceived(this, payload);
                 }
             }
+
         } catch (EOFException e) {
-            // EOF = déconnexion propre du client
+
+            // Proper client disconnection
             throw new PlayerDisconnectedException(
-                    "Player " + playerId + " disconnected", e);
+                    "Player " + playerId + " disconnected",
+                    e
+            );
+
+        } catch (SocketException e) {
+
+            /*
+             * Socket closed during server shutdown.
+             * This is expected and should not be treated
+             * as a connection error.
+             */
+            if (socket.isClosed()) {
+                return;
+            }
+            throw new ConnectionException(
+                    "Socket error while listening to player "
+                            + playerId, e);
+
         } catch (IOException e) {
             throw new ConnectionException(
-                    "I/O error while listening to player " + playerId, e);
+                    "I/O error while listening to player "
+                            + playerId, e);
         }
     }
 

@@ -5,6 +5,7 @@ import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.TargetedMessage;
+import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.messages.lobby.HostRequestMessage;
 import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.messages.lobby.LeaveLobbyMessage;
@@ -40,7 +41,6 @@ public class Server implements ServerTransportListener {
     public void start(int port) {
         transport.startServer(port);
         transport.startListening(this);
-        LOG.log("Server started on port " + port);
     }
 
     /**
@@ -113,46 +113,85 @@ public class Server implements ServerTransportListener {
     }
 
     /**
-     * Handles a host request by registering the session and creating the lobby.
+     * Handles a host request by registering the session
+     * and creating the lobby.
      *
      * @param connection the client connection of the host
-     * @param message    the received {@link HostRequestMessage}
+     * @param message the received HostRequestMessage
      */
-    private void handleHostRequest(ClientConnection connection, HostRequestMessage message) {
+    private void handleHostRequest(ClientConnection connection,HostRequestMessage message) {
+
         String playerId = message.getPlayerID();
+        String displayName = message.getDisplayName();
+
         if (playerId == null || playerId.isBlank()) {
-            LOG.warn("Received HOST_REQUEST with missing player ID, ignoring.");
+
+            LOG.warn(
+                    "Received HOST_REQUEST with missing player ID."
+            );
+
+            return;
+        }
+
+        sessionRegistry.registerSession(playerId, connection);
+        lobby.createLobby(playerId, displayName);
+    }
+
+    /**
+     * Handles a join request by registering the session
+     * and adding the player to the lobby.
+     *
+     * @param connection the client connection
+     * @param message the received JoinRequestMessage
+     */
+    private void handleJoinRequest( ClientConnection connection, JoinRequestMessage message) {
+        String playerId = message.getPlayerID();
+        String displayName = message.getDisplayName();
+
+        if (playerId == null || playerId.isBlank()) {
+
+            LOG.warn(
+                    "Received JOIN_REQUEST with missing player ID."
+            );
+
             return;
         }
         sessionRegistry.registerSession(playerId, connection);
-        lobby.createLobby(playerId);
+        lobby.addPlayer(playerId, displayName);
     }
 
+
     /**
-     * Handles a join request by registering the session and adding the player to the lobby.
+     * Handles a leave request by removing the player from the lobby
+     * and unregistering their session.
      *
-     * @param connection the client connection of the joining player
-     * @param message    the received {@link JoinRequestMessage}
-     */
-    private void handleJoinRequest(ClientConnection connection, JoinRequestMessage message) {
-        String playerId = message.getPlayerID();
-        sessionRegistry.registerSession(playerId, connection);
-        lobby.addPlayer(playerId);
-    }
-
-
-    /**
-     * Handles a leave request by removing the player from the lobby and unregistering their session.
+     * <p>
+     * If the leaving player is the host of the lobby,
+     * the server is shut down and all connected players
+     * are disconnected automatically.
+     * </p>
      *
      * @param message the received {@link LeaveLobbyMessage}
      */
     private void handleLeaveRequest(LeaveLobbyMessage message) {
+
         String playerId = message.getPlayerID();
+
         if (playerId == null || playerId.isBlank()) {
-            LOG.warn("Received LEAVE_REQUEST with missing player ID, ignoring.");
+            LOG.warn("Received LEAVE_REQUEST with missing player ID.");
             return;
         }
+        boolean hostLeaving = playerId.equals(lobby.getHostId());
+
+        if (hostLeaving) {
+            lobby.notifyHostLeft();
+            transport.close();
+            LOG.log("Host left the lobby. Closing server.");
+            return;
+        }
+
         lobby.removePlayer(playerId);
+
         sessionRegistry.unregisterSession(playerId);
     }
 

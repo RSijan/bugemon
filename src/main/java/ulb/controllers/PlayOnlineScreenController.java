@@ -31,7 +31,6 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
             throws IOException {
 
         super(metaController, new PlayOnlineScreenView());
-
         this.view.setListener(this);
         this.playerState = playerState;
         this.server = null;
@@ -45,7 +44,6 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
      */
     @Override
     public void showLobbyScreen() {
-
         try {
 
             this.server = new Server();
@@ -78,25 +76,24 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
              */
             NetworkService.getInstance().connect(localIp, serverPort);
 
-            String playerId = "Hote_" + (int)(Math.random() * 100);
+            String playerId = playerState.getPlayerId();
+            String displayName = view.getUsername();
+
+            playerState.setDisplayName(displayName);
 
             NetworkService.getInstance().setLocalPlayerId(playerId);
 
             this.metaController.lobbyScreen(localIp, serverPort);
 
             HostRequestMessage msg =
-                    new HostRequestMessage(playerId);
+                    new HostRequestMessage(playerId, displayName);
 
             NetworkService.getInstance().sendMessage(msg);
 
         } catch (InterruptedException e) {
-
             Thread.currentThread().interrupt();
-
             LOG.warn("Server startup interrupted: " + e.getMessage());
-
         } catch (Exception e) {
-
             LOG.error("Failed to start server or connect", e);
         }
     }
@@ -130,8 +127,10 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
             this.metaController.lobbyScreen(ip, port);
             String playerId = playerState.getPlayerId();
+            String displayName = view.getUsername();
+            playerState.setDisplayName(displayName);
             JoinRequestMessage msg =
-                    new JoinRequestMessage(playerId, "0");
+                    new JoinRequestMessage(playerId, displayName);
 
             NetworkService.getInstance().sendMessage(msg);
 

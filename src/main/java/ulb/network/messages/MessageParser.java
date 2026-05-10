@@ -11,10 +11,7 @@ import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
 import ulb.network.messages.combat.CombatActionMessage;
-import ulb.network.messages.lobby.HostRequestMessage;
-import ulb.network.messages.lobby.JoinRequestMessage;
-import ulb.network.messages.lobby.LeaveLobbyMessage;
-import ulb.network.messages.lobby.SyncLobbyMessage;
+import ulb.network.messages.lobby.*;
 
 /**
  * Deserializes raw JSON strings received from the network into their corresponding
@@ -58,6 +55,7 @@ public class MessageParser {
             case "SEND_CUSTOMS_BUGEMONS" -> gson.fromJson(jsonReceived, SendCustomsBugemonsMessage.class);
             case "COMBAT_ACTION"         -> gson.fromJson(jsonReceived, CombatActionMessage.class);
             case "SYNC_LOBBY" -> gson.fromJson(jsonReceived, SyncLobbyMessage.class);
+            case "HOST_LEFT" -> gson.fromJson(jsonReceived, HostLeftMessage.class);
             case "ERROR"                 -> gson.fromJson(jsonReceived, ErrorMessage.class);
             default -> throw new UnknownMessageTypeException("Type de message inconnu : " + type, null);
         };

@@ -32,6 +32,11 @@
 
                     <children>
 
+                        <TextField fx:id="usernameField"
+                                   prefWidth="220.0"
+                                   prefHeight="45.0"
+                                   promptText="Entrez un pseudo" />
+
                         <TextField fx:id="ipField"
                                    prefWidth="180.0"
                                    prefHeight="45.0"

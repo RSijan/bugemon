@@ -11,6 +11,7 @@ import ulb.network.service.NetworkService;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 public class LobbyScreenView extends View implements Initializable {
@@ -44,6 +45,7 @@ public class LobbyScreenView extends View implements Initializable {
 
         // startButton.setOnAction(e -> ); TODO start Game
     }
+
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -81,21 +83,31 @@ public class LobbyScreenView extends View implements Initializable {
         if (listener == null) {
             throw new IllegalArgumentException("Listener cannot be null");
         }
-
         this.listener = listener;
     }
 
     /**
      * Displays all players currently in the lobby.
      *
-     * @param playerIDs the list of player IDs
+     * @param lobbyPlayers the lobby players map
+     * @param localPlayerId the local player ID
      */
-    public void updatePlayersList(List<String> playerIDs, String localPlayerId) {
+    public void updatePlayersList(
+            Map<String, String> lobbyPlayers,
+            String localPlayerId
+    ) {
 
         playersContainer.getChildren().clear();
 
-        for (String playerId : playerIDs) {
-            String displayText = playerId;
+        for (Map.Entry<String, String> entry
+                : lobbyPlayers.entrySet()) {
+
+            String playerId = entry.getKey();
+
+            String displayName = entry.getValue();
+
+            String displayText = displayName;
+
             if (playerId.equals(localPlayerId)) {
                 displayText += " (vous)";
             }
@@ -109,7 +121,6 @@ public class LobbyScreenView extends View implements Initializable {
     }
 
     public interface Listener {
-
         void showPlayOnlineScreen();
     }
 }

@@ -2,9 +2,13 @@ package ulb.controllers;
 
 import com.google.inject.Inject;
 import ulb.PlayerState;
+import ulb.PlayerState;
 import ulb.models.team.Team;
 import ulb.PlayerState;
 import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.lobby.HostLeftMessage;
+import ulb.network.messages.lobby.HostRequestMessage;
+import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.AcceptChallengeMessage;
 import ulb.network.messages.challenges.DeclineChallengeMessage;
@@ -69,7 +73,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
      */
     @Override
     public void onMessageReceived(NetworkMessage message) {
-
         if (message == null) {
             LOG.warn("Received null message, ignoring.");
             return;
@@ -77,11 +80,23 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
         // Handle lobby synchronization messages
         if (message instanceof SyncLobbyMessage syncMsg) {
-            String localPlayerId = playerState.getPlayerId();
-            LOG.log("Lobby updated -> players: "
-                    + syncMsg.getLobbyPlayerIDs());
 
-            view.updatePlayersList(syncMsg.getLobbyPlayerIDs(), localPlayerId);
+            String localPlayerId =
+                    playerState.getPlayerId();
+
+            LOG.log(
+                    "Lobby updated -> players: "
+                            + syncMsg.getLobbyPlayers()
+            );
+            view.updatePlayersList(
+                    syncMsg.getLobbyPlayers(),
+                    localPlayerId
+            );
+        }
+        // Handle host disconnection
+        if (message instanceof HostLeftMessage) {
+            LOG.log("Host left the lobby.");
+            this.metaController.playOnline();
         } else if (message instanceof SendChallengeMessage challengeMsg) {
             handleIncomingChallenge(challengeMsg);
         } else if (message instanceof AcceptChallengeMessage acceptMsg) {
@@ -180,11 +195,22 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     }
 
     /**
-     * Navigates back to the online selection screen.
+     * Leaves the current lobby and returns to the online selection screen.
+     *
+     * <p>
+     * Sends a {@link LeaveLobbyMessage} to the server before
+     * navigating back to the online play screen.
+     * </p>
      */
     @Override
     public void showPlayOnlineScreen() {
 
+        String playerId = playerState.getPlayerId();
+
+        LeaveLobbyMessage msg =
+                new LeaveLobbyMessage(playerId);
+
+        NetworkService.getInstance().sendMessage(msg);
         this.metaController.playOnline();
     }
 }
