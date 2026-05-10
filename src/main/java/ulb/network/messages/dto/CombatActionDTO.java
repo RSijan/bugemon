@@ -23,6 +23,15 @@ public class CombatActionDTO {
      * @param opponentId       the ID of the opponent player to route the message to
      */
     public CombatActionDTO(ActionType actionType, String sourceId, String targetId, String specificActionId, String opponentId) {
+        if (actionType == null) {
+            throw new IllegalArgumentException("Action type cannot be null");
+        }
+        if (sourceId == null || sourceId.isBlank()) {
+            throw new IllegalArgumentException("Source ID cannot be null or blank");
+        }
+        if (opponentId == null || opponentId.isBlank()) {
+            throw new IllegalArgumentException("Opponent ID cannot be null or blank");
+        }
         this.actionType = actionType;
         this.sourceId = sourceId;
         this.targetId = targetId;

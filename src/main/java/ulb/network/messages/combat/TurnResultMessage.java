@@ -20,9 +20,17 @@ public class TurnResultMessage extends NetworkMessage implements TargetedMessage
      *
      * @param combatSteps the ordered list of combat steps formatted for network transfer
      * @param opponentId  the ID of the opponent player to route the message to
+     * @throws IllegalArgumentException if {@code combatSteps} is null or empty,
+     * or if {@code opponentId} is null or blank
      */
     public TurnResultMessage(List<CombatStepDTO> combatSteps, String opponentId) {
         super(MessageType.TURN_RESULT);
+        if (combatSteps == null || combatSteps.isEmpty()) {
+            throw new IllegalArgumentException("Combat steps cannot be null or empty");
+        }
+        if (opponentId == null || opponentId.isBlank()) {
+            throw new IllegalArgumentException("Opponent ID cannot be null or blank");
+        }
         this.combatSteps = combatSteps;
         this.opponentId = opponentId;
     }

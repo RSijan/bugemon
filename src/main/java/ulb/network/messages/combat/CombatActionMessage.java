@@ -18,6 +18,9 @@ public class CombatActionMessage extends NetworkMessage implements TargetedMessa
      */
     public CombatActionMessage(CombatActionDTO combatAction) {
         super(MessageType.COMBAT_ACTION);
+        if (combatAction == null) {
+            throw new IllegalArgumentException("CombatActionDTO cannot be null");
+        }
         this.combatAction = combatAction;
     }
 

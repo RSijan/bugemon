@@ -10,6 +10,8 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonData;
 import ulb.models.team.Team;
+import ulb.network.exceptions.MalformedMessageException;
+import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
@@ -57,7 +59,7 @@ public class NetworkSerializationTest {
     }
 
     @Test
-    public void testBugemonSerializationPipeline() throws MoveSetFullException {
+    public void testBugemonSerializationPipeline() throws MoveSetFullException, MalformedMessageException, UnknownMessageTypeException {
         // Deconstruction in DTO
         Bugemon originalBugemon = createTestBugemon();
         List<String> attackIds = new ArrayList<>();
@@ -97,7 +99,7 @@ public class NetworkSerializationTest {
     }
 
     @Test
-    public void testTeamSerializationPipeline() throws MoveSetFullException {
+    public void testTeamSerializationPipeline() throws MoveSetFullException, MalformedMessageException, UnknownMessageTypeException {
         // Deconstruction in DTO
         Bugemon b1 = createTestBugemon();
 
@@ -140,7 +142,7 @@ public class NetworkSerializationTest {
     }
 
     @Test
-    public void testCombatActionSerializationPipeline() {
+    public void testCombatActionSerializationPipeline() throws MalformedMessageException, UnknownMessageTypeException {
         CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.ATTACK, "bug_1", "bug_2", "atk_1", "opponent_1");
         CombatActionMessage originalMessage = new CombatActionMessage(dto);
 

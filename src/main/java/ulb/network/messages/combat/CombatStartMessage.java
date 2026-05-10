@@ -21,9 +21,13 @@ public class CombatStartMessage extends NetworkMessage implements TargetedMessag
      *
      * @param randomSeed the seed used to synchronize the Random instance
      * @param opponentId the ID of the opponent player to route the message to
+     * @throws IllegalArgumentException if {@code opponentId} is null or blank
      */
     public CombatStartMessage(long randomSeed, String opponentId) {
         super(MessageType.COMBAT_START);
+        if (opponentId == null || opponentId.isBlank()) {
+            throw new IllegalArgumentException("Opponent ID cannot be null or blank");
+        }
         this.randomSeed = randomSeed;
         this.opponentId = opponentId;
         this.data = null;

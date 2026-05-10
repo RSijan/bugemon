@@ -15,6 +15,9 @@ public class ErrorMessage extends NetworkMessage {
      */
     public ErrorMessage(String message) {
         super(MessageType.ERROR);
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("Error message cannot be null or blank");
+        }
         this.message = message;
     }
 

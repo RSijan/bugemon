@@ -53,7 +53,6 @@ public class MetaController implements IMetaController {
     private final EditTeamController editTeamController;
     private final OnlineTeamSelectionController onlineTeamSelectionController;
     private final PlayOnlineScreenController playOnlineScreenController;
-    private final HostGameController hostGameController;
     private final LobbyScreenController lobbyScreenController;
     private final BugedexScreenController bugedexScreenController;
 
@@ -77,7 +76,6 @@ public class MetaController implements IMetaController {
                           SkillTreeController skillTreeController,
                           EditTeamController editTeamController,
                           PlayOnlineScreenController playOnlineScreenController,
-                          HostGameController hostGameController,
                           LobbyScreenController lobbyScreenController,
                           BugedexScreenController bugedexScreenController,
                           OnlineTeamSelectionController onlineTeamSelectionController) {
@@ -97,7 +95,6 @@ public class MetaController implements IMetaController {
         this.editTeamController = editTeamController;
         this.onlineTeamSelectionController = onlineTeamSelectionController;
         this.playOnlineScreenController = playOnlineScreenController;
-        this.hostGameController = hostGameController;
         this.lobbyScreenController = lobbyScreenController;
         this.bugedexScreenController = bugedexScreenController;
     }
@@ -124,8 +121,7 @@ public class MetaController implements IMetaController {
             case SKILL_TREE_SCREEN -> this.skillTreeController.show(this.stage);
             case EDIT_TEAMS_SCREEN -> this.editTeamController.show(this.stage);
             case PLAY_ONLINE_SCREEN -> this.playOnlineScreenController.show(this.stage);
-            case HOST_GAME_SCREEN ->  this.hostGameController.show(this.stage);
-            case LOBBY_SCREEN -> this.lobbyScreenController.show(this.stage);
+            case LOBBY_SCREEN ->  this.lobbyScreenController.show(this.stage);
             case BUGEDEX_SCREEN -> this.bugedexScreenController.show(this.stage);
             case ONLINE_TEAM_SELECTION_SCREEN -> this.onlineTeamSelectionController.show(this.stage);
             case VICTORY_SCREEN -> {
@@ -174,9 +170,6 @@ public class MetaController implements IMetaController {
 
     @Override
     public void playOnline() { this.switchScene(Scenes.PLAY_ONLINE_SCREEN);}
-
-    @Override
-    public void hostGame() {this.switchScene(Scenes.HOST_GAME_SCREEN);}
 
     @Override
     public void lobbyScreen() {this.switchScene(Scenes.LOBBY_SCREEN);}
