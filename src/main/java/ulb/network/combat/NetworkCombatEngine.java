@@ -11,6 +11,8 @@ import ulb.models.combat_actions.CombatContext;
 import ulb.models.attack.Attack;
 import ulb.models.gameobject.GameObject;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.damage.DamageCalculator;
+import ulb.models.team.Team;
 import ulb.network.messages.dto.CombatStepDTO;
 import ulb.services.network.CombatStepDTOConverter;
 
@@ -38,6 +40,8 @@ public class NetworkCombatEngine extends CombatEngine {
 
     public NetworkCombatEngine(long randomSeed) {
         super(new Random(randomSeed));
+        DamageCalculator.setSeed(randomSeed);
+        Team.setSeed(randomSeed);
         this.validator = new NetworkCombatActionValidator();
         this.stepConverter = new CombatStepDTOConverter();
     }

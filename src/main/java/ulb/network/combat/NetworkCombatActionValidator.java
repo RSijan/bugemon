@@ -2,6 +2,7 @@ package ulb.network.combat;
 
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat_actions.CombatAction;
+import ulb.models.combat_actions.SwitchAction;
 import ulb.models.team.Team;
 
 /**
@@ -24,13 +25,13 @@ public class NetworkCombatActionValidator {
             throw new IllegalArgumentException("Action cannot be null");
         }
 
-        // Validate that the acting Bugemon exists and is alive
+        // Validate that the acting Bugemon exists and is alive (unless it's a SwitchAction)
         Bugemon activeBugemon = playerTeam.getActiveBugemon();
         if (activeBugemon == null) {
             throw new IllegalArgumentException("No active Bugemon on the player's team");
         }
 
-        if (activeBugemon.getCurrentHP() <= 0) {
+        if (activeBugemon.getCurrentHP() <= 0 && !(action instanceof SwitchAction)) {
             throw new IllegalArgumentException("Active Bugemon is knocked out and cannot act");
         }
 

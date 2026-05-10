@@ -26,6 +26,11 @@ public class Team {
     private static final Log LOG = new Log(Team.class);
     private static final int CAPACITY = 6;
     private static final Random RANDOM = new Random();
+
+    public static void setSeed(long seed) {
+        RANDOM.setSeed(seed);
+    }
+
     private final String name;
     private String playerId;
     private final List<Bugemon> members;

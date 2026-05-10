@@ -186,14 +186,17 @@ public class MetaController implements IMetaController {
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
-    @Override
-    public void onCombatFinished(boolean playerWon) { this.towerFloorController.onCombatFinished(playerWon); }
+    private boolean isNetworkCombat = false;
 
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam) { this.controlledCombatController.startCombat(playerTeam, enemyTeam); }
+    public void startCombat(Team playerTeam, Team enemyTeam) { 
+        this.isNetworkCombat = false;
+        this.controlledCombatController.startCombat(playerTeam, enemyTeam); 
+    }
 
     @Override
     public void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId) {
+        this.isNetworkCombat = true;
         this.controlledCombatController.startNetworkCombat(playerTeam, enemyTeam, seed, opponentId);
     }
 
@@ -209,6 +212,10 @@ public class MetaController implements IMetaController {
 
     @Override
     public void handleBugemonLevelUpRewards() {
+        if (isNetworkCombat) {
+            onCombatFinished(true);
+            return;
+        }
         this.switchScene(Scenes.BUGEMON_LEVELUP_REWARD);
     }
 
@@ -218,8 +225,13 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public int getFloorNumber() {
-        return this.towerFloorController.getFloorNumber();
+    public void onCombatFinished(boolean playerWon) { 
+        if (isNetworkCombat) {
+            this.isNetworkCombat = false;
+            this.lobbyScreen();
+        } else {
+            this.towerFloorController.onCombatFinished(playerWon); 
+        }
     }
 
     @Override
@@ -228,7 +240,17 @@ public class MetaController implements IMetaController {
     }
 
     @Override
+    public int getFloorNumber() {
+        return this.towerFloorController.getFloorNumber();
+    }
+
+    @Override
     public Room getRoom() {
         return this.towerFloorController.getRoom();
+    }
+
+    @Override
+    public boolean isNetworkCombat() {
+        return isNetworkCombat;
     }
 }

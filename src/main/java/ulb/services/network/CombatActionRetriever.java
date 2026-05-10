@@ -59,28 +59,28 @@ public class CombatActionRetriever {
 
         CombatActionDTO dto = msg.getCombatAction();
 
+        Team actorTeam = isLocalPlayerAttacking ? myTeam : opponentTeam;
+        Team targetTeam = isLocalPlayerAttacking ? opponentTeam : myTeam;
+
         switch (dto.getActionType()) {
 
             case ATTACK: {
-                Bugemon attacker = requireBugemon(dto.getSourceId(), myTeam, opponentTeam);
-                Bugemon target   = requireBugemon(dto.getTargetId(), myTeam, opponentTeam);
+                Bugemon attacker = requireBugemonInTeam(dto.getSourceId(), actorTeam);
+                Bugemon target   = requireBugemonInTeam(dto.getTargetId(), targetTeam);
                 Attack attack    = attackRepo.findById(dto.getSpecificActionId());
-                Team attackerTeam = isLocalPlayerAttacking ? myTeam : opponentTeam;
                 CombatContext combatContext = new CombatContext(passiveSkillService, logger, effectProcessor);
                 return new AttackAction(attacker, target, attack, isLocalPlayerAttacking, combatContext,
-                         attackerTeam);
+                         actorTeam);
             }
 
             case SWITCH: {
-                Bugemon incomingBugemon = requireBugemon(dto.getSourceId(), myTeam, opponentTeam);
-                Team teamToSwitch = isLocalPlayerAttacking ? myTeam : opponentTeam;
-
-                return new SwitchAction(teamToSwitch, incomingBugemon, logger);
+                Bugemon incomingBugemon = requireBugemonInTeam(dto.getSourceId(), actorTeam);
+                return new SwitchAction(actorTeam, incomingBugemon, logger);
             }
 
             case USE_ITEM: {
-                Bugemon attacker = requireBugemon(dto.getSourceId(), myTeam, opponentTeam);
-                Bugemon target   = requireBugemon(dto.getTargetId(), myTeam, opponentTeam);
+                Bugemon attacker = requireBugemonInTeam(dto.getSourceId(), actorTeam);
+                Bugemon target   = requireBugemonInTeam(dto.getTargetId(), targetTeam);
                 GameObject item  = itemRepo.findById(dto.getSpecificActionId());
                 Inventory inventory = new Inventory();
 
@@ -92,18 +92,10 @@ public class CombatActionRetriever {
         }
     }
 
-    /**
-     * Finds a Bugemon by its ID within the provided teams.
-     *
-     * @param bugemonId the unique identifier of the Bugemon to find
-     * @param t1        the first team to search in
-     * @param t2        the second team to search in
-     * @return the found {@link Bugemon}
-     * @throws IllegalArgumentException if the Bugemon cannot be found in either team
-     */
-    private Bugemon requireBugemon(String bugemonId, Team t1, Team t2) {
-        for (Bugemon b : t1.getMembers()) if (b.getId().equals(bugemonId)) return b;
-        for (Bugemon b : t2.getMembers()) if (b.getId().equals(bugemonId)) return b;
+    private Bugemon requireBugemonInTeam(String bugemonId, Team team) {
+        for (Bugemon b : team.getMembers()) {
+            if (b.getId().equals(bugemonId)) return b;
+        }
         throw new IllegalArgumentException("Bugemon introuvable pour l'ID : " + bugemonId);
     }
 }

@@ -13,10 +13,12 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
     private static final int SERVER_PORT = 8080;
     private static final Log LOG = new Log(PlayOnlineScreenController.class);
+    private final ulb.PlayerState playerState;
 
     @Inject
-    public PlayOnlineScreenController(final IMetaController metaController) throws IOException {
+    public PlayOnlineScreenController(final IMetaController metaController, ulb.PlayerState playerState) throws IOException {
         super(metaController, new PlayOnlineScreenView());
+        this.playerState = playerState;
         this.view.setListener(this);
     }
 
@@ -34,8 +36,7 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
             this.metaController.lobbyScreen();
 
-            //TODO : corriger ajt playerID et hostID
-            HostRequestMessage msg = new HostRequestMessage("Hote_" + (int)(Math.random()*100));
+            HostRequestMessage msg = new HostRequestMessage(playerState.getPlayerId());
             NetworkService.getInstance().sendMessage(msg);
 
         } catch (InterruptedException e) {
@@ -56,7 +57,8 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
         this.metaController.lobbyScreen();
 
-        JoinRequestMessage msg = new JoinRequestMessage("Joueur_", "0");
+        // The second parameter "0" seems to be a lobbyId or something, let's keep it
+        JoinRequestMessage msg = new JoinRequestMessage(playerState.getPlayerId(), "0");
         NetworkService.getInstance().sendMessage(msg);
     }
 

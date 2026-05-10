@@ -60,4 +60,6 @@ public interface IMetaController {
     void openBugedex();
 
     void onlineTeamSelection(String opponentId);
+
+    boolean isNetworkCombat();
 }
