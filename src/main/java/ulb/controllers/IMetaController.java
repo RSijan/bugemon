@@ -39,6 +39,8 @@ public interface IMetaController {
 
     void startCombat(Team playerTeam, Team enemyTeam);
 
+    void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId);
+
     void resetCombatEngine();
 
     void onCombatFinished(boolean playerWon);
@@ -56,4 +58,8 @@ public interface IMetaController {
     Room getRoom();
 
     void openBugedex();
+
+    void onlineTeamSelection(String opponentId);
+
+    boolean isNetworkCombat();
 }

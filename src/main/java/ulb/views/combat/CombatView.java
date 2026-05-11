@@ -121,6 +121,12 @@ public class CombatView extends View implements Initializable {
         stepProcessor.startProcessing();
     }
 
+    public void resumeProcessing() {
+        if (stepProcessor != null) {
+            stepProcessor.startProcessing();
+        }
+    }
+
     /**
      * Refreshes both sides of the combat display from the current game state.
      */
@@ -144,11 +150,21 @@ public class CombatView extends View implements Initializable {
      * Restores player controls after all queued steps have been processed.
      */
     private void onStepsProcessed() {
-        if (listener.isForcedSwitch()) {
+        if (listener.isWaitingForOpponent()) {
+            showWaitingMenu();
+        } else if (listener.isForcedSwitch()) {
             onSwitchBugemonClicked();
         } else if (!listener.isCombatFinished()) {
             showMainMenu();
         }
+    }
+
+    /**
+     * Shows a waiting state when waiting for network opponent.
+     */
+    public void showWaitingMenu() {
+        hideAllMenus();
+        combatLogArea.setText("En attente de l'adversaire...");
     }
 
     /**
@@ -198,7 +214,7 @@ public class CombatView extends View implements Initializable {
     public void onUseItemClicked() {
         GameObject selectedItem = inventoryMenuManager.getSelectedItem();
         if (selectedItem == null) return;
-        onReturnMenuClicked();
+        hideAllMenus();
         listener.executeItem(selectedItem);
         stepProcessor.startProcessing();
     }
@@ -259,7 +275,7 @@ public class CombatView extends View implements Initializable {
         int index = attackButtons.indexOf(event.getSource());
         List<Attack> attacks = listener.getPlayerAttacks();
         if (index < 0 || index >= attacks.size()) return;
-        onReturnMenuClicked();
+        hideAllMenus();
         listener.executeAttack(attacks.get(index));
         stepProcessor.startProcessing();
     }
@@ -286,7 +302,7 @@ public class CombatView extends View implements Initializable {
 
         if (selected == active || !selected.isAlive()) return;
 
-        onReturnMenuClicked();
+        hideAllMenus();
         listener.executeSwitch(selected);
         stepProcessor.startProcessing();
     }
@@ -299,6 +315,7 @@ public class CombatView extends View implements Initializable {
         void endCombat();
         boolean isForcedSwitch();
         boolean isCombatFinished();
+        boolean isWaitingForOpponent();
         Map<GameObject, Integer> getInventoryMap();
         void executeItem(GameObject item);
         List<String> getPlayerTeamNames();

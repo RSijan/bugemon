@@ -17,6 +17,7 @@ import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.controllers.reward.ReplaceAttackScreenController;
 import ulb.controllers.skilltree.SkillTreeController;
 import ulb.controllers.team.EditTeamController;
+import ulb.controllers.team.OnlineTeamSelectionController;
 import ulb.controllers.team.TeamManagementController;
 import ulb.controllers.tower.TowerFloorController;
 import ulb.models.team.Team;
@@ -50,6 +51,7 @@ public class MetaController implements IMetaController {
     private final DefeatController defeatController;
     private final SkillTreeController skillTreeController;
     private final EditTeamController editTeamController;
+    private final OnlineTeamSelectionController onlineTeamSelectionController;
     private final PlayOnlineScreenController playOnlineScreenController;
     private final LobbyScreenController lobbyScreenController;
     private final BugedexScreenController bugedexScreenController;
@@ -75,7 +77,8 @@ public class MetaController implements IMetaController {
                           EditTeamController editTeamController,
                           PlayOnlineScreenController playOnlineScreenController,
                           LobbyScreenController lobbyScreenController,
-                          BugedexScreenController bugedexScreenController) {
+                          BugedexScreenController bugedexScreenController,
+                          OnlineTeamSelectionController onlineTeamSelectionController) {
         this.stage = stage;
         this.towerFloorController = towerFloorController;
         this.titleScreenController = titleScreenController;
@@ -90,6 +93,7 @@ public class MetaController implements IMetaController {
         this.bugemonLevelUpRewardScreenController = bugemonLevelUpRewardScreenController;
         this.skillTreeController = skillTreeController;
         this.editTeamController = editTeamController;
+        this.onlineTeamSelectionController = onlineTeamSelectionController;
         this.playOnlineScreenController = playOnlineScreenController;
         this.lobbyScreenController = lobbyScreenController;
         this.bugedexScreenController = bugedexScreenController;
@@ -119,6 +123,7 @@ public class MetaController implements IMetaController {
             case PLAY_ONLINE_SCREEN -> this.playOnlineScreenController.show(this.stage);
             case LOBBY_SCREEN ->  this.lobbyScreenController.show(this.stage);
             case BUGEDEX_SCREEN -> this.bugedexScreenController.show(this.stage);
+            case ONLINE_TEAM_SELECTION_SCREEN -> this.onlineTeamSelectionController.show(this.stage);
             case VICTORY_SCREEN -> {
                 this.victoryController.initVictoryScreen();
                 this.victoryController.show(this.stage);
@@ -155,6 +160,12 @@ public class MetaController implements IMetaController {
     public void openBugedex() { this.switchScene(Scenes.BUGEDEX_SCREEN); }
 
     @Override
+    public void onlineTeamSelection(String opponentId) {
+        this.onlineTeamSelectionController.beginForOpponent(opponentId);
+        this.switchScene(Scenes.ONLINE_TEAM_SELECTION_SCREEN);
+    }
+
+    @Override
     public void returnTitleScreen() { this.switchScene(Scenes.TITLE_SCREEN); }
 
     @Override
@@ -180,11 +191,19 @@ public class MetaController implements IMetaController {
         this.switchScene(Scenes.TOWER_FLOOR_SCREEN);
     }
 
-    @Override
-    public void onCombatFinished(boolean playerWon) { this.towerFloorController.onCombatFinished(playerWon); }
+    private boolean isNetworkCombat = false;
 
     @Override
-    public void startCombat(Team playerTeam, Team enemyTeam) { this.controlledCombatController.startCombat(playerTeam, enemyTeam); }
+    public void startCombat(Team playerTeam, Team enemyTeam) { 
+        this.isNetworkCombat = false;
+        this.controlledCombatController.startCombat(playerTeam, enemyTeam); 
+    }
+
+    @Override
+    public void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId) {
+        this.isNetworkCombat = true;
+        this.controlledCombatController.startNetworkCombat(playerTeam, enemyTeam, seed, opponentId);
+    }
 
     @Override
     public void resetCombatEngine() {
@@ -198,6 +217,10 @@ public class MetaController implements IMetaController {
 
     @Override
     public void handleBugemonLevelUpRewards() {
+        if (isNetworkCombat) {
+            onCombatFinished(true);
+            return;
+        }
         this.switchScene(Scenes.BUGEMON_LEVELUP_REWARD);
     }
 
@@ -207,8 +230,15 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public int getFloorNumber() {
-        return this.towerFloorController.getFloorNumber();
+    public void onCombatFinished(boolean playerWon) {
+        if (isNetworkCombat) {
+            this.isNetworkCombat = false;
+            // Return to the Play Online screen after a network combat ends.
+            // TODO (If desired, we can later restore the exact lobby via stored ip/port.)
+            this.playOnline();
+        } else {
+            this.towerFloorController.onCombatFinished(playerWon);
+        }
     }
 
     @Override
@@ -217,7 +247,17 @@ public class MetaController implements IMetaController {
     }
 
     @Override
+    public int getFloorNumber() {
+        return this.towerFloorController.getFloorNumber();
+    }
+
+    @Override
     public Room getRoom() {
         return this.towerFloorController.getRoom();
+    }
+
+    @Override
+    public boolean isNetworkCombat() {
+        return isNetworkCombat;
     }
 }

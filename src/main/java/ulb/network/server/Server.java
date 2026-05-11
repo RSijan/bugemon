@@ -9,6 +9,7 @@ import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.messages.lobby.HostRequestMessage;
 import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.messages.lobby.LeaveLobbyMessage;
+import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.transport.ClientConnection;
 import ulb.network.transport.ConnectionStatus;
 import ulb.network.transport.ServerTransportListener;
@@ -26,12 +27,14 @@ public class Server implements ServerTransportListener {
     private final TcpServerTransport transport;
     private final SessionRegistry sessionRegistry;
     private final Lobby lobby;
+    private final MatchCoordinator matchCoordinator;
     private final MessageParser messageParser;
 
     public Server() {
         this.transport = new TcpServerTransport();
         this.sessionRegistry = new SessionRegistry();
         this.lobby = new Lobby(sessionRegistry);
+        this.matchCoordinator = new MatchCoordinator(sessionRegistry);
         this.messageParser = new MessageParser();
     }
 
@@ -107,9 +110,19 @@ public class Server implements ServerTransportListener {
                 case HOST_REQUEST -> handleHostRequest(connection, (HostRequestMessage) message);
                 case JOIN_REQUEST -> handleJoinRequest(connection, (JoinRequestMessage) message);
                 case LEAVE_REQUEST -> handleLeaveRequest((LeaveLobbyMessage) message);
+                case TEAM_READY -> handleTeamReady(connection, (TeamReadyMessage) message);
                 default -> LOG.warn("Unhandled message type: " + message.getType());
             }
         }
+    }
+
+    private void handleTeamReady(ClientConnection connection, TeamReadyMessage message) {
+        String playerId = connection.getPlayerId();
+        if (playerId == null) {
+            LOG.warn("TEAM_READY received from an unregistered connection");
+            return;
+        }
+        matchCoordinator.onTeamReady(playerId, message);
     }
 
     /**

@@ -53,6 +53,11 @@ public class VictoryController extends Controller<VictoryView> implements Victor
      * Displays the earned XP and participation details for each Bugémon that fought.
      */
     public void initVictoryScreen() {
+        if (metaController.isNetworkCombat()) {
+            this.view.displayStats(0, List.of("Vous avez vaincu votre adversaire en ligne !"));
+            return;
+        }
+
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();
         List<Bugemon> playerTeamMembers = playerState.getPlayerTeamMembers();
@@ -79,6 +84,11 @@ public class VictoryController extends Controller<VictoryView> implements Victor
      * If any Bugémon leveled up, handles level-up rewards; otherwise, proceeds with the game flow.
      */
     public void continueGame() {
+        if (metaController.isNetworkCombat()) {
+            this.metaController.onCombatFinished(true);
+            return;
+        }
+
         boolean hasABugemonLeveledUp = false;
         for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {
             if (bugemon.hasLeveledUp()) {

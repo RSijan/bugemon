@@ -160,10 +160,10 @@ public class LobbyScreenView extends View implements Initializable {
     // Popup API — called by LobbyScreenController via Platform.runLater()
     // -------------------------------------------------------------------------
 
-    public void showChallengePopup(String challengerId, String teamName) {
+    public void showChallengePopup(String challengerId) {
         currentChallengerId = challengerId;
         popupChallengerLabel.setText(challengerId + " veut vous defier !");
-        popupTeamLabel.setText("Equipe : " + teamName);
+        popupTeamLabel.setVisible(false); // Hide the team label since team selection happens later
         challengePopupOverlay.setVisible(true);
         challengePopupOverlay.setManaged(true);
     }
