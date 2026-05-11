@@ -1,4 +1,4 @@
-package ulb.models.combat_actions;
+package ulb.models.combat.actions;
 
 import ulb.models.combat.CombatLogger;
 import ulb.models.combat.EffectProcessor;

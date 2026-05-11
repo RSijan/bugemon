@@ -1,4 +1,4 @@
-package ulb.models.combat_actions;
+package ulb.models.combat.actions;
 
 /**
  * Represents an action that can be executed during a combat turn (attack, item, flee, etc.).

@@ -1,6 +1,6 @@
 package ulb.models.combat;
 
-import ulb.models.combat_actions.*;
+import ulb.models.combat.actions.*;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.effect.Stat;

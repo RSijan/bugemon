@@ -1,4 +1,4 @@
-package ulb.models.combat_actions;
+package ulb.models.combat.actions;
 
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;

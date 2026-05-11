@@ -26,7 +26,7 @@ import ulb.services.combat.CombatOutcomeService;
 import ulb.services.combat.CombatSessionService;
 import ulb.services.network.CombatActionRetriever;
 import ulb.views.combat.CombatView;
-import ulb.models.combat_actions.CombatAction;
+import ulb.models.combat.actions.CombatAction;
 import javafx.application.Platform;
 
 import java.io.IOException;

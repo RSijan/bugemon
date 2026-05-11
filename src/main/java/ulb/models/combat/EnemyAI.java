@@ -1,10 +1,10 @@
 package ulb.models.combat;
 
-import ulb.models.combat_actions.AttackAction;
-import ulb.models.combat_actions.CombatAction;
+import ulb.models.combat.actions.AttackAction;
+import ulb.models.combat.actions.CombatAction;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
-import ulb.models.combat_actions.CombatContext;
+import ulb.models.combat.actions.CombatContext;
 import ulb.models.team.Team;
 import ulb.services.PassiveSkillService;
 

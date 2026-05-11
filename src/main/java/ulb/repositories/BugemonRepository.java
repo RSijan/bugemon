@@ -9,6 +9,7 @@ import com.google.inject.Singleton;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import ulb.config.Config;
+import ulb.config.JsonKeys;
 import ulb.exceptions.BugemonNameUsedException;
 import ulb.exceptions.MoveSetFullException;
 import ulb.models.Type;
@@ -21,6 +22,7 @@ import ulb.models.bugemon.BugemonData;
 import ulb.utils.Log;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
@@ -39,20 +41,6 @@ import java.util.*;
 @Singleton
 public class BugemonRepository {
     private static final Log LOG = new Log(BugemonRepository.class);
-    private static final String BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/bugemons.json";
-    private static final String ADD_BUGEMONS_JSON_FILE = "src/main/resources/ulb/assets/json/add_bugemons.json";
-    private static final String BUGEMONS_KEY = "bugemons";
-    private static final String ATTACKS_KEY = "attaques";
-    private static final String STATS_KEY = "stats";
-    private static final String SPRITE_KEY = "sprite";
-    private static final String ATTACK_KEY = "attaque";
-    private static final String DEFENSE_KEY = "defense";
-    private static final String INITIATIVE_KEY = "initiative";
-    private static final String STARTER_KEY = "starter";
-    private static final String ID_KEY = "id";
-    private static final String NAME_KEY = "nom";
-    private static final String TYPE_KEY = "type";
-    private static final String HP_KEY = "pv";
     private final AttackRepository attackRepository;
 
     @Inject
@@ -82,9 +70,7 @@ public class BugemonRepository {
      * @return the list of base Bugemons loaded from the default JSON file
      */
     public List<Bugemon> findBaseBugemons() {
-        return readBugemonsFromFile(
-                BUGEMONS_JSON_FILE
-        );
+        return readBugemonsFromFile(Config.BUGEMONS_JSON_PATH);
     }
 
     /**
@@ -94,7 +80,7 @@ public class BugemonRepository {
      */
     public List<Bugemon> findCustomBugemons() {
         return readBugemonsFromFile(
-                ADD_BUGEMONS_JSON_FILE
+                Config.ADD_BUGEMONS_JSON_PATH
         );
     }
 
@@ -121,28 +107,28 @@ public class BugemonRepository {
      */
     public void save(BugemonCreationRequest request) throws IOException, BugemonNameUsedException {
         ObjectMapper mapper = new ObjectMapper();
-        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(ADD_BUGEMONS_JSON_FILE));
-        ArrayNode bugemons = (ArrayNode) root.get(BUGEMONS_KEY);
+        ObjectNode root = (ObjectNode) mapper.readTree(new java.io.File(Config.ADD_BUGEMONS_JSON_PATH));
+        ArrayNode bugemons = (ArrayNode) root.get(JsonKeys.BUGEMONS);
 
         ensureNameIsAvailable(request.name(), bugemons);
         bugemons.add(buildBugemonNode(mapper, request));
-        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(ADD_BUGEMONS_JSON_FILE), root);
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File(Config.ADD_BUGEMONS_JSON_PATH), root);
     }
 
     /**
      * Reads the Bugemon JSON files (default and added) and merges their data.
      */
     private JSONArray readBugemonArray() throws IOException {
-        String contentMain = new String(Files.readAllBytes(Paths.get(BUGEMONS_JSON_FILE)));
+        String contentMain = new String(Files.readAllBytes(Paths.get(Config.BUGEMONS_JSON_PATH)));
         JSONObject rootMain = new JSONObject(contentMain);
-        JSONArray mainArray = rootMain.getJSONArray(BUGEMONS_KEY);
+        JSONArray mainArray = rootMain.getJSONArray(JsonKeys.BUGEMONS);
 
         JSONArray addedArray = new JSONArray();
 
-        if (Files.exists(Paths.get(ADD_BUGEMONS_JSON_FILE))) {
-            String contentAdded = new String(Files.readAllBytes(Paths.get(ADD_BUGEMONS_JSON_FILE)));
+        if (Files.exists(Paths.get(Config.ADD_BUGEMONS_JSON_PATH))) {
+            String contentAdded = new String(Files.readAllBytes(Paths.get(Config.ADD_BUGEMONS_JSON_PATH)));
             JSONObject rootAdded = new JSONObject(contentAdded);
-            addedArray = rootAdded.getJSONArray(BUGEMONS_KEY);
+            addedArray = rootAdded.getJSONArray(JsonKeys.BUGEMONS);
         }
 
         JSONArray mergedArray = new JSONArray();
@@ -177,7 +163,7 @@ public class BugemonRepository {
 
             JSONObject root = new JSONObject(content);
 
-            JSONArray array = root.getJSONArray(BUGEMONS_KEY);
+            JSONArray array = root.getJSONArray(JsonKeys.BUGEMONS);
 
             for (int i = 0; i < array.length(); i++) {
 
@@ -188,7 +174,7 @@ public class BugemonRepository {
 
                 applyAttacks(
                         bugemon,
-                        obj.getJSONArray(ATTACKS_KEY)
+                        obj.getJSONArray(JsonKeys.ATTACKS)
                 );
 
                 bugemons.add(bugemon);
@@ -205,17 +191,17 @@ public class BugemonRepository {
      * Creates a {@link Bugemon} instance from a JSON object.
      */
     private Bugemon createBugemonFromJson(JSONObject obj) {
-        final JSONObject stats = obj.getJSONObject(STATS_KEY);
-        final String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString(SPRITE_KEY);
+        final JSONObject stats = obj.getJSONObject(JsonKeys.STATS);
+        final String fullPath = Config.BUGEMON_SPRITES_PATH + obj.getString(JsonKeys.SPRITE);
 
         BugemonData data = new BugemonData(
-                obj.getString(ID_KEY),
-                obj.getString(NAME_KEY),
-                stats.getInt(HP_KEY),
-                stats.getInt(ATTACK_KEY),
-                stats.getInt(DEFENSE_KEY),
-                stats.getInt(INITIATIVE_KEY),
-                Type.valueOf(obj.getString(TYPE_KEY).toUpperCase()),
+                obj.getString(JsonKeys.ID),
+                obj.getString(JsonKeys.NAME),
+                stats.getInt(JsonKeys.HP),
+                stats.getInt(JsonKeys.ATTACK),
+                stats.getInt(JsonKeys.DEFENSE),
+                stats.getInt(JsonKeys.INITIATIVE),
+                Type.valueOf(obj.getString(JsonKeys.TYPE).toUpperCase()),
                 fullPath
         );
         return new Bugemon(data);
@@ -246,7 +232,7 @@ public class BugemonRepository {
      */
     private void ensureNameIsAvailable(String name, ArrayNode bugemons) throws BugemonNameUsedException {
         for (JsonNode bugemon : bugemons) {
-            if (bugemon.get(NAME_KEY).asText().equalsIgnoreCase(name)) {
+            if (bugemon.get(JsonKeys.NAME).asText().equalsIgnoreCase(name)) {
                 throw new BugemonNameUsedException(name);
             }
         }
@@ -258,18 +244,18 @@ public class BugemonRepository {
     private ObjectNode buildBugemonNode(final ObjectMapper mapper, final BugemonCreationRequest request) {
 
         final ObjectNode newBugemonToAdd = mapper.createObjectNode();
-        newBugemonToAdd.put(ID_KEY, request.name().toLowerCase().replace(" ", "_"));
-        newBugemonToAdd.put(NAME_KEY, request.name());
-        newBugemonToAdd.put(TYPE_KEY, request.type().name().charAt(0) + request.type().name().substring(1).toLowerCase());
+        newBugemonToAdd.put(JsonKeys.ID, request.name().toLowerCase().replace(" ", "_"));
+        newBugemonToAdd.put(JsonKeys.NAME, request.name());
+        newBugemonToAdd.put(JsonKeys.TYPE, request.type().name().charAt(0) + request.type().name().substring(1).toLowerCase());
         final ObjectNode stats = mapper.createObjectNode();
-        stats.put(HP_KEY, request.hp());
-        stats.put(ATTACK_KEY, request.attack());
-        stats.put(DEFENSE_KEY, request.defense());
-        stats.put(INITIATIVE_KEY, request.initiative());
-        newBugemonToAdd.set(STATS_KEY, stats);
-        newBugemonToAdd.set(ATTACKS_KEY, buildAttackArray(mapper, request.attacks()));
-        newBugemonToAdd.put(SPRITE_KEY, extractSpriteFileName(request.spritePath()));
-        newBugemonToAdd.put(STARTER_KEY, request.starter());
+        stats.put(JsonKeys.HP, request.hp());
+        stats.put(JsonKeys.ATTACK, request.attack());
+        stats.put(JsonKeys.DEFENSE, request.defense());
+        stats.put(JsonKeys.INITIATIVE, request.initiative());
+        newBugemonToAdd.set(JsonKeys.STATS, stats);
+        newBugemonToAdd.set(JsonKeys.ATTACKS, buildAttackArray(mapper, request.attacks()));
+        newBugemonToAdd.put(JsonKeys.SPRITE, extractSpriteFileName(request.spritePath()));
+        newBugemonToAdd.put(JsonKeys.STARTER, request.starter());
         return newBugemonToAdd;
     }
 
@@ -321,29 +307,29 @@ public class BugemonRepository {
 
     private BugemonMasterEntry createMasterEntryFromJson(JSONObject obj) {
 
-        final JSONObject stats = obj.getJSONObject(STATS_KEY);
-        final  BugemonStats bugemonStats = new BugemonStats(
-                stats.getInt(HP_KEY),
-                stats.getInt(ATTACK_KEY),
-                stats.getInt(DEFENSE_KEY),
-                stats.getInt(INITIATIVE_KEY)
+        final JSONObject stats = obj.getJSONObject(JsonKeys.STATS);
+        final BugemonStats bugemonStats = new BugemonStats(
+                stats.getInt(JsonKeys.HP),
+                stats.getInt(JsonKeys.ATTACK),
+                stats.getInt(JsonKeys.DEFENSE),
+                stats.getInt(JsonKeys.INITIATIVE)
         );
 
-        final JSONArray attacksJson = obj.getJSONArray(ATTACKS_KEY);
+        final JSONArray attacksJson = obj.getJSONArray(JsonKeys.ATTACKS);
         final List<String> attackIds = new ArrayList<>();
         for (int i = 0; i < attacksJson.length(); i++) {
             attackIds.add(attacksJson.getString(i));
         }
 
-        final boolean starter = obj.has(STARTER_KEY) && obj.getBoolean(STARTER_KEY);
+        final boolean starter = obj.has(JsonKeys.STARTER) && obj.getBoolean(JsonKeys.STARTER);
 
         return new BugemonMasterEntry(
-                obj.getString(ID_KEY),
-                obj.getString(NAME_KEY),
-                Type.fromString(obj.getString(TYPE_KEY)),
+                obj.getString(JsonKeys.ID),
+                obj.getString(JsonKeys.NAME),
+                Type.fromString(obj.getString(JsonKeys.TYPE)),
                 bugemonStats,
                 attackIds,
-                obj.getString(SPRITE_KEY),
+                obj.getString(JsonKeys.SPRITE),
                 starter
         );
     }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.config.JsonKeys;
 import ulb.models.effect.Effect;
 import ulb.models.effect.EffectSource;
 import ulb.models.gameobject.GameObject;
@@ -41,11 +42,11 @@ public class GameObjectRepository {
 
         try {
             final JsonNode root = mapper.readTree(filePath.openStream());
-            final JsonNode objetsNode = root.get("objets");
+            final JsonNode objetsNode = root.get(JsonKeys.OBJECTS);
 
             for (JsonNode node : objetsNode) {
                 GameObject gameObject = parseGameObject(node);
-                objects.put(node.get("id").asText(), gameObject);
+                objects.put(node.get(JsonKeys.ID).asText(), gameObject);
             }
 
         } catch (IOException e) {
@@ -90,7 +91,7 @@ public class GameObjectRepository {
 
         try {
             final JsonNode root = mapper.readTree(filePath.openStream());
-            final JsonNode inventoryNode = root.get("inventaire_depart");
+            final JsonNode inventoryNode = root.get(JsonKeys.STARTING_INVENTORY);
 
             if (inventoryNode != null && inventoryNode.isObject()) {
                 for (Map.Entry<String, JsonNode> entry : inventoryNode.properties()) {
@@ -119,12 +120,12 @@ public class GameObjectRepository {
      * Parses a single JSON node into a {@link GameObject}.
      */
     private GameObject parseGameObject(JsonNode node) {
-        final String id = node.get("id").asText();
-        final String name = node.get("nom").asText();
-        final String description = node.get("description").asText();
-        final String category = node.get("categorie").asText();
+        final String id = node.get(JsonKeys.ID).asText();
+        final String name = node.get(JsonKeys.NAME).asText();
+        final String description = node.get(JsonKeys.DESCRIPTION).asText();
+        final String category = node.get(JsonKeys.CATEGORY).asText();
 
-        JsonNode effectNode = node.get("effet");
+        JsonNode effectNode = node.get(JsonKeys.EFFECT);
         if (effectNode == null) {
             throw new IllegalArgumentException("Objet sans effet: " + id);
         }

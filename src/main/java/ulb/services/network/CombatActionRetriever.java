@@ -4,7 +4,7 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatLogger;
 import ulb.models.combat.EffectProcessor;
-import ulb.models.combat_actions.*;
+import ulb.models.combat.actions.*;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
 import ulb.models.team.Team;
