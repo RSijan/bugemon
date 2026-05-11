@@ -83,6 +83,7 @@ public class CombatActionRetriever {
                 Bugemon target   = requireBugemonInTeam(dto.getTargetId(), targetTeam);
                 GameObject item  = itemRepo.findById(dto.getSpecificActionId());
                 Inventory inventory = new Inventory();
+                inventory.addGameObject(item, 1);
 
                 return new UseItemAction(inventory, item, attacker, target, logger);
             }
