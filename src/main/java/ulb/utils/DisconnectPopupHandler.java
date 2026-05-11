@@ -17,7 +17,7 @@ public class DisconnectPopupHandler implements ClientNetworkListener {
 
     @Override
     public void onMessageReceived(NetworkMessage message) {
-
+        // No behavior associated with received messages in this class
     }
 
     @Override

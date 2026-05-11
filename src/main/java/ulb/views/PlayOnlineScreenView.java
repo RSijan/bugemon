@@ -7,9 +7,7 @@ import javafx.scene.control.TextField;
 import ulb.config.Config;
 
 import java.io.IOException;
-import java.net.InetAddress;
 import java.net.URL;
-import java.net.UnknownHostException;
 import java.util.ResourceBundle;
 
 public class PlayOnlineScreenView extends View implements Initializable {
@@ -106,7 +104,7 @@ public class PlayOnlineScreenView extends View implements Initializable {
             return false;
         }
 
-        String ipv4Pattern = "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$";
+        String ipv4Pattern = "^(?:(?:25[0-5]|2[0-4]\\d|1?\\d{1,2})\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d{1,2})$";
         return ip.matches(ipv4Pattern) || ip.equalsIgnoreCase("localhost");
     }
 

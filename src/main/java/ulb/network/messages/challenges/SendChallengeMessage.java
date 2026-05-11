@@ -5,7 +5,6 @@ import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.TargetedMessage;
 import ulb.network.messages.dto.BugemonDTO;
 
-import java.util.List;
 
 /**
  * Message sent by a player to challenge another player to a Bugemon battle.

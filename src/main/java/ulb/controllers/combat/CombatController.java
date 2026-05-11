@@ -60,6 +60,17 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     private boolean waitingForOpponent = false;
     private String opponentId = null;
 
+    public record CombatRepositories(
+            AttackRepository attackRepo,
+            GameObjectRepository itemRepo
+    ) {}
+
+    public record CombatLogicServices(
+            CombatSessionService sessionService,
+            CombatOutcomeService outcomeService,
+            PassiveSkillService passiveSkillService
+    ) {}
+
     /**
      * Constructs a combat controller by injecting the necessary dependencies.
      * Initializes the view, player state, and combat engine.
@@ -72,20 +83,17 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     public CombatController(
             IMetaController metaController,
             PlayerState playerState,
-            CombatSessionService combatSessionService,
-            CombatOutcomeService combatOutcomeService,
-            PassiveSkillService passiveSkillService,
-            AttackRepository attackRepo,
-            GameObjectRepository itemRepo, NetworkService networkService) throws IOException {
+            CombatLogicServices combatLogicServices,
+            CombatRepositories combatRepositories, NetworkService networkService) throws IOException {
         super(metaController, new CombatView());
         this.networkService = networkService;
         this.view.setListener(this);
         this.playerState = playerState;
-        this.combatSessionService = combatSessionService;
-        this.combatOutcomeService = combatOutcomeService;
-        this.passiveSkillService = passiveSkillService;
-        this.attackRepo = attackRepo;
-        this.itemRepo = itemRepo;
+        this.combatSessionService = combatLogicServices.sessionService;
+        this.combatOutcomeService = combatLogicServices.outcomeService;
+        this.passiveSkillService = combatLogicServices.passiveSkillService;
+        this.attackRepo = combatRepositories.attackRepo;
+        this.itemRepo = combatRepositories.itemRepo;
         this.controlledCombatEngine = combatSessionService.createCombatEngine();
 
         networkService.addObserver(this);

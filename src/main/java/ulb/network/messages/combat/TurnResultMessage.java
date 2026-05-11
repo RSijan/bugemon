@@ -39,10 +39,6 @@ public class TurnResultMessage extends NetworkMessage implements TargetedMessage
         return combatSteps;
     }
 
-    public String getOpponentId() {
-        return opponentId;
-    }
-
     @Override
     public String getTargetPlayerId() {
         return opponentId;

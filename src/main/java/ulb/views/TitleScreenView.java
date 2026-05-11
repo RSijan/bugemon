@@ -69,7 +69,7 @@ public class TitleScreenView extends View implements Initializable {
         this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
         this.quitButton.setOnAction(e -> this.listener.quitGame());
         this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
-        this.playOnlineButton.setOnAction(e -> this.listener.playOnline()); //todo arranger
+        this.playOnlineButton.setOnAction(e -> this.listener.playOnline());
 
         if (this.bugedexButton != null) {
             this.bugedexButton.setOnAction(e -> this.listener.openBugedex());

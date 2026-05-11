@@ -63,31 +63,17 @@ public class Lobby {
      * @param displayName the player display name
      */
     public void addPlayer(String playerId, String displayName) {
-
         if (playerId == null || playerId.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Player ID cannot be null or blank"
-            );
+            throw new IllegalArgumentException("Player ID cannot be null or blank");
         }
-
         if (displayName == null || displayName.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Display name cannot be null or blank"
-            );
+            throw new IllegalArgumentException("Display name cannot be null or blank");
         }
 
-        if (!playersInLobby.containsKey(playerId)) {
-
-            playersInLobby.put(playerId, displayName);
-
+        // returns null if the player was newly added
+        if (playersInLobby.putIfAbsent(playerId, displayName) == null) {
             broadcastSync();
-
-            LOG.log(
-                    "Player "
-                            + displayName
-                            + " added to lobby. Total players: "
-                            + playersInLobby.size()
-            );
+            LOG.log("Player " + displayName + " added to lobby. Total players: " + playersInLobby.size());
         }
     }
 

@@ -5,7 +5,6 @@ import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.TargetedMessage;
-import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.messages.lobby.HostRequestMessage;
 import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.messages.lobby.LeaveLobbyMessage;
