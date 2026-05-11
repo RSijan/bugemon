@@ -15,6 +15,7 @@ import ulb.models.team.Team;
 import ulb.network.combat.NetworkCombatEngine;
 import ulb.network.ClientNetworkListener;   
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.service.NetworkService;
