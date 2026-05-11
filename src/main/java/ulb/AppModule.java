@@ -4,8 +4,11 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.util.Providers;
 import javafx.stage.Stage;
+import ulb.annotations.BugemonLevelUpRewardRandom;
 import ulb.annotations.TeamFileName;
 import ulb.config.Config;
+
+import java.util.Random;
 
 /**
  * Guice module responsible for configuring application-wide dependency bindings.
@@ -34,6 +37,10 @@ public class AppModule extends AbstractModule {
     public String getTeamFileName() {
         return Config.TEAM_FILE_NAME;
     }
+
+    @Provides
+    @BugemonLevelUpRewardRandom
+    public Random getNewRandom() { return new Random(); }
 
     /**
      * Configures dependency bindings for the application.

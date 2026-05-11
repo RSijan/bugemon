@@ -3,6 +3,7 @@ package ulb.services;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import ulb.annotations.BugemonLevelUpRewardRandom;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.effect.Stat;
 import ulb.models.reward.StatReward;
@@ -19,11 +20,12 @@ import java.util.Random;
 @Singleton
 public class BugemonLevelUpRewardService {
 
-    private static final Random RANDOM = new Random();
+    private final Random random;
     private final PassiveSkillService passiveSkillService;
 
     @Inject
-    public BugemonLevelUpRewardService(PassiveSkillService passiveSkillService) {
+    public BugemonLevelUpRewardService(@BugemonLevelUpRewardRandom Random random, PassiveSkillService passiveSkillService) {
+        this.random = random;
         this.passiveSkillService = passiveSkillService;
     }
 
@@ -34,13 +36,13 @@ public class BugemonLevelUpRewardService {
      * @return a list of randomly allocated stat rewards
      */
     @NonNull
-    public List<TargetedReward> generateRandomComboReward() {
+    public List<StatReward> generateRandomComboReward() {
         int hpPointsAllocated = 0;
         int attackPointsAllocated = 0;
         int defensePointsAllocated = 0;
         int initiativePointsAllocated = 0;
         for (int i = 0; i < 10; i++) {
-            int chosenStat = switch (RANDOM.nextInt(4)) {
+            int chosenStat = switch (random.nextInt(4)) {
                 case 0 -> 0;
                 case 1 -> 1;
                 case 2 -> 2;
@@ -55,7 +57,7 @@ public class BugemonLevelUpRewardService {
             }
         }
 
-        List<TargetedReward> randomComboReward = new ArrayList<>();
+        List<StatReward> randomComboReward = new ArrayList<>();
         if (hpPointsAllocated > 0) {
             randomComboReward.add(new StatReward(Stat.HP, hpPointsAllocated * 2));
         }
@@ -77,8 +79,8 @@ public class BugemonLevelUpRewardService {
      *
      * @return a list of reward option lists to display to the player
      */
-    public List<List<TargetedReward>> generateRewards() {
-        List<List<TargetedReward>> generatedRewards = new ArrayList<>();
+    public List<List<StatReward>> generateRewards() {
+        List<List<StatReward>> generatedRewards = new ArrayList<>();
         generatedRewards.add(List.of(new StatReward(Stat.HP, 20)));
         generatedRewards.add(List.of(new StatReward(Stat.ATTACK, 10)));
         generatedRewards.add(List.of(new StatReward(Stat.DEFENSE, 10)));
@@ -100,8 +102,8 @@ public class BugemonLevelUpRewardService {
      * @param chosenRewards available reward options
      * @param rewardIndex selected option index
      */
-    public void setAndApplyReward(Bugemon bugemon, List<List<TargetedReward>> chosenRewards, int rewardIndex) {
-        List<TargetedReward> selectedRewards = chosenRewards.get(rewardIndex);
+    public void setAndApplyReward(Bugemon bugemon, List<? extends List<? extends TargetedReward>> chosenRewards, int rewardIndex) {
+        List<? extends TargetedReward> selectedRewards = chosenRewards.get(rewardIndex);
         bugemon.resetLeveledUp();
         bugemon.restoreFullHP();
         for (TargetedReward reward : selectedRewards) {
