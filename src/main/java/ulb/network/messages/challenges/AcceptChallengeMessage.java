@@ -14,34 +14,26 @@ import java.util.List;
  */
 public class AcceptChallengeMessage extends NetworkMessage implements TargetedMessage {
     private final String playerChallengingID;
-    private final String teamName;
-    private final List<BugemonDTO> teamAsBugemonDTOs;
+    private final String playerAcceptingID;
 
     /**
-     * @param teamName            the name of the accepting player's team
-     * @param bugemonList         the accepting player's team members serialized as DTOs
      * @param playerChallengingID the unique ID of the player who sent the original challenge
+     * @param playerAcceptingID   the unique ID of the player who accepts the challenge
      */
-    public AcceptChallengeMessage(String teamName, List<BugemonDTO> bugemonList, String playerChallengingID) {
+    public AcceptChallengeMessage(String playerChallengingID, String playerAcceptingID) {
         super(MessageType.ACCEPT_CHALLENGE);
-        this.teamName = teamName;
-        this.teamAsBugemonDTOs = bugemonList;
         this.playerChallengingID = playerChallengingID;
-    }
-
-    /** @return the accepting player's team members as DTOs */
-    public List<BugemonDTO> getTeam() {
-        return this.teamAsBugemonDTOs;
-    }
-
-    /** @return the name of the accepting player's team */
-    public String getTeamName() {
-        return this.teamName;
+        this.playerAcceptingID = playerAcceptingID;
     }
 
     /** @return the unique ID of the player who issued the challenge */
     public String getPlayerChallengingID() {
         return this.playerChallengingID;
+    }
+
+    /** @return the unique ID of the player who accepts the challenge */
+    public String getPlayerAcceptingID() {
+        return this.playerAcceptingID;
     }
 
     @Override

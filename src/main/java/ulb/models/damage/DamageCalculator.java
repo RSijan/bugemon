@@ -19,6 +19,11 @@ public class DamageCalculator {
     private static final float BONUS_FACTOR_DAMAGE = 1.5f;
     private static final float DEFAULT_FACTOR_DAMAGE = 1f;
     private static final Random RANDOM = new Random();
+
+    public static void setSeed(long seed) {
+        RANDOM.setSeed(seed);
+    }
+
     private final Bugemon defender;
     private final Attack attack;
     private final float attackFactor;
