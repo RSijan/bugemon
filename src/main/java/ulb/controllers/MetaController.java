@@ -166,7 +166,10 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void returnTitleScreen() { this.switchScene(Scenes.TITLE_SCREEN); }
+    public void returnTitleScreen() { 
+        this.resetCombatEngine();
+        this.switchScene(Scenes.TITLE_SCREEN); 
+    }
 
     @Override
     public void playOnline() { this.switchScene(Scenes.PLAY_ONLINE_SCREEN);}
@@ -233,9 +236,7 @@ public class MetaController implements IMetaController {
     public void onCombatFinished(boolean playerWon) {
         if (isNetworkCombat) {
             this.isNetworkCombat = false;
-            // Return to the Play Online screen after a network combat ends.
-            // TODO (If desired, we can later restore the exact lobby via stored ip/port.)
-            this.playOnline();
+            this.switchScene(Scenes.LOBBY_SCREEN);
         } else {
             this.towerFloorController.onCombatFinished(playerWon);
         }
