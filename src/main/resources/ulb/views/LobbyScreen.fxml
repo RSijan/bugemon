@@ -1,61 +1,150 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Pos?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0"
-            stylesheets="/ulb/stylesheets/app.css"
-            xmlns="http://javafx.com/javafx/25"
-            xmlns:fx="http://javafx.com/fxml/1">
+<StackPane prefHeight="400.0" prefWidth="600.0"
+           stylesheets="/ulb/stylesheets/app.css"
+           xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1">
 
-    <children>
+    <AnchorPane>
+        <children>
+
+            <VBox alignment="CENTER"
+                  spacing="20.0"
+                  AnchorPane.topAnchor="0.0"
+                  AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="0.0"
+                  AnchorPane.rightAnchor="0.0">
+                <children>
+
+                    <Label text="En attente d'un adversaire ..."
+                           style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+
+                    <Label fx:id="ipLabel"
+                           text="Adresse de la partie :"
+                           style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+                    <VBox fx:id="playersContainer"
+                          alignment="TOP_CENTER"
+                          spacing="10.0"
+                          prefWidth="350.0"
+                          prefHeight="180.0"
+                          style="-fx-border-color: black;
+                                 -fx-border-width: 2;
+                                 -fx-background-color: #f4f4f4;" />
+
+                    <Button fx:id="startButton"
+                            mnemonicParsing="false"
+                            prefWidth="220.0"
+                            prefHeight="45.0"
+                            text="Lancer la partie" />
+
+                </children>
+            </VBox>
+
+            <Button fx:id="backButton"
+                    mnemonicParsing="false"
+                    prefWidth="220.0"
+                    prefHeight="45.0"
+                    text="Retour"
+                    AnchorPane.bottomAnchor="20.0"
+                    AnchorPane.leftAnchor="190.0" />
+
+        </children>
+    </AnchorPane>
+
+    <StackPane fx:id="challengePopupOverlay"
+               visible="false"
+               managed="false"
+               style="-fx-background-color: rgba(0,0,0,0.5);">
 
         <VBox alignment="CENTER"
-              spacing="20.0"
-              AnchorPane.topAnchor="0.0"
-              AnchorPane.bottomAnchor="0.0"
-              AnchorPane.leftAnchor="0.0"
-              AnchorPane.rightAnchor="0.0">
-
+              spacing="16.0"
+              maxWidth="320.0"
+              style="-fx-background-color: white;
+                     -fx-border-color: #333;
+                     -fx-border-width: 2;
+                     -fx-border-radius: 8;
+                     -fx-background-radius: 8;
+                     -fx-padding: 28;">
             <children>
 
-                <Label text="En attente d'un adversaire ..."
-                       style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+                <Label text="Defi recu !"
+                       style="-fx-font-size: 20px; -fx-font-weight: bold;" />
 
-                <Label fx:id="ipLabel"
-                       text="Adresse de la partie :"
-                       style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+                <Label fx:id="popupChallengerLabel"
+                       text=""
+                       style="-fx-font-size: 14px;"
+                       wrapText="true" />
 
-                <VBox fx:id="playersContainer"
-                      alignment="TOP_CENTER"
-                      spacing="10.0"
-                      prefWidth="350.0"
-                      prefHeight="180.0"
-                      style="-fx-border-color: black;
-             -fx-border-width: 2;
-             -fx-background-color: #f4f4f4;" />
+                <Label fx:id="popupTeamLabel"
+                       text=""
+                       style="-fx-font-size: 13px; -fx-text-fill: #555;" />
 
-                <Button fx:id="startButton"
-                        mnemonicParsing="false"
-                        prefWidth="220.0"
-                        prefHeight="45.0"
-                        text="Lancer la partie" />
+                <HBox alignment="CENTER" spacing="16.0">
+                    <children>
+                        <Button fx:id="popupAcceptButton"
+                                mnemonicParsing="false"
+                                prefWidth="120.0"
+                                prefHeight="40.0"
+                                text="Accepter"
+                                style="-fx-background-color: #4CAF50;
+                                       -fx-text-fill: white;
+                                       -fx-font-weight: bold;" />
+
+                        <Button fx:id="popupDeclineButton"
+                                mnemonicParsing="false"
+                                prefWidth="120.0"
+                                prefHeight="40.0"
+                                text="Refuser"
+                                style="-fx-background-color: #f44336;
+                                       -fx-text-fill: white;
+                                       -fx-font-weight: bold;" />
+                    </children>
+                </HBox>
 
             </children>
         </VBox>
+    </StackPane>
 
-        <Button fx:id="backButton"
-                mnemonicParsing="false"
-                prefWidth="220.0"
-                prefHeight="45.0"
-                text="Retour"
-                AnchorPane.bottomAnchor="20.0"
-                AnchorPane.leftAnchor="190.0" />
+    <StackPane fx:id="waitingPopupOverlay"
+               visible="false"
+               managed="false"
+               style="-fx-background-color: rgba(0,0,0,0.5);">
 
-    </children>
-</AnchorPane>
+        <VBox alignment="CENTER"
+              spacing="16.0"
+              maxWidth="320.0"
+              style="-fx-background-color: white;
+                     -fx-border-color: #333;
+                     -fx-border-width: 2;
+                     -fx-border-radius: 8;
+                     -fx-background-radius: 8;
+                     -fx-padding: 28;">
+            <children>
+
+                <Label text="Defi envoye"
+                       style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+                <Label fx:id="waitingLabel"
+                       text="En attente de la reponse..."
+                       style="-fx-font-size: 14px;"
+                       wrapText="true" />
+
+                <Button fx:id="waitingCancelButton"
+                        mnemonicParsing="false"
+                        prefWidth="140.0"
+                        prefHeight="40.0"
+                        text="Annuler" />
+
+            </children>
+        </VBox>
+    </StackPane>
+
+</StackPane>
