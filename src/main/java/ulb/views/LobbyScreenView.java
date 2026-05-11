@@ -184,14 +184,4 @@ public class LobbyScreenView extends View implements Initializable {
         waitingPopupOverlay.setVisible(false);
         waitingPopupOverlay.setManaged(false);
     }
-
-    // ------------------------------------------------------------------
-    // Alerts
-    // ------------------------------------------------------------------
-    public void showDisconnectedAlert() {
-        var alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Serveur déconnecté");
-        alert.setHeaderText("La connection au serveur a été perdue");
-        alert.showAndWait();
-    }
 }

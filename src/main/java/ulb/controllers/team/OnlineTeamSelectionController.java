@@ -2,16 +2,20 @@ package ulb.controllers.team;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import javafx.application.Platform;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
+import ulb.network.ClientNetworkListener;
 import ulb.network.messages.MessageType;
+import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.combat.CombatStartMessage;
 import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.service.NetworkService;
+import ulb.network.transport.ClientTransportListener;
 import ulb.repositories.AttackRepository;
 import ulb.services.network.TeamDtoMapper;
 import ulb.services.network.TeamMapper;
@@ -27,10 +31,11 @@ import java.util.Map;
  */
 @Singleton
 public class OnlineTeamSelectionController extends Controller<TeamManagementView>
-    implements TeamManagementView.Listener {
+    implements TeamManagementView.Listener, ClientNetworkListener {
 
     private final BugemonSelector bugemonSelector;
     private final AttackRepository attackRepository;
+    private final NetworkService networkService;
 
     private String opponentId;
     private boolean readyLocked;
@@ -39,20 +44,17 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public OnlineTeamSelectionController(
             IMetaController metaController,
             BugemonSelector bugemonSelector,
-            AttackRepository attackRepository
+            AttackRepository attackRepository, NetworkService networkService
     ) throws IOException {
         super(metaController, new TeamManagementView());
         this.bugemonSelector = bugemonSelector;
         this.attackRepository = attackRepository;
+        this.networkService = networkService;
 
         this.view.setListener(this);
 
         // Register once; handler runs on JavaFX thread when available.
-        NetworkService.getInstance().addObserver(message -> {
-            if (message.getType() == MessageType.COMBAT_START) {
-                onCombatStart((CombatStartMessage) message);
-            }
-        });
+        networkService.addObserver(this);
     }
 
     /**
@@ -122,7 +124,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         readyLocked = true;
         view.setContinueButtonEnabled(false);
 
-        NetworkService.getInstance().sendMessage(new TeamReadyMessage(
+        networkService.sendMessage(new TeamReadyMessage(
                 opponentId,
                 (selected.getName() == null || selected.getName().isBlank()) ? "Online Team" : selected.getName(),
                 TeamDtoMapper.toBugemonDTOs(selected)
@@ -185,4 +187,14 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public boolean isReadyLocked() {
         return readyLocked;
     }
+
+    @Override
+    public void onMessageReceived(NetworkMessage message) {
+        if (message instanceof CombatStartMessage c) {
+            onCombatStart(c);
+        }
+    }
+
+    @Override
+    public void onDisconnected() {/* Handled elsewhere */}
 }
