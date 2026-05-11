@@ -14,6 +14,7 @@ import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
 import ulb.services.network.TeamDtoMapper;
+import ulb.network.ClientNetworkListener;
 import ulb.services.network.TeamMapper;
 import ulb.views.team.TeamManagementView;
 
@@ -48,9 +49,16 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         this.view.setListener(this);
 
         // Register once; handler runs on JavaFX thread when available.
-        NetworkService.getInstance().addObserver(message -> {
-            if (message.getType() == MessageType.COMBAT_START) {
-                onCombatStart((CombatStartMessage) message);
+        NetworkService.getInstance().addObserver(new ClientNetworkListener() {
+            @Override
+            public void onMessageReceived(NetworkMessage message) {
+                if (message.getType() == MessageType.COMBAT_START) {
+                    onCombatStart((CombatStartMessage) message);
+                }
+            }
+
+            @Override
+            public void onDisconnected() {
             }
         });
     }

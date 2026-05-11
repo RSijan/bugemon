@@ -13,6 +13,7 @@ import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
 import ulb.network.combat.NetworkCombatEngine;
+import ulb.network.ClientNetworkListener;   
 import ulb.network.messages.MessageType;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.CombatActionDTO;
@@ -83,9 +84,16 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         this.itemRepo = itemRepo;
         this.controlledCombatEngine = combatSessionService.createCombatEngine();
 
-        NetworkService.getInstance().addObserver(message -> {
-            if (message.getType() == MessageType.COMBAT_ACTION && isNetworkCombat) {
-                Platform.runLater(() -> onNetworkActionReceived((CombatActionMessage) message));
+        NetworkService.getInstance().addObserver(new ClientNetworkListener() {
+            @Override
+            public void onMessageReceived(NetworkMessage message) {
+                if (message.getType() == MessageType.COMBAT_ACTION && isNetworkCombat) {
+                    Platform.runLater(() -> onNetworkActionReceived((CombatActionMessage) message));
+                }
+            }
+
+            @Override
+            public void onDisconnected() {
             }
         });
     }
