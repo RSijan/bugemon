@@ -2,7 +2,6 @@ package ulb.controllers.team;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import javafx.application.Platform;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
@@ -10,12 +9,11 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
-import ulb.network.messages.MessageType;
 import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.combat.CombatStartMessage;
 import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.service.NetworkService;
-import ulb.network.transport.ClientTransportListener;
 import ulb.repositories.AttackRepository;
 import ulb.services.network.TeamDtoMapper;
 import ulb.services.network.TeamMapper;
@@ -31,7 +29,7 @@ import java.util.Map;
  */
 @Singleton
 public class OnlineTeamSelectionController extends Controller<TeamManagementView>
-    implements TeamManagementView.Listener, ClientNetworkListener {
+        implements TeamManagementView.Listener, ClientNetworkListener {
 
     private final BugemonSelector bugemonSelector;
     private final AttackRepository attackRepository;
@@ -44,8 +42,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public OnlineTeamSelectionController(
             IMetaController metaController,
             BugemonSelector bugemonSelector,
-            AttackRepository attackRepository, NetworkService networkService
-    ) throws IOException {
+            AttackRepository attackRepository, NetworkService networkService) throws IOException {
         super(metaController, new TeamManagementView());
         this.bugemonSelector = bugemonSelector;
         this.attackRepository = attackRepository;
@@ -127,13 +124,14 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         networkService.sendMessage(new TeamReadyMessage(
                 opponentId,
                 (selected.getName() == null || selected.getName().isBlank()) ? "Online Team" : selected.getName(),
-                TeamDtoMapper.toBugemonDTOs(selected)
-        ));
+                TeamDtoMapper.toBugemonDTOs(selected)));
     }
 
     @Override
     public void returnTitleScreen() {
-        // Return to the title screen.
+        if (networkService.getLocalPlayerId() != null) {
+            networkService.sendMessage(new LeaveLobbyMessage(networkService.getLocalPlayerId()));
+        }
         metaController.returnTitleScreen();
     }
 
@@ -177,8 +175,12 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
             enemyTeam = team2;
         }
 
-        myTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id()) ? start.getPlayer2Id() : start.getPlayer1Id());
-        enemyTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id()) ? start.getPlayer1Id() : start.getPlayer2Id());
+        myTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id())
+                ? start.getPlayer2Id()
+                : start.getPlayer1Id());
+        enemyTeam.setPlayerId(opponentIdFromMessage != null && opponentIdFromMessage.equals(start.getPlayer1Id())
+                ? start.getPlayer1Id()
+                : start.getPlayer2Id());
 
         metaController.switchScene(Scenes.COMBAT_SCREEN);
         metaController.startNetworkCombat(myTeam, enemyTeam, start.getRandomSeed(), opponentIdFromMessage);
@@ -196,5 +198,6 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     }
 
     @Override
-    public void onDisconnected() {/* Handled elsewhere */}
+    public void onDisconnected() {
+        /* Handled elsewhere */}
 }
