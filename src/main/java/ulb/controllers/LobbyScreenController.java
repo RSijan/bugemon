@@ -35,13 +35,15 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     private final GameSessionService gameSessionService;
     private final ChallengeService challengeService;
     private final TeamSelectionService teamSelectionService;
+    private final NetworkService networkService;
 
     @Inject
     public LobbyScreenController(final IMetaController metaController,
                                  PlayerState playerState,
                                  GameSessionService gameSessionService,
                                  ChallengeService challengeService,
-                                 TeamSelectionService teamSelectionService) throws IOException {
+                                 TeamSelectionService teamSelectionService,
+                                 NetworkService networkService) throws IOException {
         super(metaController, new LobbyScreenView());
 
         this.view.setListener(this);
@@ -51,7 +53,8 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         this.teamSelectionService = teamSelectionService;
 
         // Register this controller to listen for incoming network messages
-        NetworkService.getInstance().addObserver(this);
+        this.networkService = networkService;
+        networkService.addObserver(this);
     }
 
     /**
@@ -96,7 +99,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         // Handle host disconnection
         if (message instanceof HostLeftMessage) {
             LOG.log("Host left the lobby.");
-            view.showDisconnectedAlert();
+            // TODO
             this.metaController.playOnline();
         } else if (message instanceof SendChallengeMessage challengeMsg) {
             handleIncomingChallenge(challengeMsg);
@@ -119,7 +122,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
             gameSessionService.createSession(playerState.getPlayerId(), targetPlayerId);
             challengeService.addOutgoingChallenge(playerState.getPlayerId(), targetPlayerId);
 
-            NetworkService.getInstance().sendMessage(challengeMsg);
+            networkService.sendMessage(challengeMsg);
             LOG.log("Challenge sent to " + targetPlayerId);
         } catch (Exception e) {
             LOG.error("Failed to send challenge: " + e.getMessage(), e);
@@ -142,7 +145,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
             challengeService.removeIncomingChallenge(playerState.getPlayerId(), challengerId);
 
-            NetworkService.getInstance().sendMessage(acceptMsg);
+            networkService.sendMessage(acceptMsg);
             LOG.log("Challenge accepted from " + challengerId);
             
             Platform.runLater(() -> {
@@ -169,7 +172,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
             DeclineChallengeMessage declineMsg = new DeclineChallengeMessage(challengerId);
             challengeService.removeIncomingChallenge(playerState.getPlayerId(), challengerId);
 
-            NetworkService.getInstance().sendMessage(declineMsg);
+            networkService.sendMessage(declineMsg);
             LOG.log("Challenge declined from " + challengerId);
         } catch (Exception e) {
             LOG.error("Failed to decline challenge: " + e.getMessage(), e);
@@ -218,10 +221,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Override
     public void onDisconnected() {
-        LOG.log("Disconnected");
-        Platform.runLater(() -> {
-            view.showDisconnectedAlert();
-            metaController.returnTitleScreen();
-        });
+
     }
 }

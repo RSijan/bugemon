@@ -25,12 +25,14 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
     private Server server;
     private int serverPort;
     private final PlayerState playerState;
+    private final NetworkService networkService;
 
     @Inject
-    public PlayOnlineScreenController(final IMetaController metaController, PlayerState playerState)
+    public PlayOnlineScreenController(final IMetaController metaController, PlayerState playerState, NetworkService networkService)
             throws IOException {
 
         super(metaController, new PlayOnlineScreenView());
+        this.networkService = networkService;
         this.view.setListener(this);
         this.playerState = playerState;
         this.server = null;
@@ -74,21 +76,21 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
             /*
              * Host connects to its own server
              */
-            NetworkService.getInstance().connect(localIp, serverPort);
+            networkService.connect(localIp, serverPort);
 
             String playerId = playerState.getPlayerId();
             String displayName = view.getUsername();
 
             playerState.setDisplayName(displayName);
 
-            NetworkService.getInstance().setLocalPlayerId(playerId);
+            networkService.setLocalPlayerId(playerId);
 
             this.metaController.lobbyScreen(localIp, serverPort);
 
             HostRequestMessage msg =
                     new HostRequestMessage(playerId, displayName);
 
-            NetworkService.getInstance().sendMessage(msg);
+            networkService.sendMessage(msg);
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -123,7 +125,7 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
         try {
 
-            NetworkService.getInstance().connect(ip, port);
+            networkService.connect(ip, port);
 
             this.metaController.lobbyScreen(ip, port);
             String playerId = playerState.getPlayerId();
@@ -132,7 +134,7 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
             JoinRequestMessage msg =
                     new JoinRequestMessage(playerId, displayName);
 
-            NetworkService.getInstance().sendMessage(msg);
+            networkService.sendMessage(msg);
 
         }  catch (IOException e) {
             LOG.warn("Unable to connect to lobby: " + e.getMessage());

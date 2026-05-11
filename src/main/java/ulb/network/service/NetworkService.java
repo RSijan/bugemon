@@ -1,5 +1,7 @@
 package ulb.network.service;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import ulb.network.ClientNetworkListener;
 import ulb.network.ListenerThread;
 import ulb.network.SenderThread;
@@ -10,6 +12,7 @@ import ulb.network.messages.NetworkMessage;
 import ulb.network.transport.ClientTransportListener;
 import ulb.network.transport.ConnectionStatus;
 import ulb.network.transport.TcpClientTransport;
+import ulb.utils.DisconnectPopupHandler;
 import ulb.utils.Log;
 
 import javafx.application.Platform;
@@ -23,11 +26,11 @@ import java.util.List;
  * Singleton service managing network communications on the client side.
  * Acts as the bridge between raw transport threads and the JavaFX application logic.
  */
+@Singleton
 public class NetworkService implements ClientTransportListener {
 
     private static final Log LOG = new Log(NetworkService.class);
 
-    private static NetworkService instance;
     private TcpClientTransport transport;
     private SenderThread senderThread;
     private String localPlayerId;
@@ -37,19 +40,10 @@ public class NetworkService implements ClientTransportListener {
     /** List of observers (controllers) listening for network messages */
     private final List<ClientNetworkListener> registerListener = new ArrayList<>();
 
-    /**
-     * Private constructor for Singleton pattern.
-     */
-    private NetworkService(){}
-
-    /**
-     * Returns the global instance of the NetworkService.
-     */
-    public static NetworkService getInstance(){
-        if(instance == null){
-            instance = new NetworkService();
-        }
-        return instance;
+    @Inject
+    public NetworkService(DisconnectPopupHandler disconnectPopupHandler) {
+        // We always want at least a DisconnectPopupHandler
+        registerListener.add(disconnectPopupHandler);
     }
 
     /**
