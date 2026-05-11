@@ -14,11 +14,10 @@ import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
 import ulb.network.combat.NetworkCombatEngine;
-import ulb.network.messages.MessageType;
 import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.CombatActionDTO;
-import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.GameObjectRepository;
@@ -37,8 +36,10 @@ import java.util.Map;
 /**
  * Controller responsible for managing the logic and flow of combat.
  * <p>
- * It acts as a mediator between the {@link CombatEngine} and the {@link CombatView},
- * handling user inputs, processing turns, and reporting outcomes to the {@link IMetaController}.
+ * It acts as a mediator between the {@link CombatEngine} and the
+ * {@link CombatView},
+ * handling user inputs, processing turns, and reporting outcomes to the
+ * {@link IMetaController}.
  * </p>
  */
 @Singleton
@@ -64,7 +65,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Initializes the view, player state, and combat engine.
      *
      * @param metaController the meta controller for managing scene transitions
-     * @param playerState the player's state, including inventory and team
+     * @param playerState    the player's state, including inventory and team
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
@@ -75,8 +76,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
             CombatOutcomeService combatOutcomeService,
             PassiveSkillService passiveSkillService,
             AttackRepository attackRepo,
-            GameObjectRepository itemRepo, NetworkService networkService
-    ) throws IOException {
+            GameObjectRepository itemRepo, NetworkService networkService) throws IOException {
         super(metaController, new CombatView());
         this.networkService = networkService;
         this.view.setListener(this);
@@ -105,7 +105,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         this.enemyTeam = enemyTeam;
         this.playerInventory = playerState.getInventory();
         combatSessionService.preparePlayerTeam(playerTeam);
-        combatSessionService.initializeCombatSession(controlledCombatEngine, playerTeam, enemyTeam, this.playerInventory);
+        combatSessionService.initializeCombatSession(controlledCombatEngine, playerTeam, enemyTeam,
+                this.playerInventory);
 
         view.initializeUI();
     }
@@ -119,26 +120,27 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         this.enemyTeam = enemyTeam;
         this.playerInventory = playerState.getInventory();
         combatSessionService.preparePlayerTeam(playerTeam);
-        combatSessionService.initializeCombatSession(controlledCombatEngine, playerTeam, enemyTeam, this.playerInventory);
+        combatSessionService.initializeCombatSession(controlledCombatEngine, playerTeam, enemyTeam,
+                this.playerInventory);
 
         view.initializeUI();
     }
 
     private void onNetworkActionReceived(CombatActionMessage message) {
-        if (!isNetworkCombat || !(controlledCombatEngine instanceof NetworkCombatEngine netEngine)) return;
-        
+        if (!isNetworkCombat || !(controlledCombatEngine instanceof NetworkCombatEngine netEngine))
+            return;
+
         CombatActionRetriever retriever = new CombatActionRetriever(
-            netEngine.getLogger(),
-            netEngine.getEffectProcessor(),
-            passiveSkillService, attackRepo, itemRepo
-        );
-        
+                netEngine.getLogger(),
+                netEngine.getEffectProcessor(),
+                passiveSkillService, attackRepo, itemRepo);
+
         CombatAction opponentAction = retriever.retrieveCombatActionFromMessage(message, playerTeam, enemyTeam, false);
 
         boolean wasWaitingForSwitch = netEngine.isWaitingForSwitch();
 
         netEngine.setPlayerAction(enemyTeam.getPlayerId(), opponentAction);
-        
+
         if (wasWaitingForSwitch && !netEngine.isWaitingForSwitch()) {
             Platform.runLater(view::resumeProcessing);
         } else {
@@ -151,6 +153,16 @@ public class CombatController extends Controller<CombatView> implements CombatVi
             this.waitingForOpponent = false;
             netEngine.processNetworkRound();
             Platform.runLater(view::resumeProcessing);
+        }
+    }
+
+    @Override
+    public void abandonCombat() {
+        if (isNetworkCombat && opponentId != null) {
+            networkService.sendMessage(new DeclineChallengeMessage(opponentId));
+            metaController.onCombatFinished(false);
+        } else {
+            endCombat();
         }
     }
 
@@ -182,7 +194,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
 
     @Override
     public boolean isWaitingForOpponent() {
-        if (controlledCombatEngine.isWaitingForSwitch() && getActivePlayerBugemon() != null && getActivePlayerBugemon().isAlive()) {
+        if (controlledCombatEngine.isWaitingForSwitch() && getActivePlayerBugemon() != null
+                && getActivePlayerBugemon().isAlive()) {
             return true;
         }
         return waitingForOpponent;
@@ -195,7 +208,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.queuePlayerAttack(attack);
         if (isNetworkCombat) {
             this.waitingForOpponent = true;
-            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.ATTACK, playerTeam.getActiveBugemon().getId(), enemyTeam.getActiveBugemon().getId(), attack.getId(), opponentId);
+            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.ATTACK,
+                    playerTeam.getActiveBugemon().getId(), enemyTeam.getActiveBugemon().getId(), attack.getId(),
+                    opponentId);
             networkService.sendMessage(new CombatActionMessage(dto));
             checkAndProcessNetworkRound((NetworkCombatEngine) controlledCombatEngine);
         }
@@ -211,7 +226,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
             if (!isForced) {
                 this.waitingForOpponent = true;
             }
-            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.SWITCH, target.getId(), null, null, opponentId);
+            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.SWITCH, target.getId(), null, null,
+                    opponentId);
             networkService.sendMessage(new CombatActionMessage(dto));
             checkAndProcessNetworkRound((NetworkCombatEngine) controlledCombatEngine);
         }
@@ -224,18 +240,21 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         controlledCombatEngine.queuePlayerItem(object);
         if (isNetworkCombat) {
             this.waitingForOpponent = true;
-            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.USE_ITEM, playerTeam.getActiveBugemon().getId(), enemyTeam.getActiveBugemon().getId(), object.getId(), opponentId);
+            CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.USE_ITEM,
+                    playerTeam.getActiveBugemon().getId(), enemyTeam.getActiveBugemon().getId(), object.getId(),
+                    opponentId);
             networkService.sendMessage(new CombatActionMessage(dto));
             checkAndProcessNetworkRound((NetworkCombatEngine) controlledCombatEngine);
         }
     }
 
-
     // ── Combat state queries ──
     /**
-     * Advances the combat by one step, processing all queued player actions and enemy responses.
+     * Advances the combat by one step, processing all queued player actions and
+     * enemy responses.
      *
-     * @return the resulting combat step containing all actions and outcomes of this turn
+     * @return the resulting combat step containing all actions and outcomes of this
+     *         turn
      */
     public CombatStep getNextStep() {
         return controlledCombatEngine.nextStep();
@@ -288,7 +307,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * replacement.
      */
     public boolean isForcedSwitch() {
-        return controlledCombatEngine.isWaitingForSwitch() && (getActivePlayerBugemon() == null || !getActivePlayerBugemon().isAlive());
+        return controlledCombatEngine.isWaitingForSwitch()
+                && (getActivePlayerBugemon() == null || !getActivePlayerBugemon().isAlive());
     }
 
     /**
@@ -302,9 +322,12 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatActionMessage c && isNetworkCombat) {
             onNetworkActionReceived(c);
+        } else if (message instanceof DeclineChallengeMessage && isNetworkCombat) {
+            metaController.onCombatFinished(false);
         }
     }
 
     @Override
-    public void onDisconnected() { /* Handled elsewhere */ }
+    public void onDisconnected() {
+        /* Handled elsewhere */ }
 }

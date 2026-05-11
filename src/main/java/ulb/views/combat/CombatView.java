@@ -264,7 +264,7 @@ public class CombatView extends View implements Initializable {
     @FXML
     public void onFleeClicked() {
         if (stepProcessor.isProcessing()) return;
-        listener.endCombat();
+        listener.abandonCombat();
     }
 
     /**
@@ -312,6 +312,7 @@ public class CombatView extends View implements Initializable {
         Bugemon getActiveEnemyBugemon();
         List<Attack> getPlayerAttacks();
         CombatStep getNextStep();
+        void abandonCombat();
         void endCombat();
         boolean isForcedSwitch();
         boolean isCombatFinished();

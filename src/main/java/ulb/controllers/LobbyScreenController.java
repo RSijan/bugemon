@@ -6,15 +6,14 @@ import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.AcceptChallengeMessage;
 import ulb.network.messages.challenges.DeclineChallengeMessage;
-import ulb.network.messages.dto.BugemonDTO;
 import ulb.network.messages.lobby.HostLeftMessage;
+import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.lobby.SyncLobbyMessage;
 import ulb.network.service.NetworkService;
 import ulb.network.ClientNetworkListener;
 import ulb.services.network.ChallengeService;
 import ulb.services.network.GameSessionService;
 import ulb.services.network.TeamSelectionService;
-import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.views.LobbyScreenView;
 
@@ -39,11 +38,11 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Inject
     public LobbyScreenController(final IMetaController metaController,
-                                 PlayerState playerState,
-                                 GameSessionService gameSessionService,
-                                 ChallengeService challengeService,
-                                 TeamSelectionService teamSelectionService,
-                                 NetworkService networkService) throws IOException {
+            PlayerState playerState,
+            GameSessionService gameSessionService,
+            ChallengeService challengeService,
+            TeamSelectionService teamSelectionService,
+            NetworkService networkService) throws IOException {
         super(metaController, new LobbyScreenView());
 
         this.view.setListener(this);
@@ -60,7 +59,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     /**
      * Updates the displayed lobby connection address.
      *
-     * @param ip the host IP address
+     * @param ip   the host IP address
      * @param port the host port
      */
     public void setLobbyAddress(String ip, int port) {
@@ -84,17 +83,14 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         // Handle lobby synchronization messages
         if (message instanceof SyncLobbyMessage syncMsg) {
 
-            String localPlayerId =
-                    playerState.getPlayerId();
+            String localPlayerId = playerState.getPlayerId();
 
             LOG.log(
                     "Lobby updated -> players: "
-                            + syncMsg.getLobbyPlayers()
-            );
+                            + syncMsg.getLobbyPlayers());
             view.updatePlayersList(
                     syncMsg.getLobbyPlayers(),
-                    localPlayerId
-            );
+                    localPlayerId);
         }
         // Handle host disconnection
         if (message instanceof HostLeftMessage) {
@@ -134,9 +130,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         String myId = playerState.getPlayerId();
         LOG.log("Received challenge from " + challengerId);
         challengeService.addIncomingChallenge(challengerId, myId);
-        Platform.runLater(() ->
-                view.showChallengePopup(challengerId)
-        );
+        Platform.runLater(() -> view.showChallengePopup(challengerId));
     }
 
     public void acceptChallenge(String challengerId) {
@@ -147,7 +141,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
             networkService.sendMessage(acceptMsg);
             LOG.log("Challenge accepted from " + challengerId);
-            
+
             Platform.runLater(() -> {
                 view.hideWaitingPopup();
                 metaController.onlineTeamSelection(challengerId);
@@ -196,11 +190,11 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         return challengeService.getOutgoingChallenges(playerState.getPlayerId());
     }
 
-    /**
-     * Navigates back to the online selection screen.
-     */
     @Override
     public void showPlayOnlineScreen() {
+        if (networkService.getLocalPlayerId() != null) {
+            networkService.sendMessage(new LeaveLobbyMessage(networkService.getLocalPlayerId()));
+        }
         this.metaController.playOnline();
     }
 
