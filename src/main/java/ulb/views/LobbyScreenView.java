@@ -2,11 +2,13 @@ package ulb.views;
 
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import ulb.config.Config;
 
 import java.io.IOException;
@@ -181,5 +183,15 @@ public class LobbyScreenView extends View implements Initializable {
     public void hideWaitingPopup() {
         waitingPopupOverlay.setVisible(false);
         waitingPopupOverlay.setManaged(false);
+    }
+
+    // ------------------------------------------------------------------
+    // Alerts
+    // ------------------------------------------------------------------
+    public void showDisconnectedAlert() {
+        var alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Serveur déconnecté");
+        alert.setHeaderText("La connection au serveur a été perdue");
+        alert.showAndWait();
     }
 }

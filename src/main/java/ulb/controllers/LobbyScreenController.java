@@ -96,6 +96,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         // Handle host disconnection
         if (message instanceof HostLeftMessage) {
             LOG.log("Host left the lobby.");
+            view.showDisconnectedAlert();
             this.metaController.playOnline();
         } else if (message instanceof SendChallengeMessage challengeMsg) {
             handleIncomingChallenge(challengeMsg);
@@ -213,5 +214,14 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     @Override
     public void onDeclineChallenge(String challengerId) {
         declineChallenge(challengerId);
+    }
+
+    @Override
+    public void onDisconnected() {
+        LOG.log("Disconnected");
+        Platform.runLater(() -> {
+            view.showDisconnectedAlert();
+            metaController.returnTitleScreen();
+        });
     }
 }
