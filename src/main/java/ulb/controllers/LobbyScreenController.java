@@ -106,24 +106,17 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         }
     }
 
-    public void challengePlayer(String targetPlayerId, String teamName) {
+    public void challengePlayer(String targetPlayerId) {
         try {
             if (targetPlayerId == null || targetPlayerId.isBlank()) {
                 LOG.warn("Target player ID is invalid");
                 return;
             }
 
-            Team playerTeam = playerState.getPlayerTeam();
-            if (!teamSelectionService.isValidTeam(playerTeam)) {
-                LOG.warn("Player team is invalid - must have 1-6 Bugemons");
-                return;
-            }
-
-            List<BugemonDTO> teamDTOs = teamSelectionService.convertTeamToDTOs(playerTeam);
-            SendChallengeMessage challengeMsg = new SendChallengeMessage(targetPlayerId, teamName, teamDTOs);
+            SendChallengeMessage challengeMsg = new SendChallengeMessage(targetPlayerId, playerState.getPlayerId());
 
             gameSessionService.createSession(playerState.getPlayerId(), targetPlayerId);
-            challengeService.addOutgoingChallenge(playerState.getPlayerId(), targetPlayerId, teamName);
+            challengeService.addOutgoingChallenge(playerState.getPlayerId(), targetPlayerId);
 
             NetworkService.getInstance().sendMessage(challengeMsg);
             LOG.log("Challenge sent to " + targetPlayerId);
@@ -133,40 +126,41 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     }
 
     private void handleIncomingChallenge(SendChallengeMessage challengeMsg) {
-        String challengerId = challengeMsg.getPlayerChallengedID();
+        String challengerId = challengeMsg.getPlayerChallengingID();
         String myId = playerState.getPlayerId();
         LOG.log("Received challenge from " + challengerId);
-        challengeService.addIncomingChallenge(challengerId, myId, challengeMsg.getTeamName());
+        challengeService.addIncomingChallenge(challengerId, myId);
         Platform.runLater(() ->
-                view.showChallengePopup(challengerId, challengeMsg.getTeamName())
+                view.showChallengePopup(challengerId)
         );
     }
 
-    public void acceptChallenge(String challengerId, String teamName) {
+    public void acceptChallenge(String challengerId) {
         try {
-            Team playerTeam = playerState.getPlayerTeam();
-            if (!teamSelectionService.isValidTeam(playerTeam)) {
-                LOG.warn("Player team is invalid - must have 1-6 Bugemons");
-                return;
-            }
-
-            List<BugemonDTO> teamDTOs = teamSelectionService.convertTeamToDTOs(playerTeam);
-            AcceptChallengeMessage acceptMsg = new AcceptChallengeMessage(teamName, teamDTOs, challengerId);
+            AcceptChallengeMessage acceptMsg = new AcceptChallengeMessage(challengerId, playerState.getPlayerId());
 
             challengeService.removeIncomingChallenge(playerState.getPlayerId(), challengerId);
 
             NetworkService.getInstance().sendMessage(acceptMsg);
             LOG.log("Challenge accepted from " + challengerId);
+            
+            Platform.runLater(() -> {
+                view.hideWaitingPopup();
+                metaController.onlineTeamSelection(challengerId);
+            });
         } catch (Exception e) {
             LOG.error("Failed to accept challenge: " + e.getMessage(), e);
         }
     }
 
     private void handleChallengeAccepted(AcceptChallengeMessage acceptMsg) {
-        String challengerId = acceptMsg.getPlayerChallengingID();
-        LOG.log("Challenge accepted by " + challengerId);
-        challengeService.removeOutgoingChallenge(playerState.getPlayerId(), challengerId);
-        Platform.runLater(() -> view.hideWaitingPopup());
+        String acceptorId = acceptMsg.getPlayerAcceptingID();
+        LOG.log("Challenge accepted by " + acceptorId);
+        challengeService.removeOutgoingChallenge(playerState.getPlayerId(), acceptorId);
+        Platform.runLater(() -> {
+            view.hideWaitingPopup();
+            metaController.onlineTeamSelection(acceptorId);
+        });
     }
 
     public void declineChallenge(String challengerId) {
@@ -208,12 +202,12 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Override
     public void onChallengePlayer(String targetPlayerId) {
-        challengePlayer(targetPlayerId, playerState.getPlayerTeam().getName());
+        challengePlayer(targetPlayerId);
     }
 
     @Override
     public void onAcceptChallenge(String challengerId) {
-        acceptChallenge(challengerId, playerState.getPlayerTeam().getName());
+        acceptChallenge(challengerId);
     }
 
     @Override

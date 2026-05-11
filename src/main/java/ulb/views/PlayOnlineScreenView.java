@@ -106,16 +106,8 @@ public class PlayOnlineScreenView extends View implements Initializable {
             return false;
         }
 
-        try {
-
-            InetAddress address = InetAddress.getByName(ip);
-
-            return address.getHostAddress().equals(ip);
-
-        } catch (UnknownHostException e) {
-
-            return false;
-        }
+        String ipv4Pattern = "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$";
+        return ip.matches(ipv4Pattern) || ip.equalsIgnoreCase("localhost");
     }
 
     /**

@@ -13,33 +13,23 @@ import java.util.List;
  * the target player's ID and the team name.
  */
 public class SendChallengeMessage extends NetworkMessage implements TargetedMessage {
-    private static final int MAX_TEAM_SIZE = 6;
-
-    private final List<BugemonDTO> teamAsBugemonDTOs;
-    private final String teamName;
     private final String playerChallengedID;
+    private final String playerChallengingID;
 
     /**
      * @param playerChallengedID the unique ID of the player being challenged
-     * @param teamName           the name of the challenger's team
-     * @param bugemonList        the team members serialized as DTOs; must contain 1 to 6 entries
-     * @throws IllegalArgumentException if {@code bugemonList} is null, empty, or exceeds 6 entries
+     * @param playerChallengingID the unique ID of the challenger
      */
-    public SendChallengeMessage(String playerChallengedID, String teamName, List<BugemonDTO> bugemonList) {
+    public SendChallengeMessage(String playerChallengedID, String playerChallengingID) {
         super(MessageType.SEND_CHALLENGE);
         if (playerChallengedID == null || playerChallengedID.isBlank()) {
             throw new IllegalArgumentException("Player challenged ID cannot be null or blank");
         }
-        if (teamName == null || teamName.isBlank()) {
-            throw new IllegalArgumentException("Team name cannot be null or blank");
-        }
-        if (bugemonList == null || bugemonList.isEmpty() || bugemonList.size() > MAX_TEAM_SIZE) {
-            throw new IllegalArgumentException(
-                    "Bugemon list must contain between 1 and " + MAX_TEAM_SIZE + " entries");
+        if (playerChallengingID == null || playerChallengingID.isBlank()) {
+            throw new IllegalArgumentException("Player challenging ID cannot be null or blank");
         }
         this.playerChallengedID = playerChallengedID;
-        this.teamAsBugemonDTOs = bugemonList;
-        this.teamName = teamName;
+        this.playerChallengingID = playerChallengingID;
     }
 
     /** @return the unique ID of the player being challenged */
@@ -47,14 +37,9 @@ public class SendChallengeMessage extends NetworkMessage implements TargetedMess
         return this.playerChallengedID;
     }
 
-    /** @return the challenger's team members as DTOs */
-    public List<BugemonDTO> getTeamAsBugemonDTOs() {
-        return teamAsBugemonDTOs;
-    }
-
-    /** @return the name of the challenger's team */
-    public String getTeamName() {
-        return this.teamName;
+    /** @return the unique ID of the challenger */
+    public String getPlayerChallengingID() {
+        return this.playerChallengingID;
     }
 
     @Override

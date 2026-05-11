@@ -13,33 +13,30 @@ public class ChallengeService {
     public static class PendingChallenge {
         private final String challengerId;
         private final String challengedId;
-        private final String challengerTeamName;
         private final LocalDateTime createdAt;
 
-        public PendingChallenge(String challengerId, String challengedId, String teamName) {
+        public PendingChallenge(String challengerId, String challengedId) {
             this.challengerId = challengerId;
             this.challengedId = challengedId;
-            this.challengerTeamName = teamName;
             this.createdAt = LocalDateTime.now();
         }
 
         public String getChallengerId() { return challengerId; }
         public String getChallengedId() { return challengedId; }
-        public String getChallengerTeamName() { return challengerTeamName; }
         public LocalDateTime getCreatedAt() { return createdAt; }
     }
 
     private final List<PendingChallenge> incomingChallenges = new CopyOnWriteArrayList<>();
     private final List<PendingChallenge> outgoingChallenges = new CopyOnWriteArrayList<>();
 
-    public void addIncomingChallenge(String challengerId, String yourId, String teamName) {
-        PendingChallenge challenge = new PendingChallenge(challengerId, yourId, teamName);
+    public void addIncomingChallenge(String challengerId, String yourId) {
+        PendingChallenge challenge = new PendingChallenge(challengerId, yourId);
         incomingChallenges.add(challenge);
         LOG.log("Incoming challenge from " + challengerId + " to " + yourId);
     }
 
-    public void addOutgoingChallenge(String yourId, String targetId, String teamName) {
-        PendingChallenge challenge = new PendingChallenge(yourId, targetId, teamName);
+    public void addOutgoingChallenge(String yourId, String targetId) {
+        PendingChallenge challenge = new PendingChallenge(yourId, targetId);
         outgoingChallenges.add(challenge);
         LOG.log("Outgoing challenge from " + yourId + " to " + targetId);
     }
