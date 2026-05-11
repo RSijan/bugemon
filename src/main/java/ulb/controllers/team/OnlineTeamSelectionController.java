@@ -131,8 +131,8 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
 
     @Override
     public void returnTitleScreen() {
-        // Keep it simple: go back to lobby.
-        metaController.lobbyScreen();
+        // Return to the title screen.
+        metaController.returnTitleScreen();
     }
 
     @Override

@@ -15,10 +15,7 @@ import ulb.network.messages.combat.CombatEndMessage;
 import ulb.network.messages.combat.CombatStartMessage;
 import ulb.network.messages.combat.ForcedSwitchRequestMessage;
 import ulb.network.messages.combat.TurnResultMessage;
-import ulb.network.messages.lobby.HostRequestMessage;
-import ulb.network.messages.lobby.JoinRequestMessage;
-import ulb.network.messages.lobby.LeaveLobbyMessage;
-import ulb.network.messages.lobby.SyncLobbyMessage;
+import ulb.network.messages.lobby.*;
 import ulb.network.messages.match.TeamReadyMessage;
 
 /**

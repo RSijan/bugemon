@@ -230,12 +230,14 @@ public class MetaController implements IMetaController {
     }
 
     @Override
-    public void onCombatFinished(boolean playerWon) { 
+    public void onCombatFinished(boolean playerWon) {
         if (isNetworkCombat) {
             this.isNetworkCombat = false;
-            this.lobbyScreen();
+            // Return to the Play Online screen after a network combat ends.
+            // TODO (If desired, we can later restore the exact lobby via stored ip/port.)
+            this.playOnline();
         } else {
-            this.towerFloorController.onCombatFinished(playerWon); 
+            this.towerFloorController.onCombatFinished(playerWon);
         }
     }
 

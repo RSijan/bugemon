@@ -1,6 +1,7 @@
 package ulb.controllers;
 
 import com.google.inject.Inject;
+import ulb.PlayerState;
 import ulb.network.messages.NetworkMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.AcceptChallengeMessage;
@@ -13,8 +14,11 @@ import ulb.network.ClientNetworkListener;
 import ulb.services.network.ChallengeService;
 import ulb.services.network.GameSessionService;
 import ulb.services.network.TeamSelectionService;
+import ulb.models.team.Team;
 import ulb.utils.Log;
 import ulb.views.LobbyScreenView;
+
+import javafx.application.Platform;
 
 import java.io.IOException;
 import java.util.List;
