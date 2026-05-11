@@ -1,18 +1,16 @@
 package ulb.controllers;
 
 import com.google.inject.Inject;
-import ulb.PlayerState;
+import javafx.application.Platform;
 import ulb.PlayerState;
 import ulb.models.team.Team;
 import ulb.PlayerState;
 import ulb.network.messages.NetworkMessage;
-import ulb.network.messages.lobby.HostLeftMessage;
-import ulb.network.messages.lobby.HostRequestMessage;
-import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.AcceptChallengeMessage;
 import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.dto.BugemonDTO;
+import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.messages.lobby.SyncLobbyMessage;
 import ulb.network.service.NetworkService;
 import ulb.network.ClientNetworkListener;
@@ -39,10 +37,10 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Inject
     public LobbyScreenController(final IMetaController metaController,
-                                  PlayerState playerState,
-                                  GameSessionService gameSessionService,
-                                  ChallengeService challengeService,
-                                  TeamSelectionService teamSelectionService) throws IOException {
+                                 PlayerState playerState,
+                                 GameSessionService gameSessionService,
+                                 ChallengeService challengeService,
+                                 TeamSelectionService teamSelectionService) throws IOException {
         super(metaController, new LobbyScreenView());
 
         this.view.setListener(this);
@@ -73,6 +71,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
      */
     @Override
     public void onMessageReceived(NetworkMessage message) {
+
         if (message == null) {
             LOG.warn("Received null message, ignoring.");
             return;
@@ -135,9 +134,11 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     private void handleIncomingChallenge(SendChallengeMessage challengeMsg) {
         String challengerId = challengeMsg.getPlayerChallengedID();
         String myId = playerState.getPlayerId();
-
         LOG.log("Received challenge from " + challengerId);
         challengeService.addIncomingChallenge(challengerId, myId, challengeMsg.getTeamName());
+        Platform.runLater(() ->
+                view.showChallengePopup(challengerId, challengeMsg.getTeamName())
+        );
     }
 
     public void acceptChallenge(String challengerId, String teamName) {
@@ -164,6 +165,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         String challengerId = acceptMsg.getPlayerChallengingID();
         LOG.log("Challenge accepted by " + challengerId);
         challengeService.removeOutgoingChallenge(playerState.getPlayerId(), challengerId);
+        Platform.runLater(() -> view.hideWaitingPopup());
     }
 
     public void declineChallenge(String challengerId) {
@@ -184,6 +186,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         challengeService.removeOutgoingChallenge(playerState.getPlayerId(), declinerId);
         gameSessionService.findActiveSessionBetweenPlayers(playerState.getPlayerId(), declinerId)
                 .ifPresent(s -> gameSessionService.removeSession(s.getSessionId()));
+        Platform.runLater(() -> view.hideWaitingPopup());
     }
 
     public List<ChallengeService.PendingChallenge> getIncomingChallenges() {
@@ -195,22 +198,26 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     }
 
     /**
-     * Leaves the current lobby and returns to the online selection screen.
-     *
-     * <p>
-     * Sends a {@link LeaveLobbyMessage} to the server before
-     * navigating back to the online play screen.
-     * </p>
+     * Navigates back to the online selection screen.
      */
     @Override
     public void showPlayOnlineScreen() {
 
-        String playerId = playerState.getPlayerId();
-
-        LeaveLobbyMessage msg =
-                new LeaveLobbyMessage(playerId);
-
-        NetworkService.getInstance().sendMessage(msg);
         this.metaController.playOnline();
+    }
+
+    @Override
+    public void onChallengePlayer(String targetPlayerId) {
+        challengePlayer(targetPlayerId, playerState.getPlayerTeam().getName());
+    }
+
+    @Override
+    public void onAcceptChallenge(String challengerId) {
+        acceptChallenge(challengerId, playerState.getPlayerTeam().getName());
+    }
+
+    @Override
+    public void onDeclineChallenge(String challengerId) {
+        declineChallenge(challengerId);
     }
 }
