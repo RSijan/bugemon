@@ -68,6 +68,7 @@ public class MessageParser {
             case "TURN_RESULT"           -> gson.fromJson(jsonReceived, TurnResultMessage.class);
             case "FORCED_SWITCH_REQUEST" -> gson.fromJson(jsonReceived, ForcedSwitchRequestMessage.class);
             case "COMBAT_END"            -> gson.fromJson(jsonReceived, CombatEndMessage.class);
+            case "HOST_LEFT"             -> gson.fromJson(jsonReceived, HostLeftMessage.class);
             case "ERROR"                 -> gson.fromJson(jsonReceived, ErrorMessage.class);
             default -> throw new UnknownMessageTypeException("Type de message inconnu : " + type, null);
         };

@@ -30,11 +30,19 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
      */
     public void startServer(int port) {
         try {
-            serverSocket = new ServerSocket(port, NetworkConfig.DEFAULT_BACKLOG);
+            serverSocket = new ServerSocket(
+                    port,
+                    NetworkConfig.DEFAULT_BACKLOG
+            );
+
             running = true;
-            LOG.log("Server started on port " + port);
-        } catch (IOException e){
+
+            LOG.log("Server started on port " + serverSocket.getLocalPort());
+
+        } catch (IOException e) {
+
             LOG.error("Failed to start server on port " + port, e);
+
             notifyListenerStatus(null, ConnectionStatus.FAILED);
         }
     }
@@ -144,5 +152,13 @@ public class TcpServerTransport extends Transport<ServerTransportListener> {
         connections.clear();
         notifyListenerStatus(null, ConnectionStatus.DISCONNECTED);
         LOG.log("Server stopped successfully.");
+    }
+
+    public int getPort() {
+        if (serverSocket == null) {
+            return -1;
+        }
+
+        return serverSocket.getLocalPort();
     }
 }

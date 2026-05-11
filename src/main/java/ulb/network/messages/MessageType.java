@@ -48,6 +48,9 @@ public enum MessageType {
     /** Sent by the server to declare the end of the combat and announce the winner. */
     COMBAT_END,
 
+    /** Sent by the server to indicate that the host has left the lobby. */
+    HOST_LEFT,
+
     /** Sent by the server when an invalid action or system error occurs. */
     ERROR
 }

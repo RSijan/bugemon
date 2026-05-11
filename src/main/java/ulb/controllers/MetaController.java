@@ -172,7 +172,12 @@ public class MetaController implements IMetaController {
     public void playOnline() { this.switchScene(Scenes.PLAY_ONLINE_SCREEN);}
 
     @Override
-    public void lobbyScreen() {this.switchScene(Scenes.LOBBY_SCREEN);}
+    public void lobbyScreen(String ip, int port) {
+
+        this.lobbyScreenController.setLobbyAddress(ip, port);
+
+        this.switchScene(Scenes.LOBBY_SCREEN);
+    }
 
     @Override
     public void quit() {

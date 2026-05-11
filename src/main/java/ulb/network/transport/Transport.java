@@ -1,5 +1,7 @@
 package ulb.network.transport;
 
+import java.io.IOException;
+
 /**
  * Abstract base class for all network transport implementations.
  *
@@ -10,7 +12,7 @@ package ulb.network.transport;
  */
 public abstract class Transport<L> {
 
-    public void connect(String host, int port) {
+    public void connect(String host, int port) throws IOException {
     }
 
     public void startListening(L listener) {

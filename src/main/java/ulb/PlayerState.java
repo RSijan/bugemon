@@ -37,6 +37,7 @@ public class PlayerState {
     private int skillPoints;
     private List<GameObject> bonusItemsChoices = new ArrayList<>();
     private final String playerId;
+    private String displayName;
 
     @Inject
     public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
@@ -48,10 +49,7 @@ public class PlayerState {
         this.skillTree = skillTreeService.buildInitialSkillTree();
         this.skillPoints = 0;
         this.playerId = UUID.randomUUID().toString();
-    }
-
-    public String getPlayerId() {
-        return playerId;
+        this.displayName = "";
     }
 
     public void resetPosition() {
@@ -114,9 +112,17 @@ public class PlayerState {
         this.playerTeam = team;
     }
 
+    public void setDisplayName(String displayName){ this.displayName = displayName;}
+
     public Inventory getInventory() {
         return inventory;
     }
+
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public String getDisplayName(){ return displayName;}
 
     /**
      * Adds a game object to the player's inventory.

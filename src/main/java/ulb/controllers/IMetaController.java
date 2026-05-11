@@ -29,7 +29,7 @@ public interface IMetaController {
 
     void playOnline();
 
-    void lobbyScreen();
+    void lobbyScreen(String ip, int port);
 
     void quit();
 
