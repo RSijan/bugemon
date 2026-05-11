@@ -32,7 +32,22 @@ public class TurnProcessor {
 
         playerBugemon.markCombatParticipation();
 
-        boolean playerGoesFirst = (playerBugemon.getInitiative() >= enemyBugemon.getInitiative());
+        boolean playerGoesFirst;
+        if (playerBugemon.getInitiative() > enemyBugemon.getInitiative()) {
+            playerGoesFirst = true;
+        } else if (playerBugemon.getInitiative() < enemyBugemon.getInitiative()) {
+            playerGoesFirst = false;
+        } else {
+            // Symmetry check for network desyncs on equal initiative
+            String playerTeamId = teamManager.getPlayerTeam().getPlayerId();
+            String enemyTeamId = teamManager.getEnemyTeam().getPlayerId();
+            
+            if (playerTeamId != null && enemyTeamId != null) {
+                playerGoesFirst = playerTeamId.compareTo(enemyTeamId) > 0;
+            } else {
+                playerGoesFirst = true;
+            }
+        }
 
         if (playerGoesFirst) {
             executeSequence(playerAction, enemyAction, enemyBugemon);

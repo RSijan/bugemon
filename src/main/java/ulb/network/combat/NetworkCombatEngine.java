@@ -60,17 +60,28 @@ public class NetworkCombatEngine extends CombatEngine {
         }
 
         try {
-            // Validate the action before storing it
-            validator.validateAction(action, teamManager.getPlayerTeam(), teamManager.getEnemyTeam());
+            Team actingTeam;
+            Team opposingTeam;
 
             if (teamManager.getPlayerTeam().getPlayerId().equals(playerId)) {
-                this.player1Action = action;
-                this.player1ActionReady = true;
+                actingTeam = teamManager.getPlayerTeam();
+                opposingTeam = teamManager.getEnemyTeam();
             } else if (teamManager.getEnemyTeam().getPlayerId().equals(playerId)) {
-                this.player2Action = action;
-                this.player2ActionReady = true;
+                actingTeam = teamManager.getEnemyTeam();
+                opposingTeam = teamManager.getPlayerTeam();
             } else {
                 throw new IllegalArgumentException("Player ID does not match either team: " + playerId);
+            }
+
+            // Validate the action before storing it against the correct team
+            validator.validateAction(action, actingTeam, opposingTeam);
+
+            if (actingTeam == teamManager.getPlayerTeam()) {
+                this.player1Action = action;
+                this.player1ActionReady = true;
+            } else {
+                this.player2Action = action;
+                this.player2ActionReady = true;
             }
         } catch (Exception e) {
             // Reset the flag if validation fails
