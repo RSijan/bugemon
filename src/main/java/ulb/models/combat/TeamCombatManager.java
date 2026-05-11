@@ -52,7 +52,7 @@ public class TeamCombatManager {
         logger.logKO(attacker, knockedOutBugemon);
 
         if (losingTeam.hasAliveBugemon()) {
-            if (losingTeam == enemyTeam) {
+            if (losingTeam == enemyTeam && losingTeam.getPlayerId() == null) {
                 Bugemon newBugemon = losingTeam.switchToRandomAlive();
                 logger.logSwitch(newBugemon, null);
             } else {

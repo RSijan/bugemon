@@ -76,6 +76,14 @@ public class NetworkCombatEngine extends CombatEngine {
             // Validate the action before storing it against the correct team
             validator.validateAction(action, actingTeam, opposingTeam);
 
+            // Handle forced switch immediately
+            if (teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_SWITCH 
+                && action instanceof SwitchAction) {
+                action.process();
+                teamManager.setState(TeamCombatManager.CombatState.WAITING_FOR_INPUT);
+                return;
+            }
+
             if (actingTeam == teamManager.getPlayerTeam()) {
                 this.player1Action = action;
                 this.player1ActionReady = true;
@@ -187,9 +195,17 @@ public class NetworkCombatEngine extends CombatEngine {
     public void queuePlayerBugemonSwitch(final Bugemon newActiveBugemon) {
         if (!canSwitchBugemon()) return;
 
-        submitPlayerAction(new SwitchAction(
-                teamManager.getPlayerTeam(), newActiveBugemon, logger
-        ));
+        boolean isForced = (teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_SWITCH);
+
+        if (isForced) {
+            CombatAction switchAction = new SwitchAction(teamManager.getPlayerTeam(), newActiveBugemon, logger);
+            switchAction.process();
+            teamManager.setState(TeamCombatManager.CombatState.WAITING_FOR_INPUT);
+        } else {
+            submitPlayerAction(new SwitchAction(
+                    teamManager.getPlayerTeam(), newActiveBugemon, logger
+            ));
+        }
     }
 
     private boolean isWaitingForInput() {

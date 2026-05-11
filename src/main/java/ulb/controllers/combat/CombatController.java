@@ -133,9 +133,16 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         );
         
         CombatAction opponentAction = retriever.retrieveCombatActionFromMessage(message, playerTeam, enemyTeam, false);
+        
+        boolean wasWaitingForSwitch = netEngine.isWaitingForSwitch();
+        
         netEngine.setPlayerAction(enemyTeam.getPlayerId(), opponentAction);
         
-        checkAndProcessNetworkRound(netEngine);
+        if (wasWaitingForSwitch && !netEngine.isWaitingForSwitch()) {
+            Platform.runLater(view::resumeProcessing);
+        } else {
+            checkAndProcessNetworkRound(netEngine);
+        }
     }
 
     private void checkAndProcessNetworkRound(NetworkCombatEngine netEngine) {
@@ -174,6 +181,9 @@ public class CombatController extends Controller<CombatView> implements CombatVi
 
     @Override
     public boolean isWaitingForOpponent() {
+        if (controlledCombatEngine.isWaitingForSwitch() && getActivePlayerBugemon() != null && getActivePlayerBugemon().isAlive()) {
+            return true;
+        }
         return waitingForOpponent;
     }
 
@@ -194,9 +204,12 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * Queues a Bugémon switch for the current player turn.
      */
     public void executeSwitch(Bugemon target) {
+        boolean isForced = controlledCombatEngine.isWaitingForSwitch();
         controlledCombatEngine.queuePlayerBugemonSwitch(target);
         if (isNetworkCombat) {
-            this.waitingForOpponent = true;
+            if (!isForced) {
+                this.waitingForOpponent = true;
+            }
             CombatActionDTO dto = new CombatActionDTO(CombatActionDTO.ActionType.SWITCH, target.getId(), null, null, opponentId);
             NetworkService.getInstance().sendMessage(new CombatActionMessage(dto));
             checkAndProcessNetworkRound((NetworkCombatEngine) controlledCombatEngine);
@@ -274,7 +287,7 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      * replacement.
      */
     public boolean isForcedSwitch() {
-        return controlledCombatEngine.isWaitingForSwitch();
+        return controlledCombatEngine.isWaitingForSwitch() && (getActivePlayerBugemon() == null || !getActivePlayerBugemon().isAlive());
     }
 
     /**
