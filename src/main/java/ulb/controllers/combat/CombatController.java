@@ -63,13 +63,23 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     public record CombatRepositories(
             AttackRepository attackRepo,
             GameObjectRepository itemRepo
-    ) {}
+    ) {
+        @Inject
+        public CombatRepositories {
+            // Compact constructor used for dependency injection; fields are assigned automatically.
+        }
+    }
 
     public record CombatLogicServices(
             CombatSessionService sessionService,
             CombatOutcomeService outcomeService,
             PassiveSkillService passiveSkillService
-    ) {}
+    ) {
+        @Inject
+        public CombatLogicServices {
+            // Compact constructor used for dependency injection; fields are assigned automatically.
+        }
+    }
 
     /**
      * Constructs a combat controller by injecting the necessary dependencies.
@@ -89,11 +99,11 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         this.networkService = networkService;
         this.view.setListener(this);
         this.playerState = playerState;
-        this.combatSessionService = combatLogicServices.sessionService;
-        this.combatOutcomeService = combatLogicServices.outcomeService;
-        this.passiveSkillService = combatLogicServices.passiveSkillService;
-        this.attackRepo = combatRepositories.attackRepo;
-        this.itemRepo = combatRepositories.itemRepo;
+        this.combatSessionService = combatLogicServices.sessionService();
+        this.combatOutcomeService = combatLogicServices.outcomeService();
+        this.passiveSkillService = combatLogicServices.passiveSkillService();
+        this.attackRepo = combatRepositories.attackRepo();
+        this.itemRepo = combatRepositories.itemRepo();
         this.controlledCombatEngine = combatSessionService.createCombatEngine();
 
         networkService.addObserver(this);

@@ -36,44 +36,19 @@ public class AddBugemonScreenView extends View implements Initializable {
     private Listener listener;
     private boolean isUpdating = false;
 
-    @FXML
-    private TextField nameField;
-
-    @FXML
-    private ComboBox<Type> typeComboBox;
-
-    @FXML
-    private TextField hpField;
-
-    @FXML
-    private TextField attackField;
-
-    @FXML
-    private TextField defenceField;
-
-    @FXML
-    private TextField initiativeField;
-
-    @FXML
-    private Button spriteField;
-
-    @FXML
-    private ComboBox<Attack> attack1ComboBox;
-
-    @FXML
-    private ComboBox<Attack> attack2ComboBox;
-
-    @FXML
-    private ComboBox<Attack> attack3ComboBox;
-
-    @FXML
-    private CheckBox starterCheckBox;
-
-    @FXML
-    private Button backButton;
-
-    @FXML
-    private Button saveBugemonButton;
+    @FXML private TextField nameField;
+    @FXML private ComboBox<Type> typeComboBox;
+    @FXML private TextField hpField;
+    @FXML private TextField attackField;
+    @FXML private TextField defenceField;
+    @FXML private TextField initiativeField;
+    @FXML private Button spriteField;
+    @FXML private ComboBox<Attack> attack1ComboBox;
+    @FXML private ComboBox<Attack> attack2ComboBox;
+    @FXML private ComboBox<Attack> attack3ComboBox;
+    @FXML private CheckBox starterCheckBox;
+    @FXML private Button backButton;
+    @FXML private Button saveBugemonButton;
 
     /**
      * Constructor: loads the FXML view and initializes back button and save button actions.
@@ -83,8 +58,6 @@ public class AddBugemonScreenView extends View implements Initializable {
     public AddBugemonScreenView() throws IOException {
         super(Config.ADD_BUGEMON_FXML_PATH);
         this.listener = null;
-        this.backButton.setOnAction((e -> this.listener.showTitleScreen()));
-        this.saveBugemonButton.setOnAction((e -> this.handleSave()));
     }
 
     /**
@@ -258,6 +231,8 @@ public class AddBugemonScreenView extends View implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         typeComboBox.getItems().addAll(Type.PYRO, Type.LITHO, Type.FLORA, Type.AQUA);
         setupAttackValidation();
+        this.backButton.setOnAction((e -> this.listener.showTitleScreen()));
+        this.saveBugemonButton.setOnAction((e -> this.handleSave()));
         backButton.setOnAction(e -> listener.showTitleScreen());
     }
 

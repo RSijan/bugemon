@@ -16,10 +16,6 @@ import java.util.ResourceBundle;
 
 public class LobbyScreenView extends View implements Initializable {
 
-    // -------------------------------------------------------------------------
-    // Listener
-    // -------------------------------------------------------------------------
-
     public interface Listener {
         void showPlayOnlineScreen();
         void onChallengePlayer(String targetPlayerId);
@@ -27,18 +23,10 @@ public class LobbyScreenView extends View implements Initializable {
         void onDeclineChallenge(String challengerId);
     }
 
-    // -------------------------------------------------------------------------
-    // FXML bindings — main screen
-    // -------------------------------------------------------------------------
-
     @FXML private Label  ipLabel;
     @FXML private Button startButton;
     @FXML private Button backButton;
     @FXML private VBox   playersContainer;
-
-    // -------------------------------------------------------------------------
-    // FXML bindings — incoming challenge popup
-    // -------------------------------------------------------------------------
 
     @FXML private StackPane challengePopupOverlay;
     @FXML private Label     popupChallengerLabel;
@@ -46,33 +34,17 @@ public class LobbyScreenView extends View implements Initializable {
     @FXML private Button    popupAcceptButton;
     @FXML private Button    popupDeclineButton;
 
-    // -------------------------------------------------------------------------
-    // FXML bindings — waiting popup
-    // -------------------------------------------------------------------------
-
     @FXML private StackPane waitingPopupOverlay;
     @FXML private Label     waitingLabel;
     @FXML private Button    waitingCancelButton;
 
-    // -------------------------------------------------------------------------
-    // State
-    // -------------------------------------------------------------------------
-
     private Listener listener;
     private String currentChallengerId;
-
-    // -------------------------------------------------------------------------
-    // Constructor
-    // -------------------------------------------------------------------------
 
     public LobbyScreenView() throws IOException {
         super(Config.LOBBY_SCREEN_FXML_PATH);
         this.listener = null;
     }
-
-    // -------------------------------------------------------------------------
-    // Initializable
-    // -------------------------------------------------------------------------
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {

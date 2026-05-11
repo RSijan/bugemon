@@ -1,5 +1,7 @@
 package ulb.models.bugemonlevel;
 
+import ulb.utils.Log;
+
 /**
  * Model class responsible for managing the experience (XP) and level progression of a Bugémon.
  * <p>
@@ -14,6 +16,7 @@ public class BugemonLevel {
     private int level;
     private int xp;
     private boolean hasLeveledUp;
+    private final Log LOG = new Log(BugemonLevel.class);
 
     /**
      * Constructs a BugemonLevel with default values: level 1, 0 XP, and not leveled up.
@@ -116,9 +119,16 @@ public class BugemonLevel {
      */
     public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight,
                        final int totalParticipated, double xpMultiplier) {
-        final int xpTotal = (int) (calculateXpForLevel(floorNumber, enemyNumber, isBossFight) * xpMultiplier);
-        this.xp += xpTotal / totalParticipated;
-        this.updateLevel();
+        try {
+            final int xpTotal = (int) (calculateXpForLevel(floorNumber, enemyNumber, isBossFight) * xpMultiplier);
+
+            this.xp += xpTotal / totalParticipated;
+            this.updateLevel();
+
+        } catch (ArithmeticException e) {
+            // Handle the case where 0 Bugemons participated (prevents crash)
+            LOG.log("Warning: XP distribution skipped. Reason: totalParticipated was 0.");
+        }
     }
 
     /**

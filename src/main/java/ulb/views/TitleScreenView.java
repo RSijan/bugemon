@@ -64,28 +64,6 @@ public class TitleScreenView extends View implements Initializable {
     public TitleScreenView() throws IOException {
         super(Config.TITLE_SCREEN_FXML_PATH);
         this.listener = null;
-
-        this.newGameButton.setOnAction(e -> this.listener.selectTeam());
-        this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
-        this.quitButton.setOnAction(e -> this.listener.quitGame());
-        this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
-        this.playOnlineButton.setOnAction(e -> this.listener.playOnline());
-
-        if (this.bugedexButton != null) {
-            this.bugedexButton.setOnAction(e -> this.listener.openBugedex());
-        }
-        this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
-
-        if (this.bonusItemsButton != null) {
-            this.bonusItemsButton.setOnAction(e -> toggleBonusMenu());
-        }
-
-        if (this.confirmBonusButton != null) {
-            this.confirmBonusButton.setOnAction(e -> {
-                this.listener.applyBonusChoices();
-                showBonusMenu(false);
-            });
-        }
     }
 
     /**
@@ -120,6 +98,28 @@ public class TitleScreenView extends View implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        this.newGameButton.setOnAction(e -> this.listener.selectTeam());
+        this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
+        this.quitButton.setOnAction(e -> this.listener.quitGame());
+        this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
+        this.playOnlineButton.setOnAction(e -> this.listener.playOnline());
+
+        if (this.bugedexButton != null) {
+            this.bugedexButton.setOnAction(e -> this.listener.openBugedex());
+        }
+        this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
+
+        if (this.bonusItemsButton != null) {
+            this.bonusItemsButton.setOnAction(e -> toggleBonusMenu());
+        }
+
+        if (this.confirmBonusButton != null) {
+            this.confirmBonusButton.setOnAction(e -> {
+                this.listener.applyBonusChoices();
+                showBonusMenu(false);
+            });
+        }
+
         loadThreeRandomBugemonSprites();
     }
 

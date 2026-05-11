@@ -43,12 +43,6 @@ public class ReplaceAttackScreenView extends View implements Initializable {
     public ReplaceAttackScreenView() throws IOException {
         super(Config.REPLACE_ATTACK_SCREEN_FXML_PATH);
         this.listener = null;
-        replaceButton.setOnAction(e -> {
-            final Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
-            if (selectedAttack != null && listener != null) {
-                listener.onReplace(selectedAttack);
-            }
-        });
     }
 
     /**
@@ -77,6 +71,13 @@ public class ReplaceAttackScreenView extends View implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        replaceButton.setOnAction(e -> {
+            final Attack selectedAttack = attackChoiceBox.getSelectionModel().getSelectedItem();
+            if (selectedAttack != null && listener != null) {
+                listener.onReplace(selectedAttack);
+            }
+        });
+
         attackChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) ->
             replaceButton.setDisable(newValue == null)
         );

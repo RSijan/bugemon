@@ -53,8 +53,6 @@ public class BugemonRewardScreenView extends View implements Initializable {
     public BugemonRewardScreenView() throws IOException {
         super(Config.BUGEMON_REWARD_SCREEN_FXML_PATH);
         this.listener = null;
-        choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
-        confirmButton.setOnAction(e -> onConfirm());
     }
 
     /**
@@ -91,7 +89,7 @@ public class BugemonRewardScreenView extends View implements Initializable {
     }
 
     /**
-     * Initializes the controller class. Currently a placeholder for implementation logic
+     * Initializes the controller class. Currently, a placeholder for implementation logic
      * required by {@link Initializable}.
      *
      * @param url            The location used to resolve relative paths for the root object.
@@ -99,8 +97,8 @@ public class BugemonRewardScreenView extends View implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // No initialization needed: constructor wiring and loadData() handle all setup.
-    }
+        choiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> confirmButton.setDisable(newValue == null));
+        confirmButton.setOnAction(e -> onConfirm());    }
 
     /**
      * Returns the title of the window for this view.
