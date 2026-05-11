@@ -33,10 +33,14 @@ public class PlayOnlineScreenView extends View implements Initializable {
     private Button backButton;
 
     public PlayOnlineScreenView() throws IOException {
-
         super(Config.PLAY_ONLINE_FXML_PATH);
-
         this.listener = null;
+    }
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        hostGameButton.setDisable(true);
+        joinGameButton.setDisable(true);
 
         this.hostGameButton.setOnAction(e -> {
             if (listener != null) {
@@ -60,12 +64,6 @@ public class PlayOnlineScreenView extends View implements Initializable {
                 listener.showTitleScreen();
             }
         });
-    }
-
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        hostGameButton.setDisable(true);
-        joinGameButton.setDisable(true);
 
         Runnable updateButtonsState = () -> {
             boolean validUsername =

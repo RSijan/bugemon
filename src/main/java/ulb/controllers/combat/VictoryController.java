@@ -67,6 +67,13 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         int xpWon = level.calculateXpForLevel(floorNumber, enemyTeamSize, isBossFight);
         int totalParticipated = activeTeam.getParticipatedNumber();
         List<String> bugemonLines = new ArrayList<>();
+
+        if (totalParticipated <= 0) {
+            LOG.log("Victory screen initialized with 0 participants. Skipping XP rewards.");
+            this.view.displayStats(0, List.of("Victoire ! (Aucun participant actif)"));
+            return;
+        }
+        
         for (Bugemon b : playerTeamMembers) {
             if (b.hasParticipated()) {
                 String line = b.getName() + " : +" + xpWon / totalParticipated + " XP";

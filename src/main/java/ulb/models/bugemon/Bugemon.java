@@ -167,8 +167,16 @@ public class Bugemon {
     public int getInitiative() { return this.initiative.getCurrentValue(); }
 
     public float getAttackFactor()  { return (this.attack.getCurrentValue() + 100f) / 100f; }
-    public float getDefenseFactor() { return 100f / (100f + this.defense.getCurrentValue()); }
+    public float getDefenseFactor() {
+        float divisor = 100f + this.defense.getCurrentValue();
 
+        // Prevent division by zero OR negative defense resulting in weird buffs
+        if (divisor <= 0) {
+            return 0.001f; // Return a near-zero value or a capped minimum
+        }
+
+        return 100f / divisor;
+    }
     public List<Attack> getMoveSet() { return Collections.unmodifiableList(this.moveSet); }
     public int getIndexOfAttack(Attack attack) { return this.moveSet.indexOf(attack); }
 
