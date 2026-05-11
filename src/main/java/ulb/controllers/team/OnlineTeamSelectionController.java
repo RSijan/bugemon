@@ -10,7 +10,7 @@ import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
 import ulb.network.messages.NetworkMessage;
-import ulb.network.messages.lobby.LeaveLobbyMessage;
+import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.combat.CombatStartMessage;
 import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.service.NetworkService;
@@ -129,10 +129,12 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
 
     @Override
     public void returnTitleScreen() {
-        if (networkService.getLocalPlayerId() != null) {
-            networkService.sendMessage(new LeaveLobbyMessage(networkService.getLocalPlayerId()));
+        if (opponentId != null) {
+            networkService.sendMessage(new DeclineChallengeMessage(opponentId));
+            metaController.switchScene(Scenes.LOBBY_SCREEN);
+        } else {
+            metaController.returnTitleScreen();
         }
-        metaController.returnTitleScreen();
     }
 
     @Override
@@ -194,6 +196,8 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatStartMessage c) {
             onCombatStart(c);
+        } else if (message instanceof DeclineChallengeMessage && opponentId != null) {
+            metaController.switchScene(Scenes.LOBBY_SCREEN);
         }
     }
 

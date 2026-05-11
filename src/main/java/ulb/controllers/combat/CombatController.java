@@ -14,8 +14,8 @@ import ulb.models.combat.CombatStep;
 import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
 import ulb.network.combat.NetworkCombatEngine;
-import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.service.NetworkService;
@@ -156,13 +156,20 @@ public class CombatController extends Controller<CombatView> implements CombatVi
         }
     }
 
+    @Override
+    public void abandonCombat() {
+        if (isNetworkCombat && opponentId != null) {
+            networkService.sendMessage(new DeclineChallengeMessage(opponentId));
+            metaController.onCombatFinished(false);
+        } else {
+            endCombat();
+        }
+    }
+
     /**
      * Ends the combat and delegates the outcome to the meta-controller.
      */
     public void endCombat() {
-        if (isNetworkCombat && networkService.getLocalPlayerId() != null) {
-            networkService.sendMessage(new LeaveLobbyMessage(networkService.getLocalPlayerId()));
-        }
         if (controlledCombatEngine.hasPlayerWon()) {
             combatOutcomeService.applyPostCombatRegenIfEnabled(playerTeam);
             metaController.playerWonGame();
@@ -315,6 +322,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatActionMessage c && isNetworkCombat) {
             onNetworkActionReceived(c);
+        } else if (message instanceof DeclineChallengeMessage && isNetworkCombat) {
+            metaController.onCombatFinished(false);
         }
     }
 
