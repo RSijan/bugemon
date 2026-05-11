@@ -13,7 +13,6 @@ import ulb.models.team.Team;
 import ulb.network.exceptions.MalformedMessageException;
 import ulb.network.exceptions.UnknownMessageTypeException;
 import ulb.network.messages.MessageParser;
-import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.BugemonDTO;
@@ -116,17 +115,31 @@ public class NetworkSerializationTest {
         List<String> b2Attacks = List.of(normalAttack.getId());
         teamDtos.add(new BugemonDTO(b2.getBaseData(), b2Attacks, b1.getLevel(), b1.getCurrentHP()));
 
-        SendChallengeMessage challengeMessage = new SendChallengeMessage("Player2_ID", "Player1_ID");
+        // Using message transporting team as DTOs
+        SendCustomsBugemonsMessage teamMessage = new SendCustomsBugemonsMessage(teamDtos, "test");
 
         // Serialization
-        String json = gson.toJson(challengeMessage);
+        String json = gson.toJson(teamMessage);
 
         // Deserialization
-        SendChallengeMessage receivedMessage = (SendChallengeMessage) parser.parse(json);
+        SendCustomsBugemonsMessage receivedMessage = (SendCustomsBugemonsMessage) parser.parse(json);
+
+        // Reconstruction with the mapper
+        Team reconstructedTeam = TeamMapper.toTeam(
+                "Team Rocket",
+                receivedMessage.getCustomsBugemonsDTOs(),
+                attackRepo
+        );
 
         // Verification
-        Assert.assertEquals("Player1_ID", receivedMessage.getPlayerChallengingID());
-        Assert.assertEquals("Player2_ID", receivedMessage.getPlayerChallengedID());
+        Assert.assertEquals("Team Rocket", reconstructedTeam.getName());
+        Assert.assertEquals(2, reconstructedTeam.getCurrentSize());
+
+        Assert.assertEquals("Dracotest", reconstructedTeam.getMembers().get(0).getName());
+        Assert.assertEquals("Plantest", reconstructedTeam.getMembers().get(1).getName());
+
+        Assert.assertEquals(1, reconstructedTeam.getMembers().get(1).getMoveSet().size());
+        Assert.assertEquals("Charge", reconstructedTeam.getMembers().get(1).getMoveSet().getFirst().getName());
     }
 
     @Test

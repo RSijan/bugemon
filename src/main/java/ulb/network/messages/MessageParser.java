@@ -95,9 +95,10 @@ public class MessageParser {
      * @throws MalformedMessageException if the field is absent or null
      */
     private String extractMessageType(JsonObject jsonObject) throws MalformedMessageException {
-        if (!jsonObject.has("messageType") || jsonObject.get("messageType").isJsonNull()) {
+        String messageTypeKey = "messageType";
+        if (!jsonObject.has(messageTypeKey) || jsonObject.get(messageTypeKey).isJsonNull()) {
             throw new MalformedMessageException("Missing required field 'messageType'", null);
         }
-        return jsonObject.get("messageType").getAsString();
+        return jsonObject.get(messageTypeKey).getAsString();
     }
 }

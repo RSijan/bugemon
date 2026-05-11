@@ -31,7 +31,6 @@ public class NetworkService implements ClientTransportListener {
 
     private static final Log LOG = new Log(NetworkService.class);
 
-    private TcpClientTransport transport;
     private SenderThread senderThread;
     private String localPlayerId;
 
@@ -66,7 +65,7 @@ public class NetworkService implements ClientTransportListener {
      */
     public void connect(String ip, int port) throws IOException {
 
-        transport = new TcpClientTransport();
+        TcpClientTransport transport = new TcpClientTransport();
 
         /*
          * This can throw IOException if:

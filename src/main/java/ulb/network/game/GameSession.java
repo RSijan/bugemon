@@ -119,11 +119,16 @@ public class GameSession {
     }
 
     public void setWinnerId(String winnerId) {
-        if (winnerId != null && !winnerId.isBlank()) {
-            if (!winnerId.equals(player1Id) && !winnerId.equals(player2Id)) {
-                throw new IllegalArgumentException("Winner ID must be one of the players");
-            }
+        if (winnerId == null || winnerId.isBlank()) {
+            this.winnerId = null;
+            return;
         }
+
+        // invalid winner
+        if (!winnerId.equals(player1Id) && !winnerId.equals(player2Id)) {
+            throw new IllegalArgumentException("Winner ID must be one of the players");
+        }
+
         this.winnerId = winnerId;
     }
 

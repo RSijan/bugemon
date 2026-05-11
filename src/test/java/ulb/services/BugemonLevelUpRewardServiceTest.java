@@ -9,8 +9,6 @@ import org.junit.Test;
 import ulb.annotations.BugemonLevelUpRewardRandom;
 import ulb.models.effect.Stat;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.Random;
 
 public class BugemonLevelUpRewardServiceTest {

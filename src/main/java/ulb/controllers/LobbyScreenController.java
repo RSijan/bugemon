@@ -13,7 +13,6 @@ import ulb.network.service.NetworkService;
 import ulb.network.ClientNetworkListener;
 import ulb.services.network.ChallengeService;
 import ulb.services.network.GameSessionService;
-import ulb.services.network.TeamSelectionService;
 import ulb.utils.Log;
 import ulb.views.LobbyScreenView;
 
@@ -33,7 +32,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     private final PlayerState playerState;
     private final GameSessionService gameSessionService;
     private final ChallengeService challengeService;
-    private final TeamSelectionService teamSelectionService;
     private final NetworkService networkService;
 
     @Inject
@@ -41,7 +39,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
             PlayerState playerState,
             GameSessionService gameSessionService,
             ChallengeService challengeService,
-            TeamSelectionService teamSelectionService,
             NetworkService networkService) throws IOException {
         super(metaController, new LobbyScreenView());
 
@@ -49,7 +46,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         this.playerState = playerState;
         this.gameSessionService = gameSessionService;
         this.challengeService = challengeService;
-        this.teamSelectionService = teamSelectionService;
 
         // Register this controller to listen for incoming network messages
         this.networkService = networkService;
@@ -179,7 +175,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         challengeService.removeOutgoingChallenge(playerState.getPlayerId(), declinerId);
         gameSessionService.findActiveSessionBetweenPlayers(playerState.getPlayerId(), declinerId)
                 .ifPresent(s -> gameSessionService.removeSession(s.getSessionId()));
-        Platform.runLater(() -> view.hideWaitingPopup());
+        Platform.runLater(view::hideWaitingPopup);
     }
 
     public List<ChallengeService.PendingChallenge> getIncomingChallenges() {
@@ -215,6 +211,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Override
     public void onDisconnected() {
-
+        // No behavior associated to disconnecting in this class
     }
 }

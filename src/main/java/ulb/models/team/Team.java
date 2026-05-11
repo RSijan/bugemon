@@ -40,7 +40,6 @@ public class Team {
      * Constructs a Team with the specified name and player ID.
      *
      * @param name the name of the team
-     * @param playerId the ID of the player owning the team
      */
     public Team(final String name) {
         this.name = name;

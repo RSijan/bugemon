@@ -6,7 +6,6 @@ import ulb.PlayerState;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.reward.StatReward;
-import ulb.models.reward.TargetedReward;
 import ulb.models.bugemon.Bugemon;
 import ulb.services.BugemonLevelUpRewardService;
 import ulb.views.reward.BugemonLevelUpRewardScreenView;
