@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.config.JsonKeys;
 import ulb.models.skilltree.Node;
 import ulb.models.skilltree.NodeType;
 import ulb.models.skills.Skill;
@@ -21,7 +22,6 @@ import java.util.List;
 @Singleton
 public class SkillTreeRepository {
     private static final Log LOG = new Log(SkillTreeRepository.class);
-    private static final String PREREQUIS_KEY = "prerequis";
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
@@ -50,7 +50,7 @@ public class SkillTreeRepository {
 
         try {
             final JsonNode root = mapper.readTree(filePath.openStream());
-            final JsonNode nodesNode = root.get("skill_tree").get("nodes");
+            final JsonNode nodesNode = root.get(JsonKeys.SKILL_TREE).get(JsonKeys.NODES);
 
             if (nodesNode != null && nodesNode.isArray()) {
                 for (final JsonNode node : nodesNode) {
@@ -72,16 +72,16 @@ public class SkillTreeRepository {
      * @return a new {@code Node} instance
      */
     private Node parseNode(final JsonNode nodeJson) {
-        final String id = getStringField(nodeJson, "id");
-        final String name = getStringField(nodeJson, "nom");
-        final String description = getStringField(nodeJson, "description");
-        final int cost = getIntField(nodeJson, "cout", 0);
-        final int maxLevel = getIntField(nodeJson, "max_niveau", 1);
+        final String id = getStringField(nodeJson, JsonKeys.ID);
+        final String name = getStringField(nodeJson, JsonKeys.NAME);
+        final String description = getStringField(nodeJson, JsonKeys.DESCRIPTION);
+        final int cost = getIntField(nodeJson, JsonKeys.COST, 0);
+        final int maxLevel = getIntField(nodeJson, JsonKeys.MAX_LEVEL, 1);
         
-        final Coordinates coordinates = parseCoordinates(nodeJson.get("position"));
-        final boolean isUnlocked = nodeJson.has("deverrouille") && nodeJson.get("deverrouille").asBoolean();
+        final Coordinates coordinates = parseCoordinates(nodeJson.get(JsonKeys.POSITION));
+        final boolean isUnlocked = nodeJson.has(JsonKeys.UNLOCKED) && nodeJson.get(JsonKeys.UNLOCKED).asBoolean();
         final NodeType state = isUnlocked ? NodeType.ACCESSIBLE : NodeType.INACTIVE;
-        final Skill effect = parseSkill(nodeJson.get("effet"));
+        final Skill effect = parseSkill(nodeJson.get(JsonKeys.EFFECT));
         final List<String> prerequisiteIds = parsePrerequisites(nodeJson);
         
         Node parsedNode = new Node.Builder(id, name)
@@ -111,15 +111,15 @@ public class SkillTreeRepository {
         if (positionNode == null || positionNode.isNull()) {
             return new Coordinates(0, 0);
         }
-        final int x = getIntField(positionNode, "x", 0);
-        final int y = getIntField(positionNode, "y", 0);
+        final int x = getIntField(positionNode, JsonKeys.X, 0);
+        final int y = getIntField(positionNode, JsonKeys.Y, 0);
         return new Coordinates(x, y);
     }
 
     private List<String> parsePrerequisites(final JsonNode nodeJson) {
         List<String> prerequisiteIds = new ArrayList<>();
-        if (nodeJson.has(PREREQUIS_KEY) && nodeJson.get(PREREQUIS_KEY).isArray()) {
-            for (JsonNode prereqNode : nodeJson.get(PREREQUIS_KEY)) {
+        if (nodeJson.has(JsonKeys.PREREQUISITES) && nodeJson.get(JsonKeys.PREREQUISITES).isArray()) {
+            for (JsonNode prereqNode : nodeJson.get(JsonKeys.PREREQUISITES)) {
                 prerequisiteIds.add(prereqNode.asText());
             }
         }

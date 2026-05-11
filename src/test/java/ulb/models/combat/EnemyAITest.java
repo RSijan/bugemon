@@ -7,7 +7,7 @@ import ulb.models.Type;
 import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonData;
-import ulb.models.combat_actions.CombatAction;
+import ulb.models.combat.actions.CombatAction;
 import ulb.models.team.Team;
 
 import java.util.ArrayDeque;

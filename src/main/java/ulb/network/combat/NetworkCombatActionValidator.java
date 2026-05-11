@@ -1,8 +1,8 @@
 package ulb.network.combat;
 
 import ulb.models.bugemon.Bugemon;
-import ulb.models.combat_actions.CombatAction;
-import ulb.models.combat_actions.SwitchAction;
+import ulb.models.combat.actions.CombatAction;
+import ulb.models.combat.actions.SwitchAction;
 import ulb.models.team.Team;
 
 /**

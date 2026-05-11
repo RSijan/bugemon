@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.config.JsonKeys;
 import ulb.models.effect.Effect;
 import ulb.models.effect.EffectSource;
 import ulb.models.Type;
@@ -42,7 +43,7 @@ public class AttackRepository {
 
         try {
             final JsonNode root = mapper.readTree(filePath.openStream());
-            final JsonNode attacksNode = root.get("attaques");
+            final JsonNode attacksNode = root.get(JsonKeys.ATTACKS);
 
             for (final JsonNode node : attacksNode) {
                 attacks.add(parseAttack(node));
@@ -62,13 +63,13 @@ public class AttackRepository {
      * @return a new {@code Attack} instance with properties mapped from the JSON fields
      */
     private Attack parseAttack(final JsonNode node) {
-        final String id = node.get("id").asText();
-        final String name = node.get("nom").asText();
-        final Type type = Type.fromString(node.get("type").asText());
-        final int power = node.get("puissance").asInt();
-        final String description = node.get("description").asText();
+        final String id = node.get(JsonKeys.ID).asText();
+        final String name = node.get(JsonKeys.NAME).asText();
+        final Type type = Type.fromString(node.get(JsonKeys.TYPE).asText());
+        final int power = node.get(JsonKeys.POWER).asInt();
+        final String description = node.get(JsonKeys.DESCRIPTION).asText();
 
-        final JsonNode effectNode = node.get("effets");
+        final JsonNode effectNode = node.get(JsonKeys.EFFECTS);
         if (effectNode == null || !effectNode.isArray() || effectNode.isEmpty()) {
             return new Attack(id, name, type, power, null, description);
         }

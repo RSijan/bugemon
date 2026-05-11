@@ -3,12 +3,15 @@ package ulb.repositories;
 import org.junit.Before;
 import org.junit.Test;
 import ulb.models.Type;
+import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemon.BugemonCreationRequest;
 
 import java.util.List;
 
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 public class BugemonRepositoryTest {
 
@@ -16,8 +19,15 @@ public class BugemonRepositoryTest {
 
     @Before
     public void setUp() {
-        AttackRepository attackRepository = new AttackRepository();
-        repository = new BugemonRepository(attackRepository);
+
+        AttackRepository attackRepository =
+                mock(AttackRepository.class);
+
+        when(attackRepository.findById(anyString()))
+                .thenReturn(mock(Attack.class));
+
+        repository =
+                new BugemonRepository(attackRepository);
     }
 
     @Test

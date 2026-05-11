@@ -1,7 +1,7 @@
 package ulb.config;
 
 @SuppressWarnings({"java:S1075", "java:S1118"})
-public class Config {
+public final class Config {
 
     public static final double PLAYER_MOVE_ANIMATION_DURATION_SECONDS = 0.5;
     public static final int WINDOW_WIDTH = 900;
@@ -35,6 +35,9 @@ public class Config {
     public static final String OBJECT_LIST_PATH = "/ulb/assets/json/objets.json";
     public static final String ATTACKS_JSON_PATH = "/ulb/assets/json/attaques.json";
     public static final String SKILL_TREE_JSON_PATH = "/ulb/assets/json/skill_tree.json";
+    public static final String BUGEMONS_JSON_PATH = "src/main/resources/ulb/assets/json/bugemons.json";
+    public static final String ADD_BUGEMONS_JSON_PATH = "src/main/resources/ulb/assets/json/add_bugemons.json";
+    public static final String PLAYER_BUGEDEX_JSON_PATH = "src/main/resources/ulb/assets/json/player_bugedex.json";
 
     public static final String TYPE_PYRO_PATH = "/ulb/assets/png/typeImages/Pyro.png";
     public static final String TYPE_FLORA_PATH = "/ulb/assets/png/typeImages/Flora.png";
