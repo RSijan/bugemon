@@ -136,6 +136,7 @@ public class NetworkService implements ClientTransportListener {
     public void onStatusChanged(ConnectionStatus status) {
         if (status == ConnectionStatus.DISCONNECTED) {
             LOG.warn("Connection lost -> status: " + status);
+            registerListener.forEach(ClientNetworkListener::onDisconnected);
         }
     }
 
