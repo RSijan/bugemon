@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.Label?>
 <AnchorPane prefHeight="400.0" prefWidth="600.0"
             stylesheets="/ulb/stylesheets/app.css"
             xmlns="http://javafx.com/javafx/25"
@@ -22,6 +23,13 @@
 
             <children>
 
+                <Label text="Pseudonyme: " />
+
+                <TextField fx:id="usernameField"
+                           maxWidth="220.0"
+                           prefHeight="45.0"
+                           promptText="Entrez un pseudo" />
+
                 <Button fx:id="hostGameButton"
                         mnemonicParsing="false"
                         prefWidth="220.0"
@@ -31,11 +39,6 @@
                 <HBox alignment="CENTER" spacing="10.0">
 
                     <children>
-
-                        <TextField fx:id="usernameField"
-                                   prefWidth="220.0"
-                                   prefHeight="45.0"
-                                   promptText="Entrez un pseudo" />
 
                         <TextField fx:id="ipField"
                                    prefWidth="180.0"

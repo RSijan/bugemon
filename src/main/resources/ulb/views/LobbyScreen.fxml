@@ -39,12 +39,6 @@
                                  -fx-border-width: 2;
                                  -fx-background-color: #f4f4f4;" />
 
-                    <Button fx:id="startButton"
-                            mnemonicParsing="false"
-                            prefWidth="220.0"
-                            prefHeight="45.0"
-                            text="Lancer la partie" />
-
                 </children>
             </VBox>
 
