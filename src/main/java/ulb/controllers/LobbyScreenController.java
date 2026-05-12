@@ -109,7 +109,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
                 return;
             }
 
-            SendChallengeMessage challengeMsg = new SendChallengeMessage(targetPlayerId, playerState.getPlayerId());
+            SendChallengeMessage challengeMsg = new SendChallengeMessage(targetPlayerId, playerState.getPlayerId(), playerState.getDisplayName());
 
             gameSessionService.createSession(playerState.getPlayerId(), targetPlayerId);
             challengeService.addOutgoingChallenge(playerState.getPlayerId(), targetPlayerId);
@@ -126,7 +126,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         String myId = playerState.getPlayerId();
         LOG.log("Received challenge from " + challengerId);
         challengeService.addIncomingChallenge(challengerId, myId);
-        Platform.runLater(() -> view.showChallengePopup(challengerId));
+        Platform.runLater(() -> view.showChallengePopup(challengerId, challengeMsg.getPlayerChallengingName()));
     }
 
     public void acceptChallenge(String challengerId) {

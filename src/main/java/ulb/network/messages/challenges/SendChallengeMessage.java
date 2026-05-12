@@ -14,12 +14,14 @@ import ulb.network.messages.dto.BugemonDTO;
 public class SendChallengeMessage extends NetworkMessage implements TargetedMessage {
     private final String playerChallengedID;
     private final String playerChallengingID;
+    private final String playerChallengingName;
 
     /**
      * @param playerChallengedID the unique ID of the player being challenged
      * @param playerChallengingID the unique ID of the challenger
+     * @param playerChallengingName the display name of the challenger
      */
-    public SendChallengeMessage(String playerChallengedID, String playerChallengingID) {
+    public SendChallengeMessage(String playerChallengedID, String playerChallengingID, String playerChallengingName) {
         super(MessageType.SEND_CHALLENGE);
         if (playerChallengedID == null || playerChallengedID.isBlank()) {
             throw new IllegalArgumentException("Player challenged ID cannot be null or blank");
@@ -27,8 +29,12 @@ public class SendChallengeMessage extends NetworkMessage implements TargetedMess
         if (playerChallengingID == null || playerChallengingID.isBlank()) {
             throw new IllegalArgumentException("Player challenging ID cannot be null or blank");
         }
+        if (playerChallengingName == null || playerChallengingName.isBlank()) {
+            throw new IllegalArgumentException("Player challenging name cannot be null or blank");
+        }
         this.playerChallengedID = playerChallengedID;
         this.playerChallengingID = playerChallengingID;
+        this.playerChallengingName = playerChallengingName;
     }
 
     /** @return the unique ID of the player being challenged */
@@ -40,6 +46,9 @@ public class SendChallengeMessage extends NetworkMessage implements TargetedMess
     public String getPlayerChallengingID() {
         return this.playerChallengingID;
     }
+
+    /** @return the challenger's name */
+    public String getPlayerChallengingName() {return this.playerChallengingName;}
 
     @Override
     public String getTargetPlayerId() {

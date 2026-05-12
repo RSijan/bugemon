@@ -24,7 +24,6 @@ public class LobbyScreenView extends View implements Initializable {
     }
 
     @FXML private Label  ipLabel;
-    @FXML private Button startButton;
     @FXML private Button backButton;
     @FXML private VBox   playersContainer;
 
@@ -130,9 +129,9 @@ public class LobbyScreenView extends View implements Initializable {
     // Popup API — called by LobbyScreenController via Platform.runLater()
     // -------------------------------------------------------------------------
 
-    public void showChallengePopup(String challengerId) {
+    public void showChallengePopup(String challengerId, String challengerDisplayName) {
         currentChallengerId = challengerId;
-        popupChallengerLabel.setText(challengerId + " veut vous defier !");
+        popupChallengerLabel.setText(challengerDisplayName + " veut vous defier !");
         popupTeamLabel.setVisible(false); // Hide the team label since team selection happens later
         challengePopupOverlay.setVisible(true);
         challengePopupOverlay.setManaged(true);
