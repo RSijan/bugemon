@@ -16,7 +16,6 @@ import ulb.network.transport.TcpServerTransport;
 import ulb.utils.Log;
 
 import java.nio.charset.StandardCharsets;
-
 /**
  * Server : handles client connections and routes messages between players.
  */
@@ -54,21 +53,46 @@ public class Server implements ServerTransportListener {
     }
 
     /**
-     * Handles a client connection status change.
-     * Cleans up the session and lobby state if the player disconnected.
+     * Handles connection status changes for connected clients.
      *
-     * @param connection the affected {@link ClientConnection}, or {@code null} for server-level events
-     * @param status     the new {@link ConnectionStatus}
+     * <p>
+     * When a client disconnects, the associated player is
+     * automatically removed from the lobby and unregistered
+     * from the SessionRegistry.
+     * </p>
+     *
+     * <p>
+     * If the disconnected player is the host, the lobby is
+     * closed for every remaining player and the server shuts
+     * down gracefully.
+     * </p>
+     *
+     * @param connection the affected client connection,
+     *                   or {@code null} for server-level events
+     * @param status the new connection status
      */
     @Override
     public void onStatusChanged(ClientConnection connection, ConnectionStatus status) {
-        if (status == ConnectionStatus.DISCONNECTED && connection != null) {
-            String playerId = connection.getPlayerId();
-            if (playerId != null) {
-                lobby.removePlayer(playerId);
-                sessionRegistry.unregisterSession(playerId);
-            }
+        if (status != ConnectionStatus.DISCONNECTED || connection == null) {
+            return;
         }
+        String playerId = connection.getPlayerId();
+
+        if (playerId == null || playerId.isBlank()) {
+            return;
+        }
+        boolean hostDisconnected = playerId.equals(lobby.getHostId());
+
+        // Host disconnected
+        if (hostDisconnected) {
+            LOG.log("Host disconnected. Closing server.");
+            lobby.notifyHostLeft();
+            transport.close();
+            return;
+        }
+        // Normal player disconnected
+        lobby.removePlayer(playerId);
+        sessionRegistry.unregisterSession(playerId);
     }
 
     /**
@@ -108,7 +132,7 @@ public class Server implements ServerTransportListener {
             switch (message.getType()) {
                 case HOST_REQUEST -> handleHostRequest(connection, (HostRequestMessage) message);
                 case JOIN_REQUEST -> handleJoinRequest(connection, (JoinRequestMessage) message);
-                case LEAVE_REQUEST -> handleLeaveRequest((LeaveLobbyMessage) message);
+                case LEAVE_REQUEST -> handleLeaveRequest(connection, (LeaveLobbyMessage) message);
                 case TEAM_READY -> handleTeamReady(connection, (TeamReadyMessage) message);
                 default -> LOG.warn("Unhandled message type: " + message.getType());
             }
@@ -174,37 +198,43 @@ public class Server implements ServerTransportListener {
 
 
     /**
-     * Handles a leave request by removing the player from the lobby
-     * and unregistering their session.
+     * Handles a leave request sent by a client.
      *
      * <p>
-     * If the leaving player is the host of the lobby,
-     * the server is shut down and all connected players
-     * are disconnected automatically.
+     * For a normal player, the server closes the associated
+     * connection. The actual cleanup is then handled centrally
+     * inside {@link #onStatusChanged(ClientConnection, ConnectionStatus)}.
      * </p>
      *
-     * @param message the received {@link LeaveLobbyMessage}
+     * <p>
+     * If the leaving player is the host, all connected players
+     * are notified before the server shuts down completely.
+     * </p>
+     *
+     * @param connection the client connection associated
+     *                   with the leaving player
+     * @param message the received LeaveLobbyMessage
      */
-    private void handleLeaveRequest(LeaveLobbyMessage message) {
-
+    private void handleLeaveRequest(ClientConnection connection, LeaveLobbyMessage message) {
         String playerId = message.getPlayerID();
-
         if (playerId == null || playerId.isBlank()) {
-            LOG.warn("Received LEAVE_REQUEST with missing player ID.");
+            LOG.warn(
+                    "Received LEAVE_REQUEST with missing player ID."
+            );
             return;
         }
         boolean hostLeaving = playerId.equals(lobby.getHostId());
 
+        // Host leaves the lobby
         if (hostLeaving) {
+            LOG.log("Host left the lobby. Closing server.");
             lobby.notifyHostLeft();
             transport.close();
-            LOG.log("Host left the lobby. Closing server.");
             return;
         }
-
+        // Normal player leaves lobby
         lobby.removePlayer(playerId);
-
-        sessionRegistry.unregisterSession(playerId);
+        connection.close();
     }
 
     public int getPort() {

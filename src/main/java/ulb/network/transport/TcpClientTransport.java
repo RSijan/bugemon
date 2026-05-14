@@ -27,8 +27,13 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
      * Notifies the listener about a connection status change.
      */
     private void notifyStatus(ConnectionStatus status) {
+        if (currentStatus == status) {
+            return;
+        }
         this.currentStatus = status;
-        if (listener != null) listener.onStatusChanged(status);
+        if (listener != null) {
+            listener.onStatusChanged(status);
+        }
     }
 
     /**
@@ -107,10 +112,8 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
 
         } catch (IOException e) {
 
-            LOG.error("Failed to connect to " + host + ":" + port, e);
-
+            LOG.warn("Failed to connect to " + host + ":" + port + " (" + e.getMessage() + ")");
             readyLatch.countDown();
-
             notifyStatus(ConnectionStatus.FAILED);
 
             throw e;
@@ -204,6 +207,15 @@ public class TcpClientTransport extends Transport<ClientTransportListener> {
             LOG.warn("Failed to close socket: " + e.getMessage());
         }
         notifyStatus(ConnectionStatus.DISCONNECTED);
+    }
+
+    /**
+     * Returns the current connection status.
+     *
+     * @return the current ConnectionStatus
+     */
+    public ConnectionStatus getCurrentStatus() {
+        return currentStatus;
     }
 
 }

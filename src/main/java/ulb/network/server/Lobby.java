@@ -83,23 +83,15 @@ public class Lobby {
      * @param playerId the player ID to remove
      */
     public void removePlayer(String playerId) {
-
         if (playerId == null || playerId.isBlank()) {
             throw new IllegalArgumentException(
                     "Player ID cannot be null or blank"
             );
         }
-
         String removedPlayer = playersInLobby.remove(playerId);
-
         if (removedPlayer != null) {
-
             broadcastSync();
-
-            LOG.log(
-                    "Player "
-                            + removedPlayer
-                            + " removed from lobby. Total players: "
+            LOG.log("Player " + removedPlayer + " removed from lobby. Total players: "
                             + playersInLobby.size()
             );
         }
@@ -126,23 +118,24 @@ public class Lobby {
      * Notifies all connected players that the host left the lobby.
      */
     public void notifyHostLeft() {
-
         broadcastHostLeft();
     }
 
     /**
-     * Broadcasts a HostLeftMessage to all connected players.
+     * Broadcasts a HostLeftMessage to all connected players
+     * except the host.
      */
     private void broadcastHostLeft() {
+        HostLeftMessage hostLeftMessage = new HostLeftMessage();
 
-        HostLeftMessage hostLeftMessage =
-                new HostLeftMessage();
+        byte[] payload = gson.toJson(hostLeftMessage).getBytes(StandardCharsets.UTF_8);
 
-        byte[] payload =
-                gson.toJson(hostLeftMessage)
-                        .getBytes(StandardCharsets.UTF_8);
-
-        sessionRegistry.broadcast(payload);
+        for (String playerId : playersInLobby.keySet()) {
+            if (playerId.equals(hostId)) {
+                continue;
+            }
+            sessionRegistry.sendToPlayer(playerId, payload);
+        }
     }
 
     /**

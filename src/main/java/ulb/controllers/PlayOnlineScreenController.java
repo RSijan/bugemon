@@ -7,6 +7,7 @@ import ulb.network.messages.lobby.JoinRequestMessage;
 import ulb.network.server.Server;
 import ulb.network.service.NetworkService;
 import ulb.utils.Log;
+import ulb.utils.PopupUtils;
 import ulb.views.PlayOnlineScreenView;
 
 import java.io.IOException;
@@ -138,10 +139,10 @@ public class PlayOnlineScreenController extends Controller<PlayOnlineScreenView>
 
         }  catch (IOException e) {
             LOG.warn("Unable to connect to lobby: " + e.getMessage());
+            PopupUtils.showError("Connexion impossible", "Adresse invalide");
         }
 
         catch (Exception e) {
-
             LOG.error("Failed to connect to remote host", e);
         }
     }

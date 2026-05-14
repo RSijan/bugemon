@@ -2,6 +2,7 @@ package ulb.controllers.team;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import javafx.application.Platform;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.controllers.Scenes;
@@ -10,13 +11,14 @@ import ulb.models.team.BugemonSelector;
 import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
 import ulb.network.messages.NetworkMessage;
-import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.combat.CombatStartMessage;
+import ulb.network.messages.match.GameSessionCancelledMessage;
 import ulb.network.messages.match.TeamReadyMessage;
 import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
 import ulb.services.network.TeamDtoMapper;
 import ulb.services.network.TeamMapper;
+import ulb.utils.PopupUtils;
 import ulb.views.team.TeamManagementView;
 
 import java.io.IOException;
@@ -130,7 +132,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     @Override
     public void returnTitleScreen() {
         if (opponentId != null) {
-            networkService.sendMessage(new DeclineChallengeMessage(opponentId));
+            networkService.sendMessage(new GameSessionCancelledMessage(opponentId, networkService.getLocalPlayerId()));
             metaController.switchScene(Scenes.LOBBY_SCREEN);
         } else {
             metaController.returnTitleScreen();
@@ -196,12 +198,31 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatStartMessage c) {
             onCombatStart(c);
-        } else if (message instanceof DeclineChallengeMessage && opponentId != null) {
-            metaController.switchScene(Scenes.LOBBY_SCREEN);
+        } else if (message instanceof GameSessionCancelledMessage && opponentId != null) {
+            handleGameSessionCancelled();
+        }
+    }
+
+    /**
+     * Handles session cancellation by the opponent.
+     *
+     */
+    private void handleGameSessionCancelled() {
+        if(!metaController.isNetworkCombat()){
+        PopupUtils.showInfo("Session annulée", "Partie annulée",
+                "Votre adversaire a quitté la préparation du combat.");}
+
+        Platform.runLater(metaController::handleSessionCancelled);
+    }
+
+    public void handleDisconnection() {
+        if (networkService.isConnected() && opponentId != null) {
+            networkService.sendMessage(new GameSessionCancelledMessage(opponentId,networkService.getLocalPlayerId()));
         }
     }
 
     @Override
     public void onDisconnected() {
-        /* Handled elsewhere */}
+        /* Handled elsewhere */
+    }
 }

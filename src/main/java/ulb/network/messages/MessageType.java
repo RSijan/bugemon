@@ -21,11 +21,20 @@ public enum MessageType {
     /** Sent by the client to challenge another player; contains the target's ID, team name, and Bugemon roster. */
     SEND_CHALLENGE,
 
+    /** Sent by the client to cancel a previously sent challenge request. */
+    SEND_CANCELLED_CHALLENGE,
+
     /** Sent by the challenged client to accept a combat challenge. */
     ACCEPT_CHALLENGE,
 
     /** Sent by the challenged client to refuse a combat challenge. */
     DECLINE_CHALLENGE,
+
+    /** Sent by a player to notify that an active game session was cancelled. */
+    GAME_SESSION_CANCELLED,
+
+    /** Sent by a player to notify the opponent that they abandoned the current online combat. */
+    ABANDON_COMBAT,
 
     /** Sent by clients to exchange custom Bugemon data before loading the combat scene. */
     SEND_CUSTOMS_BUGEMONS,
