@@ -45,7 +45,7 @@ public class MetaController implements IMetaController {
     private final ReplaceAttackScreenController replaceAttackScreenController;
     private final FloorRewardScreenController floorRewardScreenController;
     private final BugemonLevelUpRewardScreenController bugemonLevelUpRewardScreenController;
-    private final CombatController controlledCombatController;
+    private final CombatController combatController;
     private final TeamManagementController teamManagementController;
     private final VictoryController victoryController;
     private final DefeatController defeatController;
@@ -55,6 +55,7 @@ public class MetaController implements IMetaController {
     private final PlayOnlineScreenController playOnlineScreenController;
     private final LobbyScreenController lobbyScreenController;
     private final BugedexScreenController bugedexScreenController;
+    private boolean shuttingDown = false;
 
     /**
      * Constructs a meta-controller using Guice Constructor Injection.
@@ -68,7 +69,7 @@ public class MetaController implements IMetaController {
                           BugemonRewardScreenController bugemonRewardScreenController,
                           ReplaceAttackScreenController replaceAttackScreenController,
                           FloorRewardScreenController floorRewardScreenController,
-                          CombatController controlledCombatController,
+                          CombatController combatController,
                           TeamManagementController teamManagementController,
                           VictoryController victoryController,
                           DefeatController defeatController,
@@ -86,7 +87,7 @@ public class MetaController implements IMetaController {
         this.bugemonRewardScreenController = bugemonRewardScreenController;
         this.replaceAttackScreenController = replaceAttackScreenController;
         this.floorRewardScreenController = floorRewardScreenController;
-        this.controlledCombatController = controlledCombatController;
+        this.combatController = combatController;
         this.teamManagementController = teamManagementController;
         this.victoryController = victoryController;
         this.defeatController = defeatController;
@@ -112,7 +113,7 @@ public class MetaController implements IMetaController {
             case TOWER_FLOOR_SCREEN -> this.towerFloorController.show(this.stage);
             case TEAM_MANAGEMENT_SCREEN -> this.teamManagementController.show(this.stage);
             case ADD_BUGEMON_SCREEN -> this.addBugemonScreenController.show(this.stage);
-            case COMBAT_SCREEN -> this.controlledCombatController.show(this.stage);
+            case COMBAT_SCREEN -> this.combatController.show(this.stage);
             case BUGEMON_REWARD_SCREEN -> this.bugemonRewardScreenController.show(this.stage);
             case FLOOR_REWARD_SCREEN -> this.floorRewardScreenController.show(this.stage);
             case REPLACE_ATTACK_SCREEN -> this.replaceAttackScreenController.show(this.stage);
@@ -178,7 +179,6 @@ public class MetaController implements IMetaController {
     public void lobbyScreen(String ip, int port) {
 
         this.lobbyScreenController.setLobbyAddress(ip, port);
-
         this.switchScene(Scenes.LOBBY_SCREEN);
     }
 
@@ -199,18 +199,18 @@ public class MetaController implements IMetaController {
     @Override
     public void startCombat(Team playerTeam, Team enemyTeam) { 
         this.isNetworkCombat = false;
-        this.controlledCombatController.startCombat(playerTeam, enemyTeam); 
+        this.combatController.startCombat(playerTeam, enemyTeam);
     }
 
     @Override
     public void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId) {
         this.isNetworkCombat = true;
-        this.controlledCombatController.startNetworkCombat(playerTeam, enemyTeam, seed, opponentId);
+        this.combatController.startNetworkCombat(playerTeam, enemyTeam, seed, opponentId);
     }
 
     @Override
     public void resetCombatEngine() {
-        this.controlledCombatController.resetCombatEngine();
+        this.combatController.resetCombatEngine();
     }
 
     @Override
@@ -225,6 +225,23 @@ public class MetaController implements IMetaController {
             return;
         }
         this.switchScene(Scenes.BUGEMON_LEVELUP_REWARD);
+    }
+
+    @Override
+    public void handleSessionCancelled() {
+        if(!isNetworkCombat()){
+            this.switchScene(Scenes.LOBBY_SCREEN);
+        }
+    }
+
+    @Override
+    public void handleApplicationClose(){
+        shuttingDown = true;
+        if(isNetworkCombat()) this.combatController.handleDisconnection();
+        else {
+            this.onlineTeamSelectionController.handleDisconnection();
+        }
+        this.lobbyScreenController.handleDisconnection();
     }
 
     @Override
@@ -260,5 +277,10 @@ public class MetaController implements IMetaController {
     @Override
     public boolean isNetworkCombat() {
         return isNetworkCombat;
+    }
+
+    @Override
+    public boolean isShuttingDown() {
+        return shuttingDown;
     }
 }

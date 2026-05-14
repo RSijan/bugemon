@@ -32,6 +32,7 @@ public class NetworkService implements ClientTransportListener {
     private static final Log LOG = new Log(NetworkService.class);
 
     private SenderThread senderThread;
+    private TcpClientTransport transport;
     private String localPlayerId;
 
     private final MessageParser parser = new MessageParser();
@@ -65,7 +66,7 @@ public class NetworkService implements ClientTransportListener {
      */
     public void connect(String ip, int port) throws IOException {
 
-        TcpClientTransport transport = new TcpClientTransport();
+        transport = new TcpClientTransport();
 
         /*
          * This can throw IOException if:
@@ -90,6 +91,16 @@ public class NetworkService implements ClientTransportListener {
 
         listener.setDaemon(true);
         listener.start();
+    }
+
+    /**
+     * Disconnects from the current server.
+     */
+    public void disconnect() {
+        if (transport != null) {
+            transport.close();
+            transport = null;
+        }
     }
 
     /**
@@ -177,5 +188,15 @@ public class NetworkService implements ClientTransportListener {
     public String getLocalPlayerId() {
 
         return localPlayerId;
+    }
+
+    /**
+     * Returns whether the client is currently connected
+     * to a remote server.
+     *
+     * @return true if connected, false otherwise
+     */
+    public boolean isConnected() {
+        return transport != null && transport.getCurrentStatus() == ConnectionStatus.CONNECTED;
     }
 }

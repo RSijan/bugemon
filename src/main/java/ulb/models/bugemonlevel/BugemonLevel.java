@@ -16,7 +16,7 @@ public class BugemonLevel {
     private int level;
     private int xp;
     private boolean hasLeveledUp;
-    private final Log LOG = new Log(BugemonLevel.class);
+    private static final Log LOG = new Log(BugemonLevel.class);
 
     /**
      * Constructs a BugemonLevel with default values: level 1, 0 XP, and not leveled up.

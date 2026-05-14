@@ -6,16 +6,10 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import ulb.network.exceptions.MalformedMessageException;
 import ulb.network.exceptions.UnknownMessageTypeException;
-import ulb.network.messages.challenges.AcceptChallengeMessage;
-import ulb.network.messages.challenges.DeclineChallengeMessage;
-import ulb.network.messages.challenges.SendChallengeMessage;
-import ulb.network.messages.challenges.SendCustomsBugemonsMessage;
-import ulb.network.messages.combat.CombatActionMessage;
-import ulb.network.messages.combat.CombatEndMessage;
-import ulb.network.messages.combat.CombatStartMessage;
-import ulb.network.messages.combat.ForcedSwitchRequestMessage;
-import ulb.network.messages.combat.TurnResultMessage;
+import ulb.network.messages.challenges.*;
+import ulb.network.messages.combat.*;
 import ulb.network.messages.lobby.*;
+import ulb.network.messages.match.GameSessionCancelledMessage;
 import ulb.network.messages.match.TeamReadyMessage;
 
 /**
@@ -56,8 +50,11 @@ public class MessageParser {
             case "LEAVE_REQUEST"         -> gson.fromJson(jsonReceived, LeaveLobbyMessage.class);
             case "SYNC_LOBBY"            -> gson.fromJson(jsonReceived, SyncLobbyMessage.class);
             case "SEND_CHALLENGE"        -> gson.fromJson(jsonReceived, SendChallengeMessage.class);
+            case "SEND_CANCELLED_CHALLENGE"-> gson.fromJson(jsonReceived, SendCancelledChallengeMessage.class);
             case "ACCEPT_CHALLENGE"      -> gson.fromJson(jsonReceived, AcceptChallengeMessage.class);
             case "DECLINE_CHALLENGE"     -> gson.fromJson(jsonReceived, DeclineChallengeMessage.class);
+            case "GAME_SESSION_CANCELLED"-> gson.fromJson(jsonReceived, GameSessionCancelledMessage.class);
+            case "ABANDON_COMBAT"        -> gson.fromJson(jsonReceived, AbandonCombatMessage.class);
             case "SEND_CUSTOMS_BUGEMONS" -> gson.fromJson(jsonReceived, SendCustomsBugemonsMessage.class);
             case "COMBAT_ACTION"         -> gson.fromJson(jsonReceived, CombatActionMessage.class);
             case "TEAM_READY"            -> gson.fromJson(jsonReceived, TeamReadyMessage.class);

@@ -1,8 +1,6 @@
 package ulb.utils;
 
 import com.google.inject.Inject;
-import javafx.application.Platform;
-import javafx.scene.control.Alert;
 import ulb.controllers.IMetaController;
 import ulb.network.ClientNetworkListener;
 import ulb.network.messages.NetworkMessage;
@@ -22,12 +20,11 @@ public class DisconnectPopupHandler implements ClientNetworkListener {
 
     @Override
     public void onDisconnected() {
-        Platform.runLater(() -> {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Serveur déconnecté");
-            alert.setHeaderText("La connection au serveur a été perdue");
-            alert.showAndWait();
-            metaController.returnTitleScreen();
-        });
+        if(metaController.isShuttingDown()) return;
+        PopupUtils.showErrorAndThen(
+                "Serveur déconnecté",
+                "La connexion au serveur a été perdue",
+                metaController::playOnline
+        );
     }
 }

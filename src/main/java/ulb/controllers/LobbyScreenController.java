@@ -3,17 +3,20 @@ package ulb.controllers;
 import com.google.inject.Inject;
 import ulb.PlayerState;
 import ulb.network.messages.NetworkMessage;
+import ulb.network.messages.challenges.SendCancelledChallengeMessage;
 import ulb.network.messages.challenges.SendChallengeMessage;
 import ulb.network.messages.challenges.AcceptChallengeMessage;
 import ulb.network.messages.challenges.DeclineChallengeMessage;
 import ulb.network.messages.lobby.HostLeftMessage;
 import ulb.network.messages.lobby.LeaveLobbyMessage;
 import ulb.network.messages.lobby.SyncLobbyMessage;
+import ulb.network.messages.match.GameSessionCancelledMessage;
 import ulb.network.service.NetworkService;
 import ulb.network.ClientNetworkListener;
 import ulb.services.network.ChallengeService;
 import ulb.services.network.GameSessionService;
 import ulb.utils.Log;
+import ulb.utils.PopupUtils;
 import ulb.views.LobbyScreenView;
 
 import javafx.application.Platform;
@@ -88,17 +91,16 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
                     syncMsg.getLobbyPlayers(),
                     localPlayerId);
         }
-        // Handle host disconnection
         if (message instanceof HostLeftMessage) {
             LOG.log("Host left the lobby.");
-            // TODO
-            this.metaController.playOnline();
         } else if (message instanceof SendChallengeMessage challengeMsg) {
             handleIncomingChallenge(challengeMsg);
         } else if (message instanceof AcceptChallengeMessage acceptMsg) {
             handleChallengeAccepted(acceptMsg);
         } else if (message instanceof DeclineChallengeMessage declineMsg) {
             handleChallengeDeclined(declineMsg);
+        } else if (message instanceof SendCancelledChallengeMessage cancelledMsg) {
+            handleChallengeCancelled(cancelledMsg);
         }
     }
 
@@ -150,6 +152,7 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     private void handleChallengeAccepted(AcceptChallengeMessage acceptMsg) {
         String acceptorId = acceptMsg.getPlayerAcceptingID();
         LOG.log("Challenge accepted by " + acceptorId);
+        PopupUtils.showInfo("Défi accepté","Votre défi a été accepté","Préparation du combat...");
         challengeService.removeOutgoingChallenge(playerState.getPlayerId(), acceptorId);
         Platform.runLater(() -> {
             view.hideWaitingPopup();
@@ -172,10 +175,24 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
     private void handleChallengeDeclined(DeclineChallengeMessage declineMsg) {
         String declinerId = declineMsg.getPlayerChallengingID();
         LOG.log("Challenge declined by " + declinerId);
+        PopupUtils.showInfo("Défi refusé", "Votre défi a été refusé",
+                "Le joueur a refusé votre invitation.");
         challengeService.removeOutgoingChallenge(playerState.getPlayerId(), declinerId);
         gameSessionService.findActiveSessionBetweenPlayers(playerState.getPlayerId(), declinerId)
                 .ifPresent(s -> gameSessionService.removeSession(s.getSessionId()));
         Platform.runLater(view::hideWaitingPopup);
+    }
+
+    private void handleChallengeCancelled(SendCancelledChallengeMessage cancelMsg) {
+        String cancellingPlayerId = cancelMsg.getPlayerChallengingID();
+        LOG.log("Challenge cancelled by " + cancellingPlayerId);
+        PopupUtils.showInfo("Défi annulé", "Invitation annulée", "Le joueur a annulé sa demande.");
+        challengeService.removeIncomingChallenge(cancellingPlayerId, playerState.getPlayerId());
+
+        gameSessionService.findActiveSessionBetweenPlayers(playerState.getPlayerId(), cancellingPlayerId)
+                .ifPresent(session -> gameSessionService.removeSession(session.getSessionId()));
+
+        Platform.runLater(view::hideChallengePopup);
     }
 
     public List<ChallengeService.PendingChallenge> getIncomingChallenges() {
@@ -186,11 +203,38 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
         return challengeService.getOutgoingChallenges(playerState.getPlayerId());
     }
 
+    public void onCancelChallenge(String targetPlayerId) {
+        try {
+            if (targetPlayerId == null || targetPlayerId.isBlank()) {
+                LOG.warn("Target player ID is invalid");
+                return;
+            }
+            SendCancelledChallengeMessage cancelMsg =
+                    new SendCancelledChallengeMessage(targetPlayerId,playerState.getPlayerId());
+
+            challengeService.removeOutgoingChallenge(playerState.getPlayerId(),targetPlayerId);
+
+            gameSessionService.findActiveSessionBetweenPlayers(playerState.getPlayerId(),targetPlayerId)
+                    .ifPresent(session -> gameSessionService.removeSession(session.getSessionId()));
+
+            networkService.sendMessage(cancelMsg);
+            LOG.log("Challenge cancelled for "+ targetPlayerId);
+
+        } catch (Exception e) {
+            LOG.error("Failed to cancel challenge: "+ e.getMessage(),e);
+        }
+    }
+
+    /**
+     * Leaves the current lobby and returns
+     * to the online selection screen.
+     */
     @Override
     public void showPlayOnlineScreen() {
-        if (networkService.getLocalPlayerId() != null) {
-            networkService.sendMessage(new LeaveLobbyMessage(networkService.getLocalPlayerId()));
-        }
+        String playerId = playerState.getPlayerId();
+        LeaveLobbyMessage msg = new LeaveLobbyMessage(playerId);
+
+        networkService.sendMessage(msg);
         this.metaController.playOnline();
     }
 
@@ -211,6 +255,61 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
 
     @Override
     public void onDisconnected() {
-        // No behavior associated to disconnecting in this class
+        /* Handled elsewhere */
+    }
+
+    /**
+     * Cancels all outgoing challenges sent by the current player.
+     */
+    private void cancelAllOutgoingChallenges() {
+        String playerId = playerState.getPlayerId();
+        challengeService.getOutgoingChallenges(playerId).forEach(
+                challenge -> onCancelChallenge(challenge.getChallengedId()));
+    }
+
+    /**
+     * Declines all incoming challenges received by the current player.
+     */
+    private void declineAllIncomingChallenges() {
+        String playerId = playerState.getPlayerId();
+        challengeService.getIncomingChallenges(playerId).forEach(
+                challenge -> declineChallenge(challenge.getChallengerId()));
+    }
+
+    /**
+     * Cancels all active game sessions involving the current player.
+     *
+     * <p>
+     * Iterates through all sessions associated with the current player
+     * and sends a {@link GameSessionCancelledMessage} to the opponent
+     * of each session.
+     * </p>
+     *
+     * <p>
+     * This is typically used when the player closes the application
+     * or disconnects unexpectedly while participating in an online flow
+     * such as team selection.
+     * </p>
+     */
+    private void cancelAllActiveSessions() {
+        String playerId = playerState.getPlayerId();
+        gameSessionService.getPlayerSessions(playerId).forEach(
+                session -> {String otherPlayer = session.getPlayer1Id().equals(playerId)
+                                    ? session.getPlayer2Id()
+                                    : session.getPlayer1Id();
+
+                    networkService.sendMessage(new GameSessionCancelledMessage(otherPlayer,playerId));
+                });
+    }
+
+    public void handleDisconnection() {
+        if (networkService.isConnected()) {
+            cancelAllActiveSessions();
+            cancelAllOutgoingChallenges();
+            declineAllIncomingChallenges();
+            String playerId = playerState.getPlayerId();
+            LeaveLobbyMessage msg = new LeaveLobbyMessage(playerId);
+            networkService.sendMessage(msg);
+        }
     }
 }

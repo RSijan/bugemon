@@ -15,7 +15,7 @@ import ulb.models.team.Team;
 import ulb.network.ClientNetworkListener;
 import ulb.network.combat.NetworkCombatEngine;
 import ulb.network.messages.NetworkMessage;
-import ulb.network.messages.challenges.DeclineChallengeMessage;
+import ulb.network.messages.combat.AbandonCombatMessage;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.service.NetworkService;
@@ -25,6 +25,7 @@ import ulb.services.PassiveSkillService;
 import ulb.services.combat.CombatOutcomeService;
 import ulb.services.combat.CombatSessionService;
 import ulb.services.network.CombatActionRetriever;
+import ulb.utils.PopupUtils;
 import ulb.views.combat.CombatView;
 import ulb.models.combat.actions.CombatAction;
 import javafx.application.Platform;
@@ -177,8 +178,8 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     @Override
     public void abandonCombat() {
         if (isNetworkCombat && opponentId != null) {
-            networkService.sendMessage(new DeclineChallengeMessage(opponentId));
-            metaController.onCombatFinished(false);
+            networkService.sendMessage(new AbandonCombatMessage(opponentId, playerState.getPlayerId()));
+            if(!metaController.isShuttingDown()) metaController.playerLostGame();
         } else {
             endCombat();
         }
@@ -340,8 +341,34 @@ public class CombatController extends Controller<CombatView> implements CombatVi
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatActionMessage c && isNetworkCombat) {
             onNetworkActionReceived(c);
-        } else if (message instanceof DeclineChallengeMessage && isNetworkCombat) {
-            metaController.onCombatFinished(false);
+        } else if (message instanceof AbandonCombatMessage combatAbandonMsg && isNetworkCombat) {
+            handleCombatEnd(combatAbandonMsg);
+        }
+    }
+
+    /**
+     * Handles the end of an online combat.
+     *
+     * <p>
+     * Determines whether the local player won or lost
+     * based on the received {@link AbandonCombatMessage},
+     * then forwards the result to the meta controller.
+     * </p>
+     *
+     * @param message the received abandon combat message
+     */
+    private void handleCombatEnd(AbandonCombatMessage message) {
+        String localPlayerId = playerState.getPlayerId();
+        boolean playerLose = localPlayerId.equals(message.getAbandoningPlayerId());
+        if(!playerLose){
+            PopupUtils.showInfo("Combat terminé", "Victoire","Votre adversaire a abandonné.");
+            metaController.playerWonGame();
+        }
+    }
+
+    public void handleDisconnection() {
+        if (networkService.isConnected()) {
+            abandonCombat();
         }
     }
 

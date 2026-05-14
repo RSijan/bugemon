@@ -21,6 +21,7 @@ public class LobbyScreenView extends View implements Initializable {
         void onChallengePlayer(String targetPlayerId);
         void onAcceptChallenge(String challengerId);
         void onDeclineChallenge(String challengerId);
+        void onCancelChallenge(String challengerId);
     }
 
     @FXML private Label  ipLabel;
@@ -66,7 +67,12 @@ public class LobbyScreenView extends View implements Initializable {
             hideChallengePopup();
         });
 
-        waitingCancelButton.setOnAction(e -> hideWaitingPopup());
+        waitingCancelButton.setOnAction(e -> {
+            if (listener != null && currentChallengerId != null) {
+                listener.onCancelChallenge(currentChallengerId);
+            }
+            hideWaitingPopup();
+        });
 
         hideChallengePopup();
         hideWaitingPopup();
@@ -116,6 +122,7 @@ public class LobbyScreenView extends View implements Initializable {
                 challengeBtn.setPrefWidth(100);
                 challengeBtn.setOnAction(e -> {
                     if (listener != null) listener.onChallengePlayer(playerId);
+                    currentChallengerId = playerId;
                     showWaitingPopup(displayName);
                 });
                 row.getChildren().add(challengeBtn);

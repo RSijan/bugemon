@@ -49,6 +49,10 @@ public interface IMetaController {
 
     void handleBugemonLevelUpRewards();
 
+    void handleSessionCancelled();
+
+    public void handleApplicationClose();
+
     void playerLostGame();
 
     int getFloorNumber();
@@ -62,4 +66,6 @@ public interface IMetaController {
     void onlineTeamSelection(String opponentId);
 
     boolean isNetworkCombat();
+
+    boolean isShuttingDown();
 }

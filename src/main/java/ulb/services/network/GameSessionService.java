@@ -12,6 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 @Singleton
 public class GameSessionService {
+
     private static final Log LOG = new Log(GameSessionService.class);
     private final List<GameSession> activeSessions = new CopyOnWriteArrayList<>();
 

@@ -18,6 +18,8 @@ public class App extends Application {
         stage.setTitle("Bugémon");
         stage.setResizable(false);
         Injector injector = Guice.createInjector(new AppModule(stage));
-        injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);
+        MetaController metaController = injector.getInstance(MetaController.class);
+        stage.setOnCloseRequest(event -> metaController.handleApplicationClose());
+        metaController.switchScene(Scenes.TITLE_SCREEN);
     }
 }
