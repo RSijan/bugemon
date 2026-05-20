@@ -40,6 +40,9 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     private String opponentId;
     private boolean readyLocked;
 
+    /**
+     * Initializes the controller with necessary dependencies and subscribes to network events.
+     */
     @Inject
     public OnlineTeamSelectionController(
             IMetaController metaController,
@@ -65,6 +68,9 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         this.bugemonSelector.reset();
     }
 
+    /**
+     * Adapts the UI for online multiplayer
+     */
     @Override
     public void beforeShow() {
         // Reuse the existing team selection UI, but adapt it to online "Ready" flow.
@@ -106,6 +112,9 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         return ok;
     }
 
+    /**
+     * Locks the player's team selection and notifies the opponent that they are ready to fight.
+     */
     @Override
     public void confirmTeam() {
         if (opponentId == null || opponentId.isBlank()) {
@@ -129,6 +138,9 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
                 TeamDtoMapper.toBugemonDTOs(selected)));
     }
 
+    /**
+     * Cancels the session with the opponent before navigating back to the lobby or title screen.
+     */
     @Override
     public void returnTitleScreen() {
         if (opponentId != null) {
@@ -155,6 +167,10 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         return false;
     }
 
+    /**
+     * Parses the received synchronized teams, identifies the local vs enemy team,
+     * and launches the network combat scene.
+     */
     private void onCombatStart(CombatStartMessage start) {
         if (start.getPlayer1Team() == null || start.getPlayer2Team() == null) {
             return;
@@ -190,10 +206,6 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
         metaController.startNetworkCombat(myTeam, enemyTeam, start.getRandomSeed(), opponentIdFromMessage);
     }
 
-    public boolean isReadyLocked() {
-        return readyLocked;
-    }
-
     @Override
     public void onMessageReceived(NetworkMessage message) {
         if (message instanceof CombatStartMessage c) {
@@ -205,16 +217,18 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
 
     /**
      * Handles session cancellation by the opponent.
-     *
      */
     private void handleGameSessionCancelled() {
         if(!metaController.isNetworkCombat()){
-        PopupUtils.showInfo("Session annulée", "Partie annulée",
-                "Votre adversaire a quitté la préparation du combat.");}
+            PopupUtils.showInfo("Session annulée", "Partie annulée",
+                    "Votre adversaire a quitté la préparation du combat.");}
 
         Platform.runLater(metaController::handleSessionCancelled);
     }
 
+    /**
+     * Informs the opponent if the local player disconnects during the preparation phase.
+     */
     public void handleDisconnection() {
         if (networkService.isConnected() && opponentId != null) {
             networkService.sendMessage(new GameSessionCancelledMessage(opponentId,networkService.getLocalPlayerId()));

@@ -10,10 +10,6 @@ public class TeamSaveException extends RuntimeException {
         this.reason = reason;
     }
 
-    public Exception getReason() {
-        return reason;
-    }
-
     @Override
     public String getMessage() {
         return "Failed to save teams due to: " + reason.getMessage();
