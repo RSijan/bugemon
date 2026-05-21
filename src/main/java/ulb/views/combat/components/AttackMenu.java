@@ -14,6 +14,9 @@ import ulb.models.bugemon.Bugemon;
 
 import java.util.List;
 
+import ulb.views.combat.EffectivenessHint;
+import ulb.views.combat.CombatView.Listener;
+
 /**
  * Component managing the attack selection menu, handling button updates,
  * tooltips, and type effectiveness hints on hover.
@@ -35,12 +38,12 @@ public class AttackMenu {
     /**
      * Populates the buttons and displays the attack menu.
      */
-    public void show(List<Attack> attacks, Bugemon activeEnemy) {
+    public void show(List<Attack> attacks, Bugemon activeEnemy, Listener listener) {
         for (int i = 0; i < attackButtons.size(); i++) {
             Button btn = attackButtons.get(i);
             Attack atk = i < attacks.size() ? attacks.get(i) : null;
             setAttackButton(btn, atk);
-            setupHover(btn, atk, activeEnemy);
+            setupHover(btn, atk, activeEnemy, listener);
         }
         menuPane.setVisible(true);
     }
@@ -89,31 +92,22 @@ public class AttackMenu {
     /**
      * Wires hover handlers that display effectiveness hints.
      */
-    private void setupHover(Button button, Attack attack, Bugemon enemy) {
-        button.setOnMouseEntered(e -> showEffectiveness(attack, enemy));
+    private void setupHover(Button button, Attack attack, Bugemon enemy, Listener listener) {
+        button.setOnMouseEntered(e -> applyEffectivenessHint(listener.getEffectivenessHint(attack, enemy)));
         button.setOnMouseExited(e -> effectivenessLabel.setText(""));
     }
 
     /**
-     * Displays a type-effectiveness hint for {@code attack} against the current enemy.
+     * Updates the effectiveness label with the provided hint.
      */
-    private void showEffectiveness(Attack attack, Bugemon enemy) {
-        if (attack == null || enemy == null) {
+    private void applyEffectivenessHint(EffectivenessHint hint) {
+        if (hint == null) {
             effectivenessLabel.setText("");
+            effectivenessLabel.setStyle("");
             return;
         }
-
-        float multiplier = attack.effectivenessAgainst(enemy);
-        if (multiplier == 1.5f) {
-            effectivenessLabel.setText("Cette attaque est super efficace !");
-            effectivenessLabel.setStyle("-fx-text-fill:green;-fx-font-weight:bold;-fx-font-size:16px;");
-        } else if (multiplier == 0.75f) {
-            effectivenessLabel.setText("Ce n'est pas très efficace...");
-            effectivenessLabel.setStyle("-fx-text-fill:red;-fx-font-weight:bold;-fx-font-size:16px;");
-        } else {
-            effectivenessLabel.setText("...");
-            effectivenessLabel.setStyle("-fx-text-fill:grey;-fx-font-weight:bold;-fx-font-size:16px;");
-        }
+        effectivenessLabel.setText(hint.text());
+        effectivenessLabel.setStyle(hint.style());
     }
 
     /**
