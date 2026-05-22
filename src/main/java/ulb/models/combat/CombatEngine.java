@@ -7,7 +7,7 @@ import ulb.models.effect.Stat;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

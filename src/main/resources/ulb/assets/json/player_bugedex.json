@@ -1,4 +1,4 @@
 {
-  "unlockedBugemonIds" : [ "exceflam", "commitide", "lll", "florachu" ],
-  "unlockedAttackIds" : [ "fouet_liane", "pollen_sournois", "explosion_ardente", "spore_collante", "armure_minérale", "choc_brulant", "pluie_calme", "flammes_folles", "courant_croise", "racines_vives", "vague_rapide" ]
+  "unlockedBugemonIds" : [ "refaquix", "pebblit", "exceflam", "tidehunter", "inferlin", "verdurion", "commitide", "lll", "florachu", "testide" ],
+  "unlockedAttackIds" : [ "explosion_ardente", "spore_collante", "pluie_calme", "flammes_folles", "croissance_brutale", "surchauffe", "courant_croise", "racines_vives", "vague_rapide", "jet_de_pierres", "maree_stable", "charge_sylvestre", "fouet_liane", "pollen_sournois", "armure_minérale", "armure_minerale", "choc_brulant", "pluie_de_graviers", "eau_pure", "brasier_sauvage" ]
 }

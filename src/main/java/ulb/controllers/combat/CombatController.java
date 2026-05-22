@@ -21,7 +21,7 @@ import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.GameObjectRepository;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.services.combat.CombatOutcomeService;
 import ulb.services.combat.CombatSessionService;
 import ulb.services.network.CombatActionRetriever;

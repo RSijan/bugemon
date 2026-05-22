@@ -1,4 +1,4 @@
-package ulb.services;
+package ulb.services.bugedex;
 
 import java.util.List;
 import java.util.Set;

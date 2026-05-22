@@ -7,7 +7,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.gameobject.Inventory;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.utils.Log;
 
 import java.util.List;
