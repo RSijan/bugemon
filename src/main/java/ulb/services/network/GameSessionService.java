@@ -3,7 +3,10 @@ package ulb.services.network;
 import com.google.inject.Singleton;
 import ulb.network.game.GameSession;
 import ulb.utils.Log;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -27,14 +30,6 @@ public class GameSessionService {
         return activeSessions.stream().filter(s -> s.getSessionId().equals(id)).findFirst();
     }
 
-    public Optional<GameSession> getPlayerActiveSession(String playerId) {
-        return activeSessions.stream()
-                .filter(s -> s.containsPlayer(playerId) &&
-                        s.getStatus() != GameSession.SessionStatus.DECLINED &&
-                        s.getStatus() != GameSession.SessionStatus.FINISHED)
-                .findFirst();
-    }
-
     public List<GameSession> getPlayerSessions(String playerId) {
         List<GameSession> result = new ArrayList<>();
         activeSessions.forEach(s -> {
@@ -48,22 +43,6 @@ public class GameSessionService {
                 .filter(s -> (s.getPlayer1Id().equals(p1) && s.getPlayer2Id().equals(p2)) ||
                         (s.getPlayer1Id().equals(p2) && s.getPlayer2Id().equals(p1)))
                 .findFirst();
-    }
-
-    public boolean completeSession(String id, GameSession.SessionStatus status) {
-        Optional<GameSession> opt = getActiveSession(id);
-        if (opt.isPresent()) {
-            GameSession s = opt.get();
-            s.setStatus(status);
-            activeSessions.remove(s);
-            LOG.log("Session " + id + " completed");
-            return true;
-        }
-        return false;
-    }
-
-    public List<GameSession> getAllActiveSessions() {
-        return new ArrayList<>(activeSessions);
     }
 
     public boolean removeSession(String sessionId) {

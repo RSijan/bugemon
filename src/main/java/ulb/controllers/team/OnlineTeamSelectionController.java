@@ -144,7 +144,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
     @Override
     public void returnTitleScreen() {
         if (opponentId != null) {
-            networkService.sendMessage(new GameSessionCancelledMessage(opponentId, networkService.getLocalPlayerId()));
+            networkService.sendMessage(new GameSessionCancelledMessage(opponentId));
             metaController.switchScene(Scenes.LOBBY_SCREEN);
         } else {
             metaController.returnTitleScreen();
@@ -231,7 +231,7 @@ public class OnlineTeamSelectionController extends Controller<TeamManagementView
      */
     public void handleDisconnection() {
         if (networkService.isConnected() && opponentId != null) {
-            networkService.sendMessage(new GameSessionCancelledMessage(opponentId,networkService.getLocalPlayerId()));
+            networkService.sendMessage(new GameSessionCancelledMessage(opponentId));
         }
     }
 

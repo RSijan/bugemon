@@ -2,6 +2,7 @@ package ulb.network.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import javafx.application.Platform;
 import ulb.network.ClientNetworkListener;
 import ulb.network.ListenerThread;
 import ulb.network.SenderThread;
@@ -14,8 +15,6 @@ import ulb.network.transport.ConnectionStatus;
 import ulb.network.transport.TcpClientTransport;
 import ulb.utils.DisconnectPopupHandler;
 import ulb.utils.Log;
-
-import javafx.application.Platform;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -91,16 +90,6 @@ public class NetworkService implements ClientTransportListener {
 
         listener.setDaemon(true);
         listener.start();
-    }
-
-    /**
-     * Disconnects from the current server.
-     */
-    public void disconnect() {
-        if (transport != null) {
-            transport.close();
-            transport = null;
-        }
     }
 
     /**

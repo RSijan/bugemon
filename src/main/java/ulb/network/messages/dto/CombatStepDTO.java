@@ -11,10 +11,7 @@ public class CombatStepDTO {
 
     private final StepType stepType;
     private final String message;
-    private final String attackerId;
     private final String targetId;
-    private final String attackId; // Can be the attack's name or a unique ID
-
     /**
      * Constructs a CombatStepDTO.
      *
@@ -33,9 +30,7 @@ public class CombatStepDTO {
         }
         this.stepType = stepType;
         this.message = message;
-        this.attackerId = attackerId;
         this.targetId = targetId;
-        this.attackId = attackId;
     }
 
     public StepType getStepType() {
@@ -46,15 +41,8 @@ public class CombatStepDTO {
         return message;
     }
 
-    public String getAttackerId() {
-        return attackerId;
-    }
-
     public String getTargetId() {
         return targetId;
     }
 
-    public String getAttackId() {
-        return attackId;
-    }
 }

@@ -10,8 +10,6 @@ import ulb.network.messages.TargetedMessage;
  */
 public class CombatEndMessage extends NetworkMessage implements TargetedMessage {
 
-    private final String winnerId;
-    private final String loserId;
     private final String opponentId;
 
     /**
@@ -32,27 +30,7 @@ public class CombatEndMessage extends NetworkMessage implements TargetedMessage 
         if (opponentId == null || opponentId.isBlank()) {
             throw new IllegalArgumentException("Opponent ID cannot be null or blank");
         }
-        this.winnerId = winnerId;
-        this.loserId = loserId;
         this.opponentId = opponentId;
-    }
-
-    /**
-     * Returns the identifier of the winning player.
-     *
-     * @return the winner's player ID
-     */
-    public String getWinnerId() {
-        return winnerId;
-    }
-
-    /**
-     * Returns the identifier of the losing player.
-     *
-     * @return the loser's player ID
-     */
-    public String getLoserId() {
-        return loserId;
     }
 
     @Override

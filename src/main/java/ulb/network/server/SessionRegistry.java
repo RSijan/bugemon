@@ -45,13 +45,6 @@ public class SessionRegistry {
     }
 
     /**
-     * Retrieves the ClientConnection associated with a player ID.
-     */
-    public ClientConnection getConnection(String playerId) {
-        return activeSessions.get(playerId);
-    }
-
-    /**
      * Sends a raw payload directly to a specific player.
      */
     public void sendToPlayer(String playerId, byte[] payload) {
