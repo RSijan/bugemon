@@ -7,6 +7,7 @@ import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.models.bugedex.BugemonStats;
 import ulb.models.Type;
 import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.bugedex.PlayerBugedexService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

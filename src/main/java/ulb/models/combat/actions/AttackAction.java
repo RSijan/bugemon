@@ -7,7 +7,7 @@ import ulb.models.combat.EffectProcessor;
 import ulb.models.damage.DamageCalculator;
 import ulb.models.effect.Effect;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.utils.Log;
 
 /**

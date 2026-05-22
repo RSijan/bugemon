@@ -8,6 +8,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import ulb.annotations.BugemonLevelUpRewardRandom;
 import ulb.models.effect.Stat;
+import ulb.services.bugemon.BugemonLevelUpRewardService;
 
 import java.util.Random;
 

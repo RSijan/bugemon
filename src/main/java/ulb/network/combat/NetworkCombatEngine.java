@@ -1,17 +1,13 @@
 package ulb.network.combat;
 
+import ulb.models.attack.Attack;
+import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.CombatEngine;
 import ulb.models.combat.CombatStep;
 import ulb.models.combat.TeamCombatManager;
-import ulb.models.combat.actions.CombatAction;
-import ulb.models.combat.actions.AttackAction;
-import ulb.models.combat.actions.SwitchAction;
-import ulb.models.combat.actions.UseItemAction;
-import ulb.models.combat.actions.CombatContext;
-import ulb.models.attack.Attack;
-import ulb.models.gameobject.GameObject;
-import ulb.models.bugemon.Bugemon;
+import ulb.models.combat.actions.*;
 import ulb.models.damage.DamageCalculator;
+import ulb.models.gameobject.GameObject;
 import ulb.models.team.Team;
 import ulb.network.messages.dto.CombatStepDTO;
 import ulb.services.network.CombatStepDTOConverter;
@@ -61,20 +57,17 @@ public class NetworkCombatEngine extends CombatEngine {
 
         try {
             Team actingTeam;
-            Team opposingTeam;
 
             if (teamManager.getPlayerTeam().getPlayerId().equals(playerId)) {
                 actingTeam = teamManager.getPlayerTeam();
-                opposingTeam = teamManager.getEnemyTeam();
             } else if (teamManager.getEnemyTeam().getPlayerId().equals(playerId)) {
                 actingTeam = teamManager.getEnemyTeam();
-                opposingTeam = teamManager.getPlayerTeam();
             } else {
                 throw new IllegalArgumentException("Player ID does not match either team: " + playerId);
             }
 
             // Validate the action before storing it against the correct team
-            validator.validateAction(action, actingTeam, opposingTeam);
+            validator.validateAction(action, actingTeam);
 
             // Handle forced switch immediately
             if (teamManager.getState() == TeamCombatManager.CombatState.WAITING_FOR_SWITCH 

@@ -12,7 +12,6 @@ import java.util.List;
  */
 public class TurnResultMessage extends NetworkMessage implements TargetedMessage {
 
-    private final List<CombatStepDTO> combatSteps;
     private final String opponentId;
 
     /**
@@ -31,12 +30,7 @@ public class TurnResultMessage extends NetworkMessage implements TargetedMessage
         if (opponentId == null || opponentId.isBlank()) {
             throw new IllegalArgumentException("Opponent ID cannot be null or blank");
         }
-        this.combatSteps = combatSteps;
         this.opponentId = opponentId;
-    }
-
-    public List<CombatStepDTO> getCombatSteps() {
-        return combatSteps;
     }
 
     @Override

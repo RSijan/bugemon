@@ -1,6 +1,6 @@
 package ulb.controllers.skilltree;
 
-import ulb.services.SkillTreeFacade;
+import ulb.services.skilltree.SkillTreeFacade;
 import ulb.utils.Coordinates;
 
 /**

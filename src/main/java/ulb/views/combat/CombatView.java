@@ -194,7 +194,7 @@ public class CombatView extends View implements Initializable {
     public void onAttackClicked() {
         if (stepProcessor.isProcessing()) return;
         mainMenu.setVisible(false);
-        attackMenuManager.show(listener.getPlayerAttacks(), listener.getActiveEnemyBugemon());
+        attackMenuManager.show(listener.getPlayerAttacks(), listener.getActiveEnemyBugemon(), listener);
     }
 
     /**
@@ -323,5 +323,6 @@ public class CombatView extends View implements Initializable {
         List<Bugemon> getPlayerTeamBugemon();
         void executeAttack(Attack attack);
         void executeSwitch(Bugemon selected);
+        EffectivenessHint getEffectivenessHint(Attack attack, Bugemon enemy);
     }
 }

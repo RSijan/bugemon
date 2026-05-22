@@ -6,10 +6,10 @@ import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.repositories.PlayerBugedexRepository;
-import ulb.services.PlayerBugedexService;
+import ulb.services.bugedex.PlayerBugedexService;
 import ulb.services.AttackService;
-import ulb.services.BugedexService;
-import ulb.services.BugemonService;
+import ulb.services.bugedex.BugedexService;
+import ulb.services.bugemon.BugemonService;
 import ulb.utils.Log;
 
 import java.util.Collections;

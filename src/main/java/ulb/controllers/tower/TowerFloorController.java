@@ -10,7 +10,7 @@ import ulb.controllers.reward.FloorRewardScreenController;
 import ulb.models.tower.*;
 import ulb.utils.Coordinates;
 import ulb.views.tower.TowerFloorView;
-import ulb.services.BugedexService;
+import ulb.services.bugedex.BugedexService;
 import ulb.services.tower.TowerFloorProgressionService;
 import ulb.services.tower.TowerMovementService;
 import ulb.services.tower.TowerRoomService;

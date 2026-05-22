@@ -7,7 +7,7 @@ import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
 import ulb.models.reward.StatReward;
 import ulb.models.bugemon.Bugemon;
-import ulb.services.BugemonLevelUpRewardService;
+import ulb.services.bugemon.BugemonLevelUpRewardService;
 import ulb.views.reward.BugemonLevelUpRewardScreenView;
 import java.io.IOException;
 import java.util.LinkedList;

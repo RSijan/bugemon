@@ -138,14 +138,6 @@ public class ClientConnection {
         }
     }
 
-    /**
-     * Returns the underlying socket for identification or routing.
-     *
-     * @return the socket associated with this connection
-     */
-    public Socket getSocket() {
-        return socket;
-    }
 
     /**
      * Returns the underlying socket address for identification or routing.

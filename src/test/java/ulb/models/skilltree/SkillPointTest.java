@@ -6,7 +6,7 @@ import ulb.PlayerState;
 import ulb.repositories.GameObjectRepository;
 import ulb.repositories.SkillTreeRepository;
 import ulb.services.GameObjectService;
-import ulb.services.SkillTreeService;
+import ulb.services.skilltree.SkillTreeService;
 
 import org.junit.Assert;
 

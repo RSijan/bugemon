@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.utils.Log;
 
 /**

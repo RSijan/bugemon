@@ -3,7 +3,10 @@ package ulb.services.network;
 import com.google.inject.Singleton;
 import ulb.network.game.GameSession;
 import ulb.utils.Log;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -16,23 +19,14 @@ public class GameSessionService {
     private static final Log LOG = new Log(GameSessionService.class);
     private final List<GameSession> activeSessions = new CopyOnWriteArrayList<>();
 
-    public GameSession createSession(String p1, String p2) {
+    public void createSession(String p1, String p2) {
         GameSession session = new GameSession(p1, p2);
         activeSessions.add(session);
         LOG.log("Game session created: " + session.getSessionId());
-        return session;
     }
 
     public Optional<GameSession> getActiveSession(String id) {
         return activeSessions.stream().filter(s -> s.getSessionId().equals(id)).findFirst();
-    }
-
-    public Optional<GameSession> getPlayerActiveSession(String playerId) {
-        return activeSessions.stream()
-                .filter(s -> s.containsPlayer(playerId) &&
-                        s.getStatus() != GameSession.SessionStatus.DECLINED &&
-                        s.getStatus() != GameSession.SessionStatus.FINISHED)
-                .findFirst();
     }
 
     public List<GameSession> getPlayerSessions(String playerId) {
@@ -50,30 +44,12 @@ public class GameSessionService {
                 .findFirst();
     }
 
-    public boolean completeSession(String id, GameSession.SessionStatus status) {
-        Optional<GameSession> opt = getActiveSession(id);
-        if (opt.isPresent()) {
-            GameSession s = opt.get();
-            s.setStatus(status);
-            activeSessions.remove(s);
-            LOG.log("Session " + id + " completed");
-            return true;
-        }
-        return false;
-    }
-
-    public List<GameSession> getAllActiveSessions() {
-        return new ArrayList<>(activeSessions);
-    }
-
-    public boolean removeSession(String sessionId) {
+    public void removeSession(String sessionId) {
         Optional<GameSession> opt = getActiveSession(sessionId);
         if (opt.isPresent()) {
             activeSessions.remove(opt.get());
             LOG.log("Session " + sessionId + " removed");
-            return true;
         }
-        return false;
     }
 }
 

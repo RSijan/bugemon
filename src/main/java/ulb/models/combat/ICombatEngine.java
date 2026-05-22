@@ -5,7 +5,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 
 /**
  * Interface for a turn-based combat engine.

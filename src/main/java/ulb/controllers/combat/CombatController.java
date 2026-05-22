@@ -21,12 +21,13 @@ import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.service.NetworkService;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.GameObjectRepository;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.services.combat.CombatOutcomeService;
 import ulb.services.combat.CombatSessionService;
 import ulb.services.network.CombatActionRetriever;
 import ulb.utils.PopupUtils;
 import ulb.views.combat.CombatView;
+import ulb.views.combat.EffectivenessHint;
 import ulb.models.combat.actions.CombatAction;
 import javafx.application.Platform;
 
@@ -335,6 +336,31 @@ public class CombatController extends Controller<CombatView> implements CombatVi
      */
     public List<String> getPlayerTeamNames() {
         return combatSessionService.getPlayerTeamDisplayNames(playerTeam);
+    }
+
+    @Override
+    public EffectivenessHint getEffectivenessHint(Attack attack, Bugemon enemy) {
+        if (attack == null || enemy == null) {
+            return new EffectivenessHint("", "");
+        }
+
+        float multiplier = attack.effectivenessAgainst(enemy);
+        if (multiplier == 1.5f) {
+            return new EffectivenessHint(
+                    "Cette attaque est super efficace !",
+                    "-fx-text-fill:green;-fx-font-weight:bold;-fx-font-size:16px;"
+            );
+        } else if (multiplier == 0.75f) {
+            return new EffectivenessHint(
+                    "Ce n'est pas très efficace...",
+                    "-fx-text-fill:red;-fx-font-weight:bold;-fx-font-size:16px;"
+            );
+        }
+
+        return new EffectivenessHint(
+                "...",
+                "-fx-text-fill:grey;-fx-font-weight:bold;-fx-font-size:16px;"
+        );
     }
 
     @Override
