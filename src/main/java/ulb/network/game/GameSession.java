@@ -62,14 +62,6 @@ public class GameSession {
         return player2Id;
     }
 
-    public Team getPlayer1Team() {
-        return player1Team;
-    }
-
-    public Team getPlayer2Team() {
-        return player2Team;
-    }
-
     public SessionStatus getStatus() {
         return status;
     }
