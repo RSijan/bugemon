@@ -19,11 +19,10 @@ public class GameSessionService {
     private static final Log LOG = new Log(GameSessionService.class);
     private final List<GameSession> activeSessions = new CopyOnWriteArrayList<>();
 
-    public GameSession createSession(String p1, String p2) {
+    public void createSession(String p1, String p2) {
         GameSession session = new GameSession(p1, p2);
         activeSessions.add(session);
         LOG.log("Game session created: " + session.getSessionId());
-        return session;
     }
 
     public Optional<GameSession> getActiveSession(String id) {
@@ -45,14 +44,12 @@ public class GameSessionService {
                 .findFirst();
     }
 
-    public boolean removeSession(String sessionId) {
+    public void removeSession(String sessionId) {
         Optional<GameSession> opt = getActiveSession(sessionId);
         if (opt.isPresent()) {
             activeSessions.remove(opt.get());
             LOG.log("Session " + sessionId + " removed");
-            return true;
         }
-        return false;
     }
 }
 

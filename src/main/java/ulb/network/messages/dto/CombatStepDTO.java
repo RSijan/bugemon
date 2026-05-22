@@ -17,11 +17,9 @@ public class CombatStepDTO {
      *
      * @param stepType   the type of the combat event
      * @param message    the log message to be displayed to the players
-     * @param attackerId the unique identifier of the attacking Bugemon (or null)
      * @param targetId   the unique identifier of the target Bugemon (or null)
-     * @param attackId   the unique identifier or name of the used attack (or null)
      */
-    public CombatStepDTO(StepType stepType, String message, String attackerId, String targetId, String attackId) {
+    public CombatStepDTO(StepType stepType, String message, String targetId) {
         if (stepType == null) {
             throw new IllegalArgumentException("Step type cannot be null");
         }

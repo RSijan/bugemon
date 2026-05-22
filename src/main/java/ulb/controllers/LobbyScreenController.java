@@ -21,7 +21,6 @@ import ulb.utils.PopupUtils;
 import ulb.views.LobbyScreenView;
 
 import java.io.IOException;
-import java.util.List;
 
 /**
  * Controller for the Lobby screen.
@@ -192,14 +191,6 @@ public class LobbyScreenController extends Controller<LobbyScreenView>
                 .ifPresent(session -> gameSessionService.removeSession(session.getSessionId()));
 
         Platform.runLater(view::hideChallengePopup);
-    }
-
-    public List<ChallengeService.PendingChallenge> getIncomingChallenges() {
-        return challengeService.getIncomingChallenges(playerState.getPlayerId());
-    }
-
-    public List<ChallengeService.PendingChallenge> getOutgoingChallenges() {
-        return challengeService.getOutgoingChallenges(playerState.getPlayerId());
     }
 
     public void onCancelChallenge(String targetPlayerId) {

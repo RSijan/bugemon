@@ -16,11 +16,9 @@ public class NetworkCombatActionValidator {
      *
      * @param action     the combat action to validate
      * @param playerTeam the team performing the action
-     * @param enemyTeam  the opposing team
-     * @return true if the action is valid, false otherwise
      * @throws IllegalArgumentException if validation fails with a descriptive error message
      */
-    public boolean validateAction(CombatAction action, Team playerTeam, Team enemyTeam) {
+    public void validateAction(CombatAction action, Team playerTeam) {
         if (action == null) {
             throw new IllegalArgumentException("Action cannot be null");
         }
@@ -35,7 +33,6 @@ public class NetworkCombatActionValidator {
             throw new IllegalArgumentException("Active Bugemon is knocked out and cannot act");
         }
 
-        return true;
     }
 
 }

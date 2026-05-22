@@ -14,7 +14,6 @@ import ulb.models.team.Team;
  */
 public abstract class Room {
 
-    private int branchNumber = 0;
     private boolean isCompleted = false;
 
     /**
@@ -49,22 +48,6 @@ public abstract class Room {
      * @param size number of bugemons
      */
     public void setBugemonNumber(int size) {
-    }
-
-    /**
-     * Gets the specific branch number.
-     * @return the integer identifier of the branch.
-     */
-    public int getBranchNumber() {
-        return branchNumber;
-    }
-
-    /**
-     * Sets the specific branch number.
-     * @param branchNumber the integer identifier to assign.
-     */
-    public void setBranchNumber(int branchNumber) {
-        this.branchNumber = branchNumber;
     }
 
     /**

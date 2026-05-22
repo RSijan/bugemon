@@ -59,13 +59,13 @@ public class ChallengeService {
         return result;
     }
 
-    public boolean removeIncomingChallenge(String playerId, String challengerId) {
-        return incomingChallenges.removeIf(c ->
+    public void removeIncomingChallenge(String playerId, String challengerId) {
+        incomingChallenges.removeIf(c ->
                 c.getChallengedId().equals(playerId) && c.getChallengerId().equals(challengerId));
     }
 
-    public boolean removeOutgoingChallenge(String playerId, String targetId) {
-        return outgoingChallenges.removeIf(c ->
+    public void removeOutgoingChallenge(String playerId, String targetId) {
+        outgoingChallenges.removeIf(c ->
                 c.getChallengerId().equals(playerId) && c.getChallengedId().equals(targetId));
     }
 

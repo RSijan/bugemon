@@ -1,8 +1,7 @@
 package ulb.services.network;
 
-import ulb.models.combat.CombatStep;
-import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
+import ulb.models.combat.CombatStep;
 import ulb.network.messages.dto.CombatStepDTO;
 
 import java.util.ArrayList;
@@ -24,16 +23,13 @@ public class CombatStepDTOConverter {
      * @return the corresponding DTO, ready for network transmission
      */
     public CombatStepDTO convertStep(CombatStep step) {
-        String attackerId = extractBugemonId(step.getBugemonAttacker());
         String targetId = extractBugemonId(step.getBugemonTarget());
-        String attackId = extractAttackId(step.getAttack());
+
 
         return new CombatStepDTO(
                 step.getStepType(),
                 step.getMessage(),
-                attackerId,
-                targetId,
-                attackId
+                targetId
         );
     }
 
@@ -65,17 +61,4 @@ public class CombatStepDTOConverter {
         return bugemon.getName();
     }
 
-    /**
-     * Extracts a unique identifier from an Attack.
-     * Uses the Attack's ID or name as a fallback.
-     *
-     * @param attack the Attack to extract the ID from, or null
-     * @return the ID string, or null if the Attack is null
-     */
-    private String extractAttackId(Attack attack) {
-        if (attack == null) {
-            return null;
-        }
-        return attack.getName();
-    }
 }
