@@ -61,18 +61,6 @@ public class ChallengeService {
         return result;
     }
 
-    public Optional<PendingChallenge> getIncomingChallenge(String playerId, String challengerId) {
-        return incomingChallenges.stream()
-                .filter(c -> c.getChallengedId().equals(playerId) && c.getChallengerId().equals(challengerId))
-                .findFirst();
-    }
-
-    public Optional<PendingChallenge> getOutgoingChallenge(String playerId, String targetId) {
-        return outgoingChallenges.stream()
-                .filter(c -> c.getChallengerId().equals(playerId) && c.getChallengedId().equals(targetId))
-                .findFirst();
-    }
-
     public boolean removeIncomingChallenge(String playerId, String challengerId) {
         return incomingChallenges.removeIf(c ->
                 c.getChallengedId().equals(playerId) && c.getChallengerId().equals(challengerId));
@@ -83,33 +71,6 @@ public class ChallengeService {
                 c.getChallengerId().equals(playerId) && c.getChallengedId().equals(targetId));
     }
 
-    public void clearIncomingChallenges(String playerId) {
-        incomingChallenges.removeIf(c -> c.getChallengedId().equals(playerId));
-        LOG.log("Cleared all incoming challenges for " + playerId);
-    }
 
-    public void clearOutgoingChallenges(String playerId) {
-        outgoingChallenges.removeIf(c -> c.getChallengerId().equals(playerId));
-        LOG.log("Cleared all outgoing challenges for " + playerId);
-    }
-
-    public int getIncomingChallengeCount(String playerId) {
-        return (int) incomingChallenges.stream()
-                .filter(c -> c.getChallengedId().equals(playerId))
-                .count();
-    }
-
-    public int getOutgoingChallengeCount(String playerId) {
-        return (int) outgoingChallenges.stream()
-                .filter(c -> c.getChallengerId().equals(playerId))
-                .count();
-    }
-
-    public boolean hasPendingChallenge(String player1, String player2) {
-        return outgoingChallenges.stream()
-                .anyMatch(c -> c.getChallengerId().equals(player1) && c.getChallengedId().equals(player2)) ||
-               incomingChallenges.stream()
-                .anyMatch(c -> c.getChallengerId().equals(player1) && c.getChallengedId().equals(player2));
-    }
 }
 
