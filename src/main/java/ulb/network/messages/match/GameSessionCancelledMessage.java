@@ -6,12 +6,10 @@ import ulb.network.messages.TargetedMessage;
 
 public class GameSessionCancelledMessage extends NetworkMessage implements TargetedMessage {
     private final String targetPlayerId;
-    private final String leavingPlayerId;
 
-    public GameSessionCancelledMessage(String targetPlayerId, String leavingPlayerId) {
+    public GameSessionCancelledMessage(String targetPlayerId) {
         super(MessageType.GAME_SESSION_CANCELLED);
         this.targetPlayerId = targetPlayerId;
-        this.leavingPlayerId = leavingPlayerId;
     }
 
     @Override
@@ -19,7 +17,4 @@ public class GameSessionCancelledMessage extends NetworkMessage implements Targe
         return targetPlayerId;
     }
 
-    public String getLeavingPlayerId() {
-        return leavingPlayerId;
-    }
 }

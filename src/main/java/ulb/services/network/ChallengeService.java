@@ -2,8 +2,9 @@ package ulb.services.network;
 
 import com.google.inject.Singleton;
 import ulb.utils.Log;
-import java.time.LocalDateTime;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @Singleton
@@ -13,17 +14,14 @@ public class ChallengeService {
     public static class PendingChallenge {
         private final String challengerId;
         private final String challengedId;
-        private final LocalDateTime createdAt;
 
         public PendingChallenge(String challengerId, String challengedId) {
             this.challengerId = challengerId;
             this.challengedId = challengedId;
-            this.createdAt = LocalDateTime.now();
         }
 
         public String getChallengerId() { return challengerId; }
         public String getChallengedId() { return challengedId; }
-        public LocalDateTime getCreatedAt() { return createdAt; }
     }
 
     private final List<PendingChallenge> incomingChallenges = new CopyOnWriteArrayList<>();
@@ -61,13 +59,13 @@ public class ChallengeService {
         return result;
     }
 
-    public boolean removeIncomingChallenge(String playerId, String challengerId) {
-        return incomingChallenges.removeIf(c ->
+    public void removeIncomingChallenge(String playerId, String challengerId) {
+        incomingChallenges.removeIf(c ->
                 c.getChallengedId().equals(playerId) && c.getChallengerId().equals(challengerId));
     }
 
-    public boolean removeOutgoingChallenge(String playerId, String targetId) {
-        return outgoingChallenges.removeIf(c ->
+    public void removeOutgoingChallenge(String playerId, String targetId) {
+        outgoingChallenges.removeIf(c ->
                 c.getChallengerId().equals(playerId) && c.getChallengedId().equals(targetId));
     }
 
