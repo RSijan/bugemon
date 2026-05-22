@@ -9,7 +9,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.team.Team;
 import ulb.models.tower.BossRoom;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.utils.Log;
 import ulb.views.combat.VictoryView;
 import java.io.IOException;

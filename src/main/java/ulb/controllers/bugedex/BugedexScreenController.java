@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.controllers.Controller;
 import ulb.controllers.IMetaController;
-import ulb.services.BugedexService;
+import ulb.services.bugedex.BugedexService;
 import ulb.views.bugedex.BugedexScreenView;
 
 import java.io.IOException;

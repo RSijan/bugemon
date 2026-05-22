@@ -12,7 +12,7 @@ import ulb.network.messages.dto.CombatActionDTO;
 import ulb.network.messages.combat.CombatActionMessage;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.GameObjectRepository;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 
 /**
  * Service responsible for converting network messages into executable combat actions.

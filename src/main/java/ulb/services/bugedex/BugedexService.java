@@ -1,4 +1,4 @@
-package ulb.services;
+package ulb.services.bugedex;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -6,6 +6,8 @@ import ulb.models.attack.Attack;
 import ulb.models.bugedex.BugemonMasterEntry;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
+import ulb.services.AttackService;
+import ulb.services.bugemon.BugemonService;
 
 import java.net.URL;
 import java.util.*;

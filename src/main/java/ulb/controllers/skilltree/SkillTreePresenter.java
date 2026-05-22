@@ -2,7 +2,7 @@ package ulb.controllers.skilltree;
 
 import ulb.PlayerState;
 import ulb.models.skilltree.NodeType;
-import ulb.services.SkillTreeFacade;
+import ulb.services.skilltree.SkillTreeFacade;
 import ulb.utils.Coordinates;
 import ulb.views.skilltree.SkillTreeView;
 

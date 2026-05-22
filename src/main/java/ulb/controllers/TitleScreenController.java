@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import ulb.models.gameobject.GameObject;
 import ulb.services.StarterBonusItemService;
 import ulb.services.GameObjectService;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.views.TitleScreenView;
 
 import java.io.IOException;

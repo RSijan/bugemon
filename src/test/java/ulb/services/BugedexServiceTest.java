@@ -10,6 +10,9 @@ import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.bugedex.BugedexService;
+import ulb.services.bugedex.PlayerBugedexService;
+import ulb.services.bugemon.BugemonService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

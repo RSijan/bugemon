@@ -1,4 +1,4 @@
-package ulb.services;
+package ulb.services.bugemon;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -8,6 +8,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.effect.Stat;
 import ulb.models.reward.StatReward;
 import ulb.models.reward.TargetedReward;
+import ulb.services.skilltree.PassiveSkillService;
 
 import java.util.ArrayList;
 import java.util.Collections;

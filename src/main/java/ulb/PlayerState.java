@@ -10,7 +10,7 @@ import ulb.models.gameobject.Inventory;
 import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
-import ulb.services.SkillTreeService;
+import ulb.services.skilltree.SkillTreeService;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
 

@@ -1,4 +1,4 @@
-package ulb.services;
+package ulb.services.bugemon;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

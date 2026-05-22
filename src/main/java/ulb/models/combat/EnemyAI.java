@@ -6,7 +6,7 @@ import ulb.models.attack.Attack;
 import ulb.models.bugemon.Bugemon;
 import ulb.models.combat.actions.CombatContext;
 import ulb.models.team.Team;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 
 import java.util.List;
 import java.util.Random;
