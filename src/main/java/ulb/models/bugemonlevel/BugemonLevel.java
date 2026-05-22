@@ -1,5 +1,7 @@
 package ulb.models.bugemonlevel;
 
+import ulb.utils.Log;
+
 /**
  * Model class responsible for managing the experience (XP) and level progression of a Bugémon.
  * <p>
@@ -14,6 +16,7 @@ public class BugemonLevel {
     private int level;
     private int xp;
     private boolean hasLeveledUp;
+    private static final Log LOG = new Log(BugemonLevel.class);
 
     /**
      * Constructs a BugemonLevel with default values: level 1, 0 XP, and not leveled up.
@@ -22,6 +25,23 @@ public class BugemonLevel {
         this.level = 1;
         this.xp = 0;
         this.hasLeveledUp = false;
+    }
+
+    /**
+     * Restores this instance to a previously known level, as received over the network.
+     * <p>
+     * XP within the restored level is set to zero, since only the level itself is
+     * transmitted via the DTO. This is acceptable for network play where level is
+     * used for display and XP gain calculations, not stat scaling.
+     * </p>
+     *
+     * @param level the level to restore; must be >= 1
+     * @throws IllegalArgumentException if {@code level} is less than 1
+     */
+    public void restoreLevel(int level) {
+        if (level < 1) throw new IllegalArgumentException("Level must be >= 1, got: " + level);
+        this.level = level;
+        this.xp = 0;
     }
 
     /**
@@ -89,17 +109,26 @@ public class BugemonLevel {
      * once the XP is added.
      * </p>
      *
-     * @param floorNumber The current floor number where the battle took place.
-     * @param enemyNumber The total number of opponents faced during the encounter.
-     * @param isBossFight True if the battle was against a boss (doubles the XP),
-     *                    false for a normal encounter.
+     * @param floorNumber      the current floor number where the battle took place
+     * @param enemyNumber      the total number of opponents faced during the encounter
+     * @param isBossFight      true if the battle was against a boss (doubles the XP)
+     * @param totalParticipated the number of Bugemons that participated (XP is split equally)
+     * @param xpMultiplier     an additional multiplier applied to the total XP
      * @see #getBattleTypeXpMultiplier(boolean)
      * @see #updateLevel()
      */
-    public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight, final int totalParticipated, double xpMultiplier) {
-        final int xpTotal = (int) (calculateXpForLevel(floorNumber, enemyNumber, isBossFight) * xpMultiplier);
-        this.xp += xpTotal / totalParticipated;
-        this.updateLevel();
+    public void earnXp(final int floorNumber, final int enemyNumber, final boolean isBossFight,
+                       final int totalParticipated, double xpMultiplier) {
+        try {
+            final int xpTotal = (int) (calculateXpForLevel(floorNumber, enemyNumber, isBossFight) * xpMultiplier);
+
+            this.xp += xpTotal / totalParticipated;
+            this.updateLevel();
+
+        } catch (ArithmeticException e) {
+            // Handle the case where 0 Bugemons participated (prevents crash)
+            LOG.log("Warning: XP distribution skipped. Reason: totalParticipated was 0.");
+        }
     }
 
     /**
@@ -109,7 +138,7 @@ public class BugemonLevel {
      * where 'n' is the current level of the Bugemon.
      * </p>
      *
-     * @return The total XP threshold required to level up from the current level.
+     * @return the total XP threshold required to level up from the current level
      */
     public int getLevelUpXpRequired() {
         return (50 + 50 * (this.level - 1));

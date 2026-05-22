@@ -13,11 +13,19 @@ public class App extends Application {
         launch(args);
     }
 
+    /**
+     * Initializes the primary stage, configures the Guice injector,
+     * sets up the application close handler, and displays the initial title screen.
+     *
+     * @param stage the primary stage for this application
+     */
     @Override
     public void start(Stage stage) {
         stage.setTitle("Bugémon");
         stage.setResizable(false);
         Injector injector = Guice.createInjector(new AppModule(stage));
-        injector.getInstance(MetaController.class).switchScene(Scenes.TITLE_SCREEN);
+        MetaController metaController = injector.getInstance(MetaController.class);
+        stage.setOnCloseRequest(event -> metaController.handleApplicationClose());
+        metaController.switchScene(Scenes.TITLE_SCREEN);
     }
 }

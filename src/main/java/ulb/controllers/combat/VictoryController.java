@@ -9,7 +9,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.bugemonlevel.BugemonLevel;
 import ulb.models.team.Team;
 import ulb.models.tower.BossRoom;
-import ulb.services.PassiveSkillService;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.utils.Log;
 import ulb.views.combat.VictoryView;
 import java.io.IOException;
@@ -53,6 +53,11 @@ public class VictoryController extends Controller<VictoryView> implements Victor
      * Displays the earned XP and participation details for each Bugémon that fought.
      */
     public void initVictoryScreen() {
+        if (metaController.isNetworkCombat()) {
+            this.view.displayStats(0, List.of("Vous avez vaincu votre adversaire en ligne !"));
+            return;
+        }
+
         BugemonLevel level = new BugemonLevel();
         int floorNumber = this.metaController.getFloorNumber();
         List<Bugemon> playerTeamMembers = playerState.getPlayerTeamMembers();
@@ -62,6 +67,13 @@ public class VictoryController extends Controller<VictoryView> implements Victor
         int xpWon = level.calculateXpForLevel(floorNumber, enemyTeamSize, isBossFight);
         int totalParticipated = activeTeam.getParticipatedNumber();
         List<String> bugemonLines = new ArrayList<>();
+
+        if (totalParticipated <= 0) {
+            LOG.log("Victory screen initialized with 0 participants. Skipping XP rewards.");
+            this.view.displayStats(0, List.of("Victoire ! (Aucun participant actif)"));
+            return;
+        }
+        
         for (Bugemon b : playerTeamMembers) {
             if (b.hasParticipated()) {
                 String line = b.getName() + " : +" + xpWon / totalParticipated + " XP";
@@ -79,6 +91,11 @@ public class VictoryController extends Controller<VictoryView> implements Victor
      * If any Bugémon leveled up, handles level-up rewards; otherwise, proceeds with the game flow.
      */
     public void continueGame() {
+        if (metaController.isNetworkCombat()) {
+            this.metaController.onCombatFinished(true);
+            return;
+        }
+
         boolean hasABugemonLeveledUp = false;
         for (Bugemon bugemon : playerState.getPlayerTeamMembers()) {
             if (bugemon.hasLeveledUp()) {

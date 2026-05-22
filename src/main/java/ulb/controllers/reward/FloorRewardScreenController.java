@@ -69,7 +69,7 @@ public class FloorRewardScreenController extends Controller<FloorRewardSelection
         var reward = rewards.get(rewardIndex);
         switch (reward) {
             case GameObjectReward gameObjectReward -> {
-                playerState.getInventory().addGameObject(gameObjectReward.getObject());
+                playerState.addGameObjectToInventory(gameObjectReward.getObject());
                 metaController.nextStep();
             }
             case TargetedReward targetedReward -> {

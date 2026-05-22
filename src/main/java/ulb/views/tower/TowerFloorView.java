@@ -12,15 +12,23 @@ import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 import ulb.config.Config;
+import ulb.controllers.tower.PlayerAction;
+import ulb.models.tower.RoomType;
 import ulb.utils.Coordinates;
 import ulb.utils.Tuple;
 import ulb.views.AbstractGridView;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+/**
+ * View responsible for the visual representation of a tower floor.
+ * This class acts as a Passive View. It handles animations, UI positioning,
+ * CSS styling, and translates raw JavaFX inputs into domain-specific actions.
+ */
 public class TowerFloorView extends AbstractGridView implements Initializable {
 
     @FXML
@@ -54,7 +62,11 @@ public class TowerFloorView extends AbstractGridView implements Initializable {
         playerIconCircle.setCenterX(fromPos.first());
         playerIconCircle.setCenterY(fromPos.second());
         playerIconCircle.toFront();
-        playerMoveTimeline = new Timeline(new KeyFrame(Duration.seconds(Config.PLAYER_MOVE_ANIMATION_DURATION_SECONDS), new KeyValue(playerIconCircle.centerXProperty(), toPos.first(), Interpolator.LINEAR), new KeyValue(playerIconCircle.centerYProperty(), toPos.second(), Interpolator.LINEAR)));
+        playerMoveTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(Config.PLAYER_MOVE_ANIMATION_DURATION_SECONDS),
+                        new KeyValue(playerIconCircle.centerXProperty(), toPos.first(), Interpolator.LINEAR),
+                        new KeyValue(playerIconCircle.centerYProperty(), toPos.second(), Interpolator.LINEAR))
+        );
         playerMoveTimeline.setOnFinished(evt -> {
             if (onFinished != null)
                 onFinished.run();
@@ -87,36 +99,95 @@ public class TowerFloorView extends AbstractGridView implements Initializable {
         return floorName.getText();
     }
 
-    public void setCellLabel(int x, int y, String label) {
-        buttons.get(x).get(y).setText(label);
-    }
-
-    public void setCellStyleClass(int x, int y, String styleClass) {
-        replaceCellStyleClass(x, y, "room-", styleClass);
-    }
-
     public void setFloorName(String name) {
         floorName.setText(name);
     }
 
-    /**
-     * Hides or shows a cell. Hidden cells stay in the layout (invisible) so that
-     * sibling positions — and thus the line coordinates — remain stable.
-     */
     public void setCellVisible(int x, int y, boolean visible) {
         setGridCellVisible(x, y, visible);
     }
 
     /**
-     * Registers a keyboard handler on the scene that owns this view.
-     * Safe to call multiple times — subsequent calls replace the previous handler.
+     * Updates the full visual appearance of a specific cell based on its state.
+     * This method maps logical states to concrete CSS classes and text labels.
      *
-     * @param handler key-press callback
+     * @param x the x-coordinate of the cell
+     * @param y the y-coordinate of the cell
+     * @param type the logical room type
+     * @param isAccessible whether the cell can be currently reached by the player
+     * @param isCursor whether the cursor is currently hovering over this cell
+     * @param isPlayer whether the player is currently located on this cell
      */
-    public void setupKeyboard(Consumer<KeyEvent> handler) {
+    public void updateCellAppearance(int x, int y, RoomType type, boolean isAccessible, boolean isCursor, boolean isPlayer) {
+        final String prefix = "room-";
+
+        if (isPlayer) {
+            buttons.get(x).get(y).setText("Joueur");
+            replaceCellStyleClass(x, y, prefix, "room-player");
+            return;
+        }
+
+        if (isCursor) {
+            buttons.get(x).get(y).setText(getLabelForRoomType(type));
+            replaceCellStyleClass(x, y, prefix, "room-selected");
+            return;
+        }
+
+        buttons.get(x).get(y).setText(getLabelForRoomType(type));
+        String baseStyle = getStyleForRoomType(type);
+        replaceCellStyleClass(x, y, prefix, isAccessible ? baseStyle + "-accessible" : baseStyle);
+    }
+
+    private String getLabelForRoomType(RoomType type) {
+        return switch (type) {
+            case START -> "Start";
+            case EMPTY -> "";
+            case REWARD -> "Bonus";
+            case COMBAT -> "Combat";
+            case BOSS -> "BOSS";
+            case VISITED -> "Cleared";
+        };
+    }
+
+    private String getStyleForRoomType(RoomType type) {
+        return switch (type) {
+            case START -> "room-start";
+            case EMPTY -> "room-empty";
+            case REWARD -> "room-reward";
+            case COMBAT -> "room-combat";
+            case BOSS -> "room-boss";
+            case VISITED -> "room-visited";
+        };
+    }
+
+    /**
+     * Registers a keyboard handler on the scene that owns this view.
+     * The View intercepts JavaFX KeyEvents and translates them into generic PlayerActions.
+     *
+     * @param actionHandler callback to process the translated player action
+     */
+    public void setupKeyboard(Consumer<PlayerAction> actionHandler) {
         if (gridContainer.getScene() != null) {
-            gridContainer.getScene().setOnKeyPressed(handler::accept);
+            gridContainer.getScene().setOnKeyPressed(event -> {
+                PlayerAction action = translateKeyEvent(event);
+                if (action != PlayerAction.UNKNOWN) {
+                    actionHandler.accept(action);
+                }
+            });
         }
     }
 
+    /**
+     * Translates a JavaFX KeyEvent into a domain-specific PlayerAction.
+     */
+    private PlayerAction translateKeyEvent(KeyEvent event) {
+        return switch (event.getCode()) {
+            case UP -> PlayerAction.UP;
+            case DOWN -> PlayerAction.DOWN;
+            case LEFT -> PlayerAction.LEFT;
+            case RIGHT -> PlayerAction.RIGHT;
+            case ENTER, SPACE -> PlayerAction.CONFIRM;
+            default -> PlayerAction.UNKNOWN;
+        };
+    }
 }

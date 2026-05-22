@@ -2,18 +2,15 @@ package ulb.controllers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import ulb.PlayerState;
 import ulb.models.gameobject.GameObject;
+import ulb.services.StarterBonusItemService;
 import ulb.services.GameObjectService;
-import ulb.services.PassiveSkillService;
-import ulb.utils.Log;
+import ulb.services.skilltree.PassiveSkillService;
 import ulb.views.TitleScreenView;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Controller responsible for the main entry point of the application.
@@ -28,12 +25,8 @@ import java.util.stream.Collectors;
 public class TitleScreenController extends Controller<TitleScreenView> implements TitleScreenView.Listener {
 
     private final PassiveSkillService passiveSkillService;
-    private final PlayerState playerState;
     private final GameObjectService gameObjectService;
-
-    private List<GameObject> activeBonusItems = new ArrayList<>();
-
-    private static final Log LOG = new Log(TitleScreenController.class);
+    private final StarterBonusItemService starterBonusItemService;
 
     /**
      * Constructs a title screen controller by injecting the necessary dependencies.
@@ -43,11 +36,11 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
      * @throws IOException if an error occurs during view initialization
      */
     @Inject
-    public TitleScreenController(IMetaController metaController, PassiveSkillService passiveSkillService, PlayerState playerState, GameObjectService gameObjectService) throws IOException {
+    public TitleScreenController(IMetaController metaController, PassiveSkillService passiveSkillService, GameObjectService gameObjectService, StarterBonusItemService starterBonusItemService) throws IOException {
         super(metaController, new TitleScreenView());
         this.passiveSkillService = passiveSkillService;
-        this.playerState = playerState;
         this.gameObjectService = gameObjectService;
+        this.starterBonusItemService = starterBonusItemService;
         this.view.setListener(this);
     }
 
@@ -74,23 +67,17 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     }
 
     @Override
+    public void openBugedex() {
+        this.metaController.openBugedex();
+    }
+
+    @Override
     public void applyBonusChoices() {
-        List<GameObject> selectedItems = view.getSelectedBonusItems();
-        playerState.setBonusItemsChoices(selectedItems);
-        playerState.resetStartingInventory();
-
-        String logMessage = selectedItems.stream()
-                .map(GameObject::getName)
-                .collect(Collectors.joining(" et ", "Objets bonus : [", "]"));
-
-        LOG.log(logMessage);
+        starterBonusItemService.applyBonusChoices(view.getSelectedBonusItems());
     }
 
     private void removeAllBonusItems() {
-        for (GameObject oldItem : activeBonusItems) {
-            playerState.getInventory().removeGameObject(oldItem);
-        }
-        activeBonusItems.clear();
+        starterBonusItemService.removeAllBonusItems();
     }
 
     /**
@@ -121,6 +108,9 @@ public class TitleScreenController extends Controller<TitleScreenView> implement
     public void accessSkillTree() {
         this.metaController.accessSkillTree();
     }
+
+    @Override
+    public void playOnline() { this.metaController.playOnline();}
 
     /**
      * Quits the game by delegating to the meta controller.

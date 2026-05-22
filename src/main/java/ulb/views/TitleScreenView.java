@@ -39,13 +39,14 @@ public class TitleScreenView extends View implements Initializable {
     @FXML private Button newGameButton;
     @FXML private Button addBugemonButton;
     @FXML private Button skillTreeButton;
+    @FXML private Button bugedexButton;
+    @FXML private Button playOnlineButton;
     @FXML private Button quitButton;
 
     @FXML private VBox bonusMenuContainer;
     @FXML private VBox itemsSelectionBox;
     @FXML private Button confirmBonusButton;
-
-    @FXML private Button bonusItemsButton; // Le bouton "simple" sur l'écran principal
+    @FXML private Button bonusItemsButton;
 
     @FXML Button editTeamsButton;
 
@@ -63,24 +64,6 @@ public class TitleScreenView extends View implements Initializable {
     public TitleScreenView() throws IOException {
         super(Config.TITLE_SCREEN_FXML_PATH);
         this.listener = null;
-
-        this.newGameButton.setOnAction(e -> this.listener.selectTeam());
-        this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
-        this.quitButton.setOnAction(e -> this.listener.quitGame());
-        this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
-
-        this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
-
-        if (this.bonusItemsButton != null) {
-            this.bonusItemsButton.setOnAction(e -> toggleBonusMenu());
-        }
-
-        if (this.confirmBonusButton != null) {
-            this.confirmBonusButton.setOnAction(e -> {
-                this.listener.applyBonusChoices();
-                showBonusMenu(false);
-            });
-        }
     }
 
     /**
@@ -115,6 +98,28 @@ public class TitleScreenView extends View implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        this.newGameButton.setOnAction(e -> this.listener.selectTeam());
+        this.addBugemonButton.setOnAction(e -> this.listener.addBugemon());
+        this.quitButton.setOnAction(e -> this.listener.quitGame());
+        this.editTeamsButton.setOnAction(e -> this.listener.editTeams());
+        this.playOnlineButton.setOnAction(e -> this.listener.playOnline());
+
+        if (this.bugedexButton != null) {
+            this.bugedexButton.setOnAction(e -> this.listener.openBugedex());
+        }
+        this.skillTreeButton.setOnAction(event -> this.listener.accessSkillTree());
+
+        if (this.bonusItemsButton != null) {
+            this.bonusItemsButton.setOnAction(e -> toggleBonusMenu());
+        }
+
+        if (this.confirmBonusButton != null) {
+            this.confirmBonusButton.setOnAction(e -> {
+                this.listener.applyBonusChoices();
+                showBonusMenu(false);
+            });
+        }
+
         loadThreeRandomBugemonSprites();
     }
 
@@ -187,9 +192,11 @@ public class TitleScreenView extends View implements Initializable {
     public interface Listener {
         void selectTeam();
         void quitGame();
+        void playOnline();
         void editTeams();
         void addBugemon();
         void accessSkillTree();
-        void applyBonusChoices(); // Remplacé claimBonusItems par applyBonusChoices
+        void openBugedex();
+        void applyBonusChoices();
     }
 }

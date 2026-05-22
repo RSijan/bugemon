@@ -15,6 +15,7 @@ import ulb.views.team.TeamManagementView;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller responsible for managing the team selection process before starting a game.
@@ -138,9 +139,9 @@ public class TeamManagementController extends Controller<TeamManagementView> imp
     /**
      * Retrieves the list of all available Bugémons that can be added to the team.
      *
-     * @return the list of available Bugémons (bugedex)
+     * @return the map of available Bugémons (bugedex)
      */
-    public List<Bugemon> getBugedex() {
+    public Map<Bugemon, Boolean> getBugedex() {
         return bugemonSelector.getAvailableBugemons();
     }
 

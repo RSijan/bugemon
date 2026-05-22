@@ -4,7 +4,7 @@ import ulb.models.bugemon.Bugemon;
 import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
-import ulb.services.BugemonService;
+import ulb.services.bugemon.BugemonService;
 import java.util.Collections;
 import java.util.List;
 

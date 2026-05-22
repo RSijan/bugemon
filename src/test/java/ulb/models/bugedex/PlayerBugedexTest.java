@@ -9,102 +9,99 @@ import static org.junit.Assert.*;
 
 public class PlayerBugedexTest {
 
-        private PlayerBugedex playerBugedex;
+    private PlayerBugedex playerBugedex;
 
-        @Before
-        public void setUp() {
-            playerBugedex = new PlayerBugedex();
-        }
+    @Before
+    public void setUp() {
+        playerBugedex = new PlayerBugedex();
+    }
 
-        @Test
-        public void testDefaultConstructorInitializesEmptySets() {
-            assertTrue("Unlocked Bugemons should be empty", playerBugedex.getUnlockedBugemonIds().isEmpty());
-            assertTrue("Unlocked Attacks should be empty", playerBugedex.getUnlockedAttackIds().isEmpty());
-        }
+    @Test
+    public void testShouldStartWithEmptySets() {
+        assertTrue("Unlocked Bugemons should be empty", playerBugedex.getUnlockedBugemonIds().isEmpty());
+        assertTrue("Unlocked Attacks should be empty", playerBugedex.getUnlockedAttackIds().isEmpty());
+    }
 
-        @Test
-        public void testConstructorWithSets() {
-            Set<String> bugemonIds = Set.of("bug_001", "bug_002");
-            Set<String> attackIds = Set.of("atk_001");
+    @Test
+    public void testShouldInitializeWithGivenSets() {
+        PlayerBugedex bugedex = new PlayerBugedex(Set.of("bug_001", "bug_002"), Set.of("atk_001"));
 
-            PlayerBugedex bugedex = new PlayerBugedex(bugemonIds, attackIds);
+        assertTrue(bugedex.isBugemonUnlocked("bug_001"));
+        assertTrue(bugedex.isBugemonUnlocked("bug_002"));
+        assertTrue(bugedex.isAttackUnlocked("atk_001"));
+    }
 
-            assertTrue(bugedex.isBugemonUnlocked("bug_001"));
-            assertTrue(bugedex.isBugemonUnlocked("bug_002"));
-            assertTrue(bugedex.isAttackUnlocked("atk_001"));
-        }
+    @Test
+    public void testShouldUnlockBugemon() {
+        playerBugedex.unlockBugemon("bug_starter_001");
 
-        @Test
-        public void testUnlockBugemon() {
-            playerBugedex.unlockBugemon("bug_starter_001");
+        assertTrue( playerBugedex.isBugemonUnlocked("bug_starter_001"));
+        assertFalse(playerBugedex.isBugemonUnlocked("bug_other"));
+    }
 
-            assertTrue("Bugemon should be unlocked", playerBugedex.isBugemonUnlocked("bug_starter_001"));
-            assertFalse("Different Bugemon should not be unlocked", playerBugedex.isBugemonUnlocked("bug_other"));
-        }
+    @Test
+    public void testShouldNotDuplicateBugemon() {
+        playerBugedex.unlockBugemon("bug_001");
+        playerBugedex.unlockBugemon("bug_001");
 
-        @Test
-        public void testUnlockBugemonIdempotent() {
-            playerBugedex.unlockBugemon("bug_001");
-            playerBugedex.unlockBugemon("bug_001");
+        assertEquals(1, playerBugedex.getUnlockedBugemonIds().size());
+    }
 
-            assertTrue(playerBugedex.isBugemonUnlocked("bug_001"));
-            assertEquals("Set should contain only one entry", 1, playerBugedex.getUnlockedBugemonIds().size());
-        }
+    @Test
+    public void testShouldUnlockMultipleAttacks() {
+        playerBugedex.unlockAttacks(Set.of("atk_001", "atk_002", "atk_003"));
 
-        @Test
-        public void testUnlockAttacks() {
-            Set<String> attacks = Set.of("atk_001", "atk_002", "atk_003");
+        assertEquals(3, playerBugedex.getUnlockedAttackIds().size());
+        assertTrue(playerBugedex.isAttackUnlocked("atk_001"));
+        assertTrue(playerBugedex.isAttackUnlocked("atk_002"));
+        assertTrue(playerBugedex.isAttackUnlocked("atk_003"));
+    }
 
-            playerBugedex.unlockAttacks(attacks);
+    @Test
+    public void testShouldMergeAttackUnlocksWithoutDuplicates() {
+        playerBugedex.unlockAttacks(Set.of("atk_001", "atk_002"));
+        playerBugedex.unlockAttacks(Set.of("atk_002", "atk_003"));
 
-            assertTrue(playerBugedex.isAttackUnlocked("atk_001"));
-            assertTrue(playerBugedex.isAttackUnlocked("atk_002"));
-            assertTrue(playerBugedex.isAttackUnlocked("atk_003"));
-            assertEquals("Should have 3 unlocked attacks", 3, playerBugedex.getUnlockedAttackIds().size());
-        }
-    
-        @Test
-        public void testUnlockAttacksMultipleCalls() {
-            playerBugedex.unlockAttacks(Set.of("atk_001", "atk_002"));
-            playerBugedex.unlockAttacks(Set.of("atk_002", "atk_003"));
+        assertEquals( 3, playerBugedex.getUnlockedAttackIds().size());
+        assertTrue(playerBugedex.isAttackUnlocked("atk_003"));
+    }
 
-            assertEquals("Should have 3 unique attacks", 3, playerBugedex.getUnlockedAttackIds().size());
-            assertTrue(playerBugedex.isAttackUnlocked("atk_001"));
-            assertTrue(playerBugedex.isAttackUnlocked("atk_003"));
-        }
+    @Test
+    public void testShouldReturnFalseForNullBugemon() {
+        assertFalse(playerBugedex.isBugemonUnlocked(null));
+    }
 
-        @Test
-        public void testIsBugemonUnlockedReturnsFalseForNull() {
-            assertFalse(playerBugedex.isBugemonUnlocked(null));
-        }
+    @Test
+    public void testShouldReturnFalseForUnknownBugemon() {
+        playerBugedex.unlockBugemon("bug_001");
+        assertFalse(playerBugedex.isBugemonUnlocked("bug_999"));
+    }
 
-        @Test
-        public void testIsBugemonUnlockedReturnsFalseForUnknown() {
-            playerBugedex.unlockBugemon("bug_001");
-            assertFalse(playerBugedex.isBugemonUnlocked("bug_999"));
-        }
+    @Test
+    public void testShouldReturnFalseForNullAttack() {
+        assertFalse(playerBugedex.isAttackUnlocked(null));
+    }
 
-        @Test
-        public void testIsAttackUnlockedReturnsFalseForNull() {
-            assertFalse(playerBugedex.isAttackUnlocked(null));
-        }
+    @Test
+    public void testShouldReturnUnmodifiableBugemonSet() {
+        playerBugedex.unlockBugemon("bug_001");
+        Set<String> ids = playerBugedex.getUnlockedBugemonIds();
 
-        @Test
-        public void testGetUnlockedBugemonIdsReturnsUnmodifiableSet() {
-            playerBugedex.unlockBugemon("bug_001");
-            Set<String> ids = playerBugedex.getUnlockedBugemonIds();
+        assertThrows(UnsupportedOperationException.class, () ->
+                ids.add("bug_002"));
+    }
 
-            assertNotNull(ids);
-            assertTrue(ids.contains("bug_001"));
-            // Verify it's a copy, not a reference to internal state
-            assertFalse(ids.isEmpty());
-        }
+    @Test
+    public void shouldNotBeAffectedByExternalModification() {
+        playerBugedex.unlockBugemon("bug_001");
+        Set<String> ids = playerBugedex.getUnlockedBugemonIds();
 
-        @Test
-        public void testJsonCreatorConstructor() {
-            PlayerBugedex bugedex = new PlayerBugedex(Set.of("bug_001"), Set.of("atk_001"));
+        assertThrows(
+                "La collection retournée doit être en lecture seule",
+                UnsupportedOperationException.class,
+                () -> ids.add("bug_999")
+        );
 
-            assertTrue(bugedex.isBugemonUnlocked("bug_001"));
-            assertTrue(bugedex.isAttackUnlocked("atk_001"));
-        }
+        assertFalse(playerBugedex.isBugemonUnlocked("bug_999"));
+    }
 }

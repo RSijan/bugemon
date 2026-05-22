@@ -2,6 +2,7 @@ package ulb.repositories;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.inject.Singleton;
+import ulb.config.JsonKeys;
 import ulb.models.effect.Effect;
 import ulb.models.effect.EffectDuration;
 import ulb.models.effect.EffectSource;
@@ -21,12 +22,12 @@ public class EffectRepository {
     public Effect parseEffect(JsonNode effectNode, EffectSource effectSource) {
         if (effectNode == null) return null;
 
-        final EffectType effectType = EffectType.fromString(effectNode.get("type").asText());
-        final TargetType targetType = TargetType.fromString(effectNode.get("cible").asText());
-        final int value = effectNode.has("valeur") ? effectNode.get("valeur").asInt() : 0;
-        final Stat stat = effectNode.has("stat") ? Stat.fromString(effectNode.get("stat").asText()) : null;
-        final int modifier = effectNode.has("modificateur") ? effectNode.get("modificateur").asInt() : 0;
-        final EffectDuration effectDuration = effectNode.has("duree") ? EffectDuration.fromString(effectNode.get("duree").asText()) : null;
+        final EffectType effectType = EffectType.fromString(effectNode.get(JsonKeys.TYPE).asText());
+        final TargetType targetType = TargetType.fromString(effectNode.get(JsonKeys.TARGET).asText());
+        final int value = effectNode.has(JsonKeys.VALUE) ? effectNode.get(JsonKeys.VALUE).asInt() : 0;
+        final Stat stat = effectNode.has(JsonKeys.STAT) ? Stat.fromString(effectNode.get(JsonKeys.STAT).asText()) : null;
+        final int modifier = effectNode.has(JsonKeys.MODIFIER) ? effectNode.get(JsonKeys.MODIFIER).asInt() : 0;
+        final EffectDuration effectDuration = effectNode.has(JsonKeys.DURATION) ? EffectDuration.fromString(effectNode.get(JsonKeys.DURATION).asText()) : null;
 
         if (targetType == TargetType.TEAM && effectSource == EffectSource.ITEM) {
             throw new IllegalArgumentException("Un objet ne peut pas cibler une équipe");

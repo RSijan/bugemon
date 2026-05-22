@@ -27,6 +27,10 @@ public interface IMetaController {
 
     void returnTitleScreen();
 
+    void playOnline();
+
+    void lobbyScreen(String ip, int port);
+
     void quit();
 
     void selectTeam();
@@ -34,6 +38,8 @@ public interface IMetaController {
     void openTeamManagement();
 
     void startCombat(Team playerTeam, Team enemyTeam);
+
+    void startNetworkCombat(Team playerTeam, Team enemyTeam, long seed, String opponentId);
 
     void resetCombatEngine();
 
@@ -43,6 +49,10 @@ public interface IMetaController {
 
     void handleBugemonLevelUpRewards();
 
+    void handleSessionCancelled();
+
+    public void handleApplicationClose();
+
     void playerLostGame();
 
     int getFloorNumber();
@@ -51,5 +61,11 @@ public interface IMetaController {
 
     Room getRoom();
 
+    void openBugedex();
 
+    void onlineTeamSelection(String opponentId);
+
+    boolean isNetworkCombat();
+
+    boolean isShuttingDown();
 }

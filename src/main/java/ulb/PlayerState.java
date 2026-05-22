@@ -3,19 +3,20 @@ package ulb;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import ulb.config.Config;
+import ulb.models.bugemon.Bugemon;
+import ulb.models.floorgenerator.FloorGenerator;
 import ulb.models.gameobject.GameObject;
 import ulb.models.gameobject.Inventory;
-import ulb.models.bugemon.Bugemon;
-import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.skilltree.SkillTree;
 import ulb.models.team.Team;
 import ulb.services.GameObjectService;
-import ulb.services.SkillTreeService;
+import ulb.services.skilltree.SkillTreeService;
 import ulb.utils.Coordinates;
 import ulb.utils.Log;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -35,20 +36,24 @@ public class PlayerState {
     private final SkillTree skillTree;
     private int skillPoints;
     private List<GameObject> bonusItemsChoices = new ArrayList<>();
+    private final String playerId;
+    private String displayName;
 
     @Inject
     public PlayerState(GameObjectService gameObjectService, SkillTreeService skillTreeService) {
         this.gameObjectService = gameObjectService;
         inventory  = new Inventory(gameObjectService.getStartingInventory(getClass().getResource(Config.OBJECT_LIST_PATH)));
         playerTeam = new Team("");
-        position   = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position   = new Coordinates(FloorGenerator.START_ROOM_X, FloorGenerator.START_ROOM_Y);
 
-        this.skillTree = new SkillTree(skillTreeService.getAllNodes());
+        this.skillTree = skillTreeService.buildInitialSkillTree();
         this.skillPoints = 0;
+        this.playerId = UUID.randomUUID().toString();
+        this.displayName = "";
     }
 
     public void resetPosition() {
-        position = new Coordinates(FloorGrid.START_ROOM_X, FloorGrid.START_ROOM_Y);
+        position = new Coordinates(FloorGenerator.START_ROOM_X, FloorGenerator.START_ROOM_Y);
     }
 
     /**
@@ -107,8 +112,25 @@ public class PlayerState {
         this.playerTeam = team;
     }
 
+    public void setDisplayName(String displayName){ this.displayName = displayName;}
+
     public Inventory getInventory() {
         return inventory;
+    }
+
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public String getDisplayName(){ return displayName;}
+
+    /**
+     * Adds a game object to the player's inventory.
+     *
+     * @param object game object to add
+     */
+    public void addGameObjectToInventory(GameObject object) {
+        this.inventory.addGameObject(object);
     }
 
     public int getPlayerTeamSize() {

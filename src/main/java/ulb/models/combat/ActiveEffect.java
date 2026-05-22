@@ -19,6 +19,7 @@ public class ActiveEffect {
     private int remainingTurns;
     private final Bugemon target;
 
+    private boolean removed = false;
     /**
      * Creates a new active effect applied to a target.
      *
@@ -56,7 +57,9 @@ public class ActiveEffect {
      * This method reverts the stat modification previously applied.
      */
     public void remove() {
-        target.updateStat(stat, -modifier);
+        if (removed) return;
+        target.updateStatTemporarily(stat, -modifier);
+        removed = true;
     }
 
     public Stat getStat() {

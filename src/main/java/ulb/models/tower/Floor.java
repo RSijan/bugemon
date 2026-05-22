@@ -1,6 +1,7 @@
 package ulb.models.tower;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import ulb.models.floorgenerator.FloorGenerator;
 import ulb.models.floorgenerator.FloorGrid;
 import ulb.models.floorgenerator.FloorGridBranch;
 import ulb.models.floorgenerator.FloorGridCell;
@@ -35,8 +36,9 @@ public class Floor {
      * Creates a new floor starting at the minimum floor level.
      */
     public Floor() {
-        this.grid = new FloorGrid();
-        this.generateFloor();
+        FloorGenerator floorGenerator = new FloorGenerator();
+        this.grid = floorGenerator.generateFloor();
+        this.generateRooms();
         this.floorNumber = MIN_FLOOR;
         this.isCompleted = false;
     }
@@ -53,18 +55,8 @@ public class Floor {
         }
         this.floorNumber = floorNumber;
         this.isCompleted = false;
-        this.grid = new FloorGrid();
-        this.generateFloor();
-    }
-
-    /**
-     * Generates a new floor using the grid generation algorithm, then populates
-     * the rooms stored in this floor.
-     *
-     * @see FloorGrid#generateFloor() FloorGrid.generateFloor
-     */
-    public void generateFloor() {
-        grid.generateFloor();
+        FloorGenerator floorGenerator = new FloorGenerator();
+        this.grid = floorGenerator.generateFloor();
         this.generateRooms();
     }
 
@@ -84,8 +76,8 @@ public class Floor {
      */
     private void generateRooms() {
         rooms.clear();
-        for (int x = 0; x < FloorGrid.WIDTH; x++) {
-            for (int y = 0; y < FloorGrid.HEIGHT; y++) {
+        for (int x = 0; x < FloorGenerator.WIDTH; x++) {
+            for (int y = 0; y < FloorGenerator.HEIGHT; y++) {
                 Coordinates coords = new Coordinates(x, y);
                 FloorGridCell cell = grid.getCell(coords);
                 Room room = null;

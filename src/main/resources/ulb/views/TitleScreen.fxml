@@ -44,11 +44,12 @@
                 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Continuer"/>-->
                 <!--                <Button alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>-->
                 <Button fx:id="editTeamsButton" alignment="CENTER" maxWidth="Infinity" text="Gérer mes équipes"/>
-
+                <Button fx:id="bugedexButton" alignment="CENTER" maxWidth="Infinity" text="Mon bugédex"/>
                 <Button fx:id="bonusItemsButton" alignment="CENTER" maxWidth="Infinity" text="Bonus de départ" visible="false" managed="false" />
 
                 <Button fx:id="skillTreeButton" alignment="CENTER" maxWidth="Infinity" text="Arbre de compétences"/>
                 <Button fx:id="addBugemonButton" alignment="CENTER" maxWidth="Infinity" text="Ajouter des Bugémons"/>
+                <Button fx:id="playOnlineButton" alignment="CENTER" maxWidth="Infinity" text="Jouer en ligne"/>
                 <Button fx:id="quitButton" alignment="CENTER" maxWidth="Infinity" text="Quitter"/>
             </VBox>
         </VBox>

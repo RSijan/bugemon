@@ -2,12 +2,13 @@ package ulb;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
-import com.google.inject.Singleton;
 import com.google.inject.util.Providers;
 import javafx.stage.Stage;
+import ulb.annotations.BugemonLevelUpRewardRandom;
 import ulb.annotations.TeamFileName;
 import ulb.config.Config;
-import ulb.controllers.MetaController;
+
+import java.util.Random;
 
 /**
  * Guice module responsible for configuring application-wide dependency bindings.
@@ -33,13 +34,13 @@ public class AppModule extends AbstractModule {
 
     @Provides
     @TeamFileName
-    public String getTeamFileName() { return Config.TEAM_FILE_NAME; }
+    public String getTeamFileName() {
+        return Config.TEAM_FILE_NAME;
+    }
 
     @Provides
-    @Singleton
-    public MetaController provideMetaController(MetaController.Builder builder) {
-        return builder.build();
-    }
+    @BugemonLevelUpRewardRandom
+    public Random getNewRandom() { return new Random(); }
 
     /**
      * Configures dependency bindings for the application.

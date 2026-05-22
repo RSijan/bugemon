@@ -6,14 +6,15 @@ import ulb.models.bugemon.Bugemon;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.repositories.PlayerBugedexRepository;
-import ulb.services.PlayerBugedexService;
+import ulb.services.bugedex.PlayerBugedexService;
 import ulb.services.AttackService;
-import ulb.services.BugedexService;
-import ulb.services.BugemonService;
+import ulb.services.bugedex.BugedexService;
+import ulb.services.bugemon.BugemonService;
 import ulb.utils.Log;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Model class responsible for managing the selection and composition of a player's team.
@@ -29,7 +30,7 @@ import java.util.List;
 public class BugemonSelector {
     private static final Log LOG = new Log(BugemonSelector.class);
     private final BugedexService bugedexService;
-    private List<Bugemon> availableBugemons;
+    private Map<Bugemon, Boolean> availableBugemons;
     private Team currentTeam;
 
     public BugemonSelector() {
@@ -55,10 +56,12 @@ public class BugemonSelector {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean selectBugemon(final Bugemon b) {
-        if (!availableBugemons.contains(b)) {
+        Boolean bugemonIsAvailable = availableBugemons.getOrDefault(b, false);
+        if (Boolean.FALSE.equals(bugemonIsAvailable)) {
             LOG.warn("The selected bugemon is not available");
             return false;
         }
+
         return currentTeam.addBugemon(b);
     }
 
@@ -81,12 +84,16 @@ public class BugemonSelector {
         this.availableBugemons = bugedexService.getSelectableAtGameStart();
     }
 
+    public boolean isSelected(final Bugemon b) {
+        return currentTeam.teamContains(b);
+    }
+
     /**
      * Retrieves the list of available Bugémons that can be selected.
      *
-     * @return the list of available Bugémons
+     * @return the map of available Bugémons
      */
-    public List<Bugemon> getAvailableBugemons() {
+    public Map<Bugemon, Boolean> getAvailableBugemons() {
         return availableBugemons;
     }
 
@@ -108,28 +115,26 @@ public class BugemonSelector {
         return Collections.unmodifiableList(this.currentTeam.getMembers());}
 
     /**
-     * Checks if a Bugémon is currently selected in the team.
-     *
-     * @param b the Bugémon to check
-     * @return true if the Bugémon is selected, false otherwise
-     */
-    public boolean isSelected(final Bugemon b) {
-        return currentTeam.teamContains(b);
-    }
-
-    /**
      * Clears the selection and selects the bugemon listed in the {@link SavedTeam}
+     * if they are available and unlocked.
      * @param savedTeam team whose bugemon will be selected
      */
     public void setFromSavedTeam(SavedTeam savedTeam) {
+        // Clears current team
         List<Bugemon> bugemonsToRemove = new java.util.ArrayList<>(currentTeam.getMembers());
         bugemonsToRemove.forEach(this::unselectBugemon);
 
+        // Iterates over bugemons IDs
         savedTeam.bugemonIds().forEach(savedId ->
-            availableBugemons.stream()
-                    .filter(b -> b.getId().equals(savedId))
-                    .findFirst()
-                    .ifPresent(this::selectBugemon));
+                availableBugemons.entrySet().stream()
+                        // Looking for the corresponding ID
+                        .filter(entry -> entry.getKey().getId().equals(savedId))
+                        // Checks if the bugemon is unlocked
+                        .filter(Map.Entry::getValue)
+                        // Gets the bugemon
+                        .map(Map.Entry::getKey)
+                        .findFirst()
+                        .ifPresent(this::selectBugemon));
     }
 
 

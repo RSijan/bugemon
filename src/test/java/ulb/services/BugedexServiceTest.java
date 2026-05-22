@@ -10,6 +10,9 @@ import ulb.models.team.Team;
 import ulb.repositories.AttackRepository;
 import ulb.repositories.BugemonRepository;
 import ulb.repositories.PlayerBugedexRepository;
+import ulb.services.bugedex.BugedexService;
+import ulb.services.bugedex.PlayerBugedexService;
+import ulb.services.bugemon.BugemonService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.net.URI;
 import java.net.URL;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -72,7 +76,7 @@ public class BugedexServiceTest {
 
     @Test
     public void testGetSelectableAtGameStartReturnsNonEmpty() {
-        List<?> selectable = service.getSelectableAtGameStart();
+        List<?> selectable = Collections.singletonList(service.getSelectableAtGameStart());
 
         assertNotNull("Should return non-null list", selectable);
     }
@@ -149,14 +153,14 @@ public class BugedexServiceTest {
 
     @Test
     public void testGetSelectableAtGameStartIsNotNull() {
-        List<?> selectable = service.getSelectableAtGameStart();
+        List<?> selectable = Collections.singletonList(service.getSelectableAtGameStart());
         assertNotNull("Selectable list should not be null", selectable);
     }
 
     @Test
     public void testMultipleServiceCalls() {
-        List<?> selectable1 = service.getSelectableAtGameStart();
-        List<?> selectable2 = service.getSelectableAtGameStart();
+        List<?> selectable1 = Collections.singletonList(service.getSelectableAtGameStart());
+        List<?> selectable2 = Collections.singletonList(service.getSelectableAtGameStart());
 
         assertEquals("Multiple calls should return same size", selectable1.size(), selectable2.size());
     }

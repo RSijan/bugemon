@@ -12,7 +12,4 @@ public class TeamNotFoundException extends RuntimeException {
         return "Team '" + teamName + "' not found.";
     }
 
-    public String getTeamName() {
-        return teamName;
-    }
 }

@@ -43,11 +43,11 @@
                 <Insets left="10.0" right="10.0" bottom="8.0"/>
             </padding>
 
-            <Button fx:id="firstRewardButton" prefHeight="50.0" prefWidth="135.0" textAlignment="CENTER" wrapText="true" />
-            <Button fx:id="secondRewardButton" prefHeight="50.0" prefWidth="135.0" textAlignment="CENTER" wrapText="true" />
-            <Button fx:id="thirdRewardButton" prefHeight="50.0" prefWidth="135.0" textAlignment="CENTER" wrapText="true" />
+            <Button fx:id="firstRewardButton" prefHeight="50.0" prefWidth="200.0" textAlignment="CENTER" wrapText="true" />
+            <Button fx:id="secondRewardButton" prefHeight="50.0" prefWidth="200.0" textAlignment="CENTER" wrapText="true" />
+            <Button fx:id="thirdRewardButton" prefHeight="50.0" prefWidth="200.0" textAlignment="CENTER" wrapText="true" />
 
-            <Button fx:id="fourthRewardButton" prefHeight="50.0" prefWidth="135.0" textAlignment="CENTER" wrapText="true"
+            <Button fx:id="fourthRewardButton" prefHeight="50.0" prefWidth="200.0" textAlignment="CENTER" wrapText="true"
                     visible="false" managed="false" />
         </HBox>
 

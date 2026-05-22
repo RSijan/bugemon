@@ -2,6 +2,7 @@ package ulb.repositories;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
+import ulb.config.Config;
 import ulb.models.bugedex.PlayerBugedex;
 import ulb.utils.Log;
 
@@ -17,7 +18,6 @@ import java.util.Optional;
 @Singleton
 public class PlayerBugedexRepository {
     private static final Log LOG = new Log(PlayerBugedexRepository.class);
-    private static final String PLAYER_BUGEDEX_JSON_PATH = "src/main/resources/ulb/assets/json/player_bugedex.json";
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
@@ -26,7 +26,7 @@ public class PlayerBugedexRepository {
      * @return loaded progress, or empty if the save file does not exist
      */
     public Optional<PlayerBugedex> load() {
-        final Path path = Path.of(PLAYER_BUGEDEX_JSON_PATH);
+        final Path path = Path.of(Config.PLAYER_BUGEDEX_JSON_PATH);
         if (!Files.exists(path)) {
             return Optional.empty();
         }
@@ -50,7 +50,7 @@ public class PlayerBugedexRepository {
      * @param playerBugedex state to persist
      */
     public void save(PlayerBugedex playerBugedex) {
-        final Path path = Path.of(PLAYER_BUGEDEX_JSON_PATH);
+        final Path path = Path.of(Config.PLAYER_BUGEDEX_JSON_PATH);
 
         try {
             Files.createDirectories(path.getParent());

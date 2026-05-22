@@ -72,7 +72,7 @@ public class Effect {
 
             case STAT_MODIFIER -> {
                 if (stat != null) {
-                    target.updateStat(stat, modifier);
+                    target.updateStatTemporarily(stat, modifier);
                 }
             }
 

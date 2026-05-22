@@ -26,13 +26,18 @@ public class Team {
     private static final Log LOG = new Log(Team.class);
     private static final int CAPACITY = 6;
     private static final Random RANDOM = new Random();
+
+    public static void setSeed(long seed) {
+        RANDOM.setSeed(seed);
+    }
+
     private final String name;
+    private String playerId;
     private final List<Bugemon> members;
     private Bugemon activeBugemon;
 
     /**
-     * Constructs a Team with the specified name.
-     * Initializes an empty list of members and no active Bugémon.
+     * Constructs a Team with the specified name and player ID.
      *
      * @param name the name of the team
      */
@@ -40,6 +45,25 @@ public class Team {
         this.name = name;
         this.members = new ArrayList<>();
         this.activeBugemon = null;
+        this.playerId = null;
+    }
+
+    public Team(final String name, List<Bugemon> bugemonList) {
+        if (bugemonList.size() > 6 || bugemonList.isEmpty()) {
+            throw new IllegalArgumentException("Une équipe doit contenir entre 1 à 6 bugemons");
+        }
+
+        this.name = name;
+        this.members = new ArrayList<>();
+        this.members.addAll(bugemonList);
+        this.activeBugemon = bugemonList.getFirst();
+    }
+
+    /**
+     * Returns the maximum number of Bugemons that can be placed in a team.
+     */
+    public static int getCapacity() {
+        return CAPACITY;
     }
 
     /**
@@ -50,17 +74,20 @@ public class Team {
      * @return true if the Bugémon was successfully added, false otherwise
      */
     public boolean addBugemon(final Bugemon b) {
-      if (members.size() >= CAPACITY) {
+        if (members.size() >= CAPACITY) {
             LOG.warn("The team has reached max capacity!");
             return false;
         }
+
         if (members.contains(b)) {
             LOG.warn("The same Bugemon can not be added twice!");
             return false;
         }
+
         if (activeBugemon == null) {
             activeBugemon = b;
         }
+
         members.add(b);
         return true;
     }
@@ -73,15 +100,17 @@ public class Team {
      * @return true if the Bugémon was successfully removed, false otherwise
      */
     public boolean removeBugemon(final Bugemon b) {
-      if (!members.contains(b)) {
+        if (!members.contains(b)) {
             LOG.warn("This Bugemon is not in the team!");
             return false;
         }
+
         members.remove(b);
         if (b.equals(activeBugemon)) {
             this.activeBugemon = null;
             switchToRandomAlive();
         }
+
         return true;
     }
 
@@ -254,5 +283,13 @@ public class Team {
 
     public SavedTeam toSavedTeam(String name) {
         return new SavedTeam(name, getMembers().stream().map(Bugemon::getId).collect(ImmutableList.toImmutableList()));
+    }
+
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public void setPlayerId(String playerId) {
+        this.playerId = playerId;
     }
 }
